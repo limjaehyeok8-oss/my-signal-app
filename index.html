@@ -1058,6 +1058,12 @@
     .botPosCard { padding: 10px 12px !important; margin: 0 0 8px !important; border-radius: 14px; }
     .botPosCard > div:first-child b { font-size: 15px; }
     .botPosCard [style*="grid-template-columns"] { margin-top: 4px !important; gap: 4px 10px !important; font-size: 12px; }
+    .krRow { padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer; }
+    .krTop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 14px; }
+    .krSt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; margin-top: 6px; font-size: 12.5px; }
+    .krSt div { display: flex; flex-direction: column; } .krSt .sub { font-size: 11px; }
+    .krWarn { font-size: 11.5px; color: var(--sub); margin-top: 5px; }
+    .alTags .sub { align-self: center; font-size: 12px; flex: none; }
 </style>
 </head>
 <body>
@@ -1295,7 +1301,7 @@
 
   <!-- ===== 탭: 백테스트 ===== -->
   <div id="heatView" style="display:none">
-    <div class="flowSeg" id="flowSeg"><button data-v="heat" class="on">히트맵</button><button data-v="sec">업종 강도</button><button data-v="hi">신고가</button><button data-v="earn">실적 일정</button></div>
+    <div class="flowSeg" id="flowSeg"><button data-v="heat" class="on">히트맵</button><button data-v="sec">업종 강도</button><button data-v="hi">신고가</button><button data-v="earn">실적 일정</button><button data-v="kr">🇰🇷 한국 ETF</button></div>
     <div id="flowHeat">
     <div class="heatHead"><h3>🗺 미국 시장 히트맵</h3><div class="heatSeg" id="heatN"><button data-n="15">Top 15</button><button data-n="30" class="on">Top 30</button></div></div>
     <div id="heatBox"></div>
@@ -1304,6 +1310,7 @@
     <div id="flowSec" style="display:none"></div>
     <div id="flowHi" style="display:none"></div>
     <div id="flowEarn" style="display:none"></div>
+    <div id="flowKr" style="display:none"></div>
   </div>
   <div id="noteView" style="display:none"><div id="noteList"></div></div>
 
@@ -1407,7 +1414,7 @@
 
     // 읽기 전용 요청은 잠깐 기억해 두고(같은 요청이 진행 중이면 합침), 쓰기 요청이 오면 기억을 비워요
     const API_TTL = { listHoldings: 20, getStrategies: 30, getPicks: 120, getPosts: 20, getComments: 15,
-                      getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getSectorStocks: 600 };
+                      getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getKrEtf: 600, getSectorStocks: 600 };
     const apiMemo = {};
     async function api(body) {
       const ttl = API_TTL[body.action];
@@ -3540,12 +3547,46 @@
       paintEarn(null);
       fetch("report.json?t=" + Math.floor(Date.now() / 3600000)).then((r) => r.json()).then((j) => paintEarn(Array.isArray(j.earnCal) ? j.earnCal : false)).catch(() => paintEarn(false));
     }
+    // ===== 🇰🇷 한국 ETF 한눈에 =====
+    let krData = null, krGrp = "전체", krSort = "m3";
+    const KR_SORTS = [["m3", "3개월"], ["m1", "1개월"], ["y1", "1년"], ["dy", "분배율"], ["tv", "거래대금"]];
+    function paintKr() {
+      const box = $("flowKr"); box.textContent = "";
+      if (!krData) return;
+      const gs = ["전체"].concat(Array.from(new Set(krData.rows.map((x) => x.g))));
+      const g1 = mkEl("div", "alTags"); gs.forEach((g) => { const b = mkEl("button", g === krGrp ? "on" : "", g); b.onclick = () => { krGrp = g; paintKr(); }; g1.appendChild(b); }); box.appendChild(g1);
+      const g2 = mkEl("div", "alTags"); g2.appendChild(mkEl("span", "sub", "정렬"));
+      KR_SORTS.forEach(([k, nm]) => { const b = mkEl("button", k === krSort ? "on" : "", nm); b.onclick = () => { krSort = k; paintKr(); }; g2.appendChild(b); }); box.appendChild(g2);
+      const pc = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cl = (v) => v == null ? "" : v >= 0 ? "up" : "down";
+      krData.rows.filter((x) => krGrp === "전체" || x.g === krGrp).sort((a, b) => (b[krSort] == null ? -1e9 : b[krSort]) - (a[krSort] == null ? -1e9 : a[krSort])).forEach((x) => {
+        const row = mkEl("div", "krRow");
+        const top = mkEl("div", "krTop"); top.appendChild(mkEl("b", null, x.n)); top.appendChild(mkEl("span", "sub", x.p.toLocaleString() + "원")); row.appendChild(top);
+        const st = mkEl("div", "krSt");
+        [["1개월", pc(x.m1), cl(x.m1)], ["3개월", pc(x.m3), cl(x.m3)], ["1년", pc(x.y1), cl(x.y1)], ["200일선 대비", pc(x.v200), cl(x.v200)], ["고점 대비", pc(x.dd), cl(x.dd)],
+          ["12개월 분배율", x.dy > 0 ? x.dy.toFixed(1) + "%" : "-", ""], ["거래대금/일", x.tv.toLocaleString() + "억", ""]].forEach(([k, v, c]) => {
+          const d = mkEl("div"); d.appendChild(mkEl("span", "sub", k)); d.appendChild(mkEl("b", c, v)); st.appendChild(d); });
+        row.appendChild(st);
+        if (x.dy >= 8) row.appendChild(mkEl("div", "krWarn", "분배율이 높아도 가격이 같이 깎이면 총수익은 낮을 수 있어요 (1년 수익률과 같이 보세요)"));
+        if (x.tv < 10) row.appendChild(mkEl("div", "krWarn", "거래대금이 작아서 사고팔 때 호가 차이가 클 수 있어요"));
+        row.onclick = () => goAnalyze(x.s);
+        box.appendChild(row);
+      });
+      box.appendChild(mkEl("div", "alertHint", "야후 기준 · " + krData.at + " · 분배율 = 최근 12개월 분배금 ÷ 현재가 (앞으로의 분배금은 달라질 수 있어요). 추천이 아니라 비교용 목록이에요. 줄을 누르면 분석 화면으로 가요."));
+    }
+    async function loadKr() {
+      const box = $("flowKr"); if (krData) { paintKr(); return; }
+      skelFill(box, 6, 70);
+      try {
+        const r = await api({ action: "getKrEtf", token: myToken });
+        if (r && r.ok) { krData = r; paintKr(); } else { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요. 배포 직후면 몇 분 뒤 다시 열어주세요")); }
+      } catch (e) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "불러오지 못했어요")); }
+    }
     function showFlow(v) {
       flowView = v;
       document.querySelectorAll("#flowSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-      [["heat", "flowHeat"], ["sec", "flowSec"], ["hi", "flowHi"], ["earn", "flowEarn"]].forEach(([k, id]) => { $(id).style.display = k === v ? "block" : "none"; });
+      [["heat", "flowHeat"], ["sec", "flowSec"], ["hi", "flowHi"], ["earn", "flowEarn"], ["kr", "flowKr"]].forEach(([k, id]) => { $(id).style.display = k === v ? "block" : "none"; });
       if (!myToken) return;
-      if (v === "heat") loadHeat(); else if (v === "sec") loadSectors(); else if (v === "hi") loadHighs(); else loadEarn();
+      if (v === "heat") loadHeat(); else if (v === "sec") loadSectors(); else if (v === "hi") loadHighs(); else if (v === "kr") loadKr(); else loadEarn();
     }
     $("flowSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showFlow(b.dataset.v); });
     $("tabHeat").onclick = showHeat;
