@@ -495,6 +495,31 @@ function checkHoldingsAndAlert() {
   }
 }
 
+// 월봉 하이킨아시 상태: 마감된 달만 써서 마지막 마감 월봉의 색, 연속 개수. justClosed = 오늘(마지막 봉)이 그 달의 마지막 거래일이라 방금 마감됐다는 뜻
+function monthHaState(d) {
+  try {
+    var ts = d.timestamps || []; if (!ts.length) return null;
+    var tz = "America/New_York", mo = [], cur = "", i;
+    for (i = 0; i < ts.length; i++) {
+      var k = Utilities.formatDate(new Date(ts[i] * 1000), tz, "yyyy-MM");
+      if (k !== cur) { cur = k; mo.push({k: k, o: d.opens[i], h: d.highs[i], l: d.lows[i], c: d.closes[i]}); }
+      else { var x = mo[mo.length - 1]; x.h = Math.max(x.h, d.highs[i]); x.l = Math.min(x.l, d.lows[i]); x.c = d.closes[i]; }
+    }
+    var now = new Date(), lastDay = Utilities.formatDate(new Date(ts[ts.length - 1] * 1000), tz, "yyyy-MM-dd"), nowDay = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+    var hm = Number(Utilities.formatDate(now, tz, "HHmm")), nowYm = nowDay.slice(0, 7), lastYm = lastDay.slice(0, 7);
+    var nx = new Date(new Date(ts[ts.length - 1] * 1000).getTime() + 86400000);
+    while (["6", "7"].indexOf(Utilities.formatDate(nx, tz, "u")) > -1) nx = new Date(nx.getTime() + 86400000);
+    var done = lastYm < nowYm || (lastDay === nowDay && hm >= 1610 && Utilities.formatDate(nx, tz, "yyyy-MM") !== lastYm);
+    if (!done) mo.pop();
+    if (mo.length < 4) return null;
+    var ho = (mo[0].o + mo[0].c) / 2, hc = (mo[0].o + mo[0].h + mo[0].l + mo[0].c) / 4, bears = [];
+    for (i = 1; i < mo.length; i++) { ho = (ho + hc) / 2; hc = (mo[i].o + mo[i].h + mo[i].l + mo[i].c) / 4; bears.push(hc < ho); }
+    var bear = bears[bears.length - 1], n = 0;
+    for (i = bears.length - 1; i >= 0 && bears[i] === bear; i--) n++;
+    return {key: mo[mo.length - 1].k, bear: bear, count: n, justClosed: done && mo[mo.length - 1].k === lastYm};
+  } catch (e) { return null; }
+}
+
 function getSymbolAlerts(symbol) {
   if (_signalCache[symbol]) return _signalCache[symbol];
 
@@ -543,6 +568,8 @@ function getSymbolAlerts(symbol) {
 
   var alerts = [];
   if (longStopPrice && cp < longStopPrice && len >= 2 && dData.closes[len - 2] >= longStopPrice) alerts.push("🚨 장기손절가(" + longStopPrice.toFixed(2) + "$) 이탈 - 현재가 " + cp.toFixed(2) + "$");   // 깬 날 한 번만
+  var _mh = monthHaState(dData);
+  if (_mh && _mh.bear && _mh.justClosed) alerts.push("🟥 월봉 하이킨아시 음봉 마감 (" + _mh.key + ") - 매도 신호 (다른 조건과 상관없이 표시)");
   if (isHighpointSell) alerts.push("🌋 초고점 매도 신호 발생 (주봉 과열 후 반전)");
   if (todaySellSignal) alerts.push("🔴 일반 매도 타점 발생 (일봉 하이킨아시 반전)");
   if (todayBuySignal) alerts.push("🟢 추가 매수 타점 발생 (일봉 하이킨아시 반전)");

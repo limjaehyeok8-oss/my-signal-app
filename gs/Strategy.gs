@@ -155,7 +155,7 @@ function applyStrategy(symbol, key, baseAlerts, pmPrice, etDate) {
   if (!ev) return baseAlerts;
 
   var out = (baseAlerts || []).filter(function (a) {
-    return a.indexOf("장기손절가") !== -1 || a.indexOf("초고점") !== -1;
+    return a.indexOf("장기손절가") !== -1 || a.indexOf("초고점") !== -1 || a.indexOf("월봉 하이킨아시") !== -1;
   });
   if (ev.bought) out.push((ev.isClover ? "☘️ 저점매수 신호" : "🟢 매수 신호") + (ev.hold ? " (사 모으기)" : "") + " · 전략 " + ev.short);
   if (ev.sold) out.push("🔴 매도 신호 · 전략 " + ev.short + " (" + ev.why + ")");

@@ -466,6 +466,11 @@ function analyzeStock(ticker, skipChart, stratKey) {
   var ds = countConsecutiveHA(haDaily), ws = countConsecutiveHA(haWeekly);
   if (ds.count > 0) res += "일봉: " + (ds.color ? "🟢 양봉" : "🔴 음봉") + " " + ds.count + "일 연속 (" + (ds.color ? "단기 상승" : "단기 하락") + ")\n";
   if (ws.count > 0) res += "주봉: " + (ws.color ? "🟢 양봉" : "🔴 음봉") + " " + ws.count + "주 연속 (" + (ws.color ? "대세 상승" : "대세 하락") + ")\n";
+  var mhs = monthHaState(dData);
+  if (mhs) {
+    res += "월봉: " + (mhs.bear ? "🔴 음봉" : "🟢 양봉") + " " + mhs.count + "개월 연속 (마지막 마감 " + mhs.key + ")\n";
+    if (mhs.bear) res += "🟥 월봉 하이킨아시 음봉 마감 → 매도 신호 (다른 조건과 상관없이 표시, 양봉으로 바뀌기 전까지)\n";
+  }
   if (hLenD >= 2 && haDaily.closes[hLenD - 1] > haDaily.opens[hLenD - 1] && haDaily.closes[hLenD - 2] < haDaily.opens[hLenD - 2]) {
     res += "💥 일봉 턴어라운드(발목) 발생\n";
   }

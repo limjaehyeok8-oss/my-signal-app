@@ -4,7 +4,7 @@
 //             첫 바닥을 종가로 깨면 손절, 하이킨아시 음봉 2연속이면 팝니다.
 // 처음 한 번: setupBotTrigger 실행 (매일 아침 8시쯤 자동 기록). 규칙을 바꾸면 resetBot 으로 새로 시작하세요.
 var BOT_START_KRW = 30000000;  // 봇마다 시작 가상 자금 (원) · 5종목 × 600만원
-var BOT_V_RULE = "sma200b5low";
+var BOT_V_RULE = "sma200b5lowm";
 var BOT_VER = "v4-3bots-60";    // 규칙·자금을 바꾸면 값을 바꿔요 → 다음 실행 때 기록을 한 번 비우고 새로 시작
 var BOT_FEE       = 0.0025;    // 수수료+환전+슬리피지 (살 때·팔 때 각각 0.25%)
 var BOT_SHEET     = "bot";
@@ -32,7 +32,7 @@ var BOT_DEFS = {
   w: {name: "주봉봇", desc: "주봉 하이킨아시 양봉이면 보유, 음봉이 되면 매도", max: BOT_W_MAX},
   d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수", max: BOT_D_MAX},
   m: {name: "모멘텀봇", desc: "200일·50일선 위에서 최근 6개월 상승률이 가장 강한 종목 5개를 들고, 50일선을 깨거나 순위가 15위 밖으로 밀리면 매도", max: BOT_M_MAX},
-  v: {name: "레버리지봇 (200일선)", desc: "TQQQ·SOXL 중 200일선 +5% 위로 올라선 종목을 3개월 상승률 순으로 최대 2개 보유하고, 200일선 −5% 아래로 내려가면 매도 (선 근처 횡보 구간에서는 사고팔지 않아요). 추가로 주봉 초저점(🍀)이 뜨면 200일선 아래라도 사서 주봉 RSI가 60을 넘을 때까지 들고 가요. 신호가 뜰 때마다 알림 (2010~2026 백테스트에서 VIDYA·선 하나 기준보다 좋았던 규칙)", max: BOT_V_MAX}
+  v: {name: "레버리지봇 (200일선)", desc: "TQQQ·SOXL 중 200일선 +5% 위로 올라선 종목을 3개월 상승률 순으로 최대 2개 보유하고, 200일선 −5% 아래로 내려가면 매도, 월봉 하이킨아시 음봉이 마감되면 무조건 매도 (선 근처 횡보 구간에서는 사고팔지 않아요). 추가로 주봉 초저점(🍀)이 뜨면 200일선 아래라도 사서 주봉 RSI가 60을 넘을 때까지 들고 가요. 신호가 뜰 때마다 알림 (2010~2026 백테스트에서 VIDYA·선 하나 기준보다 좋았던 규칙)", max: BOT_V_MAX}
 };
 
 // ---------- 공통 계산 (백테스트·전략에서도 같이 씀) ----------
@@ -216,21 +216,39 @@ function _botWeeklyLow(d, weekDone) {
   var touch = wl[m - 1] <= lower, upper = mean + 2 * Math.sqrt(v / 19), whh = wh[m - 1] >= upper;
   return {sig: weekDone && touch && rsi <= 30, mid: weekDone && touch && rsi > 30 && rsi <= 40, top: weekDone && whh && rsi >= 80, wtop: weekDone && whh && rsi >= 70 && rsi < 80, rsi: rsi};
 }
-function _botDecideVidya(st, data, day, weekDone) {   // 200일선 ±5% 밴드(횡보 거르기) + 3개월 모멘텀 순위 + 주봉 초저점 추가 매수
+// 월봉 하이킨아시: 마감된 달만 써서 마지막으로 마감된 월봉이 음봉(HA 종가 < HA 시가)인지. monthDone=false면 이번 달(진행 중)은 뺀다
+function _botMonthBear(d, monthDone) {
+  var mo = [], cur = "", i;
+  for (i = 0; i < d.c.length; i++) {
+    var k = d.dates[i].slice(0, 7);
+    if (k !== cur) { cur = k; mo.push({k: k, o: d.o[i], h: d.h[i], l: d.l[i], c: d.c[i]}); }
+    else { var x = mo[mo.length - 1]; x.h = Math.max(x.h, d.h[i]); x.l = Math.min(x.l, d.l[i]); x.c = d.c[i]; }
+  }
+  if (!monthDone) mo.pop();
+  if (mo.length < 3) return null;
+  var ho = (mo[0].o + mo[0].c) / 2, hc = (mo[0].o + mo[0].h + mo[0].l + mo[0].c) / 4;
+  for (i = 1; i < mo.length; i++) { ho = (ho + hc) / 2; hc = (mo[i].o + mo[i].h + mo[i].l + mo[i].c) / 4; }
+  return {key: mo[mo.length - 1].k, bear: hc < ho};
+}
+function _botDecideVidya(st, data, day, weekDone, monthDone) {   // 200일선 ±5% 밴드(횡보 거르기) + 3개월 모멘텀 순위 + 주봉 초저점 추가 매수
   var info = {}, up = [], lows = [], orders = [], selling = 0, BAND = 0.05;
-  st.weak = []; st.tops = [];
+  st.weak = []; st.tops = []; st.mseen = st.mseen || {}; st.mblock = st.mblock || {};
   BOT_V_LIST.forEach(function (s) {
     var d = data[s];
     if (!d || d.c.length < 205 || d.dates[d.dates.length - 1] !== day) return;
     var n = d.c.length - 1, sma = botSma(d.c, 200), gap = d.c[n] / sma - 1, wk = _botWeeklyLow(d, weekDone);
-    info[s] = {gap: gap, mom: d.c[n] / d.c[n - 63] - 1, low: wk};
-    if (gap >= BAND) up.push(s);                      // 200일선 +5% 위일 때만 새로 매수 (선 근처 횡보는 건너뜀)
+    var mb = _botMonthBear(d, monthDone), mSell = false;
+    if (gap <= -BAND) delete st.mblock[s];            // 200일선 −5% 아래로 내려가면 월봉 매도 대기 해제 (다음 매수 신호부터 정상)
+    if (mb && st.mseen[s] !== mb.key) { st.mseen[s] = mb.key; if (mb.bear) { mSell = true; st.mblock[s] = 1; } }   // 새로 마감된 월봉이 HA 음봉이면 무조건 매도
+    info[s] = {gap: gap, mom: d.c[n] / d.c[n - 63] - 1, low: wk, mSell: mSell};
+    if (gap >= BAND && !st.mblock[s]) up.push(s);                      // 200일선 +5% 위일 때만 새로 매수 (선 근처 횡보는 건너뜀)
     else if (wk.sig) lows.push(s);                    // 선 아래라도 주봉 초저점이면 반등 노리고 매수
     if (wk.top || wk.wtop) st.tops = (st.tops || []).concat([{s: s, rsi: wk.rsi, strong: !!wk.top}]);
     if (wk.mid) st.weak.push({s: s, rsi: wk.rsi});    // 약한 저점(RSI 30~40 + 볼린저 하단): 알림만, 매매는 안 함
   });
   st.pos.forEach(function (p) {
     var f = info[p.s]; if (!f) return;
+    if (f.mSell) { orders.push({act: "sell", s: p.s, why: "월봉 하이킨아시 음봉 마감 (무조건 매도)"}); selling++; return; }
     if (p.low) {                                      // 초저점으로 산 종목: 주봉 RSI가 60을 넘을 때까지 들고 감
       if (f.low.rsi != null && f.low.rsi > 60) {
         p.low = null;
@@ -296,6 +314,8 @@ function botRun() {
     var now = new Date(), dow = Number(Utilities.formatDate(now, "America/New_York", "u")), hm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
     var nowKey = botWeekKey(Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd"));
     var weekDone = botWeekKey(day) < nowKey || dow >= 6 || (dow === 5 && hm >= 1610);
+    var nextWd = new Date(now.getTime() + 86400000); while (["6", "7"].indexOf(Utilities.formatDate(nextWd, "America/New_York", "u")) > -1) nextWd = new Date(nextWd.getTime() + 86400000);
+    var nowYm = Utilities.formatDate(now, "America/New_York", "yyyy-MM"), monthDone = day.slice(0, 7) < nowYm || (day === Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd") && hm >= 1610 && Utilities.formatDate(nextWd, "America/New_York", "yyyy-MM") !== nowYm);
     var res = [], botMsgs = [], vSignals = [], vWeak = [], vTops = [];
 
     if (m.v_state && m.v_state.rule !== BOT_V_RULE) { ["state", "eq", "log", "closed"].forEach(function (k) { delete m["v_" + k]; }); }   // 규칙이 바뀐 레버리지봇만 새로 시작
@@ -335,7 +355,7 @@ function botRun() {
       var total = st.cash;
       st.pos.forEach(function (p) { var b = bar(p.s); if (b) p.px = b.close; total += p.qty * p.px * fx; });
       eq.push({d: day, v: Math.round(total), b: Math.round(BOT_START_KRW * (spyC * fx) / (st.spy0 * st.fx0))});
-      st.pend = id === "w" ? _botDecideWeekly(st, data, day, weekDone) : id === "m" ? _botDecideMomentum(st, data, day) : id === "v" ? _botDecideVidya(st, data, day, weekDone) : _botDecideDaily(st, data, day);
+      st.pend = id === "w" ? _botDecideWeekly(st, data, day, weekDone) : id === "m" ? _botDecideMomentum(st, data, day) : id === "v" ? _botDecideVidya(st, data, day, weekDone, monthDone) : _botDecideDaily(st, data, day);
       st.last = day; st.fx = fx;
       if (id === "v" && st.pend.length) vSignals = st.pend.slice();
       if (id === "v" && st.weak && st.weak.length) vWeak = st.weak.slice();
