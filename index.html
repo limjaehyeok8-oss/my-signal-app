@@ -2745,6 +2745,9 @@
               img.alt = row.symbol + " 차트";
               img.src = "data:image/png;base64," + a.image;
               wrap.appendChild(img);
+              if (a.lev && row.avgPrice != null) {                                   // 내 평단선(파란 점선)이 있는 1년 6개월 차트
+                try { wrap.appendChild(botPosChart({ fx: 1, noQty: true }, Object.assign({}, a.lev, { pos: { avg: row.avgPrice, px: row.price, q: 0, pnl: row.pnl != null ? row.pnl : (row.price / row.avgPrice - 1) * 100, low: false } }))); } catch (e) {}
+              }
             } else {
               cap.textContent = row.symbol + " 차트를 만들지 못했어요";
             }
@@ -4608,7 +4611,7 @@
       const last = ch.c[n - 1], lv = ch.line ? ch.line[n - 1] : null;
       const head = mkEl("div", null); head.style.cssText = "display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;gap:8px";
       const hb = mkEl("b", null, ch.s); hb.style.whiteSpace = "nowrap"; head.appendChild(hb);
-      const hs = mkEl("span", "sub", (p ? (p.low ? "🍀초저점 " : "") + shr(p.q) + " 보유" : "미보유") + (ch.line ? " · 주황 " + ch.lineLabel.replace(/\(.*\)/, "") : "")); hs.style.cssText = "font-size:11px;text-align:right"; head.appendChild(hs);
+      const hs = mkEl("span", "sub", (p ? (b.noQty ? "내 평단 $" + p.avg.toFixed(2) : (p.low ? "🍀초저점 " : "") + shr(p.q) + " 보유") : "미보유") + (ch.line ? " · 주황 " + ch.lineLabel.replace(/\(.*\)/, "") : "")); hs.style.cssText = "font-size:11px;text-align:right"; head.appendChild(hs);
       box.appendChild(head); box.appendChild(svg);
       if (b.id === "v" && ch.heat && (ch.heat.gap != null || ch.heat.wrsi != null)) {            // 🔥 과열(고점) 지표
         const g = ch.heat.gap, wr = ch.heat.wrsi, hot = (g != null && g >= 60) || (wr != null && wr >= 80), warm = (g != null && g >= 40) || (wr != null && wr >= 70);
@@ -4632,7 +4635,7 @@
         cells.push(["평단 → 현재", "$" + p.avg.toFixed(2) + " → $" + last.toFixed(2)]);
         if (lv) cells.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", "$" + lv.toFixed(2) + " (" + sg((last / lv - 1) * 100) + ")", cc(last - lv)]);
         else if (ch.flat) cells.push(["손절선 대비", "$" + ch.flat.toFixed(2) + " (" + sg((last / ch.flat - 1) * 100) + ")", cc(last - ch.flat)]);
-        cells.push(["평가금액", won(ev)], ["손익", (pl >= 0 ? "+" : "") + won(pl) + " (" + sg(p.pnl) + ")", cc(pl)]);
+        if (b.noQty) cells.push(["수익률", sg(p.pnl), cc(p.pnl)]); else cells.push(["평가금액", won(ev)], ["손익", (pl >= 0 ? "+" : "") + won(pl) + " (" + sg(p.pnl) + ")", cc(pl)]);
       } else {
         cells.push(["현재가", "$" + last.toFixed(2)]);
         if (lv) cells.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", "$" + lv.toFixed(2) + " (" + sg((last / lv - 1) * 100) + ")", cc(last - lv)]);
