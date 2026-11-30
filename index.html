@@ -3271,18 +3271,25 @@
       loadPosts();
     }
     $("tabComm").onclick = showComm;
-    async function loadPosts() {
+    async function loadPosts() {                                              // 저장해 둔 글을 먼저 바로 보여주고, 뒤에서 새로 받아 바뀐 것만 갱신
       const box = $("cmList");
       if (!myToken) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "먼저 '내 종목' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
-      try {
-        const r = await api({ action: "getPosts", token: myToken, cat: (cmTab === "all" || cmTab === "pop") ? "" : cmTab });
+      const cat = (cmTab === "all" || cmTab === "pop") ? "" : cmTab, ck = "sigPosts_" + (cat || "all");
+      const paint = (r) => {
         box.textContent = "";
         if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
         let ps = r.posts.slice();
         if (cmTab === "pop") ps = ps.filter((p) => p.cc > 0).sort((a, b) => b.cc - a.cc);
         if (!ps.length) box.appendChild(mkEl("div", "alertHint", "아직 글이 없어요. 첫 글을 남겨보세요 ✏️"));
         ps.forEach((p) => box.appendChild(postCard(p)));
-      } catch (e) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); }
+      };
+      const cached = lsGet(ck); let shown = "";
+      if (cached && cached.ok) { paint(cached); shown = JSON.stringify(cached.posts); } else skelFill(box, 4, 90);
+      try {
+        const r = await api({ action: "getPosts", token: myToken, cat });
+        if (r && r.ok) { const js = JSON.stringify(r.posts); lsSet(ck, r); if (js !== shown) paint(r); }
+        else if (!cached) paint(r);
+      } catch (e) { if (!cached) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); } }
     }
     const cmImgMemo = {};
     function postCard(p) {

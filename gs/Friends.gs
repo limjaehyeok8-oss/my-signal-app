@@ -168,7 +168,7 @@ function setNickname(token, name) {
   if (!me) return {ok: false, msg: "저장하지 못했어요"};
   var psh = getProfilesSheet(), pl = psh.getLastRow(), mine = _dev(token);
   if (pl >= 2) psh.getRange(2, 1, pl - 1, 1).getValues().forEach(function (r, i) { if (_dev(r[0]) === mine) psh.getRange(i + 2, 3).setValue(name); });
-  CacheService.getScriptCache().remove("photos_v1");
+  CacheService.getScriptCache().remove("photos_v1"); CacheService.getScriptCache().remove("cm_names");
   return {ok: true, msg: name ? "닉네임을 '" + name + "'(으)로 저장했어요" : "닉네임을 지웠어요"};
 }
 

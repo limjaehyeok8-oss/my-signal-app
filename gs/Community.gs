@@ -34,18 +34,25 @@ var POST_CATS = ["free", "chart", "pick", "ask", "info", "log"];
 
 function getPosts(token, ticker, cat) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  _myProfile(token);                                         // 닉네임 목록에 내가 들어가게
-  var names = _nameMap();
+  var cc0 = CacheService.getScriptCache();
+  if (!cc0.get("cm_prof_" + String(token).slice(-20))) { _myProfile(token); cc0.put("cm_prof_" + String(token).slice(-20), "1", 21600); }   // 닉네임 목록에 내가 들어가게 (처음 한 번만)
+  var names; try { names = JSON.parse(cc0.get("cm_names") || "null"); } catch (e) { names = null; }
+  if (!names) { names = _nameMap(); try { cc0.put("cm_names", JSON.stringify(names), 120); } catch (e) {} }   // 이름표는 2분 캐시 (시트 읽기 줄임)
   var ps = _postsSheet(), pl = ps.getLastRow(), n = Math.min(pl - 1, 200), start = pl - n + 1;
   var rows = [], cats = [], hi = [];
   if (n > 0) {                                               // 사진 칸(7번)은 읽지 않음 → 목록이 빨리 뜸
     rows = ps.getRange(start, 1, n, 6).getValues();
     cats = ps.getRange(start, 8, n, 2).getValues();          // 분류 + 사진 있음 표시
   }
-  var cs = _commentsSheet(), cl = cs.getLastRow(), cnt = {};
-  if (cl >= 2) {
-    var cp = cs.getRange(2, 2, cl - 1, 1).getValues(), cd = cs.getRange(2, 6, cl - 1, 1).getValues();
-    for (var k = 0; k < cp.length; k++) if (!cd[k][0]) cnt[cp[k][0]] = (cnt[cp[k][0]] || 0) + 1;
+  var cnt; try { cnt = JSON.parse(cc0.get("cm_cnt") || "null"); } catch (e) { cnt = null; }
+  if (!cnt) {
+    cnt = {};
+    var cs = _commentsSheet(), cl = cs.getLastRow();
+    if (cl >= 2) {
+      var cp = cs.getRange(2, 2, cl - 1, 1).getValues(), cd = cs.getRange(2, 6, cl - 1, 1).getValues();
+      for (var k = 0; k < cp.length; k++) if (!cd[k][0]) cnt[cp[k][0]] = (cnt[cp[k][0]] || 0) + 1;
+    }
+    try { cc0.put("cm_cnt", JSON.stringify(cnt), 30); } catch (e) {}                 // 댓글 수는 30초 캐시 (댓글을 달면 바로 비움)
   }
   ticker = String(ticker || "").trim().toUpperCase();
   var out = [];
@@ -113,6 +120,7 @@ function addComment(token, postId, text) {
   if (_tooFast(token, "cmt", 3)) return {ok: false, msg: "잠깐만요, 조금 뒤에 다시 달아주세요"};
   var cid = _newId();
   _commentsSheet().appendRow([cid, String(postId), Date.now(), token, text, 0]);
+  try { CacheService.getScriptCache().remove("cm_cnt"); } catch (e) {}
   return {ok: true, id: cid};
 }
 
@@ -131,7 +139,7 @@ function _softDelete(sh, id, token, tokCol, delCol) {
   return {ok: false, msg: "이미 없는 글이에요"};
 }
 function deletePost(token, id) { return isRegistered(token) ? _softDelete(_postsSheet(), String(id), token, 2, 6) : {ok: false}; }
-function deleteComment(token, id) { return isRegistered(token) ? _softDelete(_commentsSheet(), String(id), token, 3, 6) : {ok: false}; }
+function deleteComment(token, id) { try { CacheService.getScriptCache().remove("cm_cnt"); } catch (e) {} return isRegistered(token) ? _softDelete(_commentsSheet(), String(id), token, 3, 6) : {ok: false}; }
 
 
 // ===== 새 글/댓글 알림 (다른 사람들에게 푸시, 누르면 커뮤 탭으로 이동) =====
