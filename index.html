@@ -1329,6 +1329,7 @@
       <button data-f="rr">손익비순</button>
       <button data-f="ai">🤖 AI 점수순</button>
       <button data-f="bb">📉 볼린저 이탈</button>
+      <button data-f="sec">🏭 강한 업종 주도주</button>
     </div>
     <div class="pkChips" id="pickGroups"></div>
     <div id="pickList"></div>
@@ -1449,7 +1450,7 @@
 
     // 읽기 전용 요청은 잠깐 기억해 두고(같은 요청이 진행 중이면 합침), 쓰기 요청이 오면 기억을 비워요
     const API_TTL = { listHoldings: 20, getStrategies: 30, getPicks: 120, getPosts: 20, getComments: 15,
-                      getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getKrEtf: 600, getSparks: 600, getSectorStocks: 600 };
+                      getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getKrEtf: 600, getSparks: 600, getSectorStocks: 600, getSectorLeaders: 600 };
     const apiMemo = {};
     async function api(body) {
       const ttl = API_TTL[body.action];
@@ -2249,13 +2250,40 @@
       list.appendChild(perChips(renderAiList));
       appendLimited(list, pickAi.slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
+    // 🏭 시장 흐름에서 강한 업종 → 그 안에서 200일선 위·잡주 아님·장기 횡보 아님인 주도주를 상승률 순으로
+    async function renderSecLeaders() {
+      const list = $("pickList"); list.textContent = ""; skelFill(list, 3, 90);
+      let r; try { r = await api({ action: "getSectorLeaders", token: myToken }); } catch (e) { r = null; }
+      if (pickFilter !== "sec") return;
+      list.textContent = "";
+      if (!r || !r.ok) { list.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
+      list.appendChild(perChips(renderSecLeaders));
+      list.appendChild(mkEl("div", "alertHint", "시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 이미 많이 오른 종목일 수 있으니 추격 매수는 조심하세요." + (r.at ? " (" + r.at + " 기준)" : "")));
+      if (!r.secs.length) { list.appendChild(mkEl("div", "alertHint", "지금은 모든 기간에서 오르는 업종이 없어요")); return; }
+      r.secs.forEach((s) => {
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px";
+        hd.textContent = "🏭 " + s.n + " · 1주 +" + s.w1 + "% · 1개월 +" + s.m1 + "% · 3개월 +" + s.m3 + "%"; list.appendChild(hd);
+        appendLimited(list, s.stocks.slice().sort(perSort), false, "sec" + s.s, true, (x) => {
+          const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
+          const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          head.appendChild(sym); if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
+          if (x.d52 != null && x.d52 <= 3) head.appendChild(mkEl("span", "pkBadge rr hi", "신고가 근처"));
+          mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.n + " · 3개월 +" + x.m3 + "%")); main.appendChild(mid);
+          const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
+          rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+          const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
+          main.appendChild(rt); c.appendChild(main); return c;
+        });
+      });
+    }
     function renderPicks() {
       { const rb = document.querySelector('#pickChips [data-f="rec"]'), has = (pickData || []).some(isBuyRec);   // 조건을 만족한 종목이 있을 때만 필터 표시
         if (rb) { rb.style.display = has ? "" : "none"; if (!has && pickFilter === "rec") { pickFilter = "today"; document.querySelectorAll("#pickChips button").forEach((x) => x.classList.toggle("on", x.dataset.f === "today")); } } }
-      const isBb = pickFilter === "bb" || pickFilter === "ai";
+      const isBb = pickFilter === "bb" || pickFilter === "ai" || pickFilter === "sec";
       if (isBb) $("pickGroups").style.setProperty("display", "none", "important"); else $("pickGroups").style.removeProperty("display");   // .pkGrpBox 가 display:block !important 라서 같이 눌러줌
       $("rrTop").style.display = isBb ? "none" : "";
       if (pickFilter === "ai") { renderAiList(); return; }
+      if (pickFilter === "sec") { renderSecLeaders(); return; }
       if (isBb) { renderBbList(); return; }
       renderRrTop(); loadPickExt();
       const list = $("pickList");

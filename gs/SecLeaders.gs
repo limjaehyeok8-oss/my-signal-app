@@ -1,0 +1,42 @@
+// ===== SecLeaders.gs : 강한 업종(시장 흐름) 안에서 잘 가는 주도주 추천 =====
+// 업종 ETF 중 1주·1개월·3개월이 모두 오른 상위 업종을 고르고, 그 안의 대표 종목 중
+// 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
+function getSectorLeaders(token) {
+  if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v1");
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var sec = getSectors(token);
+  if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
+  var strong = sec.rows.filter(function (r) { return SECTOR_STOCKS[r.s] && r.s !== "SPY" && r.s !== "QQQ" && r.w1 > 0 && r.m1 > 0 && r.m3 > 0; })
+    .sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
+  if (!strong.length) return {ok: true, secs: [], at: sec.at};
+  var jobs = [];
+  strong.forEach(function (r) { SECTOR_STOCKS[r.s].split(" ").slice(0, 14).forEach(function (s) { jobs.push({sec: r.s, s: s}); }); });
+  var resps;
+  try {
+    resps = UrlFetchApp.fetchAll(jobs.map(function (j) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(j.s) + "?range=2y&interval=1d", muteHttpExceptions: true}; }));
+  } catch (e) { return {ok: false, msg: "종목 데이터를 불러오지 못했어요"}; }
+  var bySec = {};
+  jobs.forEach(function (j, i) {
+    try {
+      if (resps[i].getResponseCode() !== 200) return;
+      var res = JSON.parse(resps[i].getContentText()).chart.result[0], q = res.indicators.quote[0], d = {closes: [], highs: [], volumes: []};
+      for (var k = 0; k < q.close.length; k++) if (q.close[k] != null && q.high[k] != null) { d.closes.push(q.close[k]); d.highs.push(q.high[k]); d.volumes.push(q.volume[k] || 0); }
+      var n = d.closes.length; if (n < 210) return;
+      var px = d.closes[n - 1]; if (px < 3) return;
+      var sum = 0; for (var a = n - 200; a < n; a++) sum += d.closes[a];
+      if (px < sum / 200) return;                                          // 200일선 아래는 제외
+      if (_pickJunkFalling(j.s, d) || _pickFlat(d)) return;
+      var r = function (k2) { return Number(((px / d.closes[n - 1 - k2] - 1) * 100).toFixed(1)); }, hi = 0;
+      for (var q2 = Math.max(0, n - 250); q2 < n; q2++) if (d.highs[q2] > hi) hi = d.highs[q2];
+      (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
+    } catch (err) {}
+  });
+  var secs = strong.map(function (r) {
+    var st = (bySec[r.s] || []).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
+    return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
+  }).filter(function (x) { return x.stocks.length; });
+  var out = {ok: true, secs: secs, at: sec.at};
+  try { cache.put("secldr_v1", JSON.stringify(out), 1800); } catch (e) {}
+  return out;
+}
