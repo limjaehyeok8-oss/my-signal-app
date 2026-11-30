@@ -5008,8 +5008,10 @@
       body.appendChild(det);
     }
     function closeBot() { $("setView").style.display = "none"; $("alertView").style.display = "none"; }
+    let botBusy = false;
     function loadBot() {
-      if (!myToken) return;
+      if (!myToken || botBusy) return;
+      botBusy = true; setTimeout(() => { botBusy = false; }, 15000);
       const cb = lsGet("sigBot"); if (cb) paintBot(cb); else $("botBody").textContent = "불러오는 중…";
       api({ action: "getBot", token: myToken }).then((r) => { if (r && r.ok) lsSet("sigBot", r); paintBot(r); }).catch(() => { if (!cb) paintBot(null); });
     }

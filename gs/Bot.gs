@@ -447,18 +447,23 @@ function _botAttachCharts(bots, m) {
   bots.forEach(function (b) { if (b.started) b.pos.forEach(function (p) { need[p.s] = 1; }); });
   BOT_V_LIST.forEach(function (s) { need[s] = 1; });                 // 레버리지봇은 보유와 상관없이 4종 모두 차트
   var syms = Object.keys(need); if (!syms.length) return;
-  var cache = CacheService.getScriptCache(), key = "botcand7_" + syms.sort().join(",").slice(0, 200), data = null;
-  try { var c = cache.get(key); if (c) data = JSON.parse(c); } catch (e) {}
-  if (!data) {
-    var raw = _botFetch(syms, "3y"); data = {};
+  var cache = CacheService.getScriptCache(), data = {}, miss = [];            // 종목별로 따로 캐시 (한 덩어리는 100KB 한도를 넘어 매번 새로 받던 게 느린 원인)
+  var got = {}; try { got = cache.getAll(syms.map(function (s) { return "botc8_" + s; })); } catch (e) {}
+  syms.forEach(function (s) { var v = got["botc8_" + s]; if (v) { try { data[s] = JSON.parse(v); return; } catch (e) {} } miss.push(s); });
+  if (miss.length) {
+    var raw = _botFetch(miss, "3y"), put = {};
     Object.keys(raw).forEach(function (s) {
       var d = raw[s], n = d.c.length, k0 = Math.max(0, n - 500), sma = {};
-      [50, 100, 200].forEach(function (L) { sma[L] = d.c.map(function (_, i) { return i + 1 < L ? null : botSma(d.c.slice(0, i + 1).slice(-L), L); }).slice(k0); });
+      [50, 100, 200].forEach(function (L) {                                   // 이동평균: 합계를 굴려가며 O(n)
+        var arr = [], t = 0;
+        for (var i = 0; i < n; i++) { t += d.c[i]; if (i >= L) t -= d.c[i - L]; arr.push(i + 1 < L ? null : _r2(t / L)); }
+        sma[L] = arr.slice(k0);
+      });
       var heat = _botHeat(d, s);
-      data[s] = {heat: heat, t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2),
-                 s50: sma[50].map(_r2), s100: sma[100].map(_r2), s200: sma[200].map(_r2)};
+      data[s] = {heat: heat, t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2), s50: sma[50], s100: sma[100], s200: sma[200]};
+      try { var js = JSON.stringify(data[s]); if (js.length < 95000) put["botc8_" + s] = js; } catch (e) {}
     });
-    try { var js = JSON.stringify(data); if (js.length < 95000) cache.put(key, js, 600); } catch (e) {}
+    try { cache.putAll(put, 900); } catch (e) {}
   }
   bots.forEach(function (b) {
     if (!b.started && b.id !== "v") return;
