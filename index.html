@@ -1075,9 +1075,12 @@
     .pfMini:disabled { opacity: .6; }
     .miniBtn { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--txt); }
     .miniBtn:disabled { opacity: .6; }
-    .recGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .recGrid { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: calc(50% - 5px); gap: 10px; margin-top: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .recGrid::-webkit-scrollbar { display: none; }
+    .recGrid > .recCard:nth-child(4n+1) { scroll-snap-align: start; }
+    .recHint { font-size: 11px; opacity: .6; text-align: right; margin-top: 4px; }
     #todayRec .recRow.recCard { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px 12px !important; margin: 0; cursor: pointer; min-width: 0; }
-    .recCard .recSpark { height: 54px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
+    .recCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
     .recCard .rs { min-width: 0; font-size: 17px; }
     .recCard .rm { flex: none; font-size: 11.5px; }
     .recCard .rm b { font-size: 13.5px; }
@@ -4191,25 +4194,36 @@
     let recData = null, recBbs = null, recAi = null;
     // 추천 카드 2×2: 위에 미니 차트, 아래에 종목·가격·점수·안내, 맨 아래 관심 버튼
     const sparkCache = {}, sparkWait = {}; let sparkTimer = null;
-    function drawSpark(el, c) {
-      if (!c || c.length < 2) return;
-      const W = 120, H = 52, lo = Math.min(...c), hi = Math.max(...c), n = c.length, up = c[n - 1] >= c[0], col = up ? cvar("--up") : cvar("--down");
-      const X = (i) => (i / (n - 1)) * W, Y = (v) => 4 + (H - 8) * (1 - (v - lo) / ((hi - lo) || 1));
-      const pts = c.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
-      const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); svg.style.cssText = "width:100%;height:100%;display:block";
-      const ar = document.createElementNS(ns, "polygon"); ar.setAttribute("points", "0," + H + " " + pts + " " + W + "," + H); ar.setAttribute("fill", col); ar.setAttribute("opacity", "0.13"); svg.appendChild(ar);
-      const ln = document.createElementNS(ns, "polyline"); ln.setAttribute("points", pts); ln.setAttribute("fill", "none"); ln.setAttribute("stroke", col); ln.setAttribute("stroke-width", "1.6"); ln.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(ln);
+    function drawSpark(el, d, mark) {                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+      if (!d || !d.c || d.c.length < 10) return;
+      const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
+      let lo = Math.min(...d.l), hi = Math.max(...d.h); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+      const X = (i) => 3 + (W - 6) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), cw = Math.max(1.4, (W - 6) / n * 0.7);
+      const cUp = cvar("--up"), cDn = cvar("--down"), ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.display = "block";
+      const add = (tag, at) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+      for (let i = 0; i < n; i++) {
+        const col = d.c[i] >= d.o[i] ? cUp : cDn, x = X(i);
+        add("line", { x1: x, x2: x, y1: Y(d.h[i]), y2: Y(d.l[i]), stroke: col, "stroke-width": 1 });
+        add("rect", { x: x - cw / 2, y: Y(Math.max(d.o[i], d.c[i])), width: cw, height: Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i]))), fill: col });
+      }
+      const pts = d.m.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean);
+      if (pts.length > 1) add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffa63c", "stroke-width": 1.3 });
+      const lx = X(n - 1);
+      if (mark === "buy") add("path", { d: "M" + lx + " " + (Y(d.l[n - 1]) + 3) + " l-5 9 h10 z", fill: "#00e676", stroke: "#fff", "stroke-width": 0.8 });
+      else if (mark === "clover") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 5, fill: "#64dd17", stroke: "#fff", "stroke-width": 0.8 });
+      else if (mark === "bb") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 4.5, fill: "none", stroke: "#00e676", "stroke-width": 1.8 });
       el.textContent = ""; el.appendChild(svg);
     }
     function queueSpark(sym, el) {
-      if (sparkCache[sym]) { drawSpark(el, sparkCache[sym]); return; }
+      if (sparkCache[sym]) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
       (sparkWait[sym] = sparkWait[sym] || []).push(el);
       clearTimeout(sparkTimer);
       sparkTimer = setTimeout(async () => {
         const syms = Object.keys(sparkWait); if (!syms.length) return;
         try {
           const r = await api({ action: "getSparks", token: myToken, symbols: syms });
-          if (r && r.ok) syms.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; (sparkWait[s] || []).forEach((e) => drawSpark(e, r.map[s])); } });
+          if (r && r.ok) syms.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; (sparkWait[s] || []).forEach((e) => drawSpark(e, r.map[s], e.dataset.mk)); } });
         } catch (e) {}
         syms.forEach((s) => { delete sparkWait[s]; });
       }, 60);
@@ -4217,10 +4231,12 @@
     function recGridAdd(wrap, row, sy, m, bt, sym) {
       row.classList.add("recCard");
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
-      const sp = mkEl("div", "recSpark");
+      const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
+      sp.dataset.mk = /저점매수/.test(txt) ? "clover" : /매수 신호/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp);
+      const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
     }
     function paintTodayRec() {
       const box = $("todayRec"); if (!box) return; box.textContent = "";
@@ -4230,7 +4246,7 @@
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
       const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort((a, b) => b.sc - a.sc || b.ch - a.ch);
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
-      const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 4);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
+      const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
@@ -4267,7 +4283,7 @@
         if (best) cand.push(best);
       });
       cand.sort((a, b) => b.sc - a.sc || a.gap - b.gap);
-      const list = cand.slice(0, 4);
+      const list = cand.slice(0, 8);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
@@ -4298,7 +4314,7 @@
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     function paintAiRec(box, have) {
       if (!recAi || !recAi.length) return;
-      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 4);
+      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 8);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
