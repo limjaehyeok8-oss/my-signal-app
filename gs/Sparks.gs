@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk6_" + s);
+    var hit = cache.get("spk7_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -24,9 +24,9 @@ function getSparks(token, symbols) {
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
         v.bs = _sparkSignals(all, off, /\.KS$/.test(s));
-        try { v.tp = _sparkTops(dts, c, h, off); } catch (e) { v.tp = []; }
+        try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
         map[s] = v;
-        try { cache.put("spk6_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk7_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -66,7 +66,7 @@ function _sparkTops(dts, c, h, off) {
     else { wk.push(c[i]); wh.push(h[i]); wi.push(i); last = k; }
   }
   var m = wk.length, out = [];
-  if (m < 36) return out;
+  if (m < 36) return {out: out, rsi: null};
   var g = 0, l = 0, rs = [];
   for (j = 1; j <= 14; j++) { var df = wk[j] - wk[j - 1]; if (df > 0) g += df; else l -= df; }
   g /= 14; l /= 14; rs[14] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
@@ -76,5 +76,5 @@ function _sparkTops(dts, c, h, off) {
     var w = wk.slice(j - 19, j + 1), mu = 0, vv = 0; w.forEach(function (x) { mu += x; }); mu /= 20; w.forEach(function (x) { vv += (x - mu) * (x - mu); });
     if (wh[j] >= mu + 2 * Math.sqrt(vv / 19) && wi[j] >= off) out.push([wi[j] - off, rs[j] >= 80 ? 2 : 1]);
   }
-  return out;
+  return {out: out, rsi: Math.round(rs[m - 1])};
 }
