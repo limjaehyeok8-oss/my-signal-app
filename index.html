@@ -2101,6 +2101,7 @@
       const rt = mkEl("div", "pkRt"); rt.dataset.pks = x.s; rt.dataset.p = x.p; rt.dataset.ch = x.ch;
       rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
       rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+      if (x.w1 != null) { const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
       main.appendChild(rt);
       c.appendChild(main);
       // 눌러서 펼치면: 점수·이유·관심 추가
@@ -2116,6 +2117,16 @@
       more.appendChild(wb); c.appendChild(more);
       c.onclick = () => { more.style.display = more.style.display === "none" ? "block" : "none"; };
       return c;
+    }
+    let recPer = (function () { try { return localStorage.getItem("sigRecPer") || "w"; } catch (e) { return "w"; } })();   // 추천 정렬 기준: w 주간 / m 월간
+    const perVal = (x) => (recPer === "m" ? x.m1 : x.w1) != null ? (recPer === "m" ? x.m1 : x.w1) : x.ch;
+    const perNm = () => (recPer === "m" ? "월간" : "주간");
+    const perSort = (a, b) => perVal(b) - perVal(a) || b.sc - a.sc;
+    function perChips(onChange) {
+      const row = mkEl("div", "pkChips"); row.style.margin = "6px 0 2px";
+      row.appendChild(mkEl("span", "alertHint", "상승률 순 ·"));
+      [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; row.appendChild(b); });
+      return row;
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
     function pkChartify(c, sym) {
@@ -2231,6 +2242,7 @@
       renderRrTop(); loadPickExt();
       const list = $("pickList");
       list.textContent = "";
+      if (pickFilter !== "rr") list.appendChild(perChips(renderPicks));
       // 태그가 하나도 없는 종목은 숨김
       let all = pickData.filter((x) => (x.tag || []).length > 0);
       let items = all.filter((x) => !x.lt);
@@ -2242,13 +2254,13 @@
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
       if (pickFilter === "strong") items = items.filter((x) => x.sc >= 3);
       if (pickGroup) {
-        const gi = items.filter((x) => x.g === pickGroup).sort(pickFilter === "rr" ? (a, b) => b.rr - a.rr : (a, b) => b.ch - a.ch || b.sc - a.sc);
+        const gi = items.filter((x) => x.g === pickGroup).sort(pickFilter === "rr" ? (a, b) => b.rr - a.rr : perSort);
         appendLimited(list, gi, false, "g:" + pickGroup + pickFilter);
       } else {                                                  // 전체 분야: 분야별 5개씩 고른 뒤 점수 높은 순으로 한 줄 정렬
         const c5 = {};
         if (pickFilter !== "rr") items.sort((a, b) => b.sc - a.sc || b.ch - a.ch);
         const pickedAll = items.filter((x) => { c5[x.g] = (c5[x.g] || 0) + 1; return c5[x.g] <= 5; });
-        if (pickFilter !== "rr") pickedAll.sort((a, b) => b.ch - a.ch || b.sc - a.sc);        // 분야별로 고른 뒤 상승률 높은 순
+        if (pickFilter !== "rr") pickedAll.sort(perSort);        // 분야별로 고른 뒤 주간·월간 상승률 높은 순
         appendLimited(list, pickedAll, true, "all" + pickFilter);
       }
 
@@ -4303,20 +4315,20 @@
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
-      const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort((a, b) => b.ch - a.ch || b.sc - a.sc);   // 오늘 많이 오른 종목(힘 센 종목)부터
+      const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort(perSort);   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
-      const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
+      const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
-      wrap.appendChild(mkEl("h3", null, "💡 추천 종목 " + list.length));
+      wrap.appendChild(mkEl("h3", null, "💡 추천 종목 " + list.length)); wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
-        m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : "")));
+        m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : ""))); if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
           bt.disabled = true; bt.textContent = "추가 중…";
