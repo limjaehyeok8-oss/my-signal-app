@@ -1486,7 +1486,10 @@
     const apiMemo = {};
     async function api(body) {
       const ttl = API_TTL[body.action];
-      const post = () => fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then((r) => r.json()).then((r) => { if (r && typeof r.msg === "string" && /urlfetch/i.test(r.msg)) r.msg = "구글 서버의 하루 시세 요청 한도를 다 썼어요. 하루쯤 지나면 풀려요 (이미 저장된 화면은 그대로 보여요)"; return r; });
+      const rawPost = () => fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then((r) => r.json()).then((r) => { if (r && typeof r.msg === "string" && /urlfetch/i.test(r.msg)) r.msg = "구글 서버의 하루 시세 요청 한도를 다 썼어요. 하루쯤 지나면 풀려요 (이미 저장된 화면은 그대로 보여요)"; return r; });
+      const SNAP = { getSectors: "sectors", getKrEtf: "krEtf", getSectorLeaders: "secLeaders" };            // 구글이 막혔을 때만 깃허브가 만들어 둔 백업 파일을 대신 읽음
+      const fromSnap = async () => { const f = SNAP[body.action]; if (!f) return null; try { const q = await fetch("data/snap/" + f + ".json?t=" + Math.floor(Date.now() / 600000)); if (!q.ok) return null; const x = await q.json(); if (!x || !x.ok) return null; x.at = (x.snapKst || "") + " · 구글 한도 초과라 깃허브 백업"; x.fromSnap = true; return x; } catch (e) { return null; } };
+      const post = () => rawPost().then(async (r) => { if (!r || (r.ok === false && !/등록/.test(r.msg || ""))) { const x = await fromSnap(); if (x) return x; } return r; }, async (e) => { const x = await fromSnap(); if (x) return x; throw e; });
       if (!ttl) {                                           // 쓰기/분석 등: 기억 비우고 그대로 호출
         if (!/^(analyze|backtest|portfolio|search)/.test(body.action || "")) Object.keys(apiMemo).forEach((k) => delete apiMemo[k]);
         return post();
