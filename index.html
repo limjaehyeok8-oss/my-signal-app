@@ -948,7 +948,7 @@
 
     #anFund .afT { display: flex; align-items: center; gap: 8px; }
     #anFund .afV { font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: var(--card2); color: var(--sub); }
-    #anFund .afL { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; }
+    #anFund .afL { display: inline-block; font-size: 14px; font-weight: 800; padding: 5px 12px; }
     #anFund .afV.mid { background: rgba(127,127,127,.15); }
     #anFund .afV.good { background: rgba(61,220,151,.15); color: var(--accent); } #anFund .afV.bad { background: rgba(255,170,60,.18); color: #ffa63c; }
     #anFund .afW { font-size: 13px; font-weight: 700; margin: -2px 0 12px; }
@@ -2282,14 +2282,14 @@
                                    : L(f.mcap, [[3e8, "초소형 · 잡주 주의", "bad"], [2e9, "소형주 · 변동 큼", "mid"], [1e10, "중형주", "mid"], [2e11, "대형 우량주", "good"], [1e99, "초대형 우량주", "good"]])) : null;
       const perLab = (v) => L(v, [[15, "저렴", "good"], [30, "보통", "mid"], [50, "비쌈", "bad"], [1e9, "매우 비쌈", "bad"]]);
       const loss0 = f.pe == null && f.eps != null && f.eps < 0;
-      const cells = [["시가총액", cap, capLab], ["PER", f.pe != null ? f.pe + "배" : (loss0 ? "적자" : null), f.pe != null ? perLab(f.pe) : (loss0 ? ["적자", "bad"] : null)],
-        ["예상 PER", f.fpe != null ? f.fpe + "배" : null, f.fpe != null ? perLab(f.fpe) : null],
-        ["PBR", f.pbr != null ? f.pbr + "배" : null, f.pbr != null ? L(f.pbr, [[1.5, "낮음", "good"], [5, "보통", "mid"], [15, "높음", "bad"], [1e9, "매우 높음", "bad"]]) : null],
+      const cells = [["회사 크기", cap, capLab], ["이익 대비 주가", f.pe != null ? f.pe + "배" : (loss0 ? "적자" : null), f.pe != null ? perLab(f.pe) : (loss0 ? ["적자", "bad"] : null)],
+        ["앞으로 이익 대비", f.fpe != null ? f.fpe + "배" : null, f.fpe != null ? perLab(f.fpe) : null],
+        ["자산 대비 주가", f.pbr != null ? f.pbr + "배" : null, f.pbr != null ? L(f.pbr, [[1.5, "낮음", "good"], [5, "보통", "mid"], [15, "높음", "bad"], [1e9, "매우 높음", "bad"]]) : null],
         [(f.sec || "업종") + " 평균 PER", f.secPe ? f.secPe + "배" : null, null],
-        ["배당", f.div ? f.div + "%" : null, f.div ? L(f.div, [[1.5, "낮음", "mid"], [4, "보통", "mid"], [1e9, "높음", "good"]]) : null]].filter((c) => c[1] != null);
-      if (f.svr != null) cells.push(["공매도 거래(어제)", f.svr + "%", L(f.svr, [[35, "낮음", "good"], [50, "보통", "mid"], [60, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
-      if (f.sp != null) cells.push(["공매도 잔량(2주)", f.sp + "%", L(f.sp, [[3, "낮음", "good"], [10, "보통", "mid"], [20, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
-      if (f.sr != null) cells.push(["청산까지", f.sr + "일", L(f.sr, [[2, "짧음", "good"], [5, "보통", "mid"], [1e9, "오래 걸림", "bad"]])]);
+        ["배당금", f.div ? f.div + "%" : null, f.div ? L(f.div, [[1.5, "낮음", "mid"], [4, "보통", "mid"], [1e9, "높음", "good"]]) : null]].filter((c) => c[1] != null && c[2]);
+      if (f.svr != null) cells.push(["하락 베팅(어제)", f.svr + "%", L(f.svr, [[35, "낮음", "good"], [50, "보통", "mid"], [60, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
+      if (f.sp != null) cells.push(["하락 베팅 쌓인 양", f.sp + "%", L(f.sp, [[3, "낮음", "good"], [10, "보통", "mid"], [20, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
+      if (f.sr != null) cells.push(["하락 베팅 풀리는 데", f.sr + "일", L(f.sr, [[2, "짧음", "good"], [5, "보통", "mid"], [1e9, "오래 걸림", "bad"]])]);
       if (!cells.length) return;
       // 저평가·고평가 판정 (단순 규칙, 참고용)
       let sc = 0; const why = [];
@@ -2311,14 +2311,9 @@
       box.appendChild(tt);
       if (hasVal && why.length) box.appendChild(mkEl("div", "afW", why.join(" · ")));
       const g = mkEl("div", "afG");
-      cells.forEach(([k, v, lab]) => { const d = mkEl("div"); d.appendChild(mkEl("small", null, k)); d.appendChild(mkEl("b", null, v)); if (lab) d.appendChild(mkEl("span", "afV afL " + lab[1], lab[0])); g.appendChild(d); });
+      cells.forEach(([k, v, lab]) => { const d = mkEl("div"); d.appendChild(mkEl("small", null, k)); d.appendChild(mkEl("span", "afV afL " + lab[1], (lab[1] === "good" ? "👍 " : lab[1] === "bad" ? "⚠️ " : "😐 ") + lab[0])); g.appendChild(d); });
       box.appendChild(g);
-      if (f.sp != null) {                                          // 공매도 비중 해석 (참고용)
-        const lv = f.sp >= 20 ? "매우 높음 · 하락에 베팅한 사람이 많고, 반대로 급반등(숏스퀴즈)도 나올 수 있어요" : f.sp >= 10 ? "높은 편 · 하락 베팅이 꽤 있어요" : f.sp >= 3 ? "보통 수준" : "낮음";
-        box.appendChild(mkEl("div", "afW", "공매도 " + f.sp + "% · " + lv + (f.sch != null ? " · 직전 집계 대비 " + (f.sch >= 0 ? "+" : "") + f.sch + "%" : "") + (f.sdt ? " (" + f.sdt + " 기준, 2주마다 갱신)" : "")));
-      }
-      if (f.svr != null) box.appendChild(mkEl("div", "afW", "어제 공매도 거래 " + f.svr + "% (5일 평균 " + f.sva + "%) · " + f.svd + " 기준, 매일 갱신 · 시장조성자 거래도 포함돼서 40~50%가 평범한 수준이에요. 아래 '잔량'은 쌓여 있는 공매도라 2주마다 늦게 갱신돼요."));
-      if (hasVal) box.appendChild(mkEl("div", "afN", f.secPe ? "업종 평균은 대표 ETF 기준이고, 참고용이에요." : "숫자만 본 참고용이에요. 성장주는 원래 PER이 높아요."));
+      if (hasVal) box.appendChild(mkEl("div", "afN", f.secPe ? "👍 좋음 · 😐 보통 · ⚠️ 주의 — 참고용이에요." : "👍 좋음 · 😐 보통 · ⚠️ 주의 — 참고용이에요. 성장주는 원래 비싸 보여요."));
       box.style.display = "block";
     }
     // 과매도 뒤 성적 (최근 5년, RSI 30 아래로 내려간 날 이후)
