@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   gas:
+    # 버전 한도(200)를 아끼려고, 커밋 메시지에 [배포] 가 있을 때만 자동 배포해요 (직접 실행은 항상 가능)
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[배포]')
     runs-on: ubuntu-latest
     env:
       MODE: ${{ github.event_name == 'push' && 'deploy' || inputs.mode }}
