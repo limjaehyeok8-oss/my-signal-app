@@ -1064,6 +1064,7 @@
     .krSt div { display: flex; flex-direction: column; } .krSt .sub { font-size: 11px; }
     .krWarn { font-size: 11.5px; color: var(--sub); margin-top: 5px; }
     .alTags .sub { align-self: center; font-size: 12px; flex: none; }
+    .expHint { font-size: 12.5px; color: var(--sub); padding: 6px 0 2px; cursor: pointer; }
     .rowSell { flex: none; margin-left: 8px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid #ff5d73; background: transparent; color: #ff5d73; }
     .rowSell:active { background: #ff5d7322; }
 </style>
@@ -2627,8 +2628,6 @@
           log(x.msg); loadHoldings();
         };
         det.appendChild(delQ);
-        const rs = mkEl("button", "rowSell", "매도"); rs.title = "이 종목 매도(삭제)";                   // 줄 오른쪽에 바로 보이는 매도 버튼
-        rs.onclick = (e) => { e.stopPropagation(); del.onclick(); }; row.appendChild(rs);
         const hidRow = mkEl("div"); hidRow.style.cssText = "margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px";
         const hMsg2 = mkEl("span", "btApplyMsg");
         const hb1 = mkEl("button", "linkBtn", "👁 친구에게 숨기기"), hb2 = mkEl("button", "linkBtn", "친구에게 보이기");
@@ -2636,7 +2635,10 @@
         hb2.onclick = async () => { const x = await api({ action: "setHidden", token: myToken, symbol: h.symbol, hidden: false }); hMsg2.textContent = x.msg || ""; };
         hidRow.appendChild(hb1); hidRow.appendChild(hb2); hidRow.appendChild(hMsg2); det.appendChild(hidRow);
         wrap.appendChild(det);
-        row.onclick = () => { det.style.display = det.style.display === "none" ? "block" : "none"; };
+        const exp = mkEl("div", "expHint", "▾ 매도 · 알림 설정");                              // 펼치면 매도·목표가·알림 전략이 나온다는 안내
+        const tog = () => { const open = det.style.display === "none"; det.style.display = open ? "block" : "none"; exp.textContent = open ? "▴ 접기" : "▾ 매도 · 알림 설정"; };
+        wrap.insertBefore(exp, det); exp.onclick = tog;
+        row.onclick = tog;
         onLong(wrap, () => openAct(h.symbol, [
           ["📈 분석 보기", () => { symbolEl.value = h.symbol; analyze(h.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); }],
           ["🎯 목표가·손절가 알림", () => { det.style.display = "block"; wrap.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inT.focus(), 300); }],
