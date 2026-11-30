@@ -27,17 +27,21 @@ FIL = {
  "VIX 정점 지남(3주 최고보다 낮음)": lambda c: c["vix"] is not None and c["vix"] < c["vixmax"],
  "기초지수 200일선 -25% 보다 덜 깊음": lambda c: c["gap"] > -0.25,
  "기초지수 200일선 -10%보다 깊음": lambda c: c["gap"] < -0.10,
+ "우하향 제외(200일선 6개월 +3%↑ 또는 1년 +15%↑)": lambda c: not c["down"],
+ "우하향 구간만(비교용)": lambda c: c["down"],
 }
 def run(lst):
     out = {k: [] for k in list(FIL) + ["확인 후 진입: 다음 주도 상승 마감", "분할: 신호주 50% + 다음주 50%"]}
     for ohlc, under in lst:
         w = ohlc.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
         c = w.Close; r = wrsi(c); m = c.rolling(20).mean(); lo = m - 2 * c.rolling(20).std()
+        u200 = under.rolling(200).mean(); slope = (u200 / u200.shift(120) - 1); yr1 = under / under.shift(250) - 1
+        dn = ((slope < 0.03) & (yr1 < 0.15) & (under < u200)).resample("W-FRI").last().reindex(w.index).fillna(False)
         ug = (under / under.rolling(200).mean() - 1).resample("W-FRI").last().reindex(w.index).ffill()
         v = vix.reindex(w.index).ffill(); vmax = v.rolling(3).max()
         for i in range(25, len(w) - 27):
             if not (r.iloc[i] <= 30 and w.Low.iloc[i] <= lo.iloc[i]): continue
-            ctx = dict(r=r.iloc[i], r1=r.iloc[i-1], close=c.iloc[i], open=w.Open.iloc[i], lo=lo.iloc[i], vix=None if np.isnan(v.iloc[i]) else v.iloc[i], vixmax=vmax.iloc[i], gap=ug.iloc[i] if not np.isnan(ug.iloc[i]) else 0)
+            ctx = dict(r=r.iloc[i], r1=r.iloc[i-1], close=c.iloc[i], open=w.Open.iloc[i], lo=lo.iloc[i], vix=None if np.isnan(v.iloc[i]) else v.iloc[i], vixmax=vmax.iloc[i], gap=ug.iloc[i] if not np.isnan(ug.iloc[i]) else 0, down=bool(dn.iloc[i]))
             def ev(j):
                 e = c.iloc[j]; f13 = c.iloc[j+13] / e - 1; f26 = c.iloc[j+26] / e - 1; mae = w.Low.iloc[j+1:j+14].min() / e - 1
                 return (w.index[j], f13, f26, mae)
