@@ -1110,7 +1110,7 @@
 
   <div class="tabWrap">
   <div class="mainTabs">
-    <button id="tabHome" class="on">📈 내 종목</button>
+    <button id="tabHome" class="on">🏠 홈</button>
     <button id="tabPick">🔎 추천</button>
     <button id="tabComm">💬 커뮤</button>
     <button id="tabFg">🌡️ 시장</button>
@@ -1119,7 +1119,7 @@
     <button id="tabHeat">🧭 시장 흐름</button>
     <button id="tabNote">📢 공지<i id="noteDot"></i></button>
   </div>
-  <button id="tabMore" aria-label="전체 탭 보기"><span id="tabCur">📈 내 종목</span><span class="arr">▾</span></button>
+  <button id="tabMore" aria-label="전체 탭 보기"><span id="tabCur">🏠 홈</span><span class="arr">▾</span></button>
   <div id="tabMenu"></div>
   </div>
 
@@ -2322,7 +2322,7 @@
     }
     let pickPoll = 0, pickTimer = null;
     async function loadPicks(force) {
-      if (!myToken) { $("pickList").textContent = ""; $("pickList").appendChild(mkEl("div", "alertHint", "먼저 '내 종목' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
+      if (!myToken) { $("pickList").textContent = ""; $("pickList").appendChild(mkEl("div", "alertHint", "먼저 '홈' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
       skelFill($("pickList"), 5, 64);
       try {
         const r = await api({ action: "getPicks", token: myToken, force: force === true });
@@ -3317,7 +3317,7 @@
     $("tabComm").onclick = showComm;
     async function loadPosts() {                                              // 저장해 둔 글을 먼저 바로 보여주고, 뒤에서 새로 받아 바뀐 것만 갱신
       const box = $("cmList");
-      if (!myToken) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "먼저 '내 종목' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
+      if (!myToken) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "먼저 '홈' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
       const cat = (cmTab === "all" || cmTab === "pop") ? "" : cmTab, ck = "sigPosts_" + (cat || "all");
       const paint = (r) => {
         box.textContent = "";
@@ -3428,7 +3428,7 @@
     }
     const openSheet = () => { $("cmSheet").style.display = "flex"; setTimeout(() => $("cmText").focus(), 50); };
     const closeSheet = () => { $("cmSheet").style.display = "none"; };
-    $("cmFab").onclick = () => { if (!myToken) { alert("먼저 '내 종목' 탭에서 알림 받기로 등록하세요"); return; } openSheet(); };
+    $("cmFab").onclick = () => { if (!myToken) { alert("먼저 '홈' 탭에서 알림 받기로 등록하세요"); return; } openSheet(); };
     $("cmSheetX").onclick = closeSheet;
     $("cmSheet").addEventListener("click", (e) => { if (e.target === $("cmSheet")) closeSheet(); });
     $("cmPic").onclick = () => $("cmFile").click();
@@ -4114,7 +4114,7 @@
     $("btRun").onclick = async () => {
       const sym = ($("btSymbol").value || "").trim().toUpperCase();
       if (!sym) { $("btMsg").textContent = "티커를 입력하세요"; return; }
-      if (!myToken) { $("btMsg").textContent = "먼저 '내 종목' 탭에서 '알림 받기'를 눌러 등록하세요"; return; }
+      if (!myToken) { $("btMsg").textContent = "먼저 '홈' 탭에서 '알림 받기'를 눌러 등록하세요"; return; }
       const seq = ++btSeq;
       $("btOut").textContent = "";
       $("btMsg").textContent = sym + " 백테스트 계산 중... (10~30초 걸려요)";
