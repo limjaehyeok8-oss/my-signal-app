@@ -249,6 +249,20 @@ function getVolumeSurgeMarkersInView(dData, haDaily, viewStartIdx, viewLen) {
   return result;
 }
 
+// 🍀 주봉 초저점(2)·약한 저점(1) 위치를 차트 구간에 맞춰 돌려줌 (레버리지봇과 같은 규칙)
+function weeklyLowMarkers(dData, viewStartIdx, viewLen) {
+  var out = new Array(viewLen).fill(0);
+  try {
+    var ts = dData.timestamps || []; if (ts.length < 230) return out;
+    var tz = "America/New_York", dates = ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); });
+    var ht = _botHeat({o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dates}), at = {};
+    (ht.mids || []).forEach(function (d) { at[d] = 1; });
+    (ht.lows || []).forEach(function (d) { at[d] = 2; });
+    for (var i = 0; i < viewLen; i++) { var v = at[dates[viewStartIdx + i]]; if (v) out[i] = v; }
+  } catch (e) {}
+  return out;
+}
+
 function getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen) {
   var isExtremeLow = calculateIsExtremeLowArray(dData);
   var result = new Array(viewLen).fill(false);
@@ -557,7 +571,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
       getVolumeSurgeMarkersInView(dData, haDaily, viewStartIdx, viewLen),
       longStopPrice, entryZone1, entryZone2, macdData.slice(-viewLen),
       getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen),
-      rsi9.slice(-viewLen), stochRSI.slice(-viewLen));
+      rsi9.slice(-viewLen), stochRSI.slice(-viewLen), undefined, weeklyLowMarkers(dData, viewStartIdx, viewLen));
       getDivergenceView(dData, rsi9, viewStartIdx, viewLen)
   } catch (e) {
     console.error("차트 생성 실패: " + e.message); _QC_ERR = "차트 만들기 오류: " + e.message;

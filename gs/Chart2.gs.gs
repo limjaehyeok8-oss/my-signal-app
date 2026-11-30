@@ -52,13 +52,15 @@ function getDivergenceView(data, rsi, viewStartIdx, viewLen) {
 var _QC_ERR = "";
 function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma20, buyMarkers, sellMarkers,
     lResArr, sResArr, sSupArr, lSupArr, lResG, sResG, sSupG, lSupG, highpointSell, volSurge,
-    longStopPrice, entryZone1, entryZone2, macdValues, cloverMarkers, rsiValues, stochValues, divView) {
+    longStopPrice, entryZone1, entryZone2, macdValues, cloverMarkers, rsiValues, stochValues, divView, lowMk) {
 
   var candle = [], ma = [], buy = [], sell = [], hp = [], clover = [], surgeUp = [], surgeDown = [];
   var vol = [], volColors = [], lRes = [], sRes = [], sSup = [], lSup = [];
   var macdBar = [], macdLine = [], macdColors = [];
   var rangeMax = Math.max.apply(null, highs), rangeMin = Math.min.apply(null, lows);
   var offset = (rangeMax - rangeMin) * 0.03 || closes[0] * 0.01;
+  var lowBig = [], lowSmall = [];
+  (lowMk || []).forEach(function (v, k) { if (v === 2) lowBig.push({x: dates[k], y: lows[k] - offset * 2.2}); else if (v === 1) lowSmall.push({x: dates[k], y: lows[k] - offset * 1.6}); });
 
   for (var i = 0; i < dates.length; i++) {
     candle.push({x: dates[i], o: opens[i], h: highs[i], l: lows[i], c: closes[i]});
@@ -183,6 +185,8 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
         dot('매도 타점', sell, '#ff5252', 'rectRot', 8),
         dot('고점매도', hp, '#ab47bc', 'rect', 9, 'y', '#ffffff'),
         dot('저점매수', clover, '#64dd17', 'circle', 8),
+        dot('주봉 초저점', lowBig, '#00c853', 'triangle', 12, 'y', '#ffffff'),
+        dot('약한 저점', lowSmall, 'rgba(0,0,0,0)', 'circle', 5, 'y', '#00e676'),
         dot('거래량급증(상승)', surgeUp, '#ffd54f', 'triangle', 6, 'y-volume'),
         dot('거래량급증(하락)', surgeDown, '#ffd54f', 'rectRot', 6, 'y-volume'),
         panelSets[0], panelSets[1], panelSets[2], panelSets[3],
