@@ -1557,6 +1557,7 @@
       const blocks = String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
       const pick = (kw) => blocks.find((b) => b.indexOf(kw) !== -1);
       const head = blocks[0] || "", bot = pick("[봇 상태]") || "", chr = pick("[종목 성격") || "", ai = pick("[AI 전략 요약]") || "", sc = pick("[AI 지표 스코어보드]") || "";
+      { const ov0 = document.getElementById("anOvs"); if (ov0 && pre.contains(ov0)) pre.parentNode.insertBefore(ov0, pre); }   // 과매수·과매도 표는 요약 바로 아래로 옮겨 붙이니, 지우기 전에 잠깐 빼둠
       pre.textContent = "";
       const mk = (cls, t) => { const d = document.createElement("div"); d.className = cls; if (t != null) d.textContent = t; return d; };
       let ok = !!head;
@@ -1611,6 +1612,7 @@
               try { chartEl = botPosChart({ fx: 1, id: "v" }, lev); chartEl.onclick = (e) => e.stopPropagation(); el.appendChild(chartEl); } catch (e) {} };
           }
           det.appendChild(el); });
+        { const ov = document.getElementById("anOvs"); if (ov) pre.appendChild(ov); }   // 처음 보이는 요약 바로 아래에 과매수·과매도 표
         pre.appendChild(det);
         det.open = true;                                           // 정보는 접지 않고 전부 펼쳐서 보여줌
       }
@@ -2486,20 +2488,6 @@
         if (at.length) { const m = {}; at.forEach((x) => { m[x[0]] = [x[4] != null ? x[4] : x[3], x[2]]; }); line("지금과 비슷한 RSI (" + st.at.n + u + ")", m); }
         if (rows.length) { const m = {}; rows.forEach((r) => { m[r.h] = [r.med != null ? r.med : r.avg, r.win]; }); line((st.up ? "70 넘은 직후 (" : "30 밑으로 간 직후 (") + st.cnt + "번)", m); }
         sec.appendChild(g);
-        try {                                                                      // 읽는 법: 숫자를 문장으로 풀어줌 (과매수·과매도 공통)
-          const src = rows.length ? rows.map((r) => ({ h: r.h, w: r.win, m: r.med != null ? r.med : r.avg })) : at.map((x) => ({ h: x[0], w: x[2], m: x[4] != null ? x[4] : x[3] }));
-          const half = Math.ceil(src.length / 2), part = (a) => { const w = a.reduce((t, x) => t + x.w, 0) / a.length, mm = a.reduce((t, x) => t + x.m, 0) / a.length;
-            return { lab: a[0].h + "~" + a[a.length - 1].h + u, w: Math.round(w), m: mm, t: w >= 55 ? "오른 쪽이 우세" : w <= 45 ? "내린 쪽이 우세" : "오르내림이 반반" }; };
-          if (src.length >= 2) {
-            const a = part(src.slice(0, half)), b = part(src.slice(half)), what = st.up ? "과매수" : "과매도", base = rows.length ? what + " 구간에 처음 들어선 " + st.cnt + "번" : "지금과 비슷한 RSI였던 때";
-            const rd = mkEl("div", "ovRead"); rd.style.cssText = "margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:13px;line-height:1.6";
-            rd.appendChild(mkEl("b", null, "📖 이렇게 읽어요")); rd.appendChild(mkEl("div", null, base + " 기준이에요."));
-            rd.appendChild(mkEl("div", null, "• 짧게(" + a.lab + " 뒤): 오른 비율 " + a.w + "%, 보통 " + pc(Number(a.m.toFixed(1))) + " → " + a.t));
-            rd.appendChild(mkEl("div", null, "• 길게(" + b.lab + " 뒤): 오른 비율 " + b.w + "%, 보통 " + pc(Number(b.m.toFixed(1))) + " → " + b.t));
-            rd.appendChild(mkEl("div", "sub", "※ 이 종목의 과거 기록이고 표본이 적어요. 같은 일이 또 일어난다는 보장은 없어요."));
-            sec.appendChild(rd);
-          }
-        } catch (e) {}
         sec.appendChild(mkEl("div", "ovNote", "큰 글씨는 중앙값(보통 이 정도), 작은 글씨는 오른 비율 · 색은 오른 비율 기준 (55% 이상 상승색, 45% 이하 하락색, 그 사이는 무색)"));
         if (st.bk && st.bk.some((b) => b.n)) {                                    // RSI 구간별은 접어둠
           const dt = mkEl("details", "anMore"); dt.appendChild(mkEl("summary", null, "RSI 구간별 자세히"));
