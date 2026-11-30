@@ -1097,6 +1097,7 @@
     .pkCard.pkChart .pkMid { flex: 1 0 100%; } .pkCard.pkChart .pkMid .pkTag { white-space: normal; margin-top: 4px !important; }
     .pkCard.pkChart.open { grid-column: 1 / -1; }
     .pkSlider .pkPage .pkRow:first-child { padding-top: 8px !important; }
+    .coinCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
 </style>
 </head>
 <body>
@@ -4548,11 +4549,7 @@
         const top = mkEl("div", "coinTop"); top.appendChild(mkEl("b", null, x.name + " " + x.sym)); top.appendChild(mkEl("b", null, "하루 " + cPct(x.d1))); c.appendChild(top);
         const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4;
         c.appendChild(mkEl("div", "coinPx", "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) + (x.krw ? "  ·  " + x.krw.toLocaleString("ko-KR") + "원" : "")));
-        if (x.spark && x.spark.length > 1) {
-          const lo = Math.min(...x.spark), hi = Math.max(...x.spark), sp = (hi - lo) || 1, W = 320, H = 46;
-          const pts = x.spark.map((v, i) => (i * W / (x.spark.length - 1)).toFixed(1) + "," + (H - 3 - (v - lo) / sp * (H - 6)).toFixed(1)).join(" ");
-          const s = mkEl("div"); s.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:46px;display:block;margin-top:8px"><polyline points="' + pts + '" fill="none" stroke="#3182f6" stroke-width="2"/></svg>'; c.appendChild(s);
-        }
+        const sp = mkEl("div", "recSpark"); sp.style.marginTop = "8px"; sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
         c.appendChild(mkEl("div", "coinSub", "7일 " + cPct(x.d7) + " · 30일 " + cPct(x.d30) + " · 1년 고점 대비 " + x.fromHigh.toFixed(0) + "%"));
         if (x.dayGreen != null) c.appendChild(mkEl("div", "coinSub", "평균 캔들: 일봉 " + (x.dayGreen ? "▲ 양봉" : "❗ 음봉") + " · 주봉 " + (x.weekGreen ? "▲ 양봉" : "❗ 음봉")));
         box.appendChild(c);
