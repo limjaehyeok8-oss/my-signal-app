@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-30T08:17:36+09:00",
+  "updated": "2026-12-01T08:31:43+09:00",
   "sentiment": {
-    "score": 24,
-    "rating": "extreme fear",
-    "label": "😱 극공포"
+    "score": 29,
+    "rating": "fear",
+    "label": "😨 공포"
   },
   "fearStats": {
     "streak": 34,
@@ -33,10 +33,10 @@
   },
   "macro": {
     "lines": [
-      "10년물 금리 4.94% (+9bp) · ⚠️ 위험 구간",
-      "VIX 23.8 · ⚠️ 변동성 확대",
-      "WTI $83.08 (+0.00%) · 정상",
-      "금 $3,668 (+0.79%) / 달러인덱스 104.00 (-0.01%)",
+      "10년물 금리 4.92% (-1bp) · ⚠️ 위험 구간",
+      "VIX 22.0 · ⚠️ 변동성 확대",
+      "WTI $82.42 (-0.79%) · 정상",
+      "금 $3,657 (+0.47%) / 달러인덱스 104.42 (+0.40%)",
       "🚨 종합: 위험자산 비우호적 (경계 3개)"
     ],
     "score": 3
@@ -44,27 +44,27 @@
   "strong": [
     {
       "symbol": "WMT",
-      "text": "WMT  3개월 +29.1%"
-    },
-    {
-      "symbol": "PG",
-      "text": "PG  3개월 +21.0%"
-    },
-    {
-      "symbol": "COST",
-      "text": "COST  3개월 +19.6%"
+      "text": "WMT  3개월 +24.0%"
     },
     {
       "symbol": "LLY",
-      "text": "LLY  3개월 +18.7%"
+      "text": "LLY  3개월 +20.7%"
     },
     {
-      "symbol": "BRK-B",
-      "text": "BRK-B  3개월 +15.0%"
+      "symbol": "PG",
+      "text": "PG  3개월 +20.0%"
+    },
+    {
+      "symbol": "COST",
+      "text": "COST  3개월 +17.8%"
+    },
+    {
+      "symbol": "ABBV",
+      "text": "ABBV  3개월 +14.2%"
     }
   ],
   "value": {
-    "total": 35,
+    "total": 34,
     "items": [
       {
         "symbol": "MU",
@@ -79,42 +79,28 @@
         "star": true
       },
       {
-        "symbol": "MPC",
-        "star": false
-      },
-      {
         "symbol": "APTV",
         "star": true
       },
       {
-        "symbol": "VLO",
+        "symbol": "FSLR",
+        "star": true
+      },
+      {
+        "symbol": "MPC",
         "star": false
       },
       {
-        "symbol": "FSLR",
-        "star": true
+        "symbol": "VLO",
+        "star": false
       }
     ]
   },
   "insider": [
-    "팔란티어(PLTR): Dir / +$122,253,519 매수"
+    "팔란티어(PLTR): Dir / +$122,253,519 매수",
+    "로빈후드(HOOD): Dir / +$14,996,970 매수"
   ],
-  "weeklyHA": {
-    "items": [
-      "미국채20년(TLT)",
-      "미국채3배(TMF)",
-      "테슬라(TSLA)",
-      "퀄컴(QCOM)",
-      "팰로앨토(PANW)",
-      "지스케일러(ZS)",
-      "탈렌에너지(TLN)",
-      "넥스트에라(NEE)",
-      "비자(V)",
-      "파카(PCAR)",
-      "액손엔터프라이즈(AXON)"
-    ],
-    "failed": 2
-  },
+  "weeklyHA": null,
   "earnings": [],
   "earnCal": [
     {
