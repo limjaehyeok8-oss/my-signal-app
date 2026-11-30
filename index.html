@@ -1330,6 +1330,7 @@
       <button data-f="ai">🤖 AI 점수순</button>
       <button data-f="bb">📉 볼린저 이탈</button>
       <button data-f="sec">🏭 강한 업종 주도주</button>
+      <button data-f="kr">🇰🇷 한국 ETF</button>
     </div>
     <div class="pkChips" id="pickGroups"></div>
     <div id="pickList"></div>
@@ -2252,8 +2253,9 @@
     }
     // 🏭 시장 흐름에서 강한 업종 → 그 안에서 200일선 위·잡주 아님·장기 횡보 아님인 주도주를 상승률 순으로
     async function renderSecLeaders() {
-      const list = $("pickList"); list.textContent = ""; skelFill(list, 3, 90);
-      let r; try { r = await api({ action: "getSectorLeaders", token: myToken }); } catch (e) { r = null; }
+      const list = $("pickList"); list.textContent = ""; const sc = lsGet("sigSecLd"); if (!sc) skelFill(list, 3, 90);
+      let r = null; if (sc) { r = sc; } else { try { r = await api({ action: "getSectorLeaders", token: myToken }); } catch (e) { r = null; } if (r && r.ok) lsSet("sigSecLd", r); }
+      if (sc) api({ action: "getSectorLeaders", token: myToken }).then((x) => { if (x && x.ok) { lsSet("sigSecLd", x); if (pickFilter === "sec" && JSON.stringify(x) !== JSON.stringify(sc)) renderSecLeaders(); } }).catch(() => {});
       if (pickFilter !== "sec") return;
       list.textContent = "";
       if (!r || !r.ok) { list.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
@@ -2277,14 +2279,38 @@
         });
       });
     }
+    // 🇰🇷 한국 ETF 추천: 200일선 위 · 거래대금 10억↑ · 고점 대비 −20% 안쪽인 ETF를 1개월 상승률 순으로 (시장 흐름의 한국 ETF 목록과 같은 데이터)
+    async function renderKrRec() {
+      const list = $("pickList"); list.textContent = "";
+      let r = krData || lsGet("sigKr");
+      if (r) krData = r; else skelFill(list, 4, 90);
+      api({ action: "getKrEtf", token: myToken }).then((x) => { if (x && x.ok) { krData = x; lsSet("sigKr", x); if (pickFilter === "kr") paintKrRec(); } else if (!r && pickFilter === "kr") { list.textContent = ""; list.appendChild(mkEl("div", "alertHint", (x && x.msg) || "아직 불러올 수 없어요")); } }).catch(() => {});
+      if (r) paintKrRec();
+    }
+    function paintKrRec() {
+      const list = $("pickList"); list.textContent = ""; const r = krData; if (!r || !r.rows) return;
+      const rows = r.rows.filter((x) => x.v200 != null && x.v200 > 0 && x.tv >= 10 && x.dd >= -20 && x.m1 != null && x.m3 != null && x.m1 > 0 && x.m3 > 0 && !/인버스|레버리지/.test(x.n)).sort((a, b) => b.m1 - a.m1);
+      list.appendChild(mkEl("div", "alertHint", "200일선 위 · 최근 1·3개월 모두 상승 · 고점에서 20% 이내 · 하루 거래대금 10억↑인 한국 상장 ETF만 1개월 상승률 순으로 보여줘요. 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 검증된 규칙이 아니라 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
+      if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "지금은 조건을 모두 만족한 ETF가 없어요 (시장 흐름 → 🇰🇷 한국 ETF에서 전체 목록을 볼 수 있어요)")); return; }
+      appendLimited(list, rows, false, "krrec", true, (x) => {
+        const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
+        const sym = mkEl("span", "sym", x.n); sym.onclick = (e) => { e.stopPropagation(); goAnalyze(x.s); };
+        head.appendChild(sym); if (x.dd >= -3) head.appendChild(mkEl("span", "pkBadge rr hi", "고점 근처"));
+        if (x.dy >= 8) head.appendChild(mkEl("span", "pkBadge side", "분배율 " + x.dy.toFixed(0) + "%"));
+        mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.g + " · 3개월 +" + x.m3 + "% · 1년 " + (x.y1 == null ? "-" : (x.y1 >= 0 ? "+" : "") + x.y1 + "%") + " · 200일선 +" + x.v200 + "%")); main.appendChild(mid);
+        const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", x.p.toLocaleString() + "원")); rt.appendChild(mkEl("div", "up", "1개월 +" + x.m1 + "%"));
+        main.appendChild(rt); c.appendChild(main); c.onclick = () => goAnalyze(x.s); return c;
+      });
+    }
     function renderPicks() {
       { const rb = document.querySelector('#pickChips [data-f="rec"]'), has = (pickData || []).some(isBuyRec);   // 조건을 만족한 종목이 있을 때만 필터 표시
         if (rb) { rb.style.display = has ? "" : "none"; if (!has && pickFilter === "rec") { pickFilter = "today"; document.querySelectorAll("#pickChips button").forEach((x) => x.classList.toggle("on", x.dataset.f === "today")); } } }
-      const isBb = pickFilter === "bb" || pickFilter === "ai" || pickFilter === "sec";
+      const isBb = pickFilter === "bb" || pickFilter === "ai" || pickFilter === "sec" || pickFilter === "kr";
       if (isBb) $("pickGroups").style.setProperty("display", "none", "important"); else $("pickGroups").style.removeProperty("display");   // .pkGrpBox 가 display:block !important 라서 같이 눌러줌
       $("rrTop").style.display = isBb ? "none" : "";
       if (pickFilter === "ai") { renderAiList(); return; }
       if (pickFilter === "sec") { renderSecLeaders(); return; }
+      if (pickFilter === "kr") { renderKrRec(); return; }
       if (isBb) { renderBbList(); return; }
       renderRrTop(); loadPickExt();
       const list = $("pickList");
@@ -3663,9 +3689,10 @@
       box.appendChild(mkEl("div", "heatSub", "업종 대표 ETF의 수익률이에요 · " + secData.at + " 기준 · 누르면 그 업종의 종목 순위"));
     }
     function loadSectors() {
+      if (!secData) { const c = lsGet("sigSec"); if (c && c.rows) secData = c; }
       paintSectors();
       api({ action: "getSectors", token: myToken }).then((r) => {
-        if (r && r.ok && r.rows) { secData = r; paintSectors(); }
+        if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paintSectors(); }
         else if (!secData) { const b = $("flowSec"); b.querySelectorAll(".skel").forEach((x) => x.remove()); b.appendChild(mkEl("div", "alertHint", (r && r.msg) || "업종 데이터를 불러오지 못했어요.")); }
       }).catch(() => {});
     }
@@ -3691,8 +3718,8 @@
       box.appendChild(mkEl("div", "heatSub", "최근 5거래일 안에 1년 최고가를 찍은 종목 · 옆 숫자는 최근 1달 수익률 · " + (r.updated || "")));
     }
     function loadHighs() {
-      paintHighs(null);
-      api({ action: "getPicks", token: myToken, force: false }).then(paintHighs).catch(() => paintHighs({ ok: false }));
+      const ch = lsGet("sigHi"); paintHighs(ch || null);
+      api({ action: "getPicks", token: myToken, force: false }).then((r) => { if (r && r.ok && r.highs) lsSet("sigHi", { ok: true, highs: r.highs, updated: r.updated }); paintHighs(r); }).catch(() => { if (!ch) paintHighs({ ok: false }); });
     }
     function paintEarn(list) {
       const box = $("flowEarn"); box.textContent = "";
@@ -3749,11 +3776,12 @@
       box.appendChild(mkEl("div", "alertHint", "야후 기준 · " + krData.at + " · 분배율 = 최근 12개월 분배금 ÷ 현재가 (앞으로의 분배금은 달라질 수 있어요). 추천이 아니라 비교용 목록이에요. 줄을 누르면 분석 화면으로 가요."));
     }
     async function loadKr() {
-      const box = $("flowKr"); if (krData) { paintKr(); return; }
+      const box = $("flowKr"); if (!krData) { const c = lsGet("sigKr"); if (c && c.rows) krData = c; }
+      if (krData) { paintKr(); api({ action: "getKrEtf", token: myToken }).then((x) => { if (x && x.ok) { krData = x; lsSet("sigKr", x); if (flowView === "kr") paintKr(); } }).catch(() => {}); return; }
       skelFill(box, 6, 70);
       try {
         const r = await api({ action: "getKrEtf", token: myToken });
-        if (r && r.ok) { krData = r; paintKr(); } else { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요. 배포 직후면 몇 분 뒤 다시 열어주세요")); }
+        if (r && r.ok) { krData = r; lsSet("sigKr", r); paintKr(); } else { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요. 배포 직후면 몇 분 뒤 다시 열어주세요")); }
       } catch (e) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "불러오지 못했어요")); }
     }
     function showFlow(v) {
