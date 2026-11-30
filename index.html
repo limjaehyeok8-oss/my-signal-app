@@ -2904,6 +2904,7 @@
           box.appendChild(row);
         });
         if ((m.gone || []).length) box.appendChild(mkEl("div", "alLine", "🚪 전량 매도: " + m.gone.map((g) => (g.t || g.n) + " (이전 " + g.w.toFixed(1) + "%)").join(", ")));
+        box.appendChild(mkEl("div", "alLine", "출처: 웹 공개 자료(분기 공시 13F 정리본) · 자료 정리일 " + (f13Cache.gen || "") + " · 비중은 공시 시점 평가금액 기준, 변동은 이번 분기 수량 변화예요."));
         box.appendChild(mkEl("div", "alLine", "⚠️ 13F는 분기 끝나고 최대 45일 뒤에 나오는 공시라 지금 보유와 다를 수 있어요. 미국 상장 주식(롱)만 나오고 공매도·해외주식·채권은 빠져요. 따라 사라는 뜻이 아니라 참고용이에요."));
       };
       mg.forEach((m, i) => { const b = mkEl("button", "", m.name); b.onclick = () => { cur = i; paint(); }; tabs.appendChild(b); });
