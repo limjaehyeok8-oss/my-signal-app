@@ -2131,9 +2131,9 @@
     const perNm = () => (recPer === "m" ? "월간" : "주간");
     const JK = "⚠️ 잡주";
     // 매수 추천: 오늘 신호 + 점수 3 이상 + 손익비 2 이상 + 주봉 양봉 + 횡보·잡주 아님 (과거 통계가 아니라 조건 묶음이에요)
-    const isBuyRec = (x) => !!x && !x.lt && !x.jk && !(x.d52 >= 60) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
+    const isBuyRec = (x) => !!x && !x.lt && !x.jk && !(x.d52 >= 40) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
     // 저점매수 품질: 잡주·많이 망가진 종목(1년 고점 대비 -60% 이하)은 '싼 게 아니라 이유가 있는 하락'일 수 있어서 구분해 표시
-    const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
+    const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 >= 35) return ["⚠️ 깊이 빠진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
     const perSort = (a, b) => perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {
