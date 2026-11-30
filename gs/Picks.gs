@@ -8,7 +8,7 @@
 // 후보 종목은 아래 PICK_UNIVERSE 에서 추가/삭제하세요. (등록된 사람들의 보유 종목도 함께 훑어요)
 // ==========================================================
 var PICK_GROUPS = {
-  "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","NVDL","TSLL","CONL","MSTU","MSTX","BITX","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","AMDL","GGLL","AAPU","MSFU","AMZU","ETHU","UVXY","SVXY"],
+  "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","UVXY","SVXY"],
   "📊 지수·배당 ETF": ["SPY","QQQ","DIA","IWM","VTI","VOO","VUG","VTV","SCHD","JEPI","JEPQ","QYLD","MTUM","QUAL","SPLG","EEM","EFA","KWEB","FXI"],
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
   "🪙 금·채권·원자재": ["GLD","SLV","TLT","IEF","HYG","USO","UNG","GDX","GDXJ","SIL"],
