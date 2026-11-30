@@ -345,32 +345,32 @@ function getOversold(token, symbol) {
   if (!isRegistered(token)) return {ok: false};
   var s = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(s)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var cache = CacheService.getScriptCache(), ck = "ovs4_" + s, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "ovs5_" + s, hit = cache.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s);
   var rs = UrlFetchApp.fetchAll([{url: base + "?range=10y&interval=1d", muteHttpExceptions: true}, {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}]);
   if (rs[0].getResponseCode() !== 200) return {ok: false, msg: "데이터를 불러오지 못했어요"};
   var d = processYahooData(JSON.parse(rs[0].getContentText()));
   if (!d || d.closes.length < 120) return {ok: false, msg: "데이터가 부족해요"};
-  var daily = _oversoldStats(d.closes, [5, 10, 20, 60], 10, 252), weekly = null;
+  var daily = _oversoldStats(d.closes, [5, 10, 20, 60], 10, 252), weekly = null, dailyUp = _oversoldStats(d.closes, [5, 10, 20, 60], 10, 252, true), weeklyUp = null;
   try {
     if (rs[1].getResponseCode() === 200) {
       var w = processYahooData(JSON.parse(rs[1].getContentText()));
-      if (w && w.closes.length >= 60) weekly = _oversoldStats(w.closes, [2, 4, 8, 13], 4, 52);
+      if (w && w.closes.length >= 60) { weekly = _oversoldStats(w.closes, [2, 4, 8, 13], 4, 52); weeklyUp = _oversoldStats(w.closes, [2, 4, 8, 13], 4, 52, true); }
     }
   } catch (e) {}
   // 일봉이든 주봉이든 RSI 30 이하일 때만 보여줌 (show=false 면 화면에서 숨김)
-  var out = {ok: true, s: s, daily: daily, weekly: weekly, show: !!(daily.now || (weekly && weekly.now))};
+  var out = {ok: true, s: s, daily: daily, weekly: weekly, dailyUp: dailyUp, weeklyUp: weeklyUp, show: !!(daily.now || (weekly && weekly.now) || dailyUp.now || (weeklyUp && weeklyUp.now))};   // 과매도(RSI 30↓)·과매수(RSI 70↑) 둘 다
   try { cache.put(ck, JSON.stringify(out), 21600); } catch (e) {}
   return out;
 }
 function _median(a) { var b = a.slice().sort(function (x, y) { return x - y; }), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
 // c: 종가 배열, hs: 몇 봉 뒤를 볼지, gap: 같은 과매도로 치는 최소 간격(봉), perYear: 1년이 몇 봉인지
-function _oversoldStats(c, hs, gap, perYear) {
-  var rsi = calculateWilderRSI(c, 14), off = c.length - rsi.length, n = c.length, TH = 30, ev = [], last = -99;
+function _oversoldStats(c, hs, gap, perYear, up) {      // up=true 면 과매수(RSI 70 이상으로 올라선 봉) 기준
+  var rsi = calculateWilderRSI(c, 14), off = c.length - rsi.length, n = c.length, TH = up ? 70 : 30, ev = [], last = -99;
   for (var i = Math.max(1, off + 1); i < n; i++) {
     var a = rsi[i - off], b = rsi[i - 1 - off];
-    if (a <= TH && b > TH && i - last >= gap) { ev.push(i); last = i; }      // 30 이하로 "내려간 봉". 간격(gap) 안의 반복은 한 번으로 침
+    if ((up ? (a >= TH && b < TH) : (a <= TH && b > TH)) && i - last >= gap) { ev.push(i); last = i; }      // 30 이하로 "내려간 봉". 간격(gap) 안의 반복은 한 번으로 침
   }
   var rows = hs.map(function (h) {
     var rets = [];
@@ -395,8 +395,8 @@ function _oversoldStats(c, hs, gap, perYear) {
     for (var j = Math.max(1, off + 1); j < n; j++) { var q = rsi[j - off]; if (q >= lo && q < hi) o.n++; }
     return o;
   };
-  var at = stat(cur - 2, cur + 2), bk = [[0, 20], [20, 25], [25, 30], [30, 35], [35, 40]].map(function (b) { var t = stat(b[0], b[1]); t.lo = b[0]; t.hi = b[1]; return t; });
-  return {th: TH, cnt: ev.length, rows: rows, rsi: Number(cur.toFixed(0)), rsiX: Number(cur.toFixed(1)), now: cur <= TH, years: Number((n / perYear).toFixed(1)), at: at, bk: bk};
+  var at = stat(cur - 2, cur + 2), bk = (up ? [[60, 65], [65, 70], [70, 75], [75, 80], [80, 101]] : [[0, 20], [20, 25], [25, 30], [30, 35], [35, 40]]).map(function (b) { var t = stat(b[0], b[1]); t.lo = b[0]; t.hi = b[1]; return t; });
+  return {th: TH, cnt: ev.length, rows: rows, rsi: Number(cur.toFixed(0)), rsiX: Number(cur.toFixed(1)), now: up ? cur >= TH : cur <= TH, up: !!up, years: Number((n / perYear).toFixed(1)), at: at, bk: bk};
 }
 
 
