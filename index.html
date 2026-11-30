@@ -1075,6 +1075,13 @@
     .pfMini:disabled { opacity: .6; }
     .miniBtn { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--txt); }
     .miniBtn:disabled { opacity: .6; }
+    .recGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    #todayRec .recRow.recCard { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px 12px !important; margin: 0; cursor: pointer; min-width: 0; }
+    .recCard .recSpark { height: 54px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
+    .recCard .rs { min-width: 0; font-size: 17px; }
+    .recCard .rm { flex: none; font-size: 11.5px; }
+    .recCard .rm b { font-size: 13.5px; }
+    .recCard button { width: 100%; padding: 8px 0; }
 </style>
 </head>
 <body>
@@ -1425,7 +1432,7 @@
 
     // 읽기 전용 요청은 잠깐 기억해 두고(같은 요청이 진행 중이면 합침), 쓰기 요청이 오면 기억을 비워요
     const API_TTL = { listHoldings: 20, getStrategies: 30, getPicks: 120, getPosts: 20, getComments: 15,
-                      getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getKrEtf: 600, getSectorStocks: 600 };
+                      getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getKrEtf: 600, getSparks: 600, getSectorStocks: 600 };
     const apiMemo = {};
     async function api(body) {
       const ttl = API_TTL[body.action];
@@ -4182,6 +4189,39 @@
     // ===== 👀 관심 종목 =====
     // ===== 💡 오늘 매수 신호 종목 추천 (추천 탭 데이터 재사용) =====
     let recData = null, recBbs = null, recAi = null;
+    // 추천 카드 2×2: 위에 미니 차트, 아래에 종목·가격·점수·안내, 맨 아래 관심 버튼
+    const sparkCache = {}, sparkWait = {}; let sparkTimer = null;
+    function drawSpark(el, c) {
+      if (!c || c.length < 2) return;
+      const W = 120, H = 52, lo = Math.min(...c), hi = Math.max(...c), n = c.length, up = c[n - 1] >= c[0], col = up ? cvar("--up") : cvar("--down");
+      const X = (i) => (i / (n - 1)) * W, Y = (v) => 4 + (H - 8) * (1 - (v - lo) / ((hi - lo) || 1));
+      const pts = c.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+      const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); svg.style.cssText = "width:100%;height:100%;display:block";
+      const ar = document.createElementNS(ns, "polygon"); ar.setAttribute("points", "0," + H + " " + pts + " " + W + "," + H); ar.setAttribute("fill", col); ar.setAttribute("opacity", "0.13"); svg.appendChild(ar);
+      const ln = document.createElementNS(ns, "polyline"); ln.setAttribute("points", pts); ln.setAttribute("fill", "none"); ln.setAttribute("stroke", col); ln.setAttribute("stroke-width", "1.6"); ln.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(ln);
+      el.textContent = ""; el.appendChild(svg);
+    }
+    function queueSpark(sym, el) {
+      if (sparkCache[sym]) { drawSpark(el, sparkCache[sym]); return; }
+      (sparkWait[sym] = sparkWait[sym] || []).push(el);
+      clearTimeout(sparkTimer);
+      sparkTimer = setTimeout(async () => {
+        const syms = Object.keys(sparkWait); if (!syms.length) return;
+        try {
+          const r = await api({ action: "getSparks", token: myToken, symbols: syms });
+          if (r && r.ok) syms.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; (sparkWait[s] || []).forEach((e) => drawSpark(e, r.map[s])); } });
+        } catch (e) {}
+        syms.forEach((s) => { delete sparkWait[s]; });
+      }, 60);
+    }
+    function recGridAdd(wrap, row, sy, m, bt, sym) {
+      row.classList.add("recCard");
+      let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
+      const sp = mkEl("div", "recSpark");
+      row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
+      row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
+      grid.appendChild(row); queueSpark(sym, sp);
+    }
     function paintTodayRec() {
       const box = $("todayRec"); if (!box) return; box.textContent = "";
       if (!recData) return;
@@ -4190,7 +4230,7 @@
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
       const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort((a, b) => b.sc - a.sc || b.ch - a.ch);
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
-      const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 5);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움
+      const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 4);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
@@ -4208,7 +4248,7 @@
           try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; $("wMsg").textContent = (r && r.msg) || "추가하지 못했어요"; } }
           catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; }
         };
-        row.appendChild(sy); row.appendChild(m); row.appendChild(bt); wrap.appendChild(row);
+        recGridAdd(wrap, row, sy, m, bt, x.s);
       });
       box.insertBefore(wrap, box.firstChild);
     }
@@ -4227,7 +4267,7 @@
         if (best) cand.push(best);
       });
       cand.sort((a, b) => b.sc - a.sc || a.gap - b.gap);
-      const list = cand.slice(0, 5);
+      const list = cand.slice(0, 4);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
@@ -4251,14 +4291,14 @@
           try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } }
           catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; }
         };
-        row.appendChild(sy); row.appendChild(m); row.appendChild(bt); wrap.appendChild(row);
+        recGridAdd(wrap, row, sy, m, bt, x.s);
       });
       box.appendChild(wrap);
     }
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     function paintAiRec(box, have) {
       if (!recAi || !recAi.length) return;
-      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 5);
+      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 4);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
@@ -4280,7 +4320,7 @@
           try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } }
           catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; }
         };
-        row.appendChild(sy); row.appendChild(m); row.appendChild(bt); wrap.appendChild(row);
+        recGridAdd(wrap, row, sy, m, bt, x.s);
       });
       box.appendChild(wrap);
     }
