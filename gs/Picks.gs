@@ -229,7 +229,7 @@ function refreshPicks() {
   var props = PropertiesService.getScriptProperties();
   props.setProperty("PICKS_RUN_AT", String(t0));                // 계산 중 표시
   var universe = pickUniverse();
-  var items = [], highs = [], bbs = [], ais = [], scanned = 0, CH = 25;
+  var items = [], highs = [], bbs = [], ais = [], scanned = 0, CH = 40;
   for (var i = 0; i < universe.length; i += CH) {
     if (Date.now() - t0 > 4.6 * 60 * 1000) break;               // 6분 제한 전에 멈춤 (뒤에 이탈 종목 추가 계산 시간을 남김)
     var chunk = universe.slice(i, i + CH);
