@@ -2242,12 +2242,14 @@
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
       if (pickFilter === "strong") items = items.filter((x) => x.sc >= 3);
       if (pickGroup) {
-        const gi = items.filter((x) => x.g === pickGroup).sort(pickFilter === "rr" ? (a, b) => b.rr - a.rr : (a, b) => b.sc - a.sc || b.ch - a.ch);
+        const gi = items.filter((x) => x.g === pickGroup).sort(pickFilter === "rr" ? (a, b) => b.rr - a.rr : (a, b) => b.ch - a.ch || b.sc - a.sc);
         appendLimited(list, gi, false, "g:" + pickGroup + pickFilter);
       } else {                                                  // 전체 분야: 분야별 5개씩 고른 뒤 점수 높은 순으로 한 줄 정렬
         const c5 = {};
         if (pickFilter !== "rr") items.sort((a, b) => b.sc - a.sc || b.ch - a.ch);
-        appendLimited(list, items.filter((x) => { c5[x.g] = (c5[x.g] || 0) + 1; return c5[x.g] <= 5; }), true, "all" + pickFilter);
+        const pickedAll = items.filter((x) => { c5[x.g] = (c5[x.g] || 0) + 1; return c5[x.g] <= 5; });
+        if (pickFilter !== "rr") pickedAll.sort((a, b) => b.ch - a.ch || b.sc - a.sc);        // 분야별로 고른 뒤 상승률 높은 순
+        appendLimited(list, pickedAll, true, "all" + pickFilter);
       }
 
       // ===== 아래 칸: 장기 저점 후보 (☘️가 하락장에서 여러 번 뜬 종목) =====
@@ -4301,7 +4303,7 @@
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
-      const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort((a, b) => b.sc - a.sc || b.ch - a.ch);
+      const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort((a, b) => b.ch - a.ch || b.sc - a.sc);   // 오늘 많이 오른 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
