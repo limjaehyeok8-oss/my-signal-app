@@ -2258,15 +2258,16 @@
       list.textContent = "";
       if (!r || !r.ok) { list.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
       list.appendChild(perChips(renderSecLeaders));
-      list.appendChild(mkEl("div", "alertHint", "시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 이미 많이 오른 종목일 수 있으니 추격 매수는 조심하세요." + (r.at ? " (" + r.at + " 기준)" : "")));
+      list.appendChild(mkEl("div", "alertHint", "시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 🎯 매수 타점은 ① 10일 고점에서 4~15% 눌렸다가 20일선 근처에서 양봉으로 반등(눌림 반등) ② 20일 고점을 거래량 1.5배로 돌파한 날이에요. 과거 성적으로 검증한 규칙은 아니라서 나눠서 사세요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (!r.secs.length) { list.appendChild(mkEl("div", "alertHint", "지금은 모든 기간에서 오르는 업종이 없어요")); return; }
       r.secs.forEach((s) => {
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px";
         hd.textContent = "🏭 " + s.n + " · 1주 +" + s.w1 + "% · 1개월 +" + s.m1 + "% · 3개월 +" + s.m3 + "%"; list.appendChild(hd);
-        appendLimited(list, s.stocks.slice().sort(perSort), false, "sec" + s.s, true, (x) => {
+        appendLimited(list, s.stocks.slice().sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || perSort(a, b)), false, "sec" + s.s, true, (x) => {
           const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
           const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
           head.appendChild(sym); if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
+          if (x.tp) head.appendChild(mkEl("span", "pkBadge rr hi", "🎯 매수 타점 · " + x.tpn));
           if (x.d52 != null && x.d52 <= 3) head.appendChild(mkEl("span", "pkBadge rr hi", "신고가 근처"));
           mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.n + " · 3개월 +" + x.m3 + "%")); main.appendChild(mid);
           const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
@@ -4401,10 +4402,10 @@
       if (!r || !r.ok || !r.secs || !r.secs.length || !box.isConnected) return;
       box.querySelectorAll(":scope > .recBox.secRec").forEach((e) => e.remove());
       const all = []; r.secs.forEach((s) => s.stocks.forEach((x) => { if (!have[String(x.s).toUpperCase()]) all.push(Object.assign({ sec: s.n }, x)); }));
-      const list = all.sort(perSort).slice(0, 8); if (!list.length) return;
+      const list = all.sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || perSort(a, b)).slice(0, 8); if (!list.length) return;
       const wrap = mkEl("div", "recBox secRec");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
-      const h3 = mkEl("h3", null, "🏭 강한 업종 주도주 " + list.length); h3.style.margin = "0";
+      const h3 = mkEl("h3", null, "🏭 강한 업종 주도주 " + list.length + (list.some((x) => x.tp) ? " · 🎯 타점 " + list.filter((x) => x.tp).length : "")); h3.style.margin = "0";
       const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "sec"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "sec")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
@@ -4417,6 +4418,7 @@
         const m = mkEl("div", "rm");
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK));
+        if (x.tp) b.appendChild(mkEl("span", "pkBadge rr hi", "🎯 타점 · " + x.tpn));
         m.appendChild(b); m.appendChild(mkEl("div", null, x.sec + " · 3개월 +" + x.m3 + "%"));
         const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
         const bt = mkEl("button", null, "👀 관심");
