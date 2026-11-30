@@ -9,8 +9,9 @@ process.stdin.on("end", async () => {
         const res = await fetch(r.url, { headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36", "Accept": "application/json" } });
         const text = await res.text();
         if (res.status === 429 && a < 2) { await new Promise((z) => setTimeout(z, 1500 * (a + 1))); continue; }
+        if (res.status !== 200 && !global.__w) { global.__w = 1; console.error("첫 실패:", res.status, r.url, text.slice(0, 120)); }
         return { code: res.status, text };
-      } catch (e) { if (a === 2) return { code: 0, text: "" }; await new Promise((z) => setTimeout(z, 800)); }
+      } catch (e) { if (!global.__e) { global.__e = 1; console.error("fetch 오류:", e && e.message, e && e.cause && e.cause.message); } if (a === 2) return { code: 0, text: "" }; await new Promise((z) => setTimeout(z, 800)); }
     }
   };
   await Promise.all(Array.from({ length: 8 }, async () => { while (next < reqs.length) { const i = next++; out[i] = await one(reqs[i]); } }));

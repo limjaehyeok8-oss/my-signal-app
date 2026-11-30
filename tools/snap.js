@@ -9,7 +9,7 @@ const ctx = {
   PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, setProperty() {}, deleteProperty() {} }) },
   UrlFetchApp: {
     fetchAll(reqs) {
-      const out = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, "snap_fetch_worker.js")], { input: JSON.stringify(reqs.map((r) => ({ url: r.url }))), maxBuffer: 1 << 29 }).toString());
+      const out = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, "snap_fetch_worker.js")], { input: JSON.stringify(reqs.map((r) => ({ url: r.url }))), maxBuffer: 1 << 29, stdio: ["pipe", "pipe", "inherit"] }).toString());
       return out.map((o) => ({ getResponseCode: () => o.code, getContentText: () => o.text }));
     },
     fetch(url) { return ctx.UrlFetchApp.fetchAll([{ url }])[0]; },
