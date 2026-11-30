@@ -1948,6 +1948,7 @@
       const st = kk === "gw" ? x.sw : x.sd, kind = kk === "gw" ? "w" : "d";
       head.appendChild(mkEl("span", "pkBadge bb", (kk === "gw" ? "주봉 " : "일봉 ") + x[kk].toFixed(1) + "%"));
       if (st && st.sc != null) head.appendChild(mkEl("span", "pkBadge rr" + (st.sc >= 3 ? " hi" : ""), "점수 " + (st.sc >= 0 ? "+" : "") + st.sc.toFixed(1)));
+      { const q = dipQ(x, true); if (q && !x.jk && x.d52 != null) head.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
       if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
       if (st && st.n > 0 && st.n < 5) head.appendChild(mkEl("span", "pkBadge side", "표본 적음"));
       const ow = kk === "gw" ? x.ow : null;
@@ -2131,7 +2132,7 @@
     // 매수 추천: 오늘 신호 + 점수 3 이상 + 손익비 2 이상 + 주봉 양봉 + 횡보·잡주 아님 (과거 통계가 아니라 조건 묶음이에요)
     const isBuyRec = (x) => !!x && !x.lt && !x.jk && !(x.d52 >= 60) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
     // 저점매수 품질: 잡주·많이 망가진 종목(1년 고점 대비 -60% 이하)은 '싼 게 아니라 이유가 있는 하락'일 수 있어서 구분해 표시
-    const dipQ = (x) => { const lowbuy = (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
+    const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
     const perSort = (a, b) => perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {
@@ -4395,6 +4396,7 @@
         const m = mkEl("div", "rm");
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", "down", c.nm + " " + c.gap.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK));
+        { const q = dipQ(x, true); if (q && !x.jk && x.d52 != null) b.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
         m.appendChild(b);
         const pk = c.st && c.st.h && c.st.h[c.st.p], unit = c.k === "w" ? "주" : "일";
         m.appendChild(mkEl("div", null, pk ? "점수 " + (c.sc >= 0 ? "+" : "") + c.sc.toFixed(1) + " · 과거 " + pk[0] + "회 · " + c.st.p + unit + " 뒤 평균 " + (pk[1] >= 0 ? "+" : "") + pk[1].toFixed(1) + "% · 승률 " + pk[2] + "%" : "과거 기록 없음"));
