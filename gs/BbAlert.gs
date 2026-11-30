@@ -162,14 +162,24 @@ function checkBbAlerts(force) {
   rows.forEach(function (r) { if (r[0] && r[1]) { set[_bbKind(r[4])][String(r[1]).toUpperCase()] = 1; any = true; } });
   if (!any) return "볼린저 알림 없음";
   var data = {d: {}, w: {}};
+  var wc = CacheService.getScriptCache();
   ["d", "w"].forEach(function (kd) {
     var syms = Object.keys(set[kd]);
+    if (kd === "w") {                                                    // 주봉은 장중에 거의 안 바뀌니 종목별로 1시간 저장 (구글 하루 호출 한도 절약)
+      var got = {}; try { got = wc.getAll(syms.map(function (x) { return "bbw1_" + x; })); } catch (e) {}
+      syms = syms.filter(function (x) { var v = got["bbw1_" + x]; if (v) { try { data.w[x] = JSON.parse(v); return false; } catch (e) {} } return true; });
+    }
     for (var k = 0; k < syms.length; k += 40) {
       var part = {};
       try { part = _bbFetch(syms.slice(k, k + 40), kd); } catch (e) {}
       for (var s0 in part) data[kd][s0] = part[s0];
+      if (kd === "w") { var put = {}; for (var s1 in part) { try { put["bbw1_" + s1] = JSON.stringify(part[s1]); } catch (e) {} } try { wc.putAll(put, 3600); } catch (e) {} }
     }
   });
+  for (var sw in data.w) {                                               // 저장된 주봉의 현재가·이번 주 저가는 방금 받은 일봉 쪽 값으로 갱신
+    var dd = data.d[sw], ww = data.w[sw];
+    if (dd && ww && dd.px > 0) { ww.px = dd.px; var li = ww.lows.length - 1; if (li >= 0 && dd.px < ww.lows[li]) ww.lows[li] = dd.px; }
+  }
   var cur = _watchCurTokens(), sent = 0, bands = {d: {}, w: {}};
   rows.forEach(function (r, i) {
     if (!r[0] || !r[1]) return;
