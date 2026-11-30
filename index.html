@@ -1579,6 +1579,15 @@
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
           pre.appendChild(mk("anNote" + (/과매도|저점|반등/.test(x) ? " good" : ""), firstS));
         });
+        try {                                                                   // 주봉 과매수·과매도면 요약에도 바로 보이게 (상태 + 과거 그 뒤 성적)
+          const rh = (pick("[이 종목의 과거 주봉 신호 뒤 성적]") || "").split("\n").map((x) => x.trim()), stL = rh[1] || "";
+          if (/과매수|과매도/.test(stL)) {
+            const hot = /과매수/.test(stL), box = mk("anNote" + (hot ? "" : " good"));
+            box.style.cssText = "font-weight:700;margin-top:8px"; box.textContent = stL.replace(/^•\s*/, ""); pre.appendChild(box);
+            const k = rh.findIndex((x) => x.indexOf(hot ? "과매수(RSI 70" : "과매도(RSI 30") !== -1);
+            if (k > 0) { [rh[k], rh[k + 1]].filter((x) => x && !/^최근:/.test(x)).forEach((x) => pre.appendChild(mk("anNote", x.replace(/^•\s*/, "")))); }
+          }
+        } catch (e) {}
         if (!sym && !px && !sig) ok = false;
       } catch (e) { ok = false; }
       const rest = blocks.filter((b, i) => i > 0 || !ok);
