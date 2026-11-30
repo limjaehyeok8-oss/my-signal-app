@@ -1,0 +1,21 @@
+name: 13F 투자 대가 포트폴리오 갱신
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"      # 매주 월요일 (13F는 분기마다 올라와서 대부분 변화 없음)
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install requests
+      - run: python tools/f13_build.py
+      - name: 바뀐 게 있으면 저장
+        run: |
+          git config user.name "13f-bot"; git config user.email "13f-bot@users.noreply.github.com"
+          git add data/13f.json
+          git diff --cached --quiet || (git commit -m "13F 데이터 갱신" && git pull --rebase -q && git push)
