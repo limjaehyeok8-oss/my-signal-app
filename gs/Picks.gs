@@ -28,6 +28,17 @@ var PICK_UNIVERSE = [], PICK_GROUP_OF = {};
 Object.keys(PICK_GROUPS).forEach(function (g) {
   PICK_GROUPS[g].forEach(function (s) { if (!PICK_GROUP_OF[s]) { PICK_GROUP_OF[s] = g; PICK_UNIVERSE.push(s); } });
 });
+// 잡주 표시: 주가 $5 미만이거나 최근 20일 하루 평균 거래대금이 약 $15M 미만 (한국 종목 제외)
+function _pickJunk(sym, d) {
+  try {
+    if (/\.(KS|KQ)$/i.test(sym)) return 0;
+    var n = d.closes.length, px = d.closes[n - 1];
+    if (px < 5) return 1;
+    var sum = 0, k = 0;
+    for (var i = Math.max(0, n - 20); i < n; i++) { sum += d.volumes[i]; k++; }
+    return k && sum > 0 && sum / k * px < 15e6 ? 1 : 0;
+  } catch (e) { return 0; }
+}
 var PICKS_SHEET = "picks";
 
 function getPicksSheet() {
@@ -124,7 +135,7 @@ function pickOne(symbol, d, w) {
   var spPct = Math.min(Math.max((1 - lo10 / price) * 100, ctx.atrPct || 1), ctx.cls.stopPct || 12);
   spPct = Number(spPct.toFixed(1));
   var rr = spPct > 0 ? Number((upPct / spPct).toFixed(1)) : 0;
-  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
+  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
           lt: cloverRepeat ? 1 : 0, cn: cc ? cc.n : 0, dd: cc ? Math.round(cc.dd) : 0};
 }
 
@@ -225,13 +236,13 @@ function refreshPicks() {
         } catch (e) {}
         try {                                              // 볼린저 하단 이탈 (일봉·주봉): 현재가가 하단 밴드 아래인 종목, 괴리율 = 하단 대비 %
           var gd = _bbGapOf(d.closes), gw = _bbGapOf(w.closes), cl = d.closes[d.closes.length - 1];
-          if (cl >= 3 && ((gd != null && gd < 0) || (gw != null && gw < 0))) bbs.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(cl.toFixed(2)), gd: gd, gw: gw, sw: (gw != null && gw < 0) ? _bbStats(w.closes, [2, 4, 8], 8) : null, ow: null});
+          if (cl >= 3 && ((gd != null && gd < 0) || (gw != null && gw < 0))) bbs.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(cl.toFixed(2)), jk: _pickJunk(s, d), gd: gd, gw: gw, sw: (gw != null && gw < 0) ? _bbStats(w.closes, [2, 4, 8], 8) : null, ow: null});
         } catch (e) {}
         try {                                              // AI 점수: 일봉·주봉 20선 위에 있는 종목만 계산 (추세 좋은 쪽만 보면 되니까)
           var al = d.closes.length;
           if (al >= 120 && w.closes.length >= 20 && d.closes[al - 1] >= 3 && d.closes[al - 1] > calculateMA(d.closes, 20) && d.closes[al - 1] > calculateMA(w.closes, 20)) {   // 일봉 20선 위 + 주봉 20선 위만
             var aq = _aiScoreQuick(d, w, calculateHeikinAshi_GAS(d), calculateHeikinAshi_GAS(w));
-            if (aq && aq.score >= 3) ais.push({s: s, g: PICK_GROUP_OF[s] || "🧑 내 보유·기타", p: Number(d.closes[al - 1].toFixed(2)), ch: Number(((d.closes[al - 1] / d.closes[al - 2] - 1) * 100).toFixed(1)), w1: al > 6 ? Number(((d.closes[al - 1] / d.closes[al - 6] - 1) * 100).toFixed(1)) : null, m1: al > 22 ? Number(((d.closes[al - 1] / d.closes[al - 22] - 1) * 100).toFixed(1)) : null, ai: aq.score, wk: aq.wk, vr: Number(aq.vr.toFixed(1)), w20: 1});
+            if (aq && aq.score >= 3) ais.push({s: s, g: PICK_GROUP_OF[s] || "🧑 내 보유·기타", p: Number(d.closes[al - 1].toFixed(2)), ch: Number(((d.closes[al - 1] / d.closes[al - 2] - 1) * 100).toFixed(1)), w1: al > 6 ? Number(((d.closes[al - 1] / d.closes[al - 6] - 1) * 100).toFixed(1)) : null, m1: al > 22 ? Number(((d.closes[al - 1] / d.closes[al - 22] - 1) * 100).toFixed(1)) : null, ai: aq.score, wk: aq.wk, vr: Number(aq.vr.toFixed(1)), w20: 1, jk: _pickJunk(s, d)});
           }
         } catch (e) {}
         var r = pickOne(s, d, w);
