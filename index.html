@@ -1062,6 +1062,14 @@
     #anFund .afG { gap: 6px 8px !important; margin-top: 6px !important; }
     #anFund .afG small { font-size: 11px !important; margin-bottom: 0 !important; }
     #anFund .afG b { font-size: 14px !important; }
+    #anFund .afG { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+    #anFund .afC { display: flex; flex-direction: column; gap: 3px; background: var(--card2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+    #anFund .afC small, #anFund .afC b { margin: 0 !important; }
+    #anFund .afC small { display: block; font-size: 11.5px !important; color: var(--sub); }
+    #anFund .afC b { display: block; font-size: 16px !important; font-weight: 800; white-space: normal; }
+    #anFund .afGr { font-size: 12px; font-weight: 700; color: var(--sub); } #anFund .afGr.good { color: var(--accent); } #anFund .afGr.bad { color: #ffa63c; }
+    #anFund .afSub { font-size: 12px; font-weight: 700; color: var(--sub); margin: 12px 0 6px; }
+    html[data-theme="light"] #anFund .afC { background: #f3f5f8; } html[data-theme="light"] #anFund .afGr.bad { color: #c46a00; }
     #anFund .afN { font-size: 11.5px !important; margin-top: 4px !important; }
     .botSlider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -2px; align-items: flex-start; }
     .botSlider::-webkit-scrollbar { display: none; }
@@ -2450,9 +2458,14 @@
       if (hasVal) tt.appendChild(mkEl("span", "afV " + vd[1], vd[0]));
       box.appendChild(tt);
       if (hasVal && why.length) box.appendChild(mkEl("div", "afW", why.join(" · ")));
-      const g = mkEl("div", "afG");
-      cells.forEach(([k, v, lab]) => { const d = mkEl("div"); d.appendChild(mkEl("small", null, k)); d.appendChild(mkEl("span", "afV afL " + lab[1], (lab[1] === "good" ? "👍 " : lab[1] === "bad" ? "⚠️ " : "😐 ") + lab[0])); g.appendChild(d); });
-      box.appendChild(g);
+      const icon = (c) => (c === "good" ? "👍 " : c === "bad" ? "⚠️ " : "😐 ");
+      const grid = (arr) => { const g = mkEl("div", "afG");
+        arr.forEach(([k, v, lab]) => { const d = mkEl("div", "afC " + lab[1]); d.appendChild(mkEl("small", null, k)); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("span", "afGr " + lab[1], icon(lab[1]) + lab[0])); g.appendChild(d); });   // 칸마다: 이름 · 실제 값 · 등급
+        return g; };
+      const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
+      const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
+      if (main.length) box.appendChild(grid(main));
+      if (bet.length) { box.appendChild(mkEl("div", "afSub", "📉 하락 베팅 (공매도)")); box.appendChild(grid(bet)); }
       if (hasVal) box.appendChild(mkEl("div", "afN", f.secPe ? "👍 좋음 · 😐 보통 · ⚠️ 주의 — 참고용이에요." : "👍 좋음 · 😐 보통 · ⚠️ 주의 — 참고용이에요. 성장주는 원래 비싸 보여요."));
       box.style.display = "block";
     }
