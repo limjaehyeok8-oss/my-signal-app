@@ -345,11 +345,11 @@ function getPicks(token, force) {
     var done = Number(props.getProperty("PICKS_DONE_AT") || 0);
     var run = Number(props.getProperty("PICKS_RUN_AT") || 0);
     if (run && now - run < 8 * 60 * 1000) { refreshing = true; note = '이미 계산 중이에요. 몇 분 뒤 자동으로 바뀌어요'; }
-    else if ((force && now - done > 10 * 60 * 1000) || (bbOld && now - done > 2 * 60 * 1000) || !upd || (lastMs && now - lastMs > 10 * 3600 * 1000 && now - done > 10 * 3600 * 1000)) {   // 10시간 넘게 오래됐으면 열 때 자동 갱신
+    else if ((force && now - done > 60 * 60 * 1000) || !upd || (lastMs && now - lastMs > 10 * 3600 * 1000 && now - done > 10 * 3600 * 1000)) {   // 10시간 넘게 오래됐으면 열 때 자동 갱신
       props.setProperty("PICKS_RUN_AT", String(now));
       ScriptApp.newTrigger("refreshPicksOnce").timeBased().after(1000).create();
       refreshing = true; note = '계산을 시작했어요. 몇 분 걸려요';
-    } else if (force) note = '방금(' + Utilities.formatDate(new Date(done), 'Asia/Seoul', 'HH:mm') + ') 계산해서 10분 안에는 다시 못 해요';
+    } else if (force) note = '방금(' + Utilities.formatDate(new Date(done), 'Asia/Seoul', 'HH:mm') + ') 계산해서 1시간 안에는 다시 못 해요 (구글 하루 호출 한도 때문)';
   } catch (e) { /* 트리거를 못 만들어도 기존 결과는 보여줌 */ }
   return {ok: true, note: note, updated: upd, scanned: o.scanned || 0, total: o.total || 0, items: o.items || [], highs: o.highs || null, bbs: bbs, ai: ai, refreshing: refreshing, groups: Object.keys(PICK_GROUPS)};
 }

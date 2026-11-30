@@ -1477,7 +1477,7 @@
     const apiMemo = {};
     async function api(body) {
       const ttl = API_TTL[body.action];
-      const post = () => fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then((r) => r.json());
+      const post = () => fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then((r) => r.json()).then((r) => { if (r && typeof r.msg === "string" && /urlfetch/i.test(r.msg)) r.msg = "구글 서버의 하루 시세 요청 한도를 다 썼어요. 하루쯤 지나면 풀려요 (이미 저장된 화면은 그대로 보여요)"; return r; });
       if (!ttl) {                                           // 쓰기/분석 등: 기억 비우고 그대로 호출
         if (!/^(analyze|backtest|portfolio|search)/.test(body.action || "")) Object.keys(apiMemo).forEach((k) => delete apiMemo[k]);
         return post();
