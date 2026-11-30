@@ -1075,6 +1075,11 @@
     .pfMini:disabled { opacity: .6; }
     .miniBtn { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--txt); }
     .miniBtn:disabled { opacity: .6; }
+    .perRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 10px; }
+    .perLb { font-size: 13px; font-weight: 700; color: var(--sub); }
+    .perSeg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card2); }
+    .perSeg button { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 999px; color: var(--sub); transition: background .15s, color .15s; }
+    .perSeg button.on { background: var(--accent); color: #062; }
     .recGrid { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: calc(50% - 5px); gap: 10px; margin-top: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .recGrid::-webkit-scrollbar { display: none; }
     .recGrid > .recCard:nth-child(4n+1) { scroll-snap-align: start; }
@@ -2146,10 +2151,12 @@
     const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 >= 35) return ["⚠️ 깊이 빠진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
     const perSort = (a, b) => perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
-    function perChips(onChange) {
-      const row = mkEl("div", "pkChips"); row.style.margin = "6px 0 2px";
-      row.appendChild(mkEl("span", "alertHint", "상승률 순 ·"));
-      [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; row.appendChild(b); });
+    function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치
+      const row = mkEl("div", "perRow");
+      row.appendChild(mkEl("span", "perLb", "📈 상승률 순"));
+      const seg = mkEl("div", "perSeg");
+      [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; seg.appendChild(b); });
+      row.appendChild(seg);
       return row;
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
