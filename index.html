@@ -1120,7 +1120,7 @@
 
       <div id="analysis">
         <button id="anaClose" aria-label="분석 닫기">✕ 닫기</button>
-        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">🤖 AI 타점</button><button data-t="d">볼린저 일봉</button><button data-t="w">볼린저 주봉</button><button data-t="m">볼린저 월봉</button></div>
+        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">🤖 AI 타점</button><button data-t="d">볼린저 일봉</button><button data-t="w">볼린저 주봉</button><button data-t="m">볼린저 월봉</button><button data-t="lev">🍀 1년6개월(봇)</button></div>
         <img id="chartImg" alt="차트">
         <div id="chartBb" style="display:none"></div>
         <div id="anOvs" style="display:none"></div>
@@ -2347,13 +2347,21 @@
       if (box.children.length) box.style.display = "block";
     }
     // 분석 화면 차트 전환: AI 타점 차트 ↔ 볼린저 밴드(일봉·주봉·월봉)
-    let anaSym = "", anaTab = "ai";
+    let anaSym = "", anaTab = "ai", anaLev = null;
     $("chartTabs").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || !anaSym) return;
       const t = b.dataset.t, sym = anaSym, img = $("chartImg"), bb = $("chartBb"), wait = $("chartWait");
       anaTab = t; [...$("chartTabs").children].forEach((x) => x.classList.toggle("on", x === b));
       if (t === "ai") { bb.style.display = "none"; if (img.src && img.getAttribute("src")) img.style.display = "block"; return; }
       img.style.display = "none"; if (wait) wait.style.display = "none";
+      if (t === "lev") {                                                            // 레버리지봇 규칙 차트 (약 1년 6개월)
+        bb.style.display = "block"; bb.textContent = "";
+        if (!anaLev) { bb.textContent = "차트 준비 중이에요. 잠시 뒤 다시 눌러주세요"; return; }
+        const hr = document.querySelector('[data-xsym="' + sym + '"]'), avg = hr && hr.dataset.avg ? Number(hr.dataset.avg) : null, last = anaLev.c[anaLev.c.length - 1];
+        const ch = Object.assign({}, anaLev, avg ? { pos: { avg, px: last, q: 0, pnl: (last / avg - 1) * 100, low: false } } : {});
+        try { bb.appendChild(botPosChart({ fx: 1, id: "v", noQty: true }, ch)); } catch (e) { bb.textContent = "차트를 그리지 못했어요"; }
+        return;
+      }
       bb.style.display = "block"; bb.textContent = "볼린저 차트 불러오는 중…";
       api({ action: "getBbChart", token: myToken, symbol: sym, kind: t }).then((d) => {
         if (anaSym !== sym || anaTab !== t) return;
@@ -2366,7 +2374,7 @@
       const seq = ++analyzeSeq;
       const box = $("analysis"), img = $("chartImg"), pre = $("analysisText");
       box.style.display = "block";
-      img.style.display = "none"; anaSym = symbol; anaTab = "ai"; $("chartBb").style.display = "none"; $("chartTabs").style.display = "flex";
+      img.style.display = "none"; anaSym = symbol; anaTab = "ai"; anaLev = null; $("chartBb").style.display = "none"; $("chartTabs").style.display = "flex";
       [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
@@ -2374,7 +2382,7 @@
       pre.textContent = symbol + " 분석 중…";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
-      const showText = (text, lev) => { if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
+      const showText = (text, lev) => { if (lev) anaLev = lev; if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글(빠름)과 차트 포함 전체(느림)를 동시에 요청 → 글이 먼저 뜨고 차트는 도착하면 붙임
       const full = api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 });
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
