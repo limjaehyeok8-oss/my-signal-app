@@ -409,9 +409,11 @@ function rsiHistView(wData) {
     g /= 14; l /= 14; rs[14] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
     for (j = 15; j < m; j++) { df = c[j] - c[j - 1]; g = (g * 13 + Math.max(df, 0)) / 14; l = (l * 13 + Math.max(-df, 0)) / 14; rs[j] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
     var bb = function (i) { var w = c.slice(i - 19, i + 1), mu = 0, v = 0; w.forEach(function (x) { mu += x; }); mu /= 20; w.forEach(function (x) { v += (x - mu) * (x - mu); }); var sd = Math.sqrt(v / 19); return [mu - 2 * sd, mu + 2 * sd]; };
-    var top = [], low = [], i;
+    var top = [], low = [], ob = [], os = [], i;
     for (i = 20; i < m; i++) {
       var b = bb(i);
+      if (rs[i] >= 70) ob.push(i);
+      if (rs[i] <= 30) os.push(i);
       if (rs[i] >= 80 && hi[i] >= b[1]) top.push(i);
       else if (rs[i] <= 30 && lo[i] <= b[0]) low.push(i);
     }
@@ -428,13 +430,18 @@ function rsiHistView(wData) {
       var s4 = stat(ep, 4), s13 = stat(ep, 13), t = "• " + name + " " + ep.length + "번";
       if (s4) t += " → 4주 뒤 평균 " + fm(s4.avg) + "(중앙 " + fm(s4.med) + ", 오른 비율 " + s4.up + "%)";
       if (s13) t += ", 13주 뒤 평균 " + fm(s13.avg) + "(중앙 " + fm(s13.med) + ", 오른 비율 " + s13.up + "%)";
+      var dd = [], uu = [];
+      ep.forEach(function (i) { if (i + 13 < m) { var mn = 1e12, mx = 0, q; for (q = i + 1; q <= i + 13; q++) { if (lo[q] < mn) mn = lo[q]; if (hi[q] > mx) mx = hi[q]; } dd.push((mn / c[i] - 1) * 100); uu.push((mx / c[i] - 1) * 100); } });
+      if (dd.length) t += "\n   13주 안에 가장 많이 빠졌을 때 평균 " + fm(dd.reduce(function (a, b2) { return a + b2; }, 0) / dd.length) + " · 가장 많이 올랐을 때 평균 " + fm(uu.reduce(function (a, b2) { return a + b2; }, 0) / uu.length);
       var last = ep.slice(-3).map(function (i) { var x = i + 13 < m ? " → 13주 뒤 " + fm((c[i + 13] / c[i] - 1) * 100) : " → 아직 13주 안 지남"; return String(dt[i] || "").slice(0, 10) + x; });
       return t + "\n   최근: " + last.join(" · ") + "\n";
     };
     var cur = rs[m - 1], b2 = bb(m - 1), state = "";
-    if (cur >= 80 && hi[m - 1] >= b2[1]) state = "🔥 지금이 초고점 구간이에요 (주봉 RSI " + cur.toFixed(0) + " · 볼린저 상단 이상)";
-    else if (cur <= 30 && lo[m - 1] <= b2[0]) state = "🍀 지금이 초저점 구간이에요 (주봉 RSI " + cur.toFixed(0) + " · 볼린저 하단 이탈)";
-    else state = "지금 주봉 RSI " + cur.toFixed(0) + " (초고점·초저점 구간 아님)";
+    if (cur >= 80 && hi[m - 1] >= b2[1]) state = "🔥 지금은 과매수 · 초고점 상태예요 (주봉 RSI " + cur.toFixed(0) + " · 볼린저 상단 이상)";
+    else if (cur >= 70) state = "🔴 지금은 과매수 상태예요 (주봉 RSI " + cur.toFixed(0) + ")";
+    else if (cur <= 30 && lo[m - 1] <= b2[0]) state = "🍀 지금은 과매도 · 초저점 상태예요 (주봉 RSI " + cur.toFixed(0) + " · 볼린저 하단 이탈)";
+    else if (cur <= 30) state = "🔵 지금은 과매도 상태예요 (주봉 RSI " + cur.toFixed(0) + ")";
+    else state = "지금 주봉 RSI " + cur.toFixed(0) + " (과매수·과매도 아님)";
     return "\n📊 [이 종목의 과거 주봉 신호 뒤 성적]\n• " + state + "\n" + block("🔥 초고점(RSI 80↑·볼린저 상단)", top) + block("🍀 초저점(RSI 30↓·볼린저 하단)", low) + "※ 최근 약 10년 이 종목 기록이고 표본이 적어요(몇 번뿐). 같은 일이 또 일어난다는 보장은 없어요. 참고용이에요.\n";
   } catch (e) { return ""; }
 }
