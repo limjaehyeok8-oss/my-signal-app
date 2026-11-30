@@ -264,7 +264,7 @@ function _botDecideVidya(st, data, day, weekDone, monthDone) {   // 200일선 ±
     orders.push({act: "buy", s: s, why: "종가가 200일선 +5% 위 (+" + (info[s].gap * 100).toFixed(1) + "%) · 3개월 " + (info[s].mom * 100).toFixed(0) + "%"}); slots--;
   });
   lows.filter(function (s) { return !held(s); }).slice(0, Math.max(0, slots)).forEach(function (s) {
-    orders.push({act: "buy", s: s, low: true, why: "🍀 주봉 초저점 (볼린저 하단 이하 · 주봉 RSI " + info[s].low.rsi.toFixed(0) + ") · 반등 노림"});
+    orders.push({act: "buy", s: s, low: true, gap: info[s].gap, why: "🍀 주봉 초저점 (볼린저 하단 이하 · 주봉 RSI " + info[s].low.rsi.toFixed(0) + ") · 반등 노림"});
   });
   return orders;
 }
@@ -377,6 +377,11 @@ function botRun() {
         sendPush("📈 레버리지봇: 매수 " + vb.length + " · 매도 " + vs.length, vl.join("\n") + "\n(다음 장 시가에 가상 체결 · 레버리지 ETF는 변동성이 커요)");
       }
     } catch (e) { try { runLog("err", "레버리지봇 알림 실패: " + e.message); } catch (e2) {} }
+    try {                                                            // ⭐ 초저점 매수 + 200일선 −25%보다 덜 깊을 때만 별도 알림 (과거 13주 뒤 오른 비율 73% · 기본 53%, 표본 11번이라 참고용)
+      var vGood = vSignals.filter(function (o) { return o.act === "buy" && o.low && o.gap != null && o.gap > -0.25; });
+      if (vGood.length) sendPush("⭐ 초저점 매수 (신뢰 높은 구간): " + vGood.map(function (x) { return x.s; }).join(", "),
+        vGood.map(function (x) { return x.s + " · 200일선 대비 " + (x.gap * 100).toFixed(0) + "% (−25%보다 덜 깊음)"; }).join("\n") + "\n과거 이런 구간에서 13주 뒤 오른 비율 약 73% (전체 초저점은 53%). 표본이 11번뿐이라 보장은 아니고, 한 번에 다 사지 말고 나눠서 사세요.");
+    } catch (e) { try { runLog("err", "신뢰 구간 알림 실패: " + e.message); } catch (e2) {} }
     try {                                                            // 🍀 약한 저점 신호 (알림만)
       if (vWeak.length) sendPush("🍀 약한 저점 신호: " + vWeak.map(function (x) { return x.s; }).join(", "),
         vWeak.map(function (x) { return x.s + " 주봉 RSI " + x.rsi.toFixed(0) + " · 볼린저 하단 이하"; }).join("\n") + "\n매수 신호는 아니고 참고용이에요 (과거 13주 뒤 오른 비율 약 61%, 초저점은 78%).");
