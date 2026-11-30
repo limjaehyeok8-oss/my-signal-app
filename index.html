@@ -151,19 +151,19 @@
     .pfTag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--card2); color: var(--sub); }
     .pfTag.warn { background: rgba(255,170,60,.15); color: #ffb44d; }
     .pfTag.stop { background: rgba(255,90,106,.18); color: #ff7a88; font-weight: bold; }
-    #analysisText .anBlock { white-space: pre-wrap; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+    #analysisText .anBlock, #anDetail .anBlock { white-space: pre-wrap; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
     .anText .anBlock { white-space: pre-wrap; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
-    #analysisText .anBlock:last-child { border-bottom: none; }
+    #analysisText .anBlock:last-child, #anDetail .anBlock:last-child { border-bottom: none; }
     .anText .anBlock:last-child { border-bottom: none; }
-    #analysisText .anMore { margin-top: 6px; }
+    #analysisText .anMore, #anDetail .anMore { margin-top: 6px; }
     .anText .anMore { margin-top: 6px; }
-    #analysisText .anMore summary { cursor: pointer; padding: 12px; text-align: center; border-radius: 10px;
+    #analysisText .anMore summary, #anDetail .anMore summary { cursor: pointer; padding: 12px; text-align: center; border-radius: 10px;
                                     background: var(--card2); color: var(--accent2); font-weight: bold; list-style: none; }
-    #analysisText .anMore summary::-webkit-details-marker { display: none; }
+    #analysisText .anMore summary::-webkit-details-marker, #anDetail .anMore summary::-webkit-details-marker { display: none; }
     .anText .anMore summary::-webkit-details-marker { display: none; }
-    #analysisText .anMore[open] summary { margin-bottom: 4px; }
+    #analysisText .anMore[open] summary, #anDetail .anMore[open] summary { margin-bottom: 4px; }
     .anText .anMore[open] summary { margin-bottom: 4px; }
-    #analysisText .anMore .anBlock { font-size: 13px; color: var(--sub); }
+    #analysisText .anMore .anBlock, #anDetail .anMore .anBlock { font-size: 13px; color: var(--sub); }
     .anText .anMore .anBlock { font-size: 13px; color: var(--sub); }
     #btView select { padding: 10px; font-size: 15px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
     #btView .btGo { background: linear-gradient(90deg, #3ddc97, #5b8cff); color: #07210f; border: none; font-weight: bold; }
@@ -813,14 +813,15 @@
     #analysis #anaClose::after { content: "✕"; font-size: 13px; color: var(--sub); }
     #analysis #analysisText { order: 1; margin: 0; font-family: inherit; white-space: normal; }
     #analysis #chartWait { order: 2; }
+    #analysis #anDetail { order: 4; margin-top: 14px; }
     #analysis #chartImg { order: 2; margin: 18px 0 4px; border-radius: 14px; }
     #analysis #chartTabs { order: 2; margin: 18px 0 0; } #analysis #chartBb { order: 2; margin: 8px 0 4px; padding: 10px; background: var(--card); border-radius: 14px; min-height: 120px; }
     #analysis #chartTabs + #chartImg { margin-top: 8px; }
     html[data-theme="light"] #analysis #chartBb { background: #fff; }
-    #analysis #anaStrat { order: 3; margin-top: 14px; padding: 14px; border: none; background: var(--card); border-radius: 16px; }
+    #analysis #anaStrat { order: 5; margin-top: 14px; padding: 14px; border: none; background: var(--card); border-radius: 16px; }
     #analysisText .anTop { padding-right: 40px; }
     .anText .anTop { padding-right: 40px; }
-    #analysisText .anMore summary { background: var(--card); margin-top: 12px; }
+    #analysisText .anMore summary, #anDetail .anMore summary { background: var(--card); margin-top: 12px; }
     .anText .anMore summary { background: var(--card); margin-top: 12px; }
     #analysisText .anSig { margin-top: 12px; }
     .anText .anSig { margin-top: 12px; }
@@ -829,7 +830,7 @@
     #analysis .stLine button { border-radius: 12px; background: var(--card2); color: var(--txt); border: none; }
     #analysis .btRec button { border-radius: 12px; }
     html[data-theme="light"] #analysis { background: #f2f4f8; }
-    html[data-theme="light"] #analysis #anaStrat, html[data-theme="light"] #analysis #anaClose, html[data-theme="light"] #analysisText .anMore summary { background: #fff; }
+    html[data-theme="light"] #analysis #anaStrat, html[data-theme="light"] #analysis #anaClose, html[data-theme="light"] #analysisText .anMore summary, html[data-theme="light"] #analysis #anaStrat, html[data-theme="light"] #analysis #anaClose, html[data-theme="light"] #anDetail .anMore summary { background: #fff; }
     html[data-theme="light"] #analysis #anaStrat, html[data-theme="light"] #analysis #anaClose, html[data-theme="light"] .anText .anMore summary { background: #fff; }
 
     #analysis #analysisText { background: none !important; padding: 0 !important; border-radius: 0; font-size: 14px; }
@@ -939,7 +940,7 @@
     .coinAn .anText { font-size: 14px; }
     html[data-theme="light"] .coinAn { background: #f2f4f8; }
 
-    #analysis #anFund { order: 1; margin-top: 14px; padding: 14px; background: var(--card); border-radius: 16px; }
+    #analysis #anFund { order: 3; margin-top: 14px; padding: 14px; background: var(--card); border-radius: 16px; }
     #anFund .afT { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
     #anFund .afG { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
     #anFund .afG small { display: block; font-size: 12px; color: var(--sub); margin-bottom: 3px; } #anFund .afG b { font-size: 16px; font-weight: 800; white-space: nowrap; }
@@ -1054,7 +1055,7 @@
     #analysis #analysisText .anStats b { font-size: 14px !important; }
     #analysis #analysisText .anOne { margin-top: 8px !important; font-size: 13px !important; line-height: 1.45 !important; }
     #analysis #analysisText .anNote { margin-top: 6px !important; padding: 6px 12px !important; font-size: 13px !important; line-height: 1.4 !important; border-radius: 12px !important; }
-    #analysis #analysisText .anMore summary { margin-top: 6px !important; padding: 8px !important; font-size: 13px !important; }
+    #analysis #analysisText .anMore summary, #analysis #anDetail .anMore summary { margin-top: 6px !important; padding: 8px !important; font-size: 13px !important; }
     #anFund, #anOvs .ovSec { padding: 10px 12px !important; margin-top: 8px !important; border-radius: 14px !important; }
     #anFund .afT { font-size: 13px !important; margin-bottom: 4px !important; }
     #anFund .afW { font-size: 12.5px !important; line-height: 1.4 !important; margin-top: 4px !important; }
@@ -1566,7 +1567,7 @@
       const pick = (kw) => blocks.find((b) => b.indexOf(kw) !== -1);
       const head = blocks[0] || "", bot = pick("[봇 상태]") || "", chr = pick("[종목 성격") || "", ai = pick("[AI 전략 요약]") || "", sc = pick("[AI 지표 스코어보드]") || "";
       { const ov0 = document.getElementById("anOvs"); if (ov0 && pre.contains(ov0)) pre.parentNode.insertBefore(ov0, pre); }   // 과매수·과매도 표는 요약 바로 아래로 옮겨 붙이니, 지우기 전에 잠깐 빼둠
-      pre.textContent = "";
+      pre.textContent = ""; { const dh0 = document.getElementById("anDetail"); if (dh0) dh0.textContent = ""; }
       const mk = (cls, t) => { const d = document.createElement("div"); d.className = cls; if (t != null) d.textContent = t; return d; };
       let ok = !!head;
       try {
@@ -1612,7 +1613,7 @@
           }
           det.appendChild(el); });
         { const ov = document.getElementById("anOvs"); if (ov) pre.appendChild(ov); }   // 처음 보이는 요약 바로 아래에 과매수·과매도 표
-        pre.appendChild(det);
+        { let dh = document.getElementById("anDetail"); if (!dh) { dh = document.createElement("div"); dh.id = "anDetail"; pre.parentNode.insertBefore(dh, document.getElementById("anaStrat")); } dh.appendChild(det); }   // 자세한 분석 글은 요약·차트·기업가치 아래로
         det.open = true;                                           // 정보는 접지 않고 전부 펼쳐서 보여줌
       }
     }
