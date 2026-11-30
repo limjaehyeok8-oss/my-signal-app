@@ -11,4 +11,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install yfinance pandas numpy lxml
-      - run: python tools/flat_check.py
+      - run: python tools/mark_bt.py
