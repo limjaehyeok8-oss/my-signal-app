@@ -1085,6 +1085,9 @@
     .recCard .rm { flex: none; font-size: 11.5px; }
     .recCard .rm b { font-size: 13.5px; }
     .recCard button { width: 100%; padding: 8px 0; }
+    .f13Row { margin: 8px 0; } .f13Top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .f13N { font-size: 12px; opacity: .65; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .f13B { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: rgba(127,127,127,.15); } .f13B.new { background: rgba(0,230,118,.2); } .f13B.add { background: rgba(0,230,118,.12); } .f13B.cut { background: rgba(255,82,82,.18); }
+    .f13Bar { position: relative; height: 16px; border-radius: 6px; background: rgba(127,127,127,.12); margin-top: 4px; overflow: hidden; } .f13Bar i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(100,140,255,.45); } .f13Bar b { position: absolute; left: 6px; top: 0; font-size: 11px; line-height: 16px; }
 </style>
 </head>
 <body>
@@ -1157,7 +1160,7 @@
       <div id="holdSum"></div>
       <div id="list"></div>
       <div class="ctaRow">
-        <button id="allocBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">🧭</span><span class="pfT">월가식 자산배분</span><span class="pfS">올웨더 · 영구 · 60/40 · 내 비중 비교</span></button>
+        <button id="allocBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">🧭</span><span class="pfT">투자 대가 포트폴리오</span><span class="pfS">버핏 · 애크먼 · 달리오 등 분기 공시 · 누가 몇 %</span></button>
       </div>
 
       <div id="pfBox">
@@ -1167,7 +1170,7 @@
         <div id="pfCharts"></div>
       </div>
       <div id="allocBox">
-        <div class="secHead"><h3>🧭 월가식 자산배분</h3><button id="allocClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
+        <div class="secHead"><h3>🏦 투자 대가 포트폴리오</h3><button id="allocClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
         <div id="allocBody"></div>
       </div>
       </div>
@@ -2816,8 +2819,9 @@
     const AL_SET = { bond: "TLT IEF IEI SHY BND AGG TLH LQD HYG VGSH VGIT VGLT TIP SCHZ GOVT BNDX EDV SPTL VCSH VCIT MBB JNK", gold: "GLD IAU GLDM SGOL BAR OUNZ SLV PDBC DBC GSG DBA USO UNG CPER PPLT",
                      cash: "BIL SGOV SHV USFR TFLO JPST MINT ICSH", etc: "IBIT FBTC GBTC BITO ETHE ARKB BITB" };
     function alClassOf(sym) { sym = String(sym).toUpperCase(); for (const k in AL_SET) if (AL_SET[k].split(" ").indexOf(sym) > -1) return k; return "stock"; }
-    function renderAlloc() {
-      const body = $("allocBody"); body.textContent = "";
+    function renderAllocOld(body) {
+      body.appendChild(mkEl("div", "alLine", "— 참고: 월가식 자산배분 모델 —"));
+      (function () { body.textContent = "";
       let cur = pref("sigAlModel", "all"); if (!AL_MODELS.some((m) => m.k === cur)) cur = "all";
       const saved = lsGet("sigAlloc") || {};
       const tabs = mkEl("div", "alTabs"), info = mkEl("div"), cmp = mkEl("div");
@@ -2875,6 +2879,35 @@
         cmp.appendChild(mkEl("div", "alLine", sd >= 15 ? "주식이 목표보다 " + sd.toFixed(0) + "%p 많아요. 하락장에서 낙폭이 커질 수 있어요." : sd <= -15 ? "주식이 목표보다 " + (-sd).toFixed(0) + "%p 적어요. 상승장 수익은 줄 수 있어요." : "주식 비중은 목표와 비슷해요."));
       }
       paintInfo(); paintCmp();
+      })();
+    }
+    let f13Cache = null;
+    function f13Money(v) { return v >= 1e8 ? Math.round(v / 1e8).toLocaleString("ko-KR") + "억 달러" : Math.round(v / 1e4).toLocaleString("ko-KR") + "만 달러"; }
+    async function renderAlloc() {
+      const body = $("allocBody"); body.textContent = "";
+      if (!f13Cache) { body.appendChild(mkEl("div", "alLine", "불러오는 중…")); try { const r = await fetch("data/13f.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) f13Cache = await r.json(); } catch (e) {} body.textContent = ""; }
+      if (!f13Cache || !f13Cache.mgrs || !f13Cache.mgrs.length) { body.appendChild(mkEl("div", "alLine", "투자 대가 포트폴리오 데이터를 아직 준비 중이에요. (분기별 공시 자료를 모으는 중)")); renderAllocOld(body); return; }
+      const mg = f13Cache.mgrs, tabs = mkEl("div", "alTabs"), box = mkEl("div");
+      let cur = 0;
+      const paint = () => {
+        const m = mg[cur]; box.textContent = "";
+        tabs.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === cur));
+        box.appendChild(mkEl("div", "alLine", "🏦 " + m.name + " · " + m.fund));
+        box.appendChild(mkEl("div", "alLine", "기준 " + m.rep + " 말 보유 · 공시 제출 " + m.filed + " · 미국 상장 주식 " + m.n + "종목 · 총 " + f13Money(m.tot)));
+        (m.top || []).forEach((x) => {
+          const row = mkEl("div", "f13Row"), top = mkEl("div", "f13Top");
+          const sy = mkEl("span", "rs", x.t || x.n); if (x.t) sy.onclick = () => { symbolEl.value = x.t; analyze(x.t); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          top.appendChild(sy); top.appendChild(mkEl("span", "f13N", x.n));
+          const c = x.c || {}, bd = mkEl("span", "f13B " + (c.t || "same"), c.t === "new" ? "🆕 신규 매수" : c.t === "add" ? "▲ 추가 매수" + (c.p != null ? " +" + c.p + "%" : "") : c.t === "cut" ? "▼ 일부 매도" + (c.p != null ? " " + c.p + "%" : "") : "유지");
+          top.appendChild(bd); row.appendChild(top);
+          const bar = mkEl("div", "f13Bar"), fill = mkEl("i"); fill.style.width = Math.min(100, x.w * 2.5) + "%"; bar.appendChild(fill); bar.appendChild(mkEl("b", null, x.w.toFixed(1) + "%")); row.appendChild(bar);
+          box.appendChild(row);
+        });
+        if ((m.gone || []).length) box.appendChild(mkEl("div", "alLine", "🚪 전량 매도: " + m.gone.map((g) => (g.t || g.n) + " (이전 " + g.w.toFixed(1) + "%)").join(", ")));
+        box.appendChild(mkEl("div", "alLine", "⚠️ 13F는 분기 끝나고 최대 45일 뒤에 나오는 공시라 지금 보유와 다를 수 있어요. 미국 상장 주식(롱)만 나오고 공매도·해외주식·채권은 빠져요. 따라 사라는 뜻이 아니라 참고용이에요."));
+      };
+      mg.forEach((m, i) => { const b = mkEl("button", "", m.name); b.onclick = () => { cur = i; paint(); }; tabs.appendChild(b); });
+      body.appendChild(tabs); body.appendChild(box); paint();
     }
     $("allocBtn").onclick = () => { const bx = $("allocBox"); if (bx.style.display === "block") bx.style.display = "none"; else { renderAlloc(); bx.style.display = "block"; bx.scrollIntoView({ behavior: "smooth", block: "nearest" }); } };
     $("allocClose").onclick = () => { $("allocBox").style.display = "none"; };
