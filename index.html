@@ -4396,7 +4396,7 @@
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
       paintSecRec(box, have);
-      if (!list.length) return;
+      if (!list.length) { paintBestPick(box, have); return; }
       const wrap = mkEl("div", "recBox");
       wrap.appendChild(mkEl("h3", null, "💡 추천 종목 " + list.length)); wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
@@ -4414,6 +4414,29 @@
         };
         recGridAdd(wrap, row, sy, m, bt, x.s);
       });
+      box.insertBefore(wrap, box.firstChild);
+      paintBestPick(box, have);
+    }
+    // 🌟 이건 어떤가요? — 후보 중 가장 괜찮은 1종목 (조건을 모두 만족한 '매수 추천'이 있으면 그중, 없으면 오늘 신호 중 건강한 눌림·상승 흐름 순)
+    function paintBestPick(box, have) {
+      const ok = (recData || []).filter((x) => x && !x.lt && !x.jk && !(x.d52 >= 40) && (x.tag || []).length && !have[String(x.s).toUpperCase()] && !(x.why || []).some((w) => /횡보장/.test(w)));
+      const today = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
+      const score = (x) => (isBuyRec(x) ? 100 : 0) + (today(x) ? 20 : 0) + (x.sc || 0) * 3 + Math.min(x.rr || 0, 4) * 2 + Math.max(-5, Math.min(perVal(x) || 0, 20)) * 0.5 - (dipQ(x) && dipQ(x)[1] === "side" ? 15 : 0);
+      const best = ok.filter((x) => isBuyRec(x) || (today(x) && x.sc >= 2)).sort((a, b) => score(b) - score(a))[0];
+      if (!best) return;
+      const x = best, wrap = mkEl("div", "recBox");
+      wrap.appendChild(mkEl("h3", null, "🌟 이건 어떤가요?"));
+      const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
+      sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      const m = mkEl("div", "rm"), b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+      if (isBuyRec(x)) b.appendChild(mkEl("span", "pkBadge rr hi", BUYREC)); { const q = dipQ(x); if (q) b.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
+      m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : "")));
+      if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
+      const bt = mkEl("button", null, "👀 관심");
+      bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
+      recGridAdd(wrap, row, sy, m, bt, x.s);
+      const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
+      wrap.appendChild(mkEl("div", "alertHint", "오늘 신호가 있는 종목 중 점수·손익비·상승 흐름이 가장 괜찮은 1개예요. 보장은 아니니 나눠서 사세요."));
       box.insertBefore(wrap, box.firstChild);
     }
     // 🏭 강한 업종 주도주 (시장 흐름 → 오르는 업종 안에서 200일선 위·잡주 아님인 종목)
