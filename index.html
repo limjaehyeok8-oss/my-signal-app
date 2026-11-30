@@ -1511,7 +1511,7 @@
 
     // ================= 종목 분석 (텍스트 + 차트) =================
     // 분석 글: 핵심만 위에, 나머지는 "자세히 보기"로 접기
-    function renderAnalysis(pre, text) {
+    function renderAnalysis(pre, text, lev) {
       const blocks = String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
       const pick = (kw) => blocks.find((b) => b.indexOf(kw) !== -1);
       const head = blocks[0] || "", bot = pick("[봇 상태]") || "", chr = pick("[종목 성격") || "", ai = pick("[AI 전략 요약]") || "", sc = pick("[AI 지표 스코어보드]") || "";
@@ -1551,7 +1551,15 @@
         const sm = document.createElement("summary");
         sm.textContent = "📄 자세한 분석";
         det.appendChild(sm);
-        rest.forEach((b) => det.appendChild(mk("anBlock", b)));
+        rest.forEach((b) => {
+          const el = mk("anBlock", b);
+          if (lev && b.indexOf("[레버리지봇 규칙으로 보면]") !== -1) {                 // 누르면 1년 6개월 차트
+            el.style.cursor = "pointer"; el.appendChild(mk("sub", "👆 누르면 1년 6개월 차트 (200일선 · 🍀 저점 · 🔥 고점)"));
+            let chartEl = null;
+            el.onclick = () => { if (chartEl) { chartEl.remove(); chartEl = null; return; }
+              try { chartEl = botPosChart({ fx: 1, id: "v" }, lev); chartEl.onclick = (e) => e.stopPropagation(); el.appendChild(chartEl); } catch (e) {} };
+          }
+          det.appendChild(el); });
         pre.appendChild(det);
         det.open = true;                                           // 정보는 접지 않고 전부 펼쳐서 보여줌
       }
@@ -2362,7 +2370,7 @@
       pre.textContent = symbol + " 분석 중…";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
-      const showText = (text) => { if (shown) return; shown = true; renderAnalysis(pre, text); renderStratPanel(symbol, seq); };
+      const showText = (text, lev) => { if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글(빠름)과 차트 포함 전체(느림)를 동시에 요청 → 글이 먼저 뜨고 차트는 도착하면 붙임
       const full = api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 });
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
@@ -2370,7 +2378,7 @@
       api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {});
       api({ action: "analyzeFast", token: myToken, ticker: symbol }).then((r) => {
         if (seq !== analyzeSeq || !r || !r.ok) return;
-        showText(r.text);
+        showText(r.text, r.lev);
       }).catch(() => {});
       try {
         const r = await full;
@@ -2379,7 +2387,7 @@
         if (!r.ok) { if (!shown) pre.textContent = r.msg || "분석에 실패했어요"; return; }
         if (r.image) { img.src = "data:image/png;base64," + r.image; img.style.display = anaTab === "ai" ? "block" : "none"; }
         else { wait.textContent = "📉 AI 차트를 못 만들었어요 (차트 서버 문제). 위 '볼린저 일봉' 탭은 볼 수 있고, 잠시 뒤 다시 분석하면 돼요" + (r.chartErr ? " [" + r.chartErr + "]" : ""); wait.style.display = "block"; }
-        showText(r.text);
+        showText(r.text, r.lev);
       } catch (e) {
         if (seq === analyzeSeq) { wait.style.display = "none"; if (!shown) pre.textContent = "오류: " + e.message; }
       }

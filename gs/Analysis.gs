@@ -385,6 +385,17 @@ function levBotView(dData) {
   } catch (e) { return ""; }
 }
 
+// 🤖 레버리지봇 규칙 차트용 데이터 (최근 약 1년 6개월)
+function levBotChart(dData, ticker) {
+  try {
+    var ts = dData.timestamps || [], n = ts.length; if (n < 230) return null;
+    var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
+    var k0 = Math.max(0, n - 378), sma = [], i;
+    for (i = k0; i < n; i++) sma.push(i + 1 < 200 ? null : _r2(botSma(d.c.slice(i - 199, i + 1), 200)));
+    return {s: ticker, heat: _botHeat(d), t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2), line: sma, lineLabel: "200일선", marks: []};
+  } catch (e) { return null; }
+}
+
 function analyzeStock(ticker, skipChart, stratKey) {
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
   var resps = UrlFetchApp.fetchAll([
@@ -511,7 +522,8 @@ function analyzeStock(ticker, skipChart, stratKey) {
   // 포트폴리오 표용 요약
   var meta = {price: cp, score: verdict.score, buyZone: entryZone1, trendUp: isDailyBullForVol, state: sigState,
               ctx: {cls: sigCtx.cls.name, atrPct: sigCtx.atrPct, stopPct: sigCtx.cls.stopPct, sideways: sigCtx.sideways}};
-  if (skipChart) return {ok: true, text: res, image: null, meta: meta};
+  var lev = levBotChart(dData, ticker);
+  if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev};
 
   // ---------- 차트 데이터 ----------
   var chartDates = dData.dates.slice(-viewLen), chartOpens = dData.opens.slice(-viewLen);
@@ -550,7 +562,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
   } catch (e) {
     console.error("차트 생성 실패: " + e.message); _QC_ERR = "차트 만들기 오류: " + e.message;
   }
-  return {ok: true, text: res, image: image, meta: meta, chartErr: image ? "" : String(typeof _QC_ERR !== "undefined" ? _QC_ERR : "").slice(0, 200)};
+  return {ok: true, text: res, image: image, meta: meta, lev: lev, chartErr: image ? "" : String(typeof _QC_ERR !== "undefined" ? _QC_ERR : "").slice(0, 200)};
 }
 
 // ==========================================================
