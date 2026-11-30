@@ -447,7 +447,7 @@ function _botAttachCharts(bots, m) {
   bots.forEach(function (b) { if (b.started) b.pos.forEach(function (p) { need[p.s] = 1; }); });
   BOT_V_LIST.forEach(function (s) { need[s] = 1; });                 // 레버리지봇은 보유와 상관없이 4종 모두 차트
   var syms = Object.keys(need); if (!syms.length) return;
-  var cache = CacheService.getScriptCache(), key = "botcand5_" + syms.sort().join(",").slice(0, 200), data = null;
+  var cache = CacheService.getScriptCache(), key = "botcand6_" + syms.sort().join(",").slice(0, 200), data = null;
   try { var c = cache.get(key); if (c) data = JSON.parse(c); } catch (e) {}
   if (!data) {
     var raw = _botFetch(syms, "3y"); data = {};
@@ -507,7 +507,9 @@ function _botHeat(d) {
   }
   var bbg = null;
   if (m >= 21) { var ww = wk.slice(m - 20), mu = 0, vv = 0; ww.forEach(function (x) { mu += x; }); mu /= 20; ww.forEach(function (x) { vv += (x - mu) * (x - mu); }); var lo = mu - 2 * Math.sqrt(vv / 19); bbg = Number(((wk[m - 1] / lo - 1) * 100).toFixed(1)); }
-  return {gap: sma ? Number(((c[n - 1] / sma - 1) * 100).toFixed(1)) : null, wrsi: rsi == null ? null : Number(rsi.toFixed(0)), bbg: bbg, lows: lowsig.slice(-12), mids: midsig.slice(-20), tops: topsig.slice(-12), wtops: weaktop.slice(-20), div: div.slice(-3), lh: lh.slice(-2)};
+  var trend = null, yr1 = null;
+  try { if (n >= 330) { trend = Number(((sma / botSma(c.slice(0, n - 120), 200) - 1) * 100).toFixed(1)); yr1 = Number(((c[n - 1] / c[n - 251] - 1) * 100).toFixed(0)); } } catch (e) {}
+  return {tr: trend, yr: yr1, gap: sma ? Number(((c[n - 1] / sma - 1) * 100).toFixed(1)) : null, wrsi: rsi == null ? null : Number(rsi.toFixed(0)), bbg: bbg, lows: lowsig.slice(-12), mids: midsig.slice(-20), tops: topsig.slice(-12), wtops: weaktop.slice(-20), div: div.slice(-3), lh: lh.slice(-2)};
 }
 function _r2(x) { return x == null ? null : Number(Number(x).toFixed(2)); }
 
