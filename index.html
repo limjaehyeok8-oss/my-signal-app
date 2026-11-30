@@ -1068,6 +1068,9 @@
     .expHint:active { background: rgba(127,127,127,.25); }
     .rowSell { flex: none; margin-left: 8px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid #ff5d73; background: transparent; color: #ff5d73; }
     .rowSell:active { background: #ff5d7322; }
+    .pfMini { margin-left: auto; flex: none; font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 99px; border: 1px solid #3182f6; background: transparent; color: #6aa6ff; white-space: nowrap; }
+    html[data-theme="light"] .pfMini { color: #3182f6; }
+    .pfMini:disabled { opacity: .6; }
 </style>
 </head>
 <body>
@@ -1134,12 +1137,12 @@
       <div class="blk">
       <div class="secHead secDiv">
         <h3>내 보유 종목</h3>
+        <button id="pfBtn" class="pfMini">📋 포트폴리오</button>
         <button id="sortBtn" class="sortBtn" aria-label="정렬">정렬: 기본</button>
       </div>
       <div id="holdSum"></div>
       <div id="list"></div>
       <div class="ctaRow">
-        <button id="pfBtn" class="pfCta"><span class="pfI">📋</span><span class="pfT">내 포트폴리오</span><span class="pfS">수익률·차트 보기</span></button>
         <button id="allocBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">🧭</span><span class="pfT">월가식 자산배분</span><span class="pfS">올웨더 · 영구 · 60/40 · 내 비중 비교</span></button>
       </div>
 
