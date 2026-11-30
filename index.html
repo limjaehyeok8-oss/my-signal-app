@@ -4346,7 +4346,7 @@
       }
       const pts = d.m.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean);
       if (pts.length > 1) add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffa63c", "stroke-width": 1.3 });
-      sparkSignals(d).forEach(([i, t]) => {                                   // 과거 매수(▲)·매도(▼) 지점 (매도는 20일선 −3% 아래로 내려갈 때만 — 잔진동 무시)
+      (d.bs || []).forEach(([i, t]) => {                                   // 과거 매수(▲)·매도(▼) 지점 (매도는 20일선 −3% 아래로 내려갈 때만 — 잔진동 무시)
         const x = X(i);
         if (t === 1) add("path", { d: "M" + x + " " + (Y(d.l[i]) + 2) + " l-4 7 h8 z", fill: "#00e676", stroke: "#fff", "stroke-width": 0.6 });
         else add("path", { d: "M" + x + " " + (Y(d.h[i]) - 2) + " l-4 -7 h8 z", fill: "#ff5252", stroke: "#fff", "stroke-width": 0.6 });
