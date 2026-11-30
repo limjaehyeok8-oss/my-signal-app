@@ -2360,7 +2360,7 @@
       if (t === "lev") {                                                            // 레버리지봇 규칙 차트 (약 1년 6개월)
         bb.style.display = "block"; bb.textContent = "";
         if (!anaLev) { bb.textContent = "차트 준비 중이에요. 잠시 뒤 다시 눌러주세요"; return; }
-        const hr = document.querySelector('[data-xsym="' + sym + '"]'), avg = hr && hr.dataset.avg ? Number(hr.dataset.avg) : null, last = anaLev.c[anaLev.c.length - 1];
+        const hr = document.querySelector('#list .frRow[data-xsym="' + sym + '"]'), avg = hr && hr.dataset.avg ? Number(hr.dataset.avg) : null, last = anaLev.c[anaLev.c.length - 1];
         const ch = Object.assign({}, anaLev, avg ? { pos: { avg, px: last, q: 0, pnl: (last / avg - 1) * 100, low: false } } : {});
         try { bb.appendChild(botPosChart({ fx: 1, id: "v", noQty: true }, ch)); } catch (e) { bb.textContent = "차트를 그리지 못했어요"; }
         return;
