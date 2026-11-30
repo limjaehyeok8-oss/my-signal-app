@@ -250,12 +250,12 @@ function getVolumeSurgeMarkersInView(dData, haDaily, viewStartIdx, viewLen) {
 }
 
 // 🍀 주봉 초저점(2)·약한 저점(1) 위치를 차트 구간에 맞춰 돌려줌 (레버리지봇과 같은 규칙)
-function weeklyLowMarkers(dData, viewStartIdx, viewLen) {
+function weeklyLowMarkers(dData, viewStartIdx, viewLen, sym) {
   var out = new Array(viewLen).fill(0);
   try {
     var ts = dData.timestamps || []; if (ts.length < 230) return out;
     var tz = "America/New_York", dates = ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); });
-    var ht = _botHeat({o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dates}), at = {};
+    var ht = _botHeat({o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dates}, sym), at = {};
     (ht.mids || []).forEach(function (d) { at[d] = 1; });
     (ht.lows || []).forEach(function (d) { at[d] = 2; });
     for (var i = 0; i < viewLen; i++) { var v = at[dates[viewStartIdx + i]]; if (v) out[i] = v; }
@@ -375,11 +375,11 @@ function countConsecutiveHA(ha) {
 // skipChart=true면 차트 없이 표용 요약(meta)만 계산 (포트폴리오 표에 사용)
 // ==========================================================
 // 🤖 레버리지봇 규칙으로 본 이 종목 (200일선 ±5% 밴드 · 주봉 초저점 · 월봉 매도). 어떤 종목이든 같은 잣대로 보여줘요
-function levBotView(dData) {
+function levBotView(dData, sym) {
   try {
     var ts = dData.timestamps || [], n = ts.length; if (n < 230) return "";
     var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
-    var ht = _botHeat(d); if (!ht || ht.gap == null) return "";
+    var ht = _botHeat(d, sym); if (!ht || ht.gap == null) return "";
     var g = ht.gap, st, cp = d.c[n - 1];
     if (g >= 5) st = "🟢 보유 구간 (200일선 +5% 위)";
     else if (g <= -5) st = "🔴 매도·관망 구간 (200일선 −5% 아래)";
@@ -387,7 +387,8 @@ function levBotView(dData) {
     var out = "\n🤖 [레버리지봇 규칙으로 보면]\n• " + st + " · 200일선 대비 " + (g >= 0 ? "+" : "") + g + "%\n";
     var lastLow = ht.lows && ht.lows.length ? ht.lows[ht.lows.length - 1] : null;
     if (ht.wrsi != null) {
-      if (ht.wrsi <= 30 && ht.bbg != null && ht.bbg <= 0) out += "• 🍀 주봉 초저점 구간이에요 (주봉 RSI " + ht.wrsi + " · 볼린저 하단 이탈) → 봇이라면 200일선 아래여도 매수해서 주봉 RSI 60 위까지 들고 가요\n";
+      if (ht.down) out += "• 📉 장기 우하향 추세라 주봉 초저점·저점 신호는 쓰지 않아요 (200일선이 6개월 전보다 " + ht.tr + "% · 1년 " + ht.yr + "%)\n";
+      else if (ht.wrsi <= 30 && ht.bbg != null && ht.bbg <= 0) out += "• 🍀 주봉 초저점 구간이에요 (주봉 RSI " + ht.wrsi + " · 볼린저 하단 이탈) → 봇이라면 200일선 아래여도 매수해서 주봉 RSI 60 위까지 들고 가요\n";
       else if (ht.wrsi <= 40 && ht.bbg != null && ht.bbg <= 0) out += "• 🌱 약한 저점 (주봉 RSI " + ht.wrsi + " · 볼린저 하단) — 알림만, 매매는 안 해요\n";
       else out += "• 주봉 RSI " + ht.wrsi + (ht.bbg != null && ht.wrsi <= 40 ? " · 볼린저 하단까지 +" + ht.bbg + "%" : "") + (ht.wrsi >= 70 ? " · 🔥 과열 쪽 (매도 신호는 아니고 참고용)" : "") + "\n";
     }
@@ -406,7 +407,7 @@ function levBotChart(dData, ticker) {
     var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
     var k0 = Math.max(0, n - 378), sma = [], i;
     for (i = k0; i < n; i++) sma.push(i + 1 < 200 ? null : _r2(botSma(d.c.slice(i - 199, i + 1), 200)));
-    return {s: ticker, heat: _botHeat(d), t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2), line: sma, lineLabel: "200일선", marks: []};
+    return {s: ticker, heat: _botHeat(d, ticker), t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2), line: sma, lineLabel: "200일선", marks: []};
   } catch (e) { return null; }
 }
 
@@ -530,7 +531,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
   if (stratState) sigState = stratState;                  // ③ 덮어쓴 다음에
   var sigCtx = getSignalContext(dData, wData, haDaily, haWeekly, ticker);
   if (sigState) res += "\n🤖 [봇 상태] " + sigState.text + "\n";   // ④ 사용
-  res += levBotView(dData);
+  res += levBotView(dData, ticker);
   res += sigCtx.text;
   
   // 포트폴리오 표용 요약
@@ -571,7 +572,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
       getVolumeSurgeMarkersInView(dData, haDaily, viewStartIdx, viewLen),
       longStopPrice, entryZone1, entryZone2, macdData.slice(-viewLen),
       getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen),
-      rsi9.slice(-viewLen), stochRSI.slice(-viewLen), undefined, weeklyLowMarkers(dData, viewStartIdx, viewLen));
+      rsi9.slice(-viewLen), stochRSI.slice(-viewLen), undefined, weeklyLowMarkers(dData, viewStartIdx, viewLen, ticker));
       getDivergenceView(dData, rsi9, viewStartIdx, viewLen)
   } catch (e) {
     console.error("차트 생성 실패: " + e.message); _QC_ERR = "차트 만들기 오류: " + e.message;

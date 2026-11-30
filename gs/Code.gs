@@ -579,7 +579,7 @@ function getSymbolAlerts(symbol) {
     var _tz = "America/New_York", _ld = Utilities.formatDate(new Date(dData.timestamps[len - 1] * 1000), _tz, "yyyy-MM-dd");
     if (Utilities.formatDate(new Date(dData.timestamps[len - 1] * 1000), _tz, "u") === "5" && len >= 230) {
       var _dd = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dData.timestamps.map(function (t) { return Utilities.formatDate(new Date(t * 1000), _tz, "yyyy-MM-dd"); })};
-      var _ht = _botHeat(_dd);
+      var _ht = _botHeat(_dd, symbol);
       if (_ht && _ht.lows && _ht.lows.length && _ht.lows[_ht.lows.length - 1] === _ld) alerts.push("🍀 장기 매수 신호: 주봉 초저점 (주봉 RSI 30 이하 + 볼린저 하단 이탈)");
     }
   } catch (e) {}

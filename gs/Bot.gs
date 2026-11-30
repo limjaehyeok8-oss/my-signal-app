@@ -447,14 +447,14 @@ function _botAttachCharts(bots, m) {
   bots.forEach(function (b) { if (b.started) b.pos.forEach(function (p) { need[p.s] = 1; }); });
   BOT_V_LIST.forEach(function (s) { need[s] = 1; });                 // 레버리지봇은 보유와 상관없이 4종 모두 차트
   var syms = Object.keys(need); if (!syms.length) return;
-  var cache = CacheService.getScriptCache(), key = "botcand6_" + syms.sort().join(",").slice(0, 200), data = null;
+  var cache = CacheService.getScriptCache(), key = "botcand7_" + syms.sort().join(",").slice(0, 200), data = null;
   try { var c = cache.get(key); if (c) data = JSON.parse(c); } catch (e) {}
   if (!data) {
     var raw = _botFetch(syms, "3y"); data = {};
     Object.keys(raw).forEach(function (s) {
       var d = raw[s], n = d.c.length, k0 = Math.max(0, n - 500), sma = {};
       [50, 100, 200].forEach(function (L) { sma[L] = d.c.map(function (_, i) { return i + 1 < L ? null : botSma(d.c.slice(0, i + 1).slice(-L), L); }).slice(k0); });
-      var heat = _botHeat(d);
+      var heat = _botHeat(d, s);
       data[s] = {heat: heat, t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2),
                  s50: sma[50].map(_r2), s100: sma[100].map(_r2), s200: sma[200].map(_r2)};
     });
@@ -477,7 +477,8 @@ function _botAttachCharts(bots, m) {
   });
 }
 // 과열(고점) 지표: 200일선 대비 괴리율, 주봉 RSI(14), 주봉 하락 다이버전스, RSI 70+ 세 번·고점 하락
-function _botHeat(d) {
+var BOT_KEEP_LOWS = {TQQQ: 1, SOXL: 1, UPRO: 1, SPXL: 1, TECL: 1, QQQ: 1, SPY: 1, SOXX: 1, SMH: 1};   // 지수·반도체 지수형은 우하향이어도 저점 신호를 유지 (봇 백테스트 대상)
+function _botHeat(d, sym) {
   var c = d.c, n = c.length, sma = n >= 200 ? botSma(c, 200) : null, wk = [], wd = [], wlo = [], whi = [], last = "", i, j;
   for (i = 0; i < n; i++) { var k = botWeekKey(d.dates[i]); if (k === last) { wk[wk.length - 1] = c[i]; wd[wd.length - 1] = d.dates[i]; wlo[wlo.length - 1] = Math.min(wlo[wlo.length - 1], d.l[i]); whi[whi.length - 1] = Math.max(whi[whi.length - 1], d.h[i]); } else { wk.push(c[i]); wd.push(d.dates[i]); wlo.push(d.l[i]); whi.push(d.h[i]); last = k; } }
   var rs = [], m = wk.length;
@@ -509,7 +510,10 @@ function _botHeat(d) {
   if (m >= 21) { var ww = wk.slice(m - 20), mu = 0, vv = 0; ww.forEach(function (x) { mu += x; }); mu /= 20; ww.forEach(function (x) { vv += (x - mu) * (x - mu); }); var lo = mu - 2 * Math.sqrt(vv / 19); bbg = Number(((wk[m - 1] / lo - 1) * 100).toFixed(1)); }
   var trend = null, yr1 = null;
   try { if (n >= 330) { trend = Number(((sma / botSma(c.slice(0, n - 120), 200) - 1) * 100).toFixed(1)); yr1 = Number(((c[n - 1] / c[n - 251] - 1) * 100).toFixed(0)); } } catch (e) {}
-  return {tr: trend, yr: yr1, gap: sma ? Number(((c[n - 1] / sma - 1) * 100).toFixed(1)) : null, wrsi: rsi == null ? null : Number(rsi.toFixed(0)), bbg: bbg, lows: lowsig.slice(-12), mids: midsig.slice(-20), tops: topsig.slice(-12), wtops: weaktop.slice(-20), div: div.slice(-3), lh: lh.slice(-2)};
+  var downT = trend != null && trend < 3 && yr1 < 15 && sma && c[n - 1] < sma;                 // 장기 우하향·횡보: 저점 신호를 아예 쓰지 않음
+  var supp = downT && !BOT_KEEP_LOWS[String(sym || "").toUpperCase()];
+  if (supp) { lowsig = []; midsig = []; }
+  return {down: supp ? 1 : 0, tr: trend, yr: yr1, gap: sma ? Number(((c[n - 1] / sma - 1) * 100).toFixed(1)) : null, wrsi: rsi == null ? null : Number(rsi.toFixed(0)), bbg: bbg, lows: lowsig.slice(-12), mids: midsig.slice(-20), tops: topsig.slice(-12), wtops: weaktop.slice(-20), div: div.slice(-3), lh: lh.slice(-2)};
 }
 function _r2(x) { return x == null ? null : Number(Number(x).toFixed(2)); }
 
