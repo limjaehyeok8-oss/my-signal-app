@@ -2122,7 +2122,7 @@
     let recPer = (function () { try { return localStorage.getItem("sigRecPer") || "w"; } catch (e) { return "w"; } })();   // 추천 정렬 기준: w 주간 / m 월간
     const perVal = (x) => (recPer === "m" ? x.m1 : x.w1) != null ? (recPer === "m" ? x.m1 : x.w1) : x.ch;
     const perNm = () => (recPer === "m" ? "월간" : "주간");
-    const perSort = (a, b) => perVal(b) - perVal(a) || b.sc - a.sc;
+    const perSort = (a, b) => perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {
       const row = mkEl("div", "pkChips"); row.style.margin = "6px 0 2px";
       row.appendChild(mkEl("span", "alertHint", "상승률 순 ·"));
@@ -2215,6 +2215,7 @@
       const rt = mkEl("div", "pkRt"); rt.dataset.pks = x.s; rt.dataset.p = x.p; rt.dataset.ch = x.ch;
       rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
       rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+      if (x.w1 != null) { const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
       main.appendChild(rt); c.appendChild(main);
       const more = mkEl("div", "pkMore"); more.style.display = "none";
       more.appendChild(mkEl("div", "pkWhy", "AI 점수는 주봉·일봉 하이킨아시, MACD, 스토캐스틱RSI, 거래량 등을 합친 참고용 점수예요. 점수가 높다는 건 지금 추세가 좋다는 뜻이고, 이미 많이 오른 상태일 수도 있어요 (매수 신호와는 별개)."));
@@ -2231,8 +2232,9 @@
     function renderAiList() {
       const list = $("pickList"); list.textContent = "";
       if (!pickAi || !pickAi.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 아래 새로고침을 눌러 주세요 (계산에 몇 분 걸려요)")); return; }
-      list.appendChild(mkEl("div", "alertHint", "AI 점수 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
-      appendLimited(list, pickAi.slice(0, 100), true, "ai", false, aiCard);
+      list.appendChild(mkEl("div", "alertHint", "AI 점수가 높은 종목 중 상승률(주간·월간) 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
+      list.appendChild(perChips(renderAiList));
+      appendLimited(list, pickAi.slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
     function renderPicks() {
       const isBb = pickFilter === "bb" || pickFilter === "ai";
@@ -4386,7 +4388,7 @@
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     function paintAiRec(box, have) {
       if (!recAi || !recAi.length) return;
-      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 8);
+      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 30).sort(perSort).slice(0, 8);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
@@ -4394,14 +4396,14 @@
       const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "ai"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "ai")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
-      wrap.appendChild(mkEl("div", "alertHint", "지표 종합 점수가 높은 순 · 지금 추세가 좋은 종목이에요 (이미 오른 상태일 수 있어요)"));
+      wrap.appendChild(perChips(() => paintTodayRec())); wrap.appendChild(mkEl("div", "alertHint", "AI 점수 높은 종목 중 상승률 높은 순 · 지금 추세가 좋은 종목이에요 (이미 오른 상태일 수 있어요)"));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
-        m.appendChild(b); m.appendChild(mkEl("div", null, "AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점" + (x.wk >= 2 ? " · 주봉 " + x.wk + "주 연속 양봉" : "") + (x.vr >= 1.5 ? " · 거래량 " + x.vr + "배" : "")));
+        m.appendChild(b); m.appendChild(mkEl("div", null, "AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점" + (x.wk >= 2 ? " · 주봉 " + x.wk + "주 연속 양봉" : "") + (x.vr >= 1.5 ? " · 거래량 " + x.vr + "배" : ""))); if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
           bt.disabled = true; bt.textContent = "추가 중…";
