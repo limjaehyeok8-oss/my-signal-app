@@ -251,11 +251,12 @@ function checkPostCloseAlert(e) {
   for (var token in byToken) {
     if (paused[token]) continue;
     nTok++;
-    var withSignal = [];
+    var withSignal = [], levSym = "";
     byToken[token].forEach(function (h) {
       nSym++;
       try {
         var res = postCloseLine(h.symbol, h.avgPrice, h.strategy, _ownStop(token, h.symbol));
+        if (res.hasSignal && !levSym && /장기 매수|장기 매도|월봉 하이킨아시/.test(res.text)) levSym = h.symbol;
         if (res.hasSignal) withSignal.push((h.watch ? "👀 관심 종목\n" : "") + res.text);
       } catch (err) {
         console.error(h.symbol + " 체크 실패: " + err.message); runLog("err", h.symbol + " 체크 실패: " + err.message);
@@ -263,7 +264,7 @@ function checkPostCloseAlert(e) {
     });
     if (withSignal.length) {
       nSig += withSignal.length; nSent++;
-      sendToToken(token, "🔔 장 마감 신호 " + withSignal.length + "건", withSignal.join("\n\n"));
+      sendToToken(token, "🔔 장 마감 신호 " + withSignal.length + "건", withSignal.join("\n\n"), levSym ? "https://limjaehyeok8-oss.github.io/my-signal-app/#lev=" + encodeURIComponent(levSym) : null);
     }
   }
   runLog("post", "기기 " + nTok + "대 확인, 종목 " + nSym + "개, 신호 " + nSig + "건, 발송 " + nSent + "대");

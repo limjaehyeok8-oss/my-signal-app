@@ -243,14 +243,14 @@ function sendPush(title, body) {
 }
 
 // 특정 기기 한 곳에만 발송
-function sendToToken(token, title, body) {
+function sendToToken(token, title, body, link) {
   try { logAlert(token, title, body); } catch (e) {}
   var projectId = PropertiesService.getScriptProperties().getProperty("PROJECT_ID");
   var res = UrlFetchApp.fetch("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send", {
     method: "post",
     contentType: "application/json",
     headers: {Authorization: "Bearer " + getAccessToken()},
-    payload: JSON.stringify({message: {token: token, notification: {title: title, body: body}, data: {url: HOME_LINK}, webpush: {fcm_options: {link: HOME_LINK}}}}),
+    payload: JSON.stringify({message: {token: token, notification: {title: title, body: body}, data: {url: link || HOME_LINK}, webpush: {fcm_options: {link: link || HOME_LINK}}}}),
     muteHttpExceptions: true
   });
   var code = res.getResponseCode();
@@ -568,6 +568,21 @@ function getSymbolAlerts(symbol) {
 
   var alerts = [];
   if (longStopPrice && cp < longStopPrice && len >= 2 && dData.closes[len - 2] >= longStopPrice) alerts.push("🚨 장기손절가(" + longStopPrice.toFixed(2) + "$) 이탈 - 현재가 " + cp.toFixed(2) + "$");   // 깬 날 한 번만
+  try {                                                              // 🟢🔴 장기 매수·매도: 200일선 ±5% 밴드를 새로 넘었을 때, 🍀 주봉 초저점 (금요일 마감 기준)
+    var _s200 = function (e) { if (e < 199) return null; var t = 0; for (var q = e - 199; q <= e; q++) t += dData.closes[q]; return t / 200; };
+    var _a1 = _s200(len - 1), _a0 = _s200(len - 2);
+    if (_a1 && _a0) {
+      var _g1 = dData.closes[len - 1] / _a1 - 1, _g0 = dData.closes[len - 2] / _a0 - 1;
+      if (_g1 >= 0.05 && _g0 < 0.05) alerts.push("🟢 장기 매수 신호 (200일선 +5% 위로 올라섬)");
+      if (_g1 <= -0.05 && _g0 > -0.05) alerts.push("🔴 장기 매도 신호 (200일선 −5% 아래로 내려감)");
+    }
+    var _tz = "America/New_York", _ld = Utilities.formatDate(new Date(dData.timestamps[len - 1] * 1000), _tz, "yyyy-MM-dd");
+    if (Utilities.formatDate(new Date(dData.timestamps[len - 1] * 1000), _tz, "u") === "5" && len >= 230) {
+      var _dd = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dData.timestamps.map(function (t) { return Utilities.formatDate(new Date(t * 1000), _tz, "yyyy-MM-dd"); })};
+      var _ht = _botHeat(_dd);
+      if (_ht && _ht.lows && _ht.lows.length && _ht.lows[_ht.lows.length - 1] === _ld) alerts.push("🍀 장기 매수 신호: 주봉 초저점 (주봉 RSI 30 이하 + 볼린저 하단 이탈)");
+    }
+  } catch (e) {}
   var _mh = monthHaState(dData);
   if (_mh && _mh.bear && _mh.justClosed) alerts.push("🟥 월봉 하이킨아시 음봉 마감 (" + _mh.key + ") - 매도 신호 (다른 조건과 상관없이 표시)");
   if (isHighpointSell) alerts.push("🌋 초고점 매도 신호 발생 (주봉 과열 후 반전)");

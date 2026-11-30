@@ -2350,7 +2350,7 @@
       if (box.children.length) box.style.display = "block";
     }
     // 분석 화면 차트 전환: AI 타점 차트 ↔ 볼린저 밴드(일봉·주봉·월봉)
-    let anaSym = "", anaTab = "ai", anaLev = null;
+    let anaSym = "", anaTab = "ai", anaLev = null, levWant = "";
     $("chartTabs").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || !anaSym) return;
       const t = b.dataset.t, sym = anaSym, img = $("chartImg"), bb = $("chartBb"), wait = $("chartWait");
@@ -2385,7 +2385,7 @@
       pre.textContent = symbol + " 분석 중…";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
-      const showText = (text, lev) => { if (lev) anaLev = lev; if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
+      const showText = (text, lev) => { if (lev) { anaLev = lev; if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글(빠름)과 차트 포함 전체(느림)를 동시에 요청 → 글이 먼저 뜨고 차트는 도착하면 붙임
       const full = api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 });
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
@@ -3620,6 +3620,12 @@
     $("flowSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showFlow(b.dataset.v); });
     $("tabHeat").onclick = showHeat;
     $("heatN").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; heatN = +b.dataset.n; document.querySelectorAll("#heatN button").forEach((x) => x.classList.toggle("on", x === b)); paintHeat(); });
+    function openLevFromHash() {                                    // 알림을 눌러 들어오면: 그 종목 분석 + 1년6개월 봇 차트
+      const m = /^#lev=([A-Za-z0-9.\-]{1,12})$/.exec(location.hash); if (!m) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      levWant = m[1].toUpperCase(); symbolEl.value = levWant; analyze(levWant); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.addEventListener("hashchange", openLevFromHash); setTimeout(openLevFromHash, 600);
     if (location.hash === "#heat") showHeat();
 
 
