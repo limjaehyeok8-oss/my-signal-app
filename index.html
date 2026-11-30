@@ -1324,6 +1324,7 @@
     <div class="pkChips" id="pickChips">
       <button data-f="all">전체</button>
       <button data-f="today" class="on">오늘</button>
+      <button data-f="rec">✅ 매수 추천</button>
       <button data-f="d3">최근 3일</button>
       <button data-f="rr">손익비순</button>
       <button data-f="ai">🤖 AI 점수순</button>
@@ -2260,6 +2261,7 @@
       const lts = all.filter((x) => x.lt);
       if (pickFilter === "d3") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("일 전") !== -1 || t.indexOf("오늘") !== -1));
       if (pickFilter === "today") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1));
+      if (pickFilter === "rec") { items = items.filter(isBuyRec); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 조건을 모두 만족한 종목이 없어요 (오늘 신호 · 점수 3↑ · 손익비 2↑ · 주봉 양봉 · 횡보·잡주 아님)")); }
       if (pickFilter === "clover") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("저점매수") !== -1));
       if (pickFilter === "buy") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("매수 신호") !== -1));
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
