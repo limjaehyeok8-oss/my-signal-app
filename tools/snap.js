@@ -37,7 +37,7 @@ let okCount = 0;
 jobs.forEach(([name, call]) => {
   try {
     const r = run(call);
-    if (!r || !r.ok) { console.log(name, "실패:", r && r.msg); return; }
+    if (!r || !r.ok || (name === "secLeaders" && !(r.secs && r.secs.length))) { console.log(name, "실패(저장 안 함):", r && r.msg); return; }
     r.snapAt = stamp(); r.snapKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(5, 16).replace("T", " ");
     fs.writeFileSync(path.join(outDir, name + ".json"), JSON.stringify(r)); okCount++;
     console.log(name, "저장", JSON.stringify(r).length, "bytes");

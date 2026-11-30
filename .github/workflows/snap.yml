@@ -1,8 +1,7 @@
 name: 구글 한도 대비 백업 데이터 (시장 흐름·한국 ETF·주도주)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "11 */3 * * *"      # 3시간마다
+  # schedule: 야후가 깃허브 서버 접속을 막아(429) 일단 수동 실행만 둠
 permissions:
   contents: write
 jobs:
