@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk5_" + s);
+    var hit = cache.get("spk6_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -23,10 +23,10 @@ function getSparks(token, symbols) {
         if (c.length < 30) return;
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
-        v.bs = _sparkSignals(all, off);
+        v.bs = _sparkSignals(all, off, /\.KS$/.test(s));
         try { v.tp = _sparkTops(dts, c, h, off); } catch (e) { v.tp = []; }
         map[s] = v;
-        try { cache.put("spk5_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk6_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -37,18 +37,18 @@ function _sma(c, L) { var out = [], t = 0; for (var i = 0; i < c.length; i++) { 
 // 차트에 찍는 과거 매수(▲)·매도(▼) 지점 (백테스트로 고른 규칙, 참고용 표시): 전체 시계열에서 매매 상태를 따라가며 계산하고 화면에 보이는 구간만 반환.
 // 매수 = (눌림 반등 또는 20봉 고점 돌파) + 20일선·50일선 상승 중 + 종가가 50·200일선 위 / 매도 = 종가가 50일선 −3% 아래 또는 보유 중 고점 대비 ATR×4 하락.
 // 결과: [[화면 봉 번호, 1 매수 / 2 매도], ...]  (200일선 계산에 200봉 필요 → 상장 1년 미만이면 표시 없음)
-function _sparkSignals(v, off) {
+function _sparkSignals(v, off, loose) {
   var out = [], n = v.c.length, m50 = _sma(v.c, 50), m200 = _sma(v.c, 200), atr = [], hold = false, hi = 0, i, k;
   for (i = 0; i < n; i++) { if (i < 14) { atr.push(null); continue; } var t = 0; for (k = i - 13; k <= i; k++) t += Math.max(v.h[k] - v.l[k], Math.abs(v.h[k] - v.c[k - 1]), Math.abs(v.l[k] - v.c[k - 1])); atr.push(t / 14); }
-  for (i = 200; i < n; i++) {
+  for (i = loose ? 30 : 200; i < n; i++) {                                   // loose(한국 ETF): 200일선·50일선 조건 없이 20일선 기준 — 하락 중에도 표시
     var h10 = 0, l3 = 1e12, h20 = 0;
     for (k = i - 9; k <= i; k++) if (v.h[k] > h10) h10 = v.h[k];
     for (k = i - 2; k <= i; k++) if (v.l[k] < l3) l3 = v.l[k];
     for (k = i - 20; k < i; k++) if (v.h[k] > h20) h20 = v.h[k];
     var pull = v.c[i] / h10 - 1, green = v.c[i] > v.o[i] && v.c[i] > v.c[i - 1];
     var buy = ((green && pull <= -0.04 && pull >= -0.15 && v.c[i] >= v.m[i] && l3 <= v.m[i] * 1.02) || (v.c[i] > h20 && v.c[i] > v.c[i - 1])) &&
-              v.m[i] > v.m[i - 5] && v.c[i] > m50[i] && m50[i] > m50[i - 10] && v.c[i] > m200[i];
-    var sell = v.c[i] < m50[i] * 0.97 || v.c[i] < hi - 4 * atr[i];
+              v.m[i] > v.m[i - 5] && (loose || (v.c[i] > m50[i] && m50[i] > m50[i - 10] && v.c[i] > m200[i]));
+    var sell = loose ? (v.c[i] < v.m[i] * 0.97) : (v.c[i] < m50[i] * 0.97 || v.c[i] < hi - 4 * atr[i]);
     if (hold) hi = Math.max(hi, v.c[i]);
     if (!hold && buy) { hold = true; hi = v.c[i]; if (i >= off) out.push([i - off, 1]); }
     else if (hold && sell) { hold = false; if (i >= off) out.push([i - off, 2]); }

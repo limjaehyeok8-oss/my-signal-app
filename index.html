@@ -4429,7 +4429,7 @@
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
-      paintSecRec(box, have);
+      paintSecRec(box, have); paintKrHome(box);
       if (!list.length) { paintBestPick(box, have); return; }
       const wrap = mkEl("div", "recBox");
       wrap.appendChild(mkEl("h3", null, "💡 추천 종목 " + list.length)); wrap.appendChild(perChips(paintTodayRec));
@@ -4472,6 +4472,34 @@
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
       wrap.appendChild(mkEl("div", "alertHint", "오늘 신호가 있는 종목 중 점수·손익비·상승 흐름이 가장 괜찮은 1개예요. 보장은 아니니 나눠서 사세요."));
       box.insertBefore(wrap, box.firstChild);
+    }
+    // 🇰🇷 한국 ETF (추천 홈): 1개월 상승률 상위 8개 · 조건 거르기 없음
+    async function paintKrHome(box) {
+      let r = krData || lsGet("sigKr");
+      const draw = (r) => {
+        if (!r || !r.rows || !box.isConnected) return;
+        box.querySelectorAll(":scope > .recBox.krRec").forEach((e) => e.remove());
+        const list = r.rows.slice().sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)).slice(0, 8); if (!list.length) return;
+        const wrap = mkEl("div", "recBox krRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
+        const h3 = mkEl("h3", null, "🇰🇷 한국 ETF " + list.length); h3.style.margin = "0";
+        const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+        more.onclick = () => { showPick(); pickFilter = "kr"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "kr")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
+        wrap.appendChild(mkEl("div", "alertHint", "한국 상장 ETF 중 최근 1개월 많이 오른 순 (조건 거르기 없음 · 이미 오른 상태일 수 있어요)"));
+        list.forEach((x) => {
+          const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.n.length > 12 ? x.n.slice(0, 12) + "…" : x.n);
+          sy.onclick = () => goAnalyze(x.s);
+          const m = mkEl("div", "rm"), b = mkEl("b", null, x.p.toLocaleString() + "원 "); b.appendChild(mkEl("span", x.m1 >= 0 ? "up" : "down", "1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+          if (x.v200 != null && x.v200 < 0) b.appendChild(mkEl("span", "pkBadge side", "200일선 아래"));
+          m.appendChild(b); m.appendChild(mkEl("div", null, x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%")));
+          const bt = mkEl("button", null, "👀 관심");
+          bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const rr = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (rr && rr.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
+          recGridAdd(wrap, row, sy, m, bt, x.s);
+        });
+        box.appendChild(wrap);
+      };
+      if (r) draw(r);
+      try { const x = await api({ action: "getKrEtf", token: myToken }); if (x && x.ok) { krData = x; lsSet("sigKr", x); draw(x); } } catch (e) {}
     }
     // 🏭 강한 업종 주도주 (시장 흐름 → 오르는 업종 안에서 200일선 위·잡주 아님인 종목)
     async function paintSecRec(box, have) {
