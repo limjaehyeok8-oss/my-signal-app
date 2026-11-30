@@ -2336,9 +2336,10 @@
         renderGroups();
         renderPicks();
         if (!pickData.length) $("pickList").appendChild(mkEl("div", "alertHint", r.updated ? "" : "아직 계산된 결과가 없어요"));
+        if (force === true && r.note) { $("pickUpd").textContent += " · " + r.note; const rb = $("pickRefresh"); if (rb) { const o = rb.textContent; rb.textContent = r.refreshing ? "🔄 계산 중…" : "방금 계산했어요"; rb.disabled = true; setTimeout(() => { rb.textContent = o; rb.disabled = false; }, 8000); } }
         if (r.refreshing) {
           $("pickUpd").textContent += " · 🔄 계산 중";
-          if (pickPoll < 4) { pickPoll++; clearTimeout(pickTimer); pickTimer = setTimeout(loadPicks, 90000); }
+          if (pickPoll < 7) { pickPoll++; clearTimeout(pickTimer); pickTimer = setTimeout(loadPicks, 90000); }
         } else pickPoll = 0;
       } catch (e) { pickData = []; renderPicks(); $("pickList").appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); }
     }
