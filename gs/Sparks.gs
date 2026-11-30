@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk4_" + s);
+    var hit = cache.get("spk5_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -18,14 +18,15 @@ function getSparks(token, symbols) {
     miss.forEach(function (s, i) {
       try {
         if (!resps[i] || resps[i].getResponseCode() !== 200) return;
-        var qq = JSON.parse(resps[i].getContentText()).chart.result[0].indicators.quote[0], o = [], h = [], l = [], c = [], r2 = function (v) { return Number(v.toFixed(2)); };
-        for (var k = 0; k < qq.close.length; k++) if (qq.close[k] != null && qq.open[k] != null && qq.high[k] != null && qq.low[k] != null) { o.push(r2(qq.open[k])); h.push(r2(qq.high[k])); l.push(r2(qq.low[k])); c.push(r2(qq.close[k])); }
+        var rr = JSON.parse(resps[i].getContentText()).chart.result[0], qq = rr.indicators.quote[0], tsa = rr.timestamp || [], goff = (rr.meta && rr.meta.gmtoffset) || 0, dts = [], o = [], h = [], l = [], c = [], r2 = function (v) { return Number(v.toFixed(2)); };
+        for (var k = 0; k < qq.close.length; k++) if (qq.close[k] != null && qq.open[k] != null && qq.high[k] != null && qq.low[k] != null) { dts.push(new Date((tsa[k] + goff) * 1000).toISOString().slice(0, 10)); o.push(r2(qq.open[k])); h.push(r2(qq.high[k])); l.push(r2(qq.low[k])); c.push(r2(qq.close[k])); }
         if (c.length < 30) return;
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
         v.bs = _sparkSignals(all, off);
+        try { v.tp = _sparkTops(dts, c, h, off); } catch (e) { v.tp = []; }
         map[s] = v;
-        try { cache.put("spk4_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk5_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -51,6 +52,29 @@ function _sparkSignals(v, off) {
     if (hold) hi = Math.max(hi, v.c[i]);
     if (!hold && buy) { hold = true; hi = v.c[i]; if (i >= off) out.push([i - off, 1]); }
     else if (hold && sell) { hold = false; if (i >= off) out.push([i - off, 2]); }
+  }
+  return out;
+}
+
+// 🔥 주봉 고점 표시: 주봉 RSI(14) ≥ 80 이고 주봉 고가가 볼린저 상단(20주, 2σ) 이상이면 초고점(2), RSI 70~80이면 약한 고점(1).
+// 그 주의 마지막 거래일 봉에 표시 (진행 중인 이번 주 포함). 결과: [[화면 봉 번호, 2 초고점 / 1 약한 고점], ...]
+function _sparkTops(dts, c, h, off) {
+  var wk = [], wh = [], wi = [], last = "", i, j;
+  for (i = 0; i < c.length; i++) {
+    var k = botWeekKey(dts[i]);
+    if (k === last) { wk[wk.length - 1] = c[i]; wh[wh.length - 1] = Math.max(wh[wh.length - 1], h[i]); wi[wi.length - 1] = i; }
+    else { wk.push(c[i]); wh.push(h[i]); wi.push(i); last = k; }
+  }
+  var m = wk.length, out = [];
+  if (m < 36) return out;
+  var g = 0, l = 0, rs = [];
+  for (j = 1; j <= 14; j++) { var df = wk[j] - wk[j - 1]; if (df > 0) g += df; else l -= df; }
+  g /= 14; l /= 14; rs[14] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  for (j = 15; j < m; j++) { var d2 = wk[j] - wk[j - 1]; g = (g * 13 + Math.max(d2, 0)) / 14; l = (l * 13 + Math.max(-d2, 0)) / 14; rs[j] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  for (j = 20; j < m; j++) {
+    if (rs[j] == null || rs[j] < 70) continue;
+    var w = wk.slice(j - 19, j + 1), mu = 0, vv = 0; w.forEach(function (x) { mu += x; }); mu /= 20; w.forEach(function (x) { vv += (x - mu) * (x - mu); });
+    if (wh[j] >= mu + 2 * Math.sqrt(vv / 19) && wi[j] >= off) out.push([wi[j] - off, rs[j] >= 80 ? 2 : 1]);
   }
   return out;
 }
