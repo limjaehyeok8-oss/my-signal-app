@@ -2092,6 +2092,7 @@
       const sym = mkEl("span", "sym", x.s);
       sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
       const head = mkEl("div", "pkHead"); head.appendChild(sym);
+      if (isBuyRec(x)) head.appendChild(mkEl("span", "pkBadge rr hi", BUYREC));
       head.appendChild(mkEl("span", "pkBadge", "점수 " + x.sc));
       if (x.rr != null) head.appendChild(mkEl("span", "pkBadge rr" + (x.rr >= 2 ? " hi" : ""), "손익비 " + x.rr));
       if (x.cls) head.appendChild(mkEl("span", "pkBadge cls", x.cls));
@@ -2125,6 +2126,9 @@
     const perVal = (x) => (recPer === "m" ? x.m1 : x.w1) != null ? (recPer === "m" ? x.m1 : x.w1) : x.ch;
     const perNm = () => (recPer === "m" ? "월간" : "주간");
     const JK = "⚠️ 잡주";
+    // 매수 추천: 오늘 신호 + 점수 3 이상 + 손익비 2 이상 + 주봉 양봉 + 횡보·잡주 아님 (과거 통계가 아니라 조건 묶음이에요)
+    const isBuyRec = (x) => !!x && !x.lt && !x.jk && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
+    const BUYREC = "✅ 매수 추천";
     const perSort = (a, b) => perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {
       const row = mkEl("div", "pkChips"); row.style.margin = "6px 0 2px";
@@ -4342,7 +4346,7 @@
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
-        if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK)); m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : ""))); if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
+        if (isBuyRec(x)) b.appendChild(mkEl("span", "pkBadge rr hi", BUYREC)); if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK)); m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : ""))); if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
           bt.disabled = true; bt.textContent = "추가 중…";
