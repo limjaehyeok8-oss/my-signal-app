@@ -1617,9 +1617,11 @@
           recOut.appendChild(mkEl("div", null, "추천: " + b.name + " — 5년 총수익 " + pct(b.total, 0) + ", 최대 낙폭 " + pct(b.mdd, 0) + ", 거래 " + b.n + "회"));
           const d = b.total - r.bh.total;
           recOut.appendChild(mkEl("div", "warn", d > 0 ? "그냥 들고 있기(" + pct(r.bh.total, 0) + ")보다 " + d.toFixed(0) + "%p 높아요. 과거 기준이라 앞으로를 보장하진 않아요." : "그냥 들고 있기(" + pct(r.bh.total, 0) + ")보다 낫지 않아요."));
-          const ap = mkEl("button", null, "추천 전략 적용");
-          ap.onclick = () => saveStrategy(symbol, b.key, msg).then((ok) => { if (ok) { sel.value = b.key; loadHoldings(); analyze(symbol); } });
-          recOut.appendChild(ap);
+          if (sel.value === b.key) { recOut.appendChild(mkEl("div", "btApplyMsg", "✅ 이미 이 전략으로 알림을 받고 있어요")); }
+          else {                                                                                   // 누르면 바로 적용 (저장 버튼은 직접 고를 때만)
+            const ok = await saveStrategy(symbol, b.key, msg);
+            if (ok) { sel.value = b.key; recOut.appendChild(mkEl("div", "btApplyMsg", "✅ 추천 전략을 바로 적용했어요. 되돌리려면 위 목록에서 다른 전략을 고르고 저장을 누르세요")); loadHoldings(); }
+          }
         } catch (e) { recOut.textContent = "오류: " + e.message; } finally { rec.disabled = false; }
       };
       // 전략을 고르면 바로 그 전략의 타점 차트로 바뀜 (계산은 한 번만 하고 재사용)
