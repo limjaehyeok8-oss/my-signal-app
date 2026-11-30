@@ -360,6 +360,31 @@ function countConsecutiveHA(ha) {
 // 종목 분석 본체: 텍스트 + 차트 이미지(base64)
 // skipChart=true면 차트 없이 표용 요약(meta)만 계산 (포트폴리오 표에 사용)
 // ==========================================================
+// 🤖 레버리지봇 규칙으로 본 이 종목 (200일선 ±5% 밴드 · 주봉 초저점 · 월봉 매도). 어떤 종목이든 같은 잣대로 보여줘요
+function levBotView(dData) {
+  try {
+    var ts = dData.timestamps || [], n = ts.length; if (n < 230) return "";
+    var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
+    var ht = _botHeat(d); if (!ht || ht.gap == null) return "";
+    var g = ht.gap, st, cp = d.c[n - 1];
+    if (g >= 5) st = "🟢 보유 구간 (200일선 +5% 위)";
+    else if (g <= -5) st = "🔴 매도·관망 구간 (200일선 −5% 아래)";
+    else st = "⚪ 중립 구간 (200일선 ±5% 안: 새로 사지도, 있던 걸 팔지도 않아요)";
+    var out = "\n🤖 [레버리지봇 규칙으로 보면]\n• " + st + " · 200일선 대비 " + (g >= 0 ? "+" : "") + g + "%\n";
+    var lastLow = ht.lows && ht.lows.length ? ht.lows[ht.lows.length - 1] : null;
+    if (ht.wrsi != null) {
+      if (ht.wrsi <= 30 && ht.bbg != null && ht.bbg <= 0) out += "• 🍀 주봉 초저점 구간이에요 (주봉 RSI " + ht.wrsi + " · 볼린저 하단 이탈) → 봇이라면 200일선 아래여도 매수해서 주봉 RSI 60 위까지 들고 가요\n";
+      else if (ht.wrsi <= 40 && ht.bbg != null && ht.bbg <= 0) out += "• 🌱 약한 저점 (주봉 RSI " + ht.wrsi + " · 볼린저 하단) — 알림만, 매매는 안 해요\n";
+      else out += "• 주봉 RSI " + ht.wrsi + (ht.bbg != null && ht.wrsi <= 40 ? " · 볼린저 하단까지 +" + ht.bbg + "%" : "") + (ht.wrsi >= 70 ? " · 🔥 과열 쪽 (매도 신호는 아니고 참고용)" : "") + "\n";
+    }
+    var mh = monthHaState(dData);
+    if (mh && mh.bear) out += "• 🟥 월봉 하이킨아시 음봉 마감 → 봇이라면 무조건 매도, 200일선 새 매수 신호까지 대기\n";
+    else if (mh) out += "• 월봉 하이킨아시 양봉 유지 중\n";
+    if (lastLow) out += "• 최근 초저점 표시: " + lastLow + "\n";
+    return out + "※ 레버리지 ETF(TQQQ·SOXL) 백테스트로 만든 규칙이라 개별주에는 맞지 않을 수 있어요. 참고용이에요.\n";
+  } catch (e) { return ""; }
+}
+
 function analyzeStock(ticker, skipChart, stratKey) {
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
   var resps = UrlFetchApp.fetchAll([
@@ -480,6 +505,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
   if (stratState) sigState = stratState;                  // ③ 덮어쓴 다음에
   var sigCtx = getSignalContext(dData, wData, haDaily, haWeekly, ticker);
   if (sigState) res += "\n🤖 [봇 상태] " + sigState.text + "\n";   // ④ 사용
+  res += levBotView(dData);
   res += sigCtx.text;
   
   // 포트폴리오 표용 요약
