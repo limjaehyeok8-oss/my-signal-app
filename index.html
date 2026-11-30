@@ -1628,6 +1628,7 @@
       let tpSeq = 0;
       const showTp = async () => {
         const my = ++tpSeq;
+        recOut.textContent = "";                                   // 타점 차트는 차트만 (추천 글은 치움)
         tpOut.textContent = "계산 중...";
         try {
           const r = await getBt();
@@ -1637,7 +1638,6 @@
           const st = r.strategies.find((x) => x.key === key);
           tpOut.textContent = "";
           if (!st) { tpOut.textContent = "이 전략 결과를 찾지 못했어요"; return; }
-          tpOut.appendChild(mkEl("div", null, st.name + " — 거래 " + st.n + "회 · 총수익 " + pct(st.total, 0) + " · 최대 낙폭 " + pct(st.mdd, 0) + (sel.value === "default" ? " (기본은 ①번 기준)" : "") + (sel.value !== cur ? " · 미리보기" : "")));
           const cb = mkEl("div"); tpOut.appendChild(cb);
           drawBtChart(cb, r.series, st.trades);
         } catch (e) { if (my === tpSeq) tpOut.textContent = "오류: " + e.message; }
