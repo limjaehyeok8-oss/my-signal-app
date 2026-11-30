@@ -49,14 +49,17 @@ function _pickJunkFalling(sym, d) {
     return m3 <= -0.15 || (hi > 0 && px / hi - 1 <= -0.40);
   } catch (e) { return false; }
 }
-// 장기 횡보·우상향 아님: 200일선이 6개월(120거래일) 전보다 +3%도 못 올랐고, 1년 수익률도 +15% 미만이면 추천에서 뺌
+// 장기 횡보·우상향 아님: 200일선이 6개월(120거래일) 전보다 +3%도 못 올랐고, 1년 수익률도 +15% 미만이면 추천에서 뺌 (단, 1년 최고가 근처로 돌파했거나 200일선 +10% 위면 예외로 넣음)
 function _pickFlat(d) {
   try {
     var c = d.closes, n = c.length;
     if (n < 330) return false;
     var ma = function (end) { var s = 0; for (var i = end - 199; i <= end; i++) s += c[i]; return s / 200; };
     var slope = ma(n - 1) / ma(n - 121) - 1, yr = c[n - 1] / c[n - 251] - 1;
-    return slope < 0.03 && yr < 0.15;
+    if (!(slope < 0.03 && yr < 0.15)) return false;
+    var hi = 0; for (var q = n - 250; q < n; q++) if (d.highs[q] > hi) hi = d.highs[q];
+    var breakout = c[n - 1] >= hi * 0.98 || c[n - 1] >= ma(n - 1) * 1.10;       // 돌파 예외: 1년 최고가 근처이거나 200일선 +10% 위
+    return !breakout;
   } catch (e) { return false; }
 }
 var PICKS_SHEET = "picks";
