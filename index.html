@@ -4316,6 +4316,21 @@
     let recData = null, recBbs = null, recAi = null;
     // 추천 카드 2×2: 위에 미니 차트, 아래에 종목·가격·점수·안내, 맨 아래 관심 버튼
     const sparkCache = {}, sparkWait = {}; let sparkTimer = null;
+    function sparkSignals(v) {
+      const out = [], n = v.c.length; let lastB = -9, lastS = -9;
+      for (let i = 21; i < n; i++) {
+        if (v.m[i] == null || v.m[i - 1] == null) continue;
+        let h10 = 0, l3 = 1e12, h20 = 0, k;
+        for (k = i - 9; k <= i; k++) if (v.h[k] > h10) h10 = v.h[k];
+        for (k = i - 2; k <= i; k++) if (v.l[k] < l3) l3 = v.l[k];
+        for (k = i - 20; k < i; k++) if (v.h[k] > h20) h20 = v.h[k];
+        const pull = v.c[i] / h10 - 1, green = v.c[i] > v.o[i] && v.c[i] > v.c[i - 1];
+        const buy = (green && pull <= -0.04 && pull >= -0.15 && v.c[i] >= v.m[i] && l3 <= v.m[i] * 1.02) || (v.c[i] > h20 && v.c[i] > v.c[i - 1]);
+        const sell = v.c[i] < v.m[i] * 0.97 && v.c[i - 1] >= v.m[i - 1] * 0.97;
+        if (buy && i - lastB >= 5) { out.push([i, 1]); lastB = i; } else if (sell && i - lastS >= 5) { out.push([i, 2]); lastS = i; }
+      }
+      return out;
+    }
     function drawSpark(el, d, mark) {                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
@@ -4331,7 +4346,7 @@
       }
       const pts = d.m.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean);
       if (pts.length > 1) add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffa63c", "stroke-width": 1.3 });
-      (d.bs || []).forEach(([i, t]) => {                                      // 과거 매수(▲)·매도(▼) 지점
+      sparkSignals(d).forEach(([i, t]) => {                                   // 과거 매수(▲)·매도(▼) 지점 (매도는 20일선 −3% 아래로 내려갈 때만 — 잔진동 무시)
         const x = X(i);
         if (t === 1) add("path", { d: "M" + x + " " + (Y(d.l[i]) + 2) + " l-4 7 h8 z", fill: "#00e676", stroke: "#fff", "stroke-width": 0.6 });
         else add("path", { d: "M" + x + " " + (Y(d.h[i]) - 2) + " l-4 -7 h8 z", fill: "#ff5252", stroke: "#fff", "stroke-width": 0.6 });
