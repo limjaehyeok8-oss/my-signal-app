@@ -1324,7 +1324,7 @@
     <div class="pkChips" id="pickChips">
       <button data-f="all">전체</button>
       <button data-f="today" class="on">오늘</button>
-      <button data-f="rec">✅ 매수 추천</button>
+      <button data-f="rec" style="display:none">✅ 매수 추천</button>
       <button data-f="d3">최근 3일</button>
       <button data-f="rr">손익비순</button>
       <button data-f="ai">🤖 AI 점수순</button>
@@ -2246,6 +2246,8 @@
       appendLimited(list, pickAi.slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
     function renderPicks() {
+      { const rb = document.querySelector('#pickChips [data-f="rec"]'), has = (pickData || []).some(isBuyRec);   // 조건을 만족한 종목이 있을 때만 필터 표시
+        if (rb) { rb.style.display = has ? "" : "none"; if (!has && pickFilter === "rec") { pickFilter = "today"; document.querySelectorAll("#pickChips button").forEach((x) => x.classList.toggle("on", x.dataset.f === "today")); } } }
       const isBb = pickFilter === "bb" || pickFilter === "ai";
       if (isBb) $("pickGroups").style.setProperty("display", "none", "important"); else $("pickGroups").style.removeProperty("display");   // .pkGrpBox 가 display:block !important 라서 같이 눌러줌
       $("rrTop").style.display = isBb ? "none" : "";
