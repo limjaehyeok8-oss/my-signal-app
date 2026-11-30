@@ -1062,6 +1062,15 @@
     #anFund .afG { gap: 6px 8px !important; margin-top: 6px !important; }
     #anFund .afG small { font-size: 11px !important; margin-bottom: 0 !important; }
     #anFund .afG b { font-size: 14px !important; }
+    #anFund .afList { display: block; margin-top: 4px; }
+    #anFund .afR { display: grid; grid-template-columns: 1fr auto 118px; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px solid var(--line); }
+    #anFund .afR:first-child { border-top: none; }
+    #anFund .afR .k { font-size: 13px; color: var(--sub); }
+    #anFund .afR b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+    #anFund .afR .gr { font-size: 12.5px; font-weight: 700; text-align: right; color: var(--sub); white-space: nowrap; }
+    #anFund .afR .gr.good { color: var(--accent); } #anFund .afR .gr.bad { color: #ffa63c; }
+    html[data-theme="light"] #anFund .afR .gr.bad { color: #c46a00; }
+    #anFund .afW { font-size: 12.5px !important; margin: 2px 0 6px !important; }
     #anFund .afG { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
     #anFund .afC { display: flex; flex-direction: column; gap: 3px; background: var(--card2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
     #anFund .afC small, #anFund .afC b { margin: 0 !important; }
@@ -2459,8 +2468,8 @@
       box.appendChild(tt);
       if (hasVal && why.length) box.appendChild(mkEl("div", "afW", why.join(" · ")));
       const icon = (c) => (c === "good" ? "👍 " : c === "bad" ? "⚠️ " : "😐 ");
-      const grid = (arr) => { const g = mkEl("div", "afG");
-        arr.forEach(([k, v, lab]) => { const d = mkEl("div", "afC " + lab[1]); d.appendChild(mkEl("small", null, k)); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("span", "afGr " + lab[1], icon(lab[1]) + lab[0])); g.appendChild(d); });   // 칸마다: 이름 · 실제 값 · 등급
+      const grid = (arr) => { const g = mkEl("div", "afList");                       // 한 줄에 하나: 이름 · 값 · 등급 (높이를 최소로)
+        arr.forEach(([k, v, lab]) => { const d = mkEl("div", "afR"); d.appendChild(mkEl("span", "k", k)); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("span", "gr " + lab[1], icon(lab[1]) + lab[0])); g.appendChild(d); });
         return g; };
       const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
       const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
