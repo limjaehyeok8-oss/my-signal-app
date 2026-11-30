@@ -256,11 +256,31 @@ function _yhQuote(syms) {
   }
   return null;
 }
+// FINRA 일별 공매도 거래량 (장 마감 뒤 올라오는 파일, 매일 갱신). 반환: {r: 최근 비중%, a: 최근 5거래일 평균%, d: 기준일}. 시장조성자 거래도 포함돼서 보통 40~50%가 평범해요
+function _finraShortVol(s) {
+  if (!/^[A-Z]{1,5}(-[A-Z])?$/.test(s) && !/^[A-Z]{1,5}\.[A-Z]$/.test(s)) return null;
+  var sym = s.replace("-", ".").replace(/\./g, "[.]"), re = new RegExp("(\\d{8})\\|" + sym + "\\|([\\d.]+)\\|[\\d.]+\\|([\\d.]+)\\|"), reqs = [], dts = [], t = new Date();
+  for (var i = 0; i < 10 && dts.length < 9; i++) {
+    var dt = new Date(t.getTime() - i * 86400000), wd = Number(Utilities.formatDate(dt, "America/New_York", "u"));
+    if (wd >= 6) continue;
+    dts.push(Utilities.formatDate(dt, "America/New_York", "yyyyMMdd"));
+  }
+  dts.forEach(function (d) { reqs.push({url: "https://cdn.finra.org/equity/regsho/daily/CNMSshvol" + d + ".txt", muteHttpExceptions: true}); });
+  var rs = UrlFetchApp.fetchAll(reqs), rows = [];
+  rs.forEach(function (r, k) {
+    if (r.getResponseCode() !== 200) return;
+    var m = re.exec(r.getContentText()); if (!m || !(Number(m[3]) > 0)) return;
+    rows.push({d: dts[k], r: Number(m[2]) / Number(m[3]) * 100});
+  });
+  if (!rows.length) return null;
+  var top = rows.slice(0, 5), sum = 0; top.forEach(function (x) { sum += x.r; });
+  return {r: Number(rows[0].r.toFixed(0)), a: Number((sum / top.length).toFixed(0)), d: rows[0].d.slice(4, 6) + "/" + rows[0].d.slice(6, 8)};
+}
 function getFund(token, symbol) {
   if (!isRegistered(token)) return {ok: false};
   var s = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(s)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var cache = CacheService.getScriptCache(), ck = "fund3_" + s, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "fund4_" + s, hit = cache.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var q;
   try { q = _yhQuote([s]); } catch (e) { return {ok: false, msg: "가치 지표 오류: " + e.message}; }
@@ -271,7 +291,9 @@ function getFund(token, symbol) {
   try { sec = _yhSector(s); } catch (e) {}
   var sh = null;
   try { sh = _yhShort(s); } catch (e) {}
-  var out = {ok: true, s: s, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
+  var fv = null;
+  try { fv = _finraShortVol(s); } catch (e) {}
+  var out = {ok: true, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
              mcap: n(x.marketCap, 0), div: n(x.trailingAnnualDividendYield != null ? x.trailingAnnualDividendYield * 100 : null, 1)};
   try { cache.put(ck, JSON.stringify(out), 3600); } catch (e) {}
   return out;
