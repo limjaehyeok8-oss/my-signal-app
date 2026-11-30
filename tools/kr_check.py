@@ -3,6 +3,7 @@ L = "069500 229200 360750 133690 379800 379810 305720 091160 091230 396500 30554
 for c in L:
     try:
         d = yf.download(c + ".KS", period="2y", auto_adjust=True, progress=False)
+        d.columns = [x[0] if isinstance(x, tuple) else x for x in d.columns]
         n = len(d); last = float(d["Close"].iloc[-1]) if n else 0; vol = float(d["Volume"].tail(20).mean()) if n else 0
         nm = ""
         try: nm = yf.Ticker(c + ".KS").info.get("shortName", "")
