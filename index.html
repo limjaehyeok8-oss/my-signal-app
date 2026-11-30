@@ -3763,6 +3763,7 @@
       krData.rows.filter((x) => krGrp === "전체" || x.g === krGrp).sort((a, b) => (b[krSort] == null ? -1e9 : b[krSort]) - (a[krSort] == null ? -1e9 : a[krSort])).forEach((x) => {
         const row = mkEl("div", "krRow");
         const top = mkEl("div", "krTop"); top.appendChild(mkEl("b", null, x.n)); top.appendChild(mkEl("span", "sub", x.p.toLocaleString() + "원")); row.appendChild(top);
+        { const sp = mkEl("div", "recSpark"); sp.style.cssText = "width:100%;margin:6px 0 4px"; row.appendChild(sp); queueSpark(x.s, sp); }   // 캔들 + 매수(▲)·매도(▼) 표시
         const st = mkEl("div", "krSt");
         [["1개월", pc(x.m1), cl(x.m1)], ["3개월", pc(x.m3), cl(x.m3)], ["1년", pc(x.y1), cl(x.y1)], ["200일선 대비", pc(x.v200), cl(x.v200)], ["고점 대비", pc(x.dd), cl(x.dd)],
           ["12개월 분배율", x.dy > 0 ? x.dy.toFixed(1) + "%" : "-", ""], ["거래대금/일", x.tv.toLocaleString() + "억", ""]].forEach(([k, v, c]) => {
