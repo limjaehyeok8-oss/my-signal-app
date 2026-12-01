@@ -2459,6 +2459,7 @@
     }
     $("tabPick").onclick = showPick;
 
+    let heavyBusy = false;
     let analyzeSeq = 0, anaAc = null;                                       // 종목을 바꾸면 이전 종목의 진행 중 요청을 취소 (브라우저 동시 연결 수가 차서 다음 종목이 안 뜨는 것 방지)
     $("anaClose").onclick = () => { analyzeSeq++; if (anaAc) anaAc.abort(); $("analysis").style.display = "none"; };
     // 기업 가치 지표 (PER·PBR·시총·배당)
@@ -2708,10 +2709,17 @@
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글 분석(빠름)이 먼저 뜨고 그 데이터로 바로 캔들 차트를 그림. AI 타점 이미지(약 15초)는 서버에서 만들어야 해서 누를 때만 만듦 (글 분석이 실패하면 자동으로 만듦)
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
-      const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치(무거움)는 차트·글이 뜬 직후(다른 종목으로 넘기면 취소) 불러옴 (다른 종목으로 넘기면 안 보냄 → 구글 서버가 안 막힘)
+      const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치(서버에서 무거움): 3초 머문 뒤, 지난 무거운 요청이 아직 서버에서 도는 중이면 끝날 때까지 기다렸다가 한 번에 하나씩만 보냄 (취소하지 않고 끝까지 기다림: 서버에서 도는 동안은 다음 걸 안 보내려고)
         if (seq !== analyzeSeq) return;
-        setTimeout(() => { if (seq !== analyzeSeq) return; api({ action: "getOversold", token: myToken, symbol, v: 2 }, sg).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {});
-        api({ action: "getFund", token: myToken, symbol }, sg).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {}); }, 600);
+        const go = (waited) => {
+          if (seq !== analyzeSeq) return;
+          if (heavyBusy && waited < 40000) { setTimeout(() => go(waited + 1000), 1000); return; }
+          heavyBusy = true; let left = 2; const done = () => { if (--left <= 0) heavyBusy = false; };
+          api({ action: "getOversold", token: myToken, symbol, v: 2 }).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {}).finally(done);
+          api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {}).finally(() => setTimeout(done, 0));
+          setTimeout(() => { heavyBusy = false; }, 45000);                         // 혹시 끝났다는 신호가 없어도 45초 뒤엔 풀어줌
+        };
+        setTimeout(() => go(0), 3000);
       };
       let imgStarted = false;
       const runFull = async () => {
