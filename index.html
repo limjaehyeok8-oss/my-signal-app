@@ -2682,7 +2682,7 @@
         if (!shown && !tkStop && Date.now() - tkStart > 8000 && Date.now() - lastPing > 5000) {            // 8초 넘게 기다리면 5초마다 서버가 살아있는지 + 이 종목 분석이 어디서 멈췄는지 확인
           lastPing = Date.now(); const p0 = Date.now();
           if (!pingEl) { pingEl = mkEl("div", "alertHint", "🩺 서버 확인 중…"); wait.parentNode.insertBefore(pingEl, wait.nextSibling); }
-          api({ action: "ping", token: myToken, ticker: symbol }, sg).then((r) => { if (seq !== analyzeSeq || !pingEl) return; const tr = r && r.trace; pingEl.textContent = "🩺 서버 응답 " + ((Date.now() - p0) / 1000).toFixed(1) + "초 · 분석 단계: " + (tr ? tr.s + " (" + tr.ago + "초 전)" : "기록 없음(요청이 서버에 아직 안 닿음?)"); }).catch((e) => { if (seq === analyzeSeq && pingEl) pingEl.textContent = "🩺 서버가 확인 요청에도 답이 없어요 (" + ((Date.now() - p0) / 1000).toFixed(1) + "초 만에 실패: " + String((e && e.message) || e).slice(0, 60) + ")"; });
+          api({ action: "ping", token: myToken, ticker: symbol }, sg).then((r) => { if (seq !== analyzeSeq || !pingEl) return; const tr = r && r.trace; pingEl.textContent = "🩺 서버 응답 " + ((Date.now() - p0) / 1000).toFixed(1) + "초 · " + (r && "trace" in r ? "서버 코드: 최신" : "⚠️ 서버 코드: 옛 버전") + " · 분석 단계: " + (tr ? tr.s + " (" + tr.ago + "초 전)" : "기록 없음(요청이 서버에 아직 안 닿음?)"); }).catch((e) => { if (seq === analyzeSeq && pingEl) pingEl.textContent = "🩺 서버가 확인 요청에도 답이 없어요 (" + ((Date.now() - p0) / 1000).toFixed(1) + "초 만에 실패: " + String((e && e.message) || e).slice(0, 60) + ")"; });
         }
         if (shown && pingEl) { pingEl.remove(); pingEl = null; }
 
