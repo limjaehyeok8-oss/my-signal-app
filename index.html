@@ -2669,6 +2669,11 @@
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
       wait.textContent = "📈 차트 불러오는 중…"; wait.style.display = "block";
+      { for (const [id, before] of [["anOvs", true], ["anFund", false]]) {                // 지난 분석 글 안에 들어가 있던 과매수 표·가치 카드가 글을 비울 때 같이 지워져 다음 분석이 멈추던 문제: 먼저 꺼내 두고, 없으면 새로 만듦
+          let el = document.getElementById(id);
+          if (el && pre.contains(el)) pre.parentNode.insertBefore(el, pre);
+          if (!el) { el = document.createElement("div"); el.id = id; el.style.display = "none"; pre.parentNode.insertBefore(el, before ? pre : pre.nextSibling); }
+        } }
       pre.textContent = symbol + " 분석 중…";
       { const dt = document.getElementById("anDetail"); if (dt) dt.remove(); const st = $("anaStrat"); if (st) { st.textContent = ""; st.style.display = "none"; } const bbx = $("chartBb"); if (bbx) bbx.textContent = ""; }   // 이전 종목의 자세한 분석·알림 전략 등이 남아 보이지 않게 비움
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
