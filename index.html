@@ -1329,6 +1329,10 @@
     <div class="setRow"><h4>옆으로 밀어서 넘기기</h4>
       <div class="setOpts" id="swipeOpts"><button data-v="1">켜기</button><button data-v="0">끄기 (버튼으로만 넘김)</button></div>
     </div>
+    <div class="setRow"><h4>📊 구글 요청 사용량</h4>
+      <div id="quotaBox" style="font-size:13.5px;line-height:1.7;color:var(--sub)">불러오는 중…</div>
+      <div class="setOpts" style="margin-top:10px"><button id="quotaBtn">🔄 새로 확인</button></div>
+    </div>
     <div class="setRow"><h4>글자 크기</h4>
       <div class="setOpts" id="fontOpts"><button data-v="n">보통</button><button data-v="l">크게</button></div>
     </div>
@@ -5398,6 +5402,24 @@
     try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (curTheme() === "auto") applyTheme("auto"); }); } catch (e) {}
     $("setBtn").onclick = () => { applyTheme(curTheme()); $("setView").style.display = "block"; history.pushState({ set: 1 }, ""); };
     $("setBack").onclick = () => history.back();
+    const QN = { _extPx: "장외·프리마켓 가격", getSectorLeaders: "업종 주도주", getHeat: "열지도", fetchPrices: "가격 조회", getSparks: "미니 차트", _finraShortVol: "공매도 거래량", _strategyRun: "전략 계산", getKrEtf: "한국 ETF", getSectors: "업종 강도", getSectorStocks: "업종별 종목", _defaultBadges: "배지", _ydFetch: "분석용 시세", analyzeStock: "종목 분석", _botFetch: "레버리지 봇", getOversold: "과매수·과매도", _yhQuote: "기업 가치", _yhSector: "업종 정보", _yhShort: "공매도 잔고", qcReq: "차트 이미지", searchSymbols: "종목 검색", getBbChart: "볼린저 차트", _yhAuth: "야후 인증" };
+    async function loadQuota() {
+      const box = $("quotaBox"); box.textContent = "불러오는 중…";
+      try {
+        const r = await (await fetch(GAS_URL + "?action=fetchStats")).json();
+        const days = r && r.days ? Object.keys(r.days).sort() : [];
+        if (!days.length) { box.textContent = "아직 기록이 없어요"; return; }
+        const LIM = 20000, td = days[days.length - 1], d = r.days[td], pct = Math.min(100, d.total / LIM * 100);
+        box.textContent = "";
+        const t = mkEl("div"); t.innerHTML = "<b style='color:var(--text,inherit);font-size:15px'>오늘 " + d.total.toLocaleString() + "건</b> / 약 " + LIM.toLocaleString() + "건 (" + pct.toFixed(0) + "%)"; box.appendChild(t);
+        const bar = mkEl("div"); bar.style.cssText = "height:8px;border-radius:6px;background:var(--line,#2a3040);margin:6px 0 8px;overflow:hidden"; const fill = mkEl("div"); fill.style.cssText = "height:100%;width:" + pct + "%;background:" + (pct > 80 ? "#ef5350" : pct > 50 ? "#f5a623" : "#26a69a"); bar.appendChild(fill); box.appendChild(bar);
+        (d.byFunction || []).slice(0, 8).forEach((x) => box.appendChild(mkEl("div", null, "· " + (QN[x[0]] || x[0]) + "  " + x[1].toLocaleString() + "건")));
+        if (days.length > 1) { const p = r.days[days[days.length - 2]]; box.appendChild(mkEl("div", null, "어제 " + p.total.toLocaleString() + "건")); }
+        box.appendChild(mkEl("div", null, "※ 한국시간 기준 하루 · 한도는 계정 종류에 따라 달라요 (일반 계정 약 20,000)"));
+      } catch (e) { box.textContent = "불러오지 못했어요 (" + String((e && e.message) || e).slice(0, 40) + ")"; }
+    }
+    $("quotaBtn").onclick = loadQuota;
+    { const sv = $("setView"); if (sv) new MutationObserver(() => { if (sv.style.display !== "none" && !sv.dataset.q) { sv.dataset.q = "1"; loadQuota(); } }).observe(sv, { attributes: true, attributeFilter: ["style", "class"] }); }
     if (/Android/i.test(navigator.userAgent) && !/SignalApp/.test(navigator.userAgent) && (document.referrer || "").indexOf("android-app://") !== 0) $("apkRow").style.display = "block";
     // ===== 현재 장 상태 (미국 시간 기준) =====
     function marketNow() {
