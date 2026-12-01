@@ -2686,10 +2686,10 @@
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글 분석(빠름)이 먼저 뜨고 그 데이터로 바로 캔들 차트를 그림. AI 타점 이미지(약 15초)는 서버에서 만들어야 해서 누를 때만 만듦 (글 분석이 실패하면 자동으로 만듦)
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
-      const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치(무거움)는 차트·글이 뜨고 4초 머문 뒤에만 불러옴 (다른 종목으로 넘기면 안 보냄 → 구글 서버가 안 막힘)
+      const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치(무거움)는 차트·글이 뜨고 12초 머문 뒤에만 불러옴 (다른 종목으로 넘기면 안 보냄 → 구글 서버가 안 막힘)
         if (seq !== analyzeSeq) return;
         setTimeout(() => { if (seq !== analyzeSeq) return; api({ action: "getOversold", token: myToken, symbol, v: 2 }, sg).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {});
-        api({ action: "getFund", token: myToken, symbol }, sg).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {}); }, 4000);
+        api({ action: "getFund", token: myToken, symbol }, sg).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {}); }, 12000);
       };
       let imgStarted = false;
       const runFull = async () => {
@@ -2709,11 +2709,11 @@
         }
       };
       imgBtnStart = runFull;
-      let retried = false;
-      const fastGo = () => api({ action: "analyzeFast", token: myToken, ticker: symbol }, sg).then((r) => {
+      let tries = 0; const myAc = anaAc;
+      const fastGo = () => { const tc = new AbortController(), tm = setTimeout(() => tc.abort(), 20000); myAc.signal.addEventListener("abort", () => tc.abort()); return api({ action: "analyzeFast", token: myToken, ticker: symbol }, { signal: tc.signal }).finally(() => clearTimeout(tm)).then((r) => {
         if (seq !== analyzeSeq) return;
         if (!r || !r.ok) {                                                  // 빠른 분석 실패: 15초짜리 이미지로 바로 넘어가지 않고 한 번 더 빠른 분석을 시도
-          if (!retried) { retried = true; wait.textContent = "📈 다시 시도하는 중…"; setTimeout(fastGo, 1500); return; }
+          if (tries++ < 2) { wait.textContent = "📈 다시 시도하는 중…"; setTimeout(fastGo, 1500); return; }
           if (!shown) pre.textContent = (r && r.msg) || "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요";
           wait.style.display = "none"; return;
         }
@@ -2731,7 +2731,7 @@
         }
         runFull();                                                          // cd가 없을 때만 예전 방식: 이미지 생성
         loadExtras();
-      }).catch(() => { if (seq !== analyzeSeq) return; if (!retried) { retried = true; setTimeout(fastGo, 1500); } else { wait.style.display = "none"; if (!shown) pre.textContent = "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요"; } });
+      }).catch(() => { if (seq !== analyzeSeq) return; if (tries++ < 2) { wait.textContent = "📈 서버가 느려서 다시 시도하는 중…"; setTimeout(fastGo, 1000); } else { wait.style.display = "none"; if (!shown) pre.textContent = "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요"; } }); };
       fastGo();
     }
 
