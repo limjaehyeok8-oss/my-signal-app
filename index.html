@@ -1498,9 +1498,15 @@
     const API_TTL = { listHoldings: 20, getStrategies: 30, getPicks: 120, getPosts: 20, getComments: 15,
                       getFriendInfo: 60, friendHoldings: 60, friendStates: 120, holdingStates: 60, getAlerts: 30, getBriefing: 60, getMarket: 600, getCoins: 30, getBot: 120, getCoinMarkets: 3600, getCoinDetail: 20, getBbAlerts: 30, getWatch: 60, getPhotos: 300, analyze: 300, analyzeFast: 300, getExtPrices: 60, getHeat: 60, getFund: 3600, getHoldAlerts: 60, getOversold: 3600, getSectors: 600, getKrEtf: 600, getSparks: 600, getSectorStocks: 600, getSectorLeaders: 600 };
     const apiMemo = {};
+    // 구글 서버에 요청: 읽기 요청은 네트워크가 잠깐 끊겨 "Failed to fetch"가 나면 1.2초 뒤 한 번 더 시도 (쓰기 요청은 중복될 수 있어 다시 안 보냄)
+    async function gasFetch(body) {
+      const go = () => fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+      try { return await go(); }
+      catch (e) { if (!/^(analyze|get|search|backtest|portfolio)/.test(body.action || "")) throw e; await new Promise((r) => setTimeout(r, 1200)); return await go(); }
+    }
     async function api(body) {
       const ttl = API_TTL[body.action];
-      const rawPost = () => fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then((r) => r.json()).then((r) => { if (r && typeof r.msg === "string" && /urlfetch/i.test(r.msg)) r.msg = "구글 서버의 하루 시세 요청 한도를 다 썼어요. 하루쯤 지나면 풀려요 (이미 저장된 화면은 그대로 보여요)"; return r; });
+      const rawPost = () => gasFetch(body).then((r) => r.json()).then((r) => { if (r && typeof r.msg === "string" && /urlfetch/i.test(r.msg)) r.msg = "구글 서버의 하루 시세 요청 한도를 다 썼어요. 하루쯤 지나면 풀려요 (이미 저장된 화면은 그대로 보여요)"; return r; });
       const SNAP = { getSectors: "sectors", getKrEtf: "krEtf", getSectorLeaders: "secLeaders" };            // 구글이 막혔을 때만 깃허브가 만들어 둔 백업 파일을 대신 읽음
       const fromSnap = async () => { const f = SNAP[body.action]; if (!f) return null; try { const q = await fetch("data/snap/" + f + ".json?t=" + Math.floor(Date.now() / 600000)); if (!q.ok) return null; const x = await q.json(); if (!x || !x.ok) return null; x.at = (x.snapKst || "") + " · 구글 한도 초과라 깃허브 백업"; x.fromSnap = true; return x; } catch (e) { return null; } };
       const post = () => rawPost().then(async (r) => { if (!r || (r.ok === false && !/등록/.test(r.msg || ""))) { const x = await fromSnap(); if (x) return x; } return r; }, async (e) => { const x = await fromSnap(); if (x) return x; throw e; });
@@ -2576,9 +2582,9 @@
         try {
           if (imgDone || !lev || anaTab !== "ai" || seq !== analyzeSeq) return;
           let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
-          q.textContent = ""; q.style.display = "block"; q.appendChild(mkEl("div", "alertHint", "⚡ 빠른 차트 · AI 타점 이미지는 만드는 중이에요 (도착하면 바뀜)"));
+          q.textContent = ""; q.style.display = "block"; q.appendChild(mkEl("div", "alertHint", "⚡ 빠른 차트 · AI 타점 이미지가 준비되면 자동으로 바뀌어요"));
           q.appendChild(botPosChart({ fx: 1, id: "v", noQty: true }, lev)); wait.style.display = "none";
-          if (!imgDone) { const ib = mkEl("button", "imgBtn", "🖼 AI 타점 이미지로 보기 (15초쯤 걸려요)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "이미지 만드는 중…"; if (imgBtnStart) imgBtnStart(); }; q.appendChild(ib); }
+          if (!imgDone) { const ib = mkEl("button", "imgBtn", "🖼 AI 타점 이미지 만드는 중… 끝나면 자동으로 바뀌어요"); ib.disabled = true; q.appendChild(ib); }
         } catch (e) {}
       };
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
@@ -2608,7 +2614,7 @@
         if (seq !== analyzeSeq) return;
         if (!r || !r.ok) { runFull(); return; }
         showText(r.text, r.lev);
-        if (!r.lev) runFull();
+        runFull();                                                          // 이미지는 뒤에서 바로 만들기 시작 (빠른 차트가 먼저 보이고, 완성되면 자동으로 바뀜)
       }).catch(() => { runFull(); });
     }
 
