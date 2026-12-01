@@ -2662,7 +2662,7 @@
       const box = $("analysis"), img = $("chartImg"), pre = $("analysisText");
       box.style.display = "block";
       { const q2 = $("chartQuick"); if (q2) { q2.style.display = "none"; q2.textContent = ""; } }
-      img.style.display = "none"; anaSym = symbol; anaTab = "ai"; anaLev = null; $("chartBb").style.display = "none"; $("chartTabs").style.display = "flex";
+      img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; $("chartBb").style.display = "none"; $("chartTabs").style.display = "flex";
       [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
