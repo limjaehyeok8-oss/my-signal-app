@@ -1468,6 +1468,7 @@
       appId: "1:224309937152:web:0e79104fb7aea5b86dc4e5"
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
+    let recData = null, recBbs = null, recAi = null;
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 
     // 파이어베이스(푸시)는 화면을 막지 않게 뒤에서 불러옴 → 종목 목록은 먼저 뜸
@@ -4402,7 +4403,6 @@
 
     // ===== 👀 관심 종목 =====
     // ===== 💡 오늘 매수 신호 종목 추천 (추천 탭 데이터 재사용) =====
-    let recData = null, recBbs = null, recAi = null;
     // 추천 카드 2×2: 위에 미니 차트, 아래에 종목·가격·점수·안내, 맨 아래 관심 버튼
     const sparkCache = {}, sparkWait = {}; let sparkTimer = null;
     function sparkSignals(v) {
