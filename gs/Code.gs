@@ -37,6 +37,7 @@ function json(obj) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === "fearGreed") return json(fearGreedData());
+  if (p.action === "fetchStats") return json(fetchStatsData());
   return json({ok: true, time: new Date().toLocaleString("ko-KR", {timeZone: "Asia/Seoul"})});
 }
 
@@ -172,7 +173,7 @@ function getAccessToken() {
     Utilities.computeRsaSha256Signature(unsigned, privateKey)
   );
 
-  var res = UrlFetchApp.fetch("https://oauth2.googleapis.com/token", {
+  var res = _UF("https://oauth2.googleapis.com/token", {
     method: "post",
     payload: {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -218,7 +219,7 @@ function sendPush(title, body) {
     };
   });
 
-  var responses = UrlFetchApp.fetchAll(requests);
+  var responses = _UFA(requests);
   var success = 0, dead = [];
   responses.forEach(function (r, i) {
     var code = r.getResponseCode();
@@ -246,7 +247,7 @@ function sendPush(title, body) {
 function sendToToken(token, title, body, link) {
   try { logAlert(token, title, body); } catch (e) {}
   var projectId = PropertiesService.getScriptProperties().getProperty("PROJECT_ID");
-  var res = UrlFetchApp.fetch("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send", {
+  var res = _UF("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send", {
     method: "post",
     contentType: "application/json",
     headers: {Authorization: "Bearer " + getAccessToken()},
@@ -291,7 +292,7 @@ function searchSymbols(token, query) {
     } catch (e) {}
   }
 
-  var res = UrlFetchApp.fetch(
+  var res = _UF(
     "https://query1.finance.yahoo.com/v1/finance/search?q=" + encodeURIComponent(query) +
     "&quotesCount=8&newsCount=0&lang=ko-KR",
     {headers: {"User-Agent": "Mozilla/5.0"}, muteHttpExceptions: true}
@@ -310,7 +311,7 @@ function searchSymbols(token, query) {
 }
 
 function _searchNaver(query) {
-  var r = UrlFetchApp.fetch("https://ac.stock.naver.com/ac?q=" + encodeURIComponent(query) + "&target=stock",
+  var r = _UF("https://ac.stock.naver.com/ac?q=" + encodeURIComponent(query) + "&target=stock",
     {headers: {"User-Agent": "Mozilla/5.0"}, muteHttpExceptions: true});
   if (r.getResponseCode() !== 200) return [];
   var items = JSON.parse(r.getContentText()).items || [], out = [];
@@ -337,7 +338,7 @@ function fetchPrices(symbols) {
   try { hit = CacheService.getScriptCache().getAll(symbols.map(function (s) { return "px1_" + s; })); } catch (e) {}
   symbols.forEach(function (s) { var v = Number(hit["px1_" + s]); if (v > 0) out[s] = v; else need.push(s); });
   if (!need.length) return out;
-  var resps = UrlFetchApp.fetchAll(need.map(function (s) {
+  var resps = _UFA(need.map(function (s) {
     return {
       url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5d&interval=1d",
       muteHttpExceptions: true
@@ -532,7 +533,7 @@ function getSymbolAlerts(symbol) {
   if (_signalCache[symbol]) return _signalCache[symbol];
 
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol);
-  var resps = UrlFetchApp.fetchAll([
+  var resps = _UFA([
     {url: base + "?range=2y&interval=1d", muteHttpExceptions: true},
     {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}
   ]);
@@ -805,4 +806,4 @@ function testHoldingsCheck() {
   checkHoldingsAndAlert();
   Logger.log("점검 완료");
 }
-function testSearchKr() { Logger.log(UrlFetchApp.fetch("https://ac.stock.naver.com/ac?q=" + encodeURIComponent("인버스") + "&target=stock", {muteHttpExceptions: true}).getContentText().slice(0, 800)); Logger.log(JSON.stringify(_searchNaver("인버스"))); }
+function testSearchKr() { Logger.log(_UF("https://ac.stock.naver.com/ac?q=" + encodeURIComponent("인버스") + "&target=stock", {muteHttpExceptions: true}).getContentText().slice(0, 800)); Logger.log(JSON.stringify(_searchNaver("인버스"))); }

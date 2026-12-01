@@ -106,7 +106,7 @@ function getStrategies(token) {
 // 선택한 전략으로 "오늘 사거나 파는 날인지" 계산 (pmPrice가 있으면 프리장 가격을 오늘 봉으로 사용)
 function strategyEvents(symbol, key, pmPrice, etDate) {
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + "?range=5y&interval=1d";
-  var resp = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
+  var resp = _UF(url, {muteHttpExceptions: true});
   if (resp.getResponseCode() !== 200) return null;
   var d = processYahooData(JSON.parse(resp.getContentText()));
   if (!d || d.closes.length < 100) return null;
@@ -177,7 +177,7 @@ function _strategyRun(ticker, key) {
   var out = null;
   try {
     var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker) + "?range=5y&interval=1d";
-    var resp = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
+    var resp = _UF(url, {muteHttpExceptions: true});
     if (resp.getResponseCode() === 200) {
       var d = processYahooData(JSON.parse(resp.getContentText()));
       if (d && d.closes.length >= 100) {
@@ -294,7 +294,7 @@ function _defaultBadges(syms) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=1y&interval=1d", muteHttpExceptions: true};
     });
     var resps = [];
-    try { resps = UrlFetchApp.fetchAll(reqs); } catch (e) {}
+    try { resps = _UFA(reqs); } catch (e) {}
     var put = {};
     need.forEach(function (s, i) {
       var b = "⚪ 신호 없음";

@@ -112,7 +112,7 @@ function _botFetch(syms, range) {
   for (var s0 = 0; s0 < syms.length; s0 += 30) {
     var chunk = syms.slice(s0, s0 + 30), resps;
     try {
-      resps = UrlFetchApp.fetchAll(chunk.map(function (s) {
+      resps = _UFA(chunk.map(function (s) {
         return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=" + range + "&interval=1d", muteHttpExceptions: true};
       }));
     } catch (e) { continue; }

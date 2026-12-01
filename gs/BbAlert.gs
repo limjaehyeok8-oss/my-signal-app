@@ -101,7 +101,7 @@ function _bbFetch(symbols, kind) {
   var out = {};
   if (!symbols.length) return out;
   var qs = _bbKind(kind) === "w" ? "?range=1y&interval=1wk" : "?range=3mo&interval=1d";
-  var resps = UrlFetchApp.fetchAll(symbols.map(function (s) {
+  var resps = _UFA(symbols.map(function (s) {
     return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + qs, muteHttpExceptions: true};
   }));
   resps.forEach(function (resp, k) {
@@ -295,7 +295,7 @@ function getBbChart(token, symbol, kind) {
   var cache = CacheService.getScriptCache(), key = "bbc2_" + symbol + "_" + kind;
   try { var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) {}
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + (kind === "m" ? "?range=10y&interval=1mo" : kind === "w" ? "?range=2y&interval=1wk" : "?range=5y&interval=1d");
-  var resp = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
+  var resp = _UF(url, {muteHttpExceptions: true});
   if (resp.getResponseCode() !== 200) return {ok: false, msg: symbol + " 차트를 가져오지 못했어요"};
   var r = JSON.parse(resp.getContentText()).chart.result[0], q = r.indicators.quote[0], ts = r.timestamp || [];
   var o = [], h = [], l = [], c = [], t = [], vv = [];

@@ -20,7 +20,7 @@ function getKrEtf(token) {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
-    resps = UrlFetchApp.fetchAll(KR_ETFS.map(function (e) {
+    resps = _UFA(KR_ETFS.map(function (e) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + e[0] + ".KS?range=1y&interval=1d&events=div", muteHttpExceptions: true};
     }));
   } catch (e) { return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"}; }

@@ -245,7 +245,7 @@ function refreshPicks() {
       reqs.push({url: base + "?range=5y&interval=1wk", muteHttpExceptions: true});
     });
     var resps;
-    try { resps = UrlFetchApp.fetchAll(reqs); } catch (e) { continue; }
+    try { resps = _UFA(reqs); } catch (e) { continue; }
     chunk.forEach(function (s, k) {
       try {
         var a = resps[k * 2], b = resps[k * 2 + 1];
@@ -287,7 +287,7 @@ function refreshPicks() {
     var wn = bbs.filter(function (b) { return b.gw != null && b.gw < 0; });   // 주봉 이탈 종목: 10년 주봉으로 '이탈 뒤 성적'과 '자기 이탈 깊이 통계'를 다시 계산
     for (var q1 = 0; q1 < wn.length && Date.now() - t0 < 5.4 * 60 * 1000; q1 += 25) {
       var pw = wn.slice(q1, q1 + 25), rw = [];
-      try { rw = UrlFetchApp.fetchAll(pw.map(function (b) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(b.s) + "?range=10y&interval=1wk", muteHttpExceptions: true}; })); } catch (e) { continue; }
+      try { rw = _UFA(pw.map(function (b) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(b.s) + "?range=10y&interval=1wk", muteHttpExceptions: true}; })); } catch (e) { continue; }
       pw.forEach(function (b, j) {
         try { if (rw[j].getResponseCode() !== 200) return; var ww = processYahooData(JSON.parse(rw[j].getContentText())); if (!ww) return; var st10 = _bbStats(ww.closes, [2, 4, 8], 8); if (st10) b.sw = st10; b.ow = _bbOwn(ww.closes); } catch (e) {}
       });
@@ -295,7 +295,7 @@ function refreshPicks() {
     var dn = bbs.filter(function (b) { return b.gd != null && b.gd < 0; });
     for (var q0 = 0; q0 < dn.length && Date.now() - t0 < 5.6 * 60 * 1000; q0 += 25) {
       var part = dn.slice(q0, q0 + 25), rs2 = [];
-      try { rs2 = UrlFetchApp.fetchAll(part.map(function (b) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(b.s) + "?range=5y&interval=1d", muteHttpExceptions: true}; })); } catch (e) { continue; }
+      try { rs2 = _UFA(part.map(function (b) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(b.s) + "?range=5y&interval=1d", muteHttpExceptions: true}; })); } catch (e) { continue; }
       part.forEach(function (b, j) {
         try { if (rs2[j].getResponseCode() !== 200) return; var dd = processYahooData(JSON.parse(rs2[j].getContentText())); if (dd) b.sd = _bbStats(dd.closes, [5, 10, 20], 20); } catch (e) {}
       });

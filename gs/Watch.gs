@@ -148,7 +148,7 @@ function _extPx(symbols) {
   if (need.length) {
     var resps = [];
     try {
-      resps = UrlFetchApp.fetchAll(need.map(function (s) {
+      resps = _UFA(need.map(function (s) {
         return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=1d&interval=1m&includePrePost=true", muteHttpExceptions: true};
       }));
     } catch (e) {}
@@ -193,7 +193,7 @@ function getHeat(token, symbols) {
   if (need.length) {
     var resps = [];
     try {
-      resps = UrlFetchApp.fetchAll(need.map(function (s) {
+      resps = _UFA(need.map(function (s) {
         return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5d&interval=1d", muteHttpExceptions: true};
       }));
     } catch (e) {}
@@ -215,7 +215,7 @@ function getHeat(token, symbols) {
 // 확인용: Apps Script 편집기에서 testOvernight 를 실행하고 "실행 로그"를 보내 주세요
 function testOvernight() {
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=2d&interval=5m&includePrePost=true";
-  var r = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
+  var r = _UF(url, {muteHttpExceptions: true});
   var res = JSON.parse(r.getContentText()).chart.result[0], ts = res.timestamp, c = res.indicators.quote[0].close;
   Logger.log("code=" + r.getResponseCode() + " bars=" + ts.length);
   Logger.log("meta keys: " + Object.keys(res.meta).join(","));
@@ -225,7 +225,7 @@ function testOvernight() {
   for (var k = ts.length - 1, n = 0; k >= 0 && n < 6; k--, n++) {
     Logger.log(Utilities.formatDate(new Date(ts[k] * 1000), "Asia/Seoul", "MM/dd HH:mm") + " KST  close=" + c[k]);
   }
-  var q = UrlFetchApp.fetch("https://query1.finance.yahoo.com/v7/finance/quote?symbols=NVDA", {muteHttpExceptions: true});
+  var q = _UF("https://query1.finance.yahoo.com/v7/finance/quote?symbols=NVDA", {muteHttpExceptions: true});
   Logger.log("quote code=" + q.getResponseCode() + " " + q.getContentText().slice(0, 600));
 }
 
@@ -234,12 +234,12 @@ function _yhAuth(force) {
   var cache = CacheService.getScriptCache(), hit = force ? null : cache.get("yh_auth");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
-  var r1 = UrlFetchApp.fetch("https://fc.yahoo.com", {muteHttpExceptions: true, followRedirects: false, headers: {"User-Agent": UA}});
+  var r1 = _UF("https://fc.yahoo.com", {muteHttpExceptions: true, followRedirects: false, headers: {"User-Agent": UA}});
   var sc = r1.getAllHeaders()["Set-Cookie"] || r1.getAllHeaders()["set-cookie"] || [];
   if (typeof sc === "string") sc = [sc];
   var cookie = sc.map(function (c) { return String(c).split(";")[0]; }).join("; ");
   if (!cookie) return null;
-  var r2 = UrlFetchApp.fetch("https://query2.finance.yahoo.com/v1/test/getcrumb", {muteHttpExceptions: true, headers: {"User-Agent": UA, "Cookie": cookie}});
+  var r2 = _UF("https://query2.finance.yahoo.com/v1/test/getcrumb", {muteHttpExceptions: true, headers: {"User-Agent": UA, "Cookie": cookie}});
   var crumb = r2.getContentText();
   if (r2.getResponseCode() !== 200 || !crumb || crumb.length > 40 || crumb.indexOf("<") !== -1) return null;
   var a = {cookie: cookie, crumb: crumb, ua: UA};
@@ -250,7 +250,7 @@ function _yhQuote(syms) {
   for (var attempt = 0; attempt < 2; attempt++) {
     var a = _yhAuth(attempt === 1);
     if (!a) continue;
-    var r = UrlFetchApp.fetch("https://query2.finance.yahoo.com/v7/finance/quote?symbols=" + encodeURIComponent(syms.join(",")) + "&crumb=" + encodeURIComponent(a.crumb),
+    var r = _UF("https://query2.finance.yahoo.com/v7/finance/quote?symbols=" + encodeURIComponent(syms.join(",")) + "&crumb=" + encodeURIComponent(a.crumb),
       {muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
     if (r.getResponseCode() === 200) { try { return JSON.parse(r.getContentText()).quoteResponse.result || []; } catch (e) { return []; } }
   }
@@ -266,7 +266,7 @@ function _finraShortVol(s) {
     dts.push(Utilities.formatDate(dt, "America/New_York", "yyyyMMdd"));
   }
   dts.forEach(function (d) { reqs.push({url: "https://cdn.finra.org/equity/regsho/daily/CNMSshvol" + d + ".txt", muteHttpExceptions: true}); });
-  var rs = UrlFetchApp.fetchAll(reqs), rows = [];
+  var rs = _UFA(reqs), rows = [];
   rs.forEach(function (r, k) {
     if (r.getResponseCode() !== 200) return;
     var m = re.exec(r.getContentText()); if (!m || !(Number(m[3]) > 0)) return;
@@ -328,7 +328,7 @@ function _yhSectorPe() {
 // 공매도(숏) 비중: 유통주식 대비 공매도 잔량 %, 청산까지 걸리는 일수(Days to cover), 직전 집계 대비 변화. 야후는 2주마다 갱신(거래소 공시 기준)이라 며칠~2주 늦어요
 function _yhShort(s) {
   var a = _yhAuth(false); if (!a) return null;
-  var r = UrlFetchApp.fetch("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(s) + "?modules=defaultKeyStatistics&crumb=" + encodeURIComponent(a.crumb),
+  var r = _UF("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(s) + "?modules=defaultKeyStatistics&crumb=" + encodeURIComponent(a.crumb),
     {muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
   if (r.getResponseCode() !== 200) return null;
   var res = JSON.parse(r.getContentText()).quoteSummary.result, k = res && res[0] ? res[0].defaultKeyStatistics : null; if (!k) return null;
@@ -340,7 +340,7 @@ function _yhShort(s) {
 }
 function _yhSector(s) {
   var a = _yhAuth(false); if (!a) return null;
-  var r = UrlFetchApp.fetch("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(s) + "?modules=assetProfile&crumb=" + encodeURIComponent(a.crumb),
+  var r = _UF("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(s) + "?modules=assetProfile&crumb=" + encodeURIComponent(a.crumb),
     {muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
   if (r.getResponseCode() !== 200) return null;
   var res = JSON.parse(r.getContentText()).quoteSummary.result;
@@ -359,7 +359,7 @@ function getOversold(token, symbol) {
   var cache = CacheService.getScriptCache(), ck = "ovs5_" + s, hit = cache.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s);
-  var rs = UrlFetchApp.fetchAll([{url: base + "?range=10y&interval=1d", muteHttpExceptions: true}, {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}]);
+  var rs = _UFA([{url: base + "?range=10y&interval=1d", muteHttpExceptions: true}, {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}]);
   if (rs[0].getResponseCode() !== 200) return {ok: false, msg: "데이터를 불러오지 못했어요"};
   var d = processYahooData(JSON.parse(rs[0].getContentText()));
   if (!d || d.closes.length < 120) return {ok: false, msg: "데이터가 부족해요"};
@@ -421,7 +421,7 @@ function getSectors(token) {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
-    resps = UrlFetchApp.fetchAll(SECTOR_ETFS.map(function (e) {
+    resps = _UFA(SECTOR_ETFS.map(function (e) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(e[0]) + "?range=6mo&interval=1d", muteHttpExceptions: true};
     }));
   } catch (e) { return {ok: false, msg: "업종 데이터를 불러오지 못했어요"}; }
@@ -463,7 +463,7 @@ function getSectorStocks(token, etf) {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var syms = SECTOR_STOCKS[etf].split(" "), resps;
   try {
-    resps = UrlFetchApp.fetchAll(syms.map(function (s) {
+    resps = _UFA(syms.map(function (s) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=6mo&interval=1d", muteHttpExceptions: true};
     }));
   } catch (e) { return {ok: false, msg: "종목 데이터를 불러오지 못했어요"}; }

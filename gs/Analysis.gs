@@ -489,7 +489,7 @@ function levBotChart(dData, ticker) {
 
 function analyzeStock(ticker, skipChart, stratKey) {
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
-  var resps = UrlFetchApp.fetchAll([
+  var resps = _UFA([
     {url: base + "?range=2y&interval=1d", muteHttpExceptions: true},
     {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}
   ]);
@@ -758,7 +758,7 @@ function buildChartImage(ticker, dates, opens, highs, lows, closes, volumes, ma2
     }
   };
 
-  var response = UrlFetchApp.fetch('https://quickchart.io/chart', {
+  var response = _UF('https://quickchart.io/chart', {
     method: 'post',
     contentType: 'application/json',
     payload: JSON.stringify({version: '3', chart: chartConfig, width: 800, height: 500, backgroundColor: '#131722'}),

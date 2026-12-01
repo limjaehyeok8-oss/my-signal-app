@@ -234,7 +234,7 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
     }
   };
 
-  var qcReq = function () { return UrlFetchApp.fetch('https://quickchart.io/chart', {
+  var qcReq = function () { return _UF('https://quickchart.io/chart', {
     method: 'post',
     contentType: 'application/json',
     payload: JSON.stringify({version: '3', chart: ((typeof _CHART_CB !== 'undefined' && _CHART_CB) || (typeof _CHART_WHITE !== 'undefined' && _CHART_WHITE)) ? JSON.parse(chartRemap(JSON.stringify(chartConfig), (typeof _CHART_CB !== 'undefined' && _CHART_CB), (typeof _CHART_WHITE !== 'undefined' && _CHART_WHITE))) : chartConfig, width: 800, height: 820, backgroundColor: (typeof _CHART_WHITE !== 'undefined' && _CHART_WHITE) ? '#ffffff' : '#131722'}),

@@ -12,7 +12,7 @@ function backtestForWeb(token, ticker, years) {
   years = Math.min(10, Math.max(1, Number(years) || 5));
   try {
     var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker) + "?range=10y&interval=1d";
-    var resp = UrlFetchApp.fetch(url, {muteHttpExceptions: true});
+    var resp = _UF(url, {muteHttpExceptions: true});
     if (resp.getResponseCode() !== 200) return {ok: false, msg: ticker + " 데이터를 찾을 수 없어요. 티커를 확인하세요."};
     var all = processYahooData(JSON.parse(resp.getContentText()));
     return backtestCore(all, years, ticker);

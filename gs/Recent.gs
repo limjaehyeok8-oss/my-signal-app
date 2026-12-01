@@ -17,7 +17,7 @@ function sendRecentSignals(token, days) {
   syms = syms.slice(0, 40);
 
   var reqs = syms.map(function (x) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(x.s) + "?range=2y&interval=1d", muteHttpExceptions: true}; });
-  var rs = UrlFetchApp.fetchAll(reqs), lines = [], n = 0, fail = 0;
+  var rs = _UFA(reqs), lines = [], n = 0, fail = 0;
   var live = (typeof _haSession === "function") && _haSession() === "정규장";
   rs.forEach(function (r, i) {
     try {

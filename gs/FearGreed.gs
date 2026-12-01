@@ -37,7 +37,7 @@ function fetchCnnFearGreed() {
   for (var u = 0; u < urls.length && !data; u++) {
     for (var h = 0; h < headerSets.length && !data; h++) {
       try {
-        var res = UrlFetchApp.fetch(urls[u], {headers: headerSets[h], muteHttpExceptions: true});
+        var res = _UF(urls[u], {headers: headerSets[h], muteHttpExceptions: true});
         var code = res.getResponseCode();
         if (code === 200) data = JSON.parse(res.getContentText());
         else tried.push(code);
@@ -80,7 +80,7 @@ function fetchCnnFearGreed() {
 }
 
 function fetchCryptoFearGreed() {
-  var res = UrlFetchApp.fetch("https://api.alternative.me/fng/?limit=120&format=json", {muteHttpExceptions: true});
+  var res = _UF("https://api.alternative.me/fng/?limit=120&format=json", {muteHttpExceptions: true});
   if (res.getResponseCode() !== 200) throw new Error("응답 코드 " + res.getResponseCode());
   var list = JSON.parse(res.getContentText()).data; // 최신순
   if (!list || !list.length) throw new Error("데이터가 비어 있어요");

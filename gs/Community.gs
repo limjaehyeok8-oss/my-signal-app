@@ -192,7 +192,7 @@ function notifyComm(token, id) {
   if (!tokens.length) return {ok: true, sent: 0};
   var url = "https://fcm.googleapis.com/v1/projects/" + PropertiesService.getScriptProperties().getProperty("PROJECT_ID") + "/messages:send";
   var auth = "Bearer " + getAccessToken();
-  var res = UrlFetchApp.fetchAll(tokens.map(function (t) {
+  var res = _UFA(tokens.map(function (t) {
     return {url: url, method: "post", contentType: "application/json", headers: {Authorization: auth}, muteHttpExceptions: true,
             payload: JSON.stringify({message: {token: t, notification: {title: title, body: body}, data: {url: COMM_LINK},
                                               webpush: {fcm_options: {link: COMM_LINK}}}})};

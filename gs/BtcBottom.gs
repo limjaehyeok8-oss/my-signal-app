@@ -5,7 +5,7 @@ var BTCB_KEY = "BTCB_STATE";
 
 function _btcbCloses() {
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/BTC-USD?range=6y&interval=1d";
-  var j = JSON.parse(UrlFetchApp.fetch(url, {muteHttpExceptions: true}).getContentText()).chart.result[0];
+  var j = JSON.parse(_UF(url, {muteHttpExceptions: true}).getContentText()).chart.result[0];
   var c = j.indicators.quote[0].close, out = [];
   for (var i = 0; i < c.length; i++) if (c[i] != null && c[i] > 0) out.push(Number(c[i]));
   return out;

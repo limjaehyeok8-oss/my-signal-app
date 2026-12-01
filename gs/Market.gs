@@ -51,7 +51,7 @@ function marketData() {
   var reqs = syms.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5y&interval=1d", muteHttpExceptions: true}; });
   ["PPIFIS", "CPIAUCSL"].forEach(function (id) { reqs.push({url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id + "&cosd=2010-01-01", muteHttpExceptions: true}); });
   var resps;
-  try { resps = UrlFetchApp.fetchAll(reqs); } catch (e) { return {ok: false, msg: "시장 데이터를 불러오지 못했어요"}; }
+  try { resps = _UFA(reqs); } catch (e) { return {ok: false, msg: "시장 데이터를 불러오지 못했어요"}; }
   var D = {};
   syms.forEach(function (s, i) { D[s] = _mkParse(resps[i]); });
   var ppi = _mkFred(resps[syms.length]), cpi = _mkFred(resps[syms.length + 1]);
@@ -123,7 +123,7 @@ function getCoins(token) {
   var reqs = COIN_LIST.map(function (c) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + c[0] + "?range=1y&interval=1d", muteHttpExceptions: true}; });
   reqs.push({url: "https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?range=5d&interval=1d", muteHttpExceptions: true});
   var resps;
-  try { resps = UrlFetchApp.fetchAll(reqs); } catch (e) { return {ok: false, msg: "코인 시세를 불러오지 못했어요"}; }
+  try { resps = _UFA(reqs); } catch (e) { return {ok: false, msg: "코인 시세를 불러오지 못했어요"}; }
   var fxD = _mkParse(resps[COIN_LIST.length]), fx = fxD ? (fxD.price || fxD.c[fxD.c.length - 1]) : null;
   var coins = [];
   COIN_LIST.forEach(function (c, k) {
@@ -160,7 +160,7 @@ function getCoinMarkets(token) {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
-    resps = UrlFetchApp.fetchAll([
+    resps = _UFA([
       {url: "https://api.upbit.com/v1/market/all?isDetails=false", muteHttpExceptions: true, headers: {accept: "application/json"}},
       {url: "https://api.bithumb.com/v1/market/all?isDetails=false", muteHttpExceptions: true, headers: {accept: "application/json"}}
     ]);
@@ -188,7 +188,7 @@ function _llamaFees() {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var m = {};
   try {
-    var r = UrlFetchApp.fetch("https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true&dataType=dailyFees", {muteHttpExceptions: true});
+    var r = _UF("https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true&dataType=dailyFees", {muteHttpExceptions: true});
     var j = _jsonOr(r, null);
     ((j && j.protocols) || []).forEach(function (p) {
       var v = Number(p.total30d);
@@ -213,7 +213,7 @@ function getCoinDetail(token, sym) {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var mk = "KRW-" + sym, H = {accept: "application/json"}, resps;
   try {
-    resps = UrlFetchApp.fetchAll([
+    resps = _UFA([
       {url: "https://api.upbit.com/v1/ticker?markets=" + mk, muteHttpExceptions: true, headers: H},
       {url: "https://api.upbit.com/v1/candles/days?market=" + mk + "&count=200", muteHttpExceptions: true, headers: H},
       {url: "https://api.bithumb.com/v1/ticker?markets=" + mk, muteHttpExceptions: true, headers: H},
@@ -281,7 +281,7 @@ function getCoinDetail(token, sym) {
     var fees = _llamaFees(), fk = COIN_FEE_ALIAS[sym] || String(g0.name || "").toLowerCase(), f30 = fees[fk];
     if (f30 > 0) {
       var fxUsd = null;
-      try { var fr = _mkParse(UrlFetchApp.fetch("https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?range=5d&interval=1d", {muteHttpExceptions: true})); fxUsd = fr ? (fr.price || fr.c[fr.c.length - 1]) : null; } catch (e) {}
+      try { var fr = _mkParse(_UF("https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?range=5d&interval=1d", {muteHttpExceptions: true})); fxUsd = fr ? (fr.price || fr.c[fr.c.length - 1]) : null; } catch (e) {}
       if (fxUsd) {
         var pf = (g0.market_cap / fxUsd) / (f30 * 12);
         V("코인판 PER (시가총액 ÷ 1년 수수료)", pf >= 1000 ? "1000배 이상" : pf.toFixed(0) + "배", pf < 30 ? 1 : pf > 300 ? -1 : 0,
@@ -315,7 +315,7 @@ function getMarketDD(token) {
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var reqs = DD_LIST.map(function (x) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(x[0]) + "?range=15y&interval=1d", muteHttpExceptions: true}; });
   var resps;
-  try { resps = UrlFetchApp.fetchAll(reqs); } catch (e) { return {ok: false, msg: "시세를 불러오지 못했어요"}; }
+  try { resps = _UFA(reqs); } catch (e) { return {ok: false, msg: "시세를 불러오지 못했어요"}; }
   var ymd = function (ts) { return new Date(ts * 1000).toISOString().slice(0, 10); };
   var items = [];
   DD_LIST.forEach(function (x, k) {

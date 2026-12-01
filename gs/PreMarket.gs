@@ -12,7 +12,7 @@ function fetchPreMarket(symbols) {
       muteHttpExceptions: true
     };
   });
-  var resps = UrlFetchApp.fetchAll(reqs);
+  var resps = _UFA(reqs);
   var out = {};
   resps.forEach(function (r, i) {
     out[symbols[i]] = null;
@@ -95,7 +95,7 @@ function checkPreMarketAlert(e) {
 var _preSignalCache = {};
 function getSymbolAlertsPre(symbol, pmPrice, etDate, etDow) {
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol);
-  var resps = UrlFetchApp.fetchAll([
+  var resps = _UFA([
     {url: base + "?range=2y&interval=1d", muteHttpExceptions: true},
     {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}
   ]);
@@ -232,7 +232,7 @@ function checkPostCloseAlert(e) {
   // 휴장일 판단: SPY의 마지막 거래일이 오늘이 아니면 보내지 않음
   if (!force) {
     try {
-      var r = UrlFetchApp.fetch("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1d&interval=1d", {muteHttpExceptions: true});
+      var r = _UF("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1d&interval=1d", {muteHttpExceptions: true});
       var t = JSON.parse(r.getContentText()).chart.result[0].meta.regularMarketTime;
       if (Utilities.formatDate(new Date(t * 1000), "America/New_York", "yyyy-MM-dd") !== etDate) { runLog("post", "휴장일 판단: SPY 마지막 거래일이 오늘이 아님"); return; }
     } catch (err) {}

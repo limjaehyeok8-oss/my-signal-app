@@ -14,7 +14,7 @@ function getSectorLeaders(token) {
   strong.forEach(function (r) { SECTOR_STOCKS[r.s].split(" ").slice(0, 14).forEach(function (s) { jobs.push({sec: r.s, s: s}); }); });
   var resps;
   try {
-    resps = UrlFetchApp.fetchAll(jobs.map(function (j) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(j.s) + "?range=2y&interval=1d", muteHttpExceptions: true}; }));
+    resps = _UFA(jobs.map(function (j) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(j.s) + "?range=2y&interval=1d", muteHttpExceptions: true}; }));
   } catch (e) { return {ok: false, msg: "종목 데이터를 불러오지 못했어요"}; }
   var bySec = {};
   jobs.forEach(function (j, i) {

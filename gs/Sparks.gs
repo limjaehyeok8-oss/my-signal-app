@@ -14,7 +14,7 @@ function getSparks(token, symbols) {
   });
   if (miss.length) {
     var resps = [];
-    try { resps = UrlFetchApp.fetchAll(miss.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=2y&interval=1d", muteHttpExceptions: true}; })); } catch (e) {}
+    try { resps = _UFA(miss.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=2y&interval=1d", muteHttpExceptions: true}; })); } catch (e) {}
     miss.forEach(function (s, i) {
       try {
         if (!resps[i] || resps[i].getResponseCode() !== 200) return;
