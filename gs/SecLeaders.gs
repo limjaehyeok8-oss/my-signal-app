@@ -3,11 +3,11 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v7");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v8");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
-  var strong = sec.rows.filter(function (r) { return SECTOR_STOCKS[r.s] && r.s !== "SPY" && r.s !== "QQQ" && r.w1 > 0 && r.m1 > 0 && r.m3 > 0; })
+  var strong = sec.rows.filter(function (r) { return SECTOR_STOCKS[r.s] && r.s !== "SPY" && r.s !== "QQQ"; })
     .sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
   if (!strong.length) return {ok: true, secs: [], at: sec.at};
   var jobs = [];
@@ -25,8 +25,7 @@ function getSectorLeaders(token) {
       var n = d.closes.length; if (n < 210) return;
       var px = d.closes[n - 1]; if (px < 3) return;
       var sum = 0; for (var a = n - 200; a < n; a++) sum += d.closes[a];
-      if (px < sum / 200) return;                                          // 200일선 아래는 제외
-      if (_pickJunkFalling(j.s, d) || _pickFlat(d)) return;
+      if (_pickJunk(j.s, d)) return;                                       // 잡주(싼 주식·거래 적은 종목)만 제외
       var r = function (k2) { return Number(((px / d.closes[n - 1 - k2] - 1) * 100).toFixed(1)); }, hi = 0;
       for (var q2 = Math.max(0, n - 250); q2 < n; q2++) if (d.highs[q2] > hi) hi = d.highs[q2];
       var tp = _secTiming(d);
@@ -34,12 +33,12 @@ function getSectorLeaders(token) {
     } catch (err) {}
   });
   var secs = strong.map(function (r) {
-    // 잘 가는 종목: 업종보다 1개월 더 오른 종목, 1개월 수익률 높은 순 (장기 추세·고점 거리는 안 따짐. 200일선 위·잡주 제외는 위에서 이미 적용)
-    var st = (bySec[r.s] || []).filter(function (x) { return x.m1 > 0 && x.m1 >= r.m1; }).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
+    // 업종 강도(1개월) 상위 업종 안에서 1개월 수익률 높은 순
+    var st = (bySec[r.s] || []).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v7", JSON.stringify(out), 1800); } catch (e) {}
+  try { cache.put("secldr_v8", JSON.stringify(out), 1800); } catch (e) {}
   return out;
 }
 
