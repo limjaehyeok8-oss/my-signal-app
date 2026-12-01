@@ -4486,7 +4486,7 @@
       b.onclick = async (e) => {
         e.stopPropagation(); if (!myToken) { alert("먼저 '알림 받기'로 등록하세요"); return; }
         const on = recSubKeys.indexOf(key) === -1; b.disabled = true; b.textContent = "…";
-        try { const r = await api({ action: "setRecSub", token: myToken, key, on: on ? 1 : 0 }); if (r && r.ok) { recSubKeys = on ? recSubKeys.concat([key]) : recSubKeys.filter((k) => k !== key); lsSet("sigRecSub", { keys: recSubKeys }); } } catch (err) {}
+        try { const r = await Promise.race([api({ action: "setRecSub", token: myToken, key, on: on ? 1 : 0 }), new Promise((res) => setTimeout(() => res({ ok: false, timeout: 1 }), 20000))]); if (r && r.timeout) { b.textContent = "서버가 느려요 · 다시 눌러보세요"; await new Promise((x) => setTimeout(x, 2500)); } else if (r && r.ok === false && r.msg) { b.textContent = r.msg; await new Promise((x) => setTimeout(x, 2500)); } if (r && r.ok) { recSubKeys = on ? recSubKeys.concat([key]) : recSubKeys.filter((k) => k !== key); lsSet("sigRecSub", { keys: recSubKeys }); } } catch (err) {}
         paint();
       };
       paint();
