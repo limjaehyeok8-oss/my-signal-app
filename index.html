@@ -2755,7 +2755,7 @@
         const n = ++tries; if (n > 1) { wait.textContent = "📈 서버가 느려서 " + n + "번째 시도 중…"; wait.style.display = "block"; }
         let fin = false;
         const next = () => { if (fin) return; fin = true; clearTimeout(tm); if (seq !== analyzeSeq || got) return; if (tries < 3) attempt(); else giveUp(); };
-        const tm = setTimeout(next, 25000);
+        const tm = setTimeout(next, tries < 3 ? 7000 : 25000);                // 정상 요청은 5~8초 안에 끝나니, 7초 넘게 답이 없으면 같은 요청을 한 번 더 보냄 (구글에서 가끔 붙잡히는 요청을 건너뜀)
         api({ action: "analyzeFast", token: myToken, ticker: symbol }, sg).then((r) => {
           if (seq !== analyzeSeq || got) return;
           if (r && r.ok) { got = true; fin = true; clearTimeout(tm); handle(r); }
