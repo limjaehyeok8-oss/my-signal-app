@@ -1135,6 +1135,7 @@
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
+.recCard button.alOn{font-weight:800;color:#e5484d}
 </style>
 </head>
 <body>
@@ -2530,8 +2531,9 @@
     $("chartTabs").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || !anaSym) return;
       const t = b.dataset.t, sym = anaSym, img = $("chartImg"), bb = $("chartBb"), wait = $("chartWait");
+      { const q1 = $("chartQuick"); if (q1 && t !== "ai") q1.style.display = "none"; }
       anaTab = t; [...$("chartTabs").children].forEach((x) => x.classList.toggle("on", x === b));
-      if (t === "ai") { bb.style.display = "none"; if (img.src && img.getAttribute("src")) img.style.display = "block"; return; }
+      if (t === "ai") { bb.style.display = "none"; if (img.src && img.getAttribute("src")) img.style.display = "block"; else { const q3 = $("chartQuick"); if (q3 && q3.childElementCount) q3.style.display = "block"; } return; }
       img.style.display = "none"; if (wait) wait.style.display = "none";
       if (t === "lev") {                                                            // 레버리지봇 규칙 차트 (약 1년 6개월)
         bb.style.display = "block"; bb.textContent = "";
@@ -2553,6 +2555,7 @@
       const seq = ++analyzeSeq;
       const box = $("analysis"), img = $("chartImg"), pre = $("analysisText");
       box.style.display = "block";
+      { const q2 = $("chartQuick"); if (q2) { q2.style.display = "none"; q2.textContent = ""; } }
       img.style.display = "none"; anaSym = symbol; anaTab = "ai"; anaLev = null; $("chartBb").style.display = "none"; $("chartTabs").style.display = "flex";
       [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai"));
       let wait = $("chartWait");
@@ -2561,7 +2564,16 @@
       pre.textContent = symbol + " 분석 중…";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
-      const showText = (text, lev) => { if (lev) { anaLev = lev; if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
+      let imgDone = false;
+      const quick = (lev) => {                                                       // 이미지 차트(느림)가 올 때까지 빨리 그려지는 캔들 차트를 먼저 보여줌
+        try {
+          if (imgDone || !lev || anaTab !== "ai" || seq !== analyzeSeq) return;
+          let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
+          q.textContent = ""; q.style.display = "block"; q.appendChild(mkEl("div", "alertHint", "⚡ 빠른 차트 · AI 타점 이미지는 만드는 중이에요 (도착하면 바뀜)"));
+          q.appendChild(botPosChart({ fx: 1, id: "v", noQty: true }, lev)); wait.style.display = "none";
+        } catch (e) {}
+      };
+      const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글(빠름)과 차트 포함 전체(느림)를 동시에 요청 → 글이 먼저 뜨고 차트는 도착하면 붙임
       const full = api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 });
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
@@ -2576,6 +2588,7 @@
         if (seq !== analyzeSeq) return;
         wait.style.display = "none";
         if (!r.ok) { if (!shown) pre.textContent = r.msg || "분석에 실패했어요"; return; }
+        imgDone = !!r.image; { const q0 = $("chartQuick"); if (q0 && r.image) q0.style.display = "none"; }
         if (r.image) { img.src = "data:image/png;base64," + r.image; img.style.display = anaTab === "ai" ? "block" : "none"; }
         else { wait.textContent = "📉 AI 차트를 못 만들었어요 (차트 서버 문제). 위 '볼린저 일봉' 탭은 볼 수 있고, 잠시 뒤 다시 분석하면 돼요" + (r.chartErr ? " [" + r.chartErr + "]" : ""); wait.style.display = "block"; }
         showText(r.text, r.lev);
@@ -4461,6 +4474,20 @@
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
       const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
       sp.dataset.mk = /저점매수/.test(txt) ? "clover" : /매수 신호/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
+      {                                                                              // 카드마다 🔔 알림 켜기/끄기 (= 관심 종목 추가/해제. 켜면 신호·볼린저·목표가 알림이 와요)
+        const U = String(sym).toUpperCase(), inW = () => ((lsGet("sigWatch") || {}).items || []).some((h) => String(h.s).toUpperCase() === U);
+        const paint = () => { const on = inW(); bt.textContent = on ? "🔔 알림 켜짐" : "🔕 알림 꺼짐"; bt.classList.toggle("alOn", on); bt.disabled = false; };
+        bt.onclick = async (e) => {
+          e.stopPropagation(); bt.disabled = true; const was = inW(); bt.textContent = "…";
+          try {
+            const r = await api({ action: was ? "removeWatch" : "addWatch", token: myToken, symbol: sym });
+            if (r && r.ok !== false) { const cw = lsGet("sigWatch") || { ok: true, items: [] }, it = (cw.items || []).filter((h) => String(h.s).toUpperCase() !== U); if (!was) it.push({ s: U }); cw.items = it; lsSet("sigWatch", cw); loadWatch(true); }
+            else if (r && r.msg) $("wMsg").textContent = r.msg;
+          } catch (err) {}
+          paint();
+        };
+        paint();
+      }
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp);
@@ -4471,7 +4498,6 @@
       if (!recData) return;
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
-      try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
       const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort(perSort);   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
