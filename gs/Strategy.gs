@@ -16,7 +16,7 @@ function handleExtra(data) {
   if (data.action === "getStrategies") return getStrategies(token);
   if (data.action === "getFriendInfo") return getFriendInfo(token);
   if (data.action === "setNickname")   return setNickname(token, data.name);
-  if (data.action === "analyzeFast")   return analyzeFastWeb(token, data.ticker);
+  if (data.action === "analyzeFast")   return analyzeFastWeb(token, data.ticker, data.nc === 1);
   if (data.action === "setPhoto")      return setPhoto(token, data.photo);
   if (data.action === "getPhotos")     return getPhotos(token);
   if (data.action === "setShowAvg")    return setShowAvg(token, data.show === true);
@@ -350,15 +350,15 @@ function _okTicker(ticker) {
   return /^[A-Z0-9.\-]{1,10}$/.test(ticker) ? ticker : "";
 }
 // 차트 없이 분석 글만 (1~2초). 5분 저장.
-function analyzeFastWeb(token, ticker) {
+function analyzeFastWeb(token, ticker, noCd) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var t = _okTicker(ticker);
   if (!t) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var c = CacheService.getScriptCache(), k = "ans_" + t, t0 = Date.now();
+  var c = CacheService.getScriptCache(), k = (noCd ? "ansn_" : "ans_") + t, t0 = Date.now();      // noCd: 앱이 직접 그리는 차트 숫자 없이 글·간단차트만 (진단·대비용)
   var hit = c.get(k);
   if (hit) { try { var ho = JSON.parse(hit); ho.ms = Date.now() - t0; ho.cached = 1; return ho; } catch (e) {} }
   var r;
-  try { r = analyzeStock(t, true, undefined, true); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
+  try { r = analyzeStock(t, true, undefined, !noCd); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
   var out = r && r.ok ? {ok: true, text: r.text, lev: r.lev || null, cd: r.cd || null} : {ok: false, msg: (r && r.msg) || "분석에 실패했어요"};
   if (out.ok) { try { c.put(k, JSON.stringify(out), 300); } catch (e) {} }
   out.ms = Date.now() - t0;
