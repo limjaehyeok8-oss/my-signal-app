@@ -4704,8 +4704,10 @@
     function skelFill(box, n, h) { if (!box || box.childElementCount) return; for (let i = 0; i < n; i++) { const d = mkEl("div", "skel"); if (h) d.style.height = h + "px"; box.appendChild(d); } }
     function loadTodayRec() {
       if (!myToken) return;
-      skelFill($("todayRec"), 1, 120);
-      api({ action: "getPicks", token: myToken }).then((r) => { if (r && r.ok) { recData = r.items || []; recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); paintTodayRec(); } }).catch(() => {});
+      const cp = lsGet("sigPicks");                                          // 지난번 추천은 폰에 저장해 둔 걸 바로 그리고, 새 걸 받으면 바꿔 그림 (서버가 느려도 빈 화면 없음)
+      if (cp && cp.items && !recData) { recData = cp.items; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} }
+      else skelFill($("todayRec"), 1, 120);
+      api({ action: "getPicks", token: myToken }).then((r) => { if (r && r.ok) { recData = r.items || []; recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); paintTodayRec(); lsSet("sigPicks", { items: r.items || [], bbs: r.bbs || null, ai: r.ai || [] }); } }).catch(() => {});
     }
     function paintWatch(r) {
       const box = $("wList"); box.textContent = "";
