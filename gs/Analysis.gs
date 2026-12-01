@@ -401,6 +401,36 @@ function levBotView(dData, sym) {
 }
 
 // 📊 이 종목의 과거 주봉 신호 뒤 성적: 주봉 RSI(14) 80↑ + 볼린저 상단(초고점), RSI 30↓ + 볼린저 하단(초저점)이었던 주 이후 4주·13주 뒤 변화 (최대 10년, 연속된 주는 한 번으로 셈)
+// 📍 현재 종목 상황: 단기(20일선)·중기(50일선)·장기(200일선) 추세 + 고점/200일선 대비 위치
+function trendView(dData) {
+  try {
+    var c = dData.closes, n = c.length;
+    if (n < 60) return "";
+    var avg = function (e, L) { var t = 0; for (var i = e - L + 1; i <= e; i++) t += c[i]; return t / L; };
+    var px = c[n - 1];
+    var st = function (L, k, thr) {
+      if (n < L + k) return null;
+      var m = avg(n - 1, L), mo = avg(n - 1 - k, L), sl = (m / mo - 1) * 100;
+      return px > m && sl > thr ? "상승" : (px < m && sl < -thr ? "하락" : "횡보");
+    };
+    var s = st(20, 10, 1), m = st(50, 20, 1.5), l = st(200, 60, 2);
+    var arr = [s, m, l].filter(function (x) { return x; });
+    if (arr.length < 2) return "";
+    var head;
+    if (s === "상승" && m === "상승" && (l === "상승" || l == null)) head = "📈 추세 상승";
+    else if (s === "하락" && m === "하락" && (l === "하락" || l == null)) head = "📉 추세 하락";
+    else if (l === "상승" && s === "하락") head = "🔻 상승 중 눌림";
+    else if (l === "하락" && s === "상승") head = "🔼 하락 중 반등";
+    else head = "➡️ 횡보";
+    var hi = Math.max.apply(null, c.slice(Math.max(0, n - 252)));
+    var fromHi = (px / hi - 1) * 100;
+    var out = "📍 [현재 종목 상황] " + head + "\n단기 " + s + " · 중기 " + m + " · 장기 " + (l || "-");
+    out += "\n고점 대비 " + fromHi.toFixed(1) + "%";
+    if (n >= 200) out += " · 200일선 대비 " + ((px / avg(n - 1, 200) - 1) * 100 >= 0 ? "+" : "") + ((px / avg(n - 1, 200) - 1) * 100).toFixed(1) + "%";
+    return out + "\n\n";
+  } catch (e) { return ""; }
+}
+
 function rsiHistView(wData) {
   try {
     var c = wData.closes || [], hi = wData.highs || [], lo = wData.lows || [], ts = wData.timestamps || [], dt = ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), "America/New_York", "yyyy-MM-dd"); }), m = c.length; if (m < 60) return "";
@@ -579,6 +609,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
   if (sigState) res += "\n🤖 [봇 상태] " + sigState.text + "\n";   // ④ 사용
   res += levBotView(dData, ticker);
   res += rsiHistView(wData);
+  res += "\n" + trendView(dData);
   res += sigCtx.text;
   
   // 포트폴리오 표용 요약

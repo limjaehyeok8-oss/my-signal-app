@@ -1132,6 +1132,9 @@
     .pkCard.pkChart.open { grid-column: 1 / -1; }
     .pkSlider .pkPage .pkRow:first-child { padding-top: 8px !important; }
     .coinCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
+.anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
+.anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
+.anTrP{font-size:12px;opacity:.7;margin-top:5px}
 </style>
 </head>
 <body>
@@ -1612,6 +1615,12 @@
         if (score != null) cell("종합 점수", (+score > 0 ? "+" : "") + score);
         if (kind || mood) cell("성격·장세", (kind.trim() + " · " + mood.trim()).replace(/^ · | · $/g, ""));
         if (st.childElementCount) pre.appendChild(st);
+        { const tv = pick("[현재 종목 상황]") || "";
+          if (tv) { const L = tv.split("\n").map((x) => x.trim()).filter(Boolean), hd = L[0].replace("📍 [현재 종목 상황]", "").trim();
+            const box = mk("anTrend"); box.appendChild(mk("anTrH " + (/상승 중 눌림|하락 중 반등|횡보/.test(hd) ? "" : /추세 상승/.test(hd) ? "up" : "down"), hd));
+            const row = mk("anTrR");
+            (/단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || "") || []).slice(1).forEach((v, i) => row.appendChild(mk("anTrC " + (v === "상승" ? "up" : v === "하락" ? "down" : ""), ["단기", "중기", "장기"][i] + " " + v)));
+            box.appendChild(row); if (L[2]) box.appendChild(mk("anTrP", L[2])); pre.appendChild(box); } }
         if (one) pre.appendChild(mk("anOne", one.replace(/\s*\(-?\d+점\)/, "")));
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
