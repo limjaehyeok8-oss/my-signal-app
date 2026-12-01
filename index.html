@@ -1135,7 +1135,9 @@
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
-.recSubBtn{font-size:12px;padding:6px 10px;border-radius:999px}.recSubBtn.on{font-weight:800;color:#e5484d}
+.recSubBtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--card2);color:var(--sub);white-space:nowrap;transition:background .15s,color .15s}
+.recSubBtn:active{transform:scale(.97)}.recSubBtn[disabled]{opacity:.6;pointer-events:none}
+.recSubBtn.on{background:var(--accent);color:#062}
 </style>
 </head>
 <body>
@@ -4482,7 +4484,7 @@
     // 🔔 추천 박스마다 알림 켜기/끄기 (새 추천이 계산되면 새로 들어온 종목 목록을 푸시로 받음)
     let recSubKeys = (lsGet("sigRecSub") || {}).keys || [], recSubLoaded = false;
     function recSubBtn(key) {
-      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.textContent = on ? "🔔 알림 켜짐" : "🔕 알림 받기"; b.classList.toggle("on", on); b.disabled = false; };
+      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.textContent = on ? "🔔 알림 켜짐" : "🔔 알림 받기"; b.classList.toggle("on", on); b.disabled = false; };
       b.onclick = async (e) => {
         e.stopPropagation(); if (!myToken) { alert("먼저 '알림 받기'로 등록하세요"); return; }
         const on = recSubKeys.indexOf(key) === -1; b.disabled = true; b.textContent = "…";
