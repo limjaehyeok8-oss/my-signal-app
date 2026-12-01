@@ -2684,10 +2684,10 @@
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글 분석(빠름)이 먼저 뜨고 그 데이터로 바로 캔들 차트를 그림. AI 타점 이미지(약 15초)는 서버에서 만들어야 해서 누를 때만 만듦 (글 분석이 실패하면 자동으로 만듦)
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
-      const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치는 차트·글이 뜬 뒤에 불러옴 (동시에 보내면 구글 서버가 느려져서)
+      const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치(무거움)는 차트·글이 뜨고 4초 머문 뒤에만 불러옴 (다른 종목으로 넘기면 안 보냄 → 구글 서버가 안 막힘)
         if (seq !== analyzeSeq) return;
-        api({ action: "getOversold", token: myToken, symbol, v: 2 }).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {});
-        api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {});
+        setTimeout(() => { if (seq !== analyzeSeq) return; api({ action: "getOversold", token: myToken, symbol, v: 2 }).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {});
+        api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {}); }, 4000);
       };
       let imgStarted = false;
       const runFull = async () => {
