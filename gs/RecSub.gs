@@ -79,7 +79,7 @@ function notifyRecSubs(out, ais, bbs) {
         sendToToken(c.t, RECSUB_KEYS[key] + " · 새로 " + fresh.length + "개", list.map(function (x) { return (prev[x.s] ? "" : "🆕 ") + _recFmt(x); }).join("\n"));
         sent++;
       }
-      sh.getRange(i + 2, 3).setValue(JSON.stringify({d: Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd"), l: list.map(function (x) { return {s: x.s, p: x.p}; })}));
+      sh.getRange(i + 2, 3).setValue(JSON.stringify({d: _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd"), l: list.map(function (x) { return {s: x.s, p: x.p}; })}));
     } catch (e) {}
   });
   return sent;
@@ -97,7 +97,7 @@ function _recPrevSet(raw) {
 // 개장 직전(프리마켓) 한 번 더: 오늘 아침 추천 알림으로 보낸 종목이 프리마켓에서 어제 종가 대비 얼마나 움직였는지 알려줌
 function recPreGapAlert() {
   var sh = _recSubSheet(), last = sh.getLastRow(); if (last < 2) return 0;
-  var today = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd"), jobs = [], need = {};
+  var today = _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd"), jobs = [], need = {};
   sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
     if (String(r[1]) !== "rec" || !r[0]) return;
     try {

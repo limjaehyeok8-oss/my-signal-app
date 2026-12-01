@@ -52,7 +52,7 @@ function setHoldAlert(token, symbol, target, stop) {
 
 // 지금 미국 장 구간: "정규장" / "프리장" / "애프터장" / "데이장" / "" (주말 휴장)
 function _haSession() {
-  var now = new Date(), d = Number(Utilities.formatDate(now, "America/New_York", "u")), hm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
+  var now = new Date(), d = Number(_FD(now, "America/New_York", "u")), hm = Number(_FD(now, "America/New_York", "HHmm"));
   if (d <= 5 && hm >= 930 && hm < 1600) return "정규장";
   if (d <= 5 && hm >= 400 && hm < 930) return "프리장";
   if (d <= 5 && hm >= 1600 && hm < 2000) return "애프터장";

@@ -254,7 +254,7 @@ function weeklyLowMarkers(dData, viewStartIdx, viewLen, sym) {
   var out = new Array(viewLen).fill(0);
   try {
     var ts = dData.timestamps || []; if (ts.length < 230) return out;
-    var tz = "America/New_York", dates = ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); });
+    var tz = "America/New_York", dates = ts.map(function (t) { return _FD(new Date(t * 1000), tz, "yyyy-MM-dd"); });
     var ht = _botHeat({o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dates}, sym), at = {};
     (ht.mids || []).forEach(function (d) { at[d] = 1; });
     (ht.lows || []).forEach(function (d) { at[d] = 2; });
@@ -378,7 +378,7 @@ function countConsecutiveHA(ha) {
 function levBotView(dData, sym) {
   try {
     var ts = dData.timestamps || [], n = ts.length; if (n < 230) return "";
-    var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
+    var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return _FD(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
     var ht = _botHeat(d, sym); if (!ht || ht.gap == null) return "";
     var g = ht.gap, st, cp = d.c[n - 1];
     if (g >= 5) st = "🟢 보유 구간 (200일선 +5% 위)";
@@ -433,7 +433,7 @@ function trendView(dData) {
 
 function rsiHistView(wData) {
   try {
-    var c = wData.closes || [], hi = wData.highs || [], lo = wData.lows || [], ts = wData.timestamps || [], dt = ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), "America/New_York", "yyyy-MM-dd"); }), m = c.length; if (m < 60) return "";
+    var c = wData.closes || [], hi = wData.highs || [], lo = wData.lows || [], ts = wData.timestamps || [], dt = ts.map(function (t) { return _FD(new Date(t * 1000), "America/New_York", "yyyy-MM-dd"); }), m = c.length; if (m < 60) return "";
     var rs = [], g = 0, l = 0, j, df;
     for (j = 1; j <= 14; j++) { df = c[j] - c[j - 1]; if (df > 0) g += df; else l -= df; }
     g /= 14; l /= 14; rs[14] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
@@ -480,7 +480,7 @@ function rsiHistView(wData) {
 function levBotChart(dData, ticker) {
   try {
     var ts = dData.timestamps || [], n = ts.length; if (n < 230) return null;
-    var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return Utilities.formatDate(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
+    var tz = "America/New_York", d = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: ts.map(function (t) { return _FD(new Date(t * 1000), tz, "yyyy-MM-dd"); })};
     var k0 = Math.max(0, n - 378), sma = [], i;
     for (i = k0; i < n; i++) sma.push(i + 1 < 200 ? null : _r2(botSma(d.c.slice(i - 199, i + 1), 200)));
     return {s: ticker, heat: _botHeat(d, ticker), t: d.dates.slice(k0), o: d.o.slice(k0).map(_r2), h: d.h.slice(k0).map(_r2), l: d.l.slice(k0).map(_r2), c: d.c.slice(k0).map(_r2), line: sma, lineLabel: "200일선", marks: []};

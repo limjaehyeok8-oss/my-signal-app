@@ -28,7 +28,7 @@ function sendRecentSignals(token, days) {
       for (var k = Math.max(1, len - days); k < len; k++) {
         var t = fl.sell[k] ? "🔴 매도" : (fl.buy[k] ? "🟢 매수" : null);
         if (!t) continue;
-        var dt = Utilities.formatDate(new Date(d.timestamps[k] * 1000), "America/New_York", "MM/dd");
+        var dt = _FD(new Date(d.timestamps[k] * 1000), "America/New_York", "MM/dd");
         ev.push(t + " " + dt + " (" + d.closes[k].toFixed(2) + "$)" + (k === len - 1 && live ? " · 장중 임시" : ""));
       }
       if (ev.length) { n += ev.length; lines.push("🔸 " + syms[i].s + (syms[i].watch ? " 👀관심" : "") + "\n" + ev.join("\n")); }

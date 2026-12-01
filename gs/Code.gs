@@ -511,15 +511,15 @@ function monthHaState(d) {
     var ts = d.timestamps || []; if (!ts.length) return null;
     var tz = "America/New_York", mo = [], cur = "", i;
     for (i = 0; i < ts.length; i++) {
-      var k = Utilities.formatDate(new Date(ts[i] * 1000), tz, "yyyy-MM");
+      var k = _FD(new Date(ts[i] * 1000), tz, "yyyy-MM");
       if (k !== cur) { cur = k; mo.push({k: k, o: d.opens[i], h: d.highs[i], l: d.lows[i], c: d.closes[i]}); }
       else { var x = mo[mo.length - 1]; x.h = Math.max(x.h, d.highs[i]); x.l = Math.min(x.l, d.lows[i]); x.c = d.closes[i]; }
     }
-    var now = new Date(), lastDay = Utilities.formatDate(new Date(ts[ts.length - 1] * 1000), tz, "yyyy-MM-dd"), nowDay = Utilities.formatDate(now, tz, "yyyy-MM-dd");
-    var hm = Number(Utilities.formatDate(now, tz, "HHmm")), nowYm = nowDay.slice(0, 7), lastYm = lastDay.slice(0, 7);
+    var now = new Date(), lastDay = _FD(new Date(ts[ts.length - 1] * 1000), tz, "yyyy-MM-dd"), nowDay = _FD(now, tz, "yyyy-MM-dd");
+    var hm = Number(_FD(now, tz, "HHmm")), nowYm = nowDay.slice(0, 7), lastYm = lastDay.slice(0, 7);
     var nx = new Date(new Date(ts[ts.length - 1] * 1000).getTime() + 86400000);
-    while (["6", "7"].indexOf(Utilities.formatDate(nx, tz, "u")) > -1) nx = new Date(nx.getTime() + 86400000);
-    var done = lastYm < nowYm || (lastDay === nowDay && hm >= 1610 && Utilities.formatDate(nx, tz, "yyyy-MM") !== lastYm);
+    while (["6", "7"].indexOf(_FD(nx, tz, "u")) > -1) nx = new Date(nx.getTime() + 86400000);
+    var done = lastYm < nowYm || (lastDay === nowDay && hm >= 1610 && _FD(nx, tz, "yyyy-MM") !== lastYm);
     if (!done) mo.pop();
     if (mo.length < 4) return null;
     var ho = (mo[0].o + mo[0].c) / 2, hc = (mo[0].o + mo[0].h + mo[0].l + mo[0].c) / 4, bears = [];
@@ -586,9 +586,9 @@ function getSymbolAlerts(symbol) {
       if (_g1 >= 0.05 && _g0 < 0.05) alerts.push("🟢 장기 매수 신호 (200일선 +5% 위로 올라섬)");
       if (_g1 <= -0.05 && _g0 > -0.05) alerts.push("🔴 장기 매도 신호 (200일선 −5% 아래로 내려감)");
     }
-    var _tz = "America/New_York", _ld = Utilities.formatDate(new Date(dData.timestamps[len - 1] * 1000), _tz, "yyyy-MM-dd");
-    if (Utilities.formatDate(new Date(dData.timestamps[len - 1] * 1000), _tz, "u") === "5" && len >= 230) {
-      var _dd = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dData.timestamps.map(function (t) { return Utilities.formatDate(new Date(t * 1000), _tz, "yyyy-MM-dd"); })};
+    var _tz = "America/New_York", _ld = _FD(new Date(dData.timestamps[len - 1] * 1000), _tz, "yyyy-MM-dd");
+    if (_FD(new Date(dData.timestamps[len - 1] * 1000), _tz, "u") === "5" && len >= 230) {
+      var _dd = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dData.timestamps.map(function (t) { return _FD(new Date(t * 1000), _tz, "yyyy-MM-dd"); })};
       var _ht = _botHeat(_dd, symbol);
       if (_ht && _ht.lows && _ht.lows.length && _ht.lows[_ht.lows.length - 1] === _ld) alerts.push("🍀 장기 매수 신호: 주봉 초저점 (주봉 RSI 30 이하 + 볼린저 하단 이탈)");
     }

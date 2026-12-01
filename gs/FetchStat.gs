@@ -5,7 +5,7 @@ function _ufTick(n) {
   try {
     var st = (new Error().stack || "").split("\n"), f = "?";
     for (var i = 2; i < st.length; i++) { var m = /at ([A-Za-z0-9_$.]+)/.exec(st[i]); if (m && m[1] !== "_UF" && m[1] !== "_UFA") { f = m[1]; break; } }
-    var key = "UF_" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyyyMMdd"), p = PropertiesService.getScriptProperties(), o = {};
+    var key = "UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd"), p = PropertiesService.getScriptProperties(), o = {};
     try { o = JSON.parse(p.getProperty(key) || "{}"); } catch (e) {}
     o[f] = (o[f] || 0) + n;
     p.setProperty(key, JSON.stringify(o));
@@ -21,4 +21,26 @@ function fetchStatsData() {
     out[k.slice(3)] = {total: tot, byFunction: rows.slice(0, 25)};
   });
   return {ok: true, note: "한국시간 날짜별 · 요청 URL 개수 (하루 한도 약 20,000)", days: out};
+}
+
+// ===== 빠른 날짜 문자열 (Utilities.formatDate 는 구글 서버에서 호출당 ~1ms 라, 분석 한 번에 3천 번 부르면 2초가 넘음) =====
+// 뉴욕(미국 서머타임 규칙, 2007년 이후)·서울만 직접 계산하고, 그 밖의 시간대·형식은 원래 함수로 돌려요.
+function _nyOffMin(ms) {
+  var y = new Date(ms).getUTCFullYear();
+  var m1 = new Date(Date.UTC(y, 2, 1)).getUTCDay(), start = Date.UTC(y, 2, 1 + (7 - m1) % 7 + 7, 7, 0, 0);     // 3월 둘째 일요일 02:00 (UTC 07:00)
+  var n1 = new Date(Date.UTC(y, 10, 1)).getUTCDay(), end = Date.UTC(y, 10, 1 + (7 - n1) % 7, 6, 0, 0);          // 11월 첫째 일요일 02:00 (UTC 06:00)
+  return (ms >= start && ms < end) ? -240 : -300;
+}
+function _FD(date, tz, fmt) {
+  var ms = date.getTime(), off = null;
+  if (/^[yMdHmsu\-: \/.]+$/.test(fmt)) {
+    if (tz === "Asia/Seoul") off = 540;
+    else if (tz === "America/New_York" && ms >= 1167609600000) off = _nyOffMin(ms);            // 2007-01-01 이후
+  }
+  if (off === null || isNaN(ms)) return Utilities.formatDate(date, tz, fmt);
+  var t = new Date(ms + off * 60000), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+  return fmt.replace(/yyyy|MM|dd|HH|mm|ss|u/g, function (k) {
+    return k === "yyyy" ? String(t.getUTCFullYear()) : k === "MM" ? p2(t.getUTCMonth() + 1) : k === "dd" ? p2(t.getUTCDate()) : k === "HH" ? p2(t.getUTCHours())
+      : k === "mm" ? p2(t.getUTCMinutes()) : k === "ss" ? p2(t.getUTCSeconds()) : String(t.getUTCDay() || 7);
+  });
 }

@@ -25,7 +25,7 @@ function round1(n) {
 // CNN은 브라우저처럼 보이는 요청만 받아줘서, 주소와 헤더를 바꿔 가며 시도합니다.
 function fetchCnnFearGreed() {
   var base = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata";
-  var start = Utilities.formatDate(new Date(Date.now() - 200 * 86400000), "UTC", "yyyy-MM-dd");
+  var start = _FD(new Date(Date.now() - 200 * 86400000), "UTC", "yyyy-MM-dd");
   var urls = [base + "/" + start, base];
   var headerSets = [
     {"User-Agent": CHROME_UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",

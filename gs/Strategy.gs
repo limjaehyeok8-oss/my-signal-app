@@ -114,7 +114,7 @@ function strategyEvents(symbol, key, pmPrice, etDate) {
 
   if (pmPrice != null) {
     var li = d.timestamps.length - 1;
-    if (Utilities.formatDate(new Date(d.timestamps[li] * 1000), "America/New_York", "yyyy-MM-dd") === etDate) {
+    if (_FD(new Date(d.timestamps[li] * 1000), "America/New_York", "yyyy-MM-dd") === etDate) {
       ["opens", "closes", "highs", "lows", "volumes", "dates", "timestamps"].forEach(function (k) { d[k].pop(); });
     }
     var prev = d.closes[d.closes.length - 1];

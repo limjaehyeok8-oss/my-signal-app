@@ -107,8 +107,8 @@ function _botSaveAll(m) {
 // 마감된 일봉만: {sym: {dates, o, h, l, c}}
 function _botFetch(syms, range) {
   var out = {}, now = new Date();
-  var etToday = Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd");
-  var etHM = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
+  var etToday = _FD(now, "America/New_York", "yyyy-MM-dd");
+  var etHM = Number(_FD(now, "America/New_York", "HHmm"));
   for (var s0 = 0; s0 < syms.length; s0 += 30) {
     var chunk = syms.slice(s0, s0 + 30), resps;
     try {
@@ -311,11 +311,11 @@ function botRun() {
     var spy = data.SPY, day = spy.dates[spy.dates.length - 1], spyC = spy.c[spy.c.length - 1];
     var fxD = data["KRW=X"], fx = fxD.c[fxD.c.length - 1];
     // 이번 주 장이 끝났는지 (금요일 장 마감 뒤 ~ 일요일)
-    var now = new Date(), dow = Number(Utilities.formatDate(now, "America/New_York", "u")), hm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
-    var nowKey = botWeekKey(Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd"));
+    var now = new Date(), dow = Number(_FD(now, "America/New_York", "u")), hm = Number(_FD(now, "America/New_York", "HHmm"));
+    var nowKey = botWeekKey(_FD(now, "America/New_York", "yyyy-MM-dd"));
     var weekDone = botWeekKey(day) < nowKey || dow >= 6 || (dow === 5 && hm >= 1610);
-    var nextWd = new Date(now.getTime() + 86400000); while (["6", "7"].indexOf(Utilities.formatDate(nextWd, "America/New_York", "u")) > -1) nextWd = new Date(nextWd.getTime() + 86400000);
-    var nowYm = Utilities.formatDate(now, "America/New_York", "yyyy-MM"), monthDone = day.slice(0, 7) < nowYm || (day === Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd") && hm >= 1610 && Utilities.formatDate(nextWd, "America/New_York", "yyyy-MM") !== nowYm);
+    var nextWd = new Date(now.getTime() + 86400000); while (["6", "7"].indexOf(_FD(nextWd, "America/New_York", "u")) > -1) nextWd = new Date(nextWd.getTime() + 86400000);
+    var nowYm = _FD(now, "America/New_York", "yyyy-MM"), monthDone = day.slice(0, 7) < nowYm || (day === _FD(now, "America/New_York", "yyyy-MM-dd") && hm >= 1610 && _FD(nextWd, "America/New_York", "yyyy-MM") !== nowYm);
     var res = [], botMsgs = [], vSignals = [], vWeak = [], vTops = [];
 
     if (m.v_state && m.v_state.rule !== BOT_V_RULE) { ["state", "eq", "log", "closed"].forEach(function (k) { delete m["v_" + k]; }); }   // 규칙이 바뀐 레버리지봇만 새로 시작

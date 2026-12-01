@@ -105,7 +105,7 @@ function marketData() {
   var total = Math.round(items.reduce(function (s, x) { return s + x.score; }, 0) / items.length);
   var label = total >= 65 ? "평균보다 좋은 시장" : total >= 55 ? "평균보다 조금 좋은 시장" : total >= 45 ? "평균 수준의 시장" : total >= 35 ? "평균보다 조금 나쁜 시장" : "평균보다 나쁜 시장";
   var out = {ok: true, total: total, diff: total - 50, label: label, items: items, ppi: ppiOut,
-             updated: Utilities.formatDate(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
+             updated: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
   try { cache.put("mkt_v1", JSON.stringify(out), 1800); } catch (e) {}
   return out;
 }
@@ -145,7 +145,7 @@ function getCoins(token) {
     coins.push(o);
   });
   if (!coins.length) return {ok: false, msg: "코인 시세를 불러오지 못했어요"};
-  var out = {ok: true, coins: coins, fx: fx, updated: Utilities.formatDate(new Date(), "Asia/Seoul", "HH:mm:ss")};
+  var out = {ok: true, coins: coins, fx: fx, updated: _FD(new Date(), "Asia/Seoul", "HH:mm:ss")};
   try { cache.put("coin_v1", JSON.stringify(out), 45); } catch (e) {}
   return out;
 }
@@ -241,7 +241,7 @@ function getCoinDetail(token, sym) {
              hi52: Number(tk.highest_52_week_price) || null, lo52: Number(tk.lowest_52_week_price) || null,
              other: (ut && bt) ? {ex: "빗썸", krw: Number(bt.trade_price)} : null,
              spark: c.slice(-60), vals: [],
-             updated: Utilities.formatDate(new Date(), "Asia/Seoul", "HH:mm:ss")};
+             updated: _FD(new Date(), "Asia/Seoul", "HH:mm:ss")};
   var back = function (d) { return n - 1 - d >= 0 ? (px / c[n - 1 - d] - 1) * 100 : null; };
   out.d7 = back(7); out.d30 = back(30);
   if (n >= 20 && typeof botHaGreen === "function") {

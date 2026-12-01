@@ -4,7 +4,7 @@
 
 function cleanupTokens() {
   var ss = getSheet().getParent();
-  var stamp = Utilities.formatDate(new Date(), "Asia/Seoul", "MMdd_HHmm");
+  var stamp = _FD(new Date(), "Asia/Seoul", "MMdd_HHmm");
   [TOKENS_SHEET, HOLDINGS_SHEET, PROFILES_SHEET].forEach(function (n) {
     var s = ss.getSheetByName(n);
     if (s) s.copyTo(ss).setName("백업_" + n + "_" + stamp);

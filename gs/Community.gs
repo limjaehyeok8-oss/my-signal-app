@@ -21,7 +21,7 @@ function _nameMap() {                      // 기기(한 사람) 기준 이름
   Object.keys(dn).forEach(function (d) { m[d] = _devLabel(dn[d]); });
   return m;
 }
-function _fmtTs(ms) { return Utilities.formatDate(new Date(Number(ms)), "Asia/Seoul", "MM/dd HH:mm"); }
+function _fmtTs(ms) { return _FD(new Date(Number(ms)), "Asia/Seoul", "MM/dd HH:mm"); }
 function _newId() { return Utilities.getUuid().replace(/-/g, "").slice(0, 12); }
 function _tooFast(token, kind, sec) {
   var c = CacheService.getScriptCache(), k = "cm_" + kind + "_" + String(token).slice(-20);

@@ -31,7 +31,7 @@ function btHead(d, end) {
 function btHeadHA(ha, end) {
   return {closes: ha.closes.slice(0, end), opens: ha.opens.slice(0, end), highs: ha.highs.slice(0, end), lows: ha.lows.slice(0, end)};
 }
-function btDate(ts) { return Utilities.formatDate(new Date(ts * 1000), "America/New_York", "yyyy-MM-dd"); }
+function btDate(ts) { return _FD(new Date(ts * 1000), "America/New_York", "yyyy-MM-dd"); }
 
 // 신호 배열 등 공통 준비물
 function btPrepare(d, ticker) {

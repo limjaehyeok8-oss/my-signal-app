@@ -282,7 +282,7 @@ function refreshPicks() {
   items.sort(function (x, y) { return y.sc - x.sc || y.ch - x.ch; });
   var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150)};
   var sh = getPicksSheet();
-  sh.getRange(2, 1, 1, 2).setValues([[Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
+  sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
   try {                                                    // 볼린저 이탈: 일봉 이탈 종목은 5년 일봉으로 '이탈 뒤 성적'도 계산 (주봉은 위에서 이미 계산)
     var wn = bbs.filter(function (b) { return b.gw != null && b.gw < 0; });   // 주봉 이탈 종목: 10년 주봉으로 '이탈 뒤 성적'과 '자기 이탈 깊이 통계'를 다시 계산
     for (var q1 = 0; q1 < wn.length && Date.now() - t0 < 5.4 * 60 * 1000; q1 += 25) {
@@ -350,7 +350,7 @@ function getPicks(token, force) {
       props.setProperty("PICKS_RUN_AT", String(now));
       ScriptApp.newTrigger("refreshPicksOnce").timeBased().after(1000).create();
       refreshing = true; note = '계산을 시작했어요. 몇 분 걸려요';
-    } else if (force) note = '방금(' + Utilities.formatDate(new Date(done), 'Asia/Seoul', 'HH:mm') + ') 계산해서 1시간 안에는 다시 못 해요 (구글 하루 호출 한도 때문)';
+    } else if (force) note = '방금(' + _FD(new Date(done), 'Asia/Seoul', 'HH:mm') + ') 계산해서 1시간 안에는 다시 못 해요 (구글 하루 호출 한도 때문)';
   } catch (e) { /* 트리거를 못 만들어도 기존 결과는 보여줌 */ }
   return {ok: true, note: note, updated: upd, scanned: o.scanned || 0, total: o.total || 0, items: o.items || [], highs: o.highs || null, bbs: bbs, ai: ai, refreshing: refreshing, groups: Object.keys(PICK_GROUPS)};
 }

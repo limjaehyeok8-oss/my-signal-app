@@ -129,7 +129,7 @@ function _bbBands(info, kind) {
   var c = info.closes.slice(), n = c.length, lastTs = info.ts[n - 1], live;
   if (_bbKind(kind) === "w") live = (Date.now() / 1000 - lastTs) < 7 * 86400;
   else {
-    var f = function (t) { return Utilities.formatDate(new Date(t * 1000), "America/New_York", "yyyyMMdd"); };
+    var f = function (t) { return _FD(new Date(t * 1000), "America/New_York", "yyyyMMdd"); };
     live = f(lastTs) === f(Date.now() / 1000);
   }
   if (live && info.px > 0) c[n - 1] = info.px;

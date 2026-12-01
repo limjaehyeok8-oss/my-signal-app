@@ -32,9 +32,9 @@ function fetchPreMarket(symbols) {
 function checkPreMarketAlert(e) {
   var force = (e === true), quiet = !!(e && e.catchup);
   var now = new Date();
-  var etDate = Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd");
-  var etHm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
-  var etDow = Number(Utilities.formatDate(now, "America/New_York", "u")); // 1=월 ... 7=일
+  var etDate = _FD(now, "America/New_York", "yyyy-MM-dd");
+  var etHm = Number(_FD(now, "America/New_York", "HHmm"));
+  var etDow = Number(_FD(now, "America/New_York", "u")); // 1=월 ... 7=일
 
   if (!force) {
     if (etDow >= 6) { if (!quiet) runLog("pre", "미국 주말이라 건너뜀"); return; }                       // 미국 주말
@@ -66,7 +66,7 @@ function checkPreMarketAlert(e) {
 
   // 휴장일 판단: 오늘 날짜의 프리장 데이터가 하나도 없으면 보내지 않음
   var anyToday = symbols.some(function (s) {
-    return pre[s] && Utilities.formatDate(new Date(pre[s].ts * 1000), "America/New_York", "yyyy-MM-dd") === etDate;
+    return pre[s] && _FD(new Date(pre[s].ts * 1000), "America/New_York", "yyyy-MM-dd") === etDate;
   });
   if (!anyToday && !force) { runLog("pre", "휴장일 판단: 오늘 프리장 데이터 없음"); return; }
 
@@ -108,7 +108,7 @@ function getSymbolAlertsPre(symbol, pmPrice, etDate, etDow) {
 
   // 오늘 날짜의 일봉이 이미 있으면 제거 (프리장 임시 봉으로 대체)
   var li = dData.timestamps.length - 1;
-  if (Utilities.formatDate(new Date(dData.timestamps[li] * 1000), "America/New_York", "yyyy-MM-dd") === etDate) {
+  if (_FD(new Date(dData.timestamps[li] * 1000), "America/New_York", "yyyy-MM-dd") === etDate) {
     ["opens", "closes", "highs", "lows", "volumes", "dates", "timestamps"].forEach(function (k) { dData[k].pop(); });
   }
   var prevClose = dData.closes[dData.closes.length - 1];
@@ -177,7 +177,7 @@ function preMarketLine(symbol, avgPrice, pm, etDate, etDow, strategy, ownStop) {
   if (!info) return {hasSignal: false, text: "🔸 " + symbol + ": 데이터 조회 실패"};
 
   var prevClose = info.price;
-  var pmOk = pm && Utilities.formatDate(new Date(pm.ts * 1000), "America/New_York", "yyyy-MM-dd") === etDate;
+  var pmOk = pm && _FD(new Date(pm.ts * 1000), "America/New_York", "yyyy-MM-dd") === etDate;
   if (!pmOk) {
     var altsNoPm = applyStrategy(symbol, strategy, info.alerts, null, etDate);
     info = {price: info.price, alerts: altsNoPm, ctx: info.ctx};
@@ -214,9 +214,9 @@ function preMarketLine(symbol, avgPrice, pm, etDate, etDow, strategy, ownStop) {
 function checkPostCloseAlert(e) {
   var force = (e === true), quiet = !!(e && e.catchup);
   var now = new Date();
-  var etDate = Utilities.formatDate(now, "America/New_York", "yyyy-MM-dd");
-  var etHm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
-  var etDow = Number(Utilities.formatDate(now, "America/New_York", "u"));
+  var etDate = _FD(now, "America/New_York", "yyyy-MM-dd");
+  var etHm = Number(_FD(now, "America/New_York", "HHmm"));
+  var etDow = Number(_FD(now, "America/New_York", "u"));
 
   if (!force) {
     if (etDow >= 6) { if (!quiet) runLog("post", "미국 주말이라 건너뜀"); return; }
@@ -236,7 +236,7 @@ function checkPostCloseAlert(e) {
     try {
       var r = _UF("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1d&interval=1d", {muteHttpExceptions: true});
       var t = JSON.parse(r.getContentText()).chart.result[0].meta.regularMarketTime;
-      if (Utilities.formatDate(new Date(t * 1000), "America/New_York", "yyyy-MM-dd") !== etDate) { runLog("post", "휴장일 판단: SPY 마지막 거래일이 오늘이 아님"); return; }
+      if (_FD(new Date(t * 1000), "America/New_York", "yyyy-MM-dd") !== etDate) { runLog("post", "휴장일 판단: SPY 마지막 거래일이 오늘이 아님"); return; }
     } catch (err) {}
   }
 
@@ -317,7 +317,7 @@ function testPostClose() {
 // 하루에 이미 보냈으면(캐시 표시) 바로 돌아가고, 시간대가 아니면 아무것도 안 함. 기록(runLog)도 실제로 보낼 때만 남김.
 function catchUpAlerts() {
   var now = new Date();
-  var dow = Number(Utilities.formatDate(now, "America/New_York", "u")), hm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
+  var dow = Number(_FD(now, "America/New_York", "u")), hm = Number(_FD(now, "America/New_York", "HHmm"));
   if (dow >= 6) return;
   if (hm >= 845 && hm <= 929) checkPreMarketAlert({catchup: true});
   else if (hm >= 1605 && hm <= 1900) checkPostCloseAlert({catchup: true});

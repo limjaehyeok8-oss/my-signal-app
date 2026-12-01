@@ -5,7 +5,7 @@ var BACKUP_SHEETS = ["tokens", "holdings", "profiles"];
 
 function dailyBackup() {
   var ss = getSheet().getParent();
-  var day = ["일", "월", "화", "수", "목", "금", "토"][new Date(Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy/MM/dd")).getDay()];
+  var day = ["일", "월", "화", "수", "목", "금", "토"][new Date(_FD(new Date(), "Asia/Seoul", "yyyy/MM/dd")).getDay()];
   BACKUP_SHEETS.forEach(function (name) {
     var src = ss.getSheetByName(name);
     if (!src) return;

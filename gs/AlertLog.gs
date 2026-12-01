@@ -19,7 +19,7 @@ function getAlertsSheet() {
 
 function logAlert(token, title, body) {
   var sh = getAlertsSheet();
-  var now = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
+  var now = _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
   sh.appendRow([now, token, String(title || ""), String(body || "")]);
   // 너무 쌓이면 오래된 것부터 정리 (600줄 넘으면 앞 200줄 삭제)
   if (sh.getLastRow() > 1500) sh.deleteRows(2, 500);
@@ -29,7 +29,7 @@ function logAlert(token, title, body) {
 function logAlertMany(tokens, title, body) {
   if (!tokens || !tokens.length) return;
   var sh = getAlertsSheet();
-  var now = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
+  var now = _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
   var rows = tokens.map(function (t) { return [now, t, String(title || ""), String(body || "")]; });
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
   if (sh.getLastRow() > 1500) sh.deleteRows(2, 500);
@@ -67,7 +67,7 @@ function runLog(fn, note) {
   try {
     var ss = getSheet().getParent(), sh = ss.getSheetByName("runLog");
     if (!sh) { sh = ss.insertSheet("runLog"); sh.appendRow(["time", "function", "note"]); }
-    sh.appendRow([Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), fn, String(note || "")]);
+    sh.appendRow([_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), fn, String(note || "")]);
     if (sh.getLastRow() > 400) sh.deleteRows(2, 150);
   } catch (e) {}
 }

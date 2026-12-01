@@ -79,7 +79,7 @@ function _watchCurTokens() {
 // 10분마다: 목표가에 닿은 관심 종목이 있으면 한 번만 알림
 function checkWatchTargets(force) {
   var now = new Date();
-  var dow = Number(Utilities.formatDate(now, "America/New_York", "u")), hm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
+  var dow = Number(_FD(now, "America/New_York", "u")), hm = Number(_FD(now, "America/New_York", "HHmm"));
   try { _ensureBbTrigger(); } catch (e) {}                                                // 볼린저 하단 알림은 15분 간격 전용 트리거
   try { if (typeof checkHoldAlerts === "function") checkHoldAlerts(); } catch (e) {}      // 보유 종목 목표가·손절가 (장외 시간 포함)
   try { if (typeof _ensureBotTrigger === "function") _ensureBotTrigger(); } catch (e) {}   // 시뮬봇 트리거 자동 설치·시작
@@ -159,16 +159,16 @@ function _extPx(symbols) {
         var res = JSON.parse(r.getContentText()).chart.result[0], c = res.indicators.quote[0].close, ts = res.timestamp, reg = res.meta.regularMarketPrice;
         for (var k = c.length - 1; k >= 0; k--) {
           if (c[k] == null) continue;
-          var d = new Date(ts[k] * 1000), hm = Number(Utilities.formatDate(d, "America/New_York", "HHmm"));
+          var d = new Date(ts[k] * 1000), hm = Number(_FD(d, "America/New_York", "HHmm"));
           var sess = (hm >= 930 && hm < 1600) ? "정규장" : (hm >= 400 && hm < 930) ? "프리장" : (hm >= 1600 && hm < 2000) ? "애프터장" : "데이장";
           var o = {px: Number(c[k]), sess: sess, chg: reg ? Number(((c[k] / reg - 1) * 100).toFixed(2)) : null,
-                   at: Utilities.formatDate(d, "Asia/Seoul", "MM/dd HH:mm")};
+                   at: _FD(d, "Asia/Seoul", "MM/dd HH:mm")};
           // 데이장(미국 야간 20:00~04:00, 일~목 밤): 야후 meta 의 fulldayPrice 가 야간 포함 최신가
-          var now = new Date(), nh = Number(Utilities.formatDate(now, "America/New_York", "HHmm")), nd = Number(Utilities.formatDate(now, "America/New_York", "u"));
+          var now = new Date(), nh = Number(_FD(now, "America/New_York", "HHmm")), nd = Number(_FD(now, "America/New_York", "u"));
           var overnight = (nh >= 2000 && (nd === 7 || nd <= 4)) || (nh < 400 && nd >= 1 && nd <= 5);
           var fd = Number(res.meta.fulldayPrice);
           if (overnight && fd > 0) {
-            o = {px: fd, sess: "데이장", chg: reg ? Number(((fd / reg - 1) * 100).toFixed(2)) : null, at: Utilities.formatDate(now, "Asia/Seoul", "MM/dd HH:mm")};
+            o = {px: fd, sess: "데이장", chg: reg ? Number(((fd / reg - 1) * 100).toFixed(2)) : null, at: _FD(now, "Asia/Seoul", "MM/dd HH:mm")};
           }
           out[s] = o; put["ext_" + s] = JSON.stringify(o);
           return;
@@ -220,10 +220,10 @@ function testOvernight() {
   Logger.log("code=" + r.getResponseCode() + " bars=" + ts.length);
   Logger.log("meta keys: " + Object.keys(res.meta).join(","));
   var m = res.meta;
-  Logger.log("regularMarketPrice=" + m.regularMarketPrice + " time=" + Utilities.formatDate(new Date(m.regularMarketTime * 1000), "Asia/Seoul", "MM/dd HH:mm") + " | fulldayPrice=" + m.fulldayPrice + " fulldayChange=" + m.fulldayChange + " fulldayChangePercent=" + m.fulldayChangePercent + " | regChg%=" + m.regularMarketChangePercent + " prevClose=" + m.previousClose);
+  Logger.log("regularMarketPrice=" + m.regularMarketPrice + " time=" + _FD(new Date(m.regularMarketTime * 1000), "Asia/Seoul", "MM/dd HH:mm") + " | fulldayPrice=" + m.fulldayPrice + " fulldayChange=" + m.fulldayChange + " fulldayChangePercent=" + m.fulldayChangePercent + " | regChg%=" + m.regularMarketChangePercent + " prevClose=" + m.previousClose);
   Logger.log("tradingPeriods: " + JSON.stringify(res.meta.currentTradingPeriod));
   for (var k = ts.length - 1, n = 0; k >= 0 && n < 6; k--, n++) {
-    Logger.log(Utilities.formatDate(new Date(ts[k] * 1000), "Asia/Seoul", "MM/dd HH:mm") + " KST  close=" + c[k]);
+    Logger.log(_FD(new Date(ts[k] * 1000), "Asia/Seoul", "MM/dd HH:mm") + " KST  close=" + c[k]);
   }
   var q = _UF("https://query1.finance.yahoo.com/v7/finance/quote?symbols=NVDA", {muteHttpExceptions: true});
   Logger.log("quote code=" + q.getResponseCode() + " " + q.getContentText().slice(0, 600));
@@ -261,9 +261,9 @@ function _finraShortVol(s) {
   if (!/^[A-Z]{1,5}(-[A-Z])?$/.test(s) && !/^[A-Z]{1,5}\.[A-Z]$/.test(s)) return null;
   var sym = s.replace("-", ".").replace(/\./g, "[.]"), re = new RegExp("(\\d{8})\\|" + sym + "\\|([\\d.]+)\\|[\\d.]+\\|([\\d.]+)\\|"), reqs = [], dts = [], t = new Date();
   for (var i = 0; i < 10 && dts.length < 9; i++) {
-    var dt = new Date(t.getTime() - i * 86400000), wd = Number(Utilities.formatDate(dt, "America/New_York", "u"));
+    var dt = new Date(t.getTime() - i * 86400000), wd = Number(_FD(dt, "America/New_York", "u"));
     if (wd >= 6) continue;
-    dts.push(Utilities.formatDate(dt, "America/New_York", "yyyyMMdd"));
+    dts.push(_FD(dt, "America/New_York", "yyyyMMdd"));
   }
   dts.forEach(function (d) { reqs.push({url: "https://cdn.finra.org/equity/regsho/daily/CNMSshvol" + d + ".txt", muteHttpExceptions: true}); });
   var rs = _UFA(reqs), rows = [];
@@ -336,7 +336,7 @@ function _yhShort(s) {
   var spf = raw(k.shortPercentOfFloat), sh = raw(k.sharesShort), pr = raw(k.sharesShortPriorMonth), sr = raw(k.shortRatio), dt = raw(k.dateShortInterest);
   if (spf == null && sh == null) return null;
   return {sp: spf != null ? Number((spf * 100).toFixed(1)) : null, sr: sr != null ? Number(sr.toFixed(1)) : null,
-          ch: (sh != null && pr) ? Number(((sh / pr - 1) * 100).toFixed(0)) : null, dt: dt ? Utilities.formatDate(new Date(dt * 1000), "UTC", "MM/dd") : null};
+          ch: (sh != null && pr) ? Number(((sh / pr - 1) * 100).toFixed(0)) : null, dt: dt ? _FD(new Date(dt * 1000), "UTC", "MM/dd") : null};
 }
 function _yhSector(s) {
   var a = _yhAuth(false); if (!a) return null;
@@ -436,7 +436,7 @@ function getSectors(token) {
     } catch (err) {}
   });
   if (!rows.length) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
-  var out = {ok: true, rows: rows, at: Utilities.formatDate(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
+  var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
   try { cache.put("sectors_v1", JSON.stringify(out), 1800); } catch (e) {}
   return out;
 }
