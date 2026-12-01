@@ -353,13 +353,14 @@ function analyzeFastWeb(token, ticker) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var t = _okTicker(ticker);
   if (!t) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var c = CacheService.getScriptCache(), k = "ans_" + t;
+  var c = CacheService.getScriptCache(), k = "ans_" + t, t0 = Date.now();
   var hit = c.get(k);
-  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  if (hit) { try { var ho = JSON.parse(hit); ho.ms = Date.now() - t0; ho.cached = 1; return ho; } catch (e) {} }
   var r;
   try { r = analyzeStock(t, true, undefined, true); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
   var out = r && r.ok ? {ok: true, text: r.text, lev: r.lev || null, cd: r.cd || null} : {ok: false, msg: (r && r.msg) || "분석에 실패했어요"};
   if (out.ok) { try { c.put(k, JSON.stringify(out), 300); } catch (e) {} }
+  out.ms = Date.now() - t0;
   return out;
 }
 // 차트 포함 전체 분석 (Code.gs 의 analyze 가 이걸 불러요). 5분 저장.
