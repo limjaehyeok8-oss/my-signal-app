@@ -2328,7 +2328,7 @@
           head.appendChild(sym); if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
           if (x.tp) head.appendChild(mkEl("span", "pkBadge rr hi", "🎯 매수 타점 · " + x.tpn));
           if (x.d52 != null && x.d52 <= 3) head.appendChild(mkEl("span", "pkBadge rr hi", "신고가 근처"));
-          mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.n + " · 3개월 +" + x.m3 + "%")); main.appendChild(mid);
+          mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.n + " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%")); main.appendChild(mid);
           const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
           rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
           const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
@@ -4619,7 +4619,7 @@
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK));
         if (x.tp) b.appendChild(mkEl("span", "pkBadge rr hi", "🎯 타점 · " + x.tpn));
-        m.appendChild(b); m.appendChild(mkEl("div", null, x.sec + " · 3개월 +" + x.m3 + "%"));
+        m.appendChild(b); m.appendChild(mkEl("div", null, x.sec + " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%"));
         const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
