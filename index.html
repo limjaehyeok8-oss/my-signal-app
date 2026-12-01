@@ -2460,6 +2460,7 @@
     $("tabPick").onclick = showPick;
 
     let heavyBusy = false;
+    let anaCount = 0;                                                      // 앱을 연 뒤 몇 번째 종목 분석인지 (느려지는 시점 확인용)
     let analyzeSeq = 0, anaAc = null;                                       // 종목을 바꾸면 이전 종목의 진행 중 요청을 취소 (브라우저 동시 연결 수가 차서 다음 종목이 안 뜨는 것 방지)
     $("anaClose").onclick = () => { analyzeSeq++; if (anaAc) anaAc.abort(); $("analysis").style.display = "none"; };
     // 기업 가치 지표 (PER·PBR·시총·배당)
@@ -2665,6 +2666,7 @@
       symbol = String(symbol || "").trim().toUpperCase();
       if (!symbol) return log("종목을 입력하거나 검색해서 선택하세요");
       const seq = ++analyzeSeq;
+      const nth = ++anaCount;
       if (anaAc) anaAc.abort(); anaAc = new AbortController(); const sg = { signal: anaAc.signal };
       const box = $("analysis"), img = $("chartImg"), pre = $("analysisText");
       box.style.display = "block";
@@ -2679,7 +2681,7 @@
           if (el && pre.contains(el)) pre.parentNode.insertBefore(el, pre);
           if (!el) { el = document.createElement("div"); el.id = id; el.style.display = "none"; pre.parentNode.insertBefore(el, before ? pre : pre.nextSibling); }
         } }
-      pre.textContent = symbol + " 분석 중…";
+      pre.textContent = symbol + " 분석 중… (" + nth + "번째 조회)";
       { const dt = document.getElementById("anDetail"); if (dt) dt.remove(); const st = $("anaStrat"); if (st) { st.textContent = ""; st.style.display = "none"; } const bbx = $("chartBb"); if (bbx) bbx.textContent = ""; }   // 이전 종목의 자세한 분석·알림 전략 등이 남아 보이지 않게 비움
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
@@ -2692,7 +2694,7 @@
         if (!shown && !tkStop && Date.now() - tkStart > 8000 && Date.now() - lastPing > 5000) {            // 8초 넘게 기다리면 5초마다 서버가 살아있는지 + 이 종목 분석이 어디서 멈췄는지 확인
           lastPing = Date.now(); const p0 = Date.now();
           if (!pingEl) { pingEl = mkEl("div", "alertHint", "🩺 서버 확인 중…"); wait.parentNode.insertBefore(pingEl, wait.nextSibling); }
-          api({ action: "ping", token: myToken, ticker: symbol }, sg).then((r) => { if (seq !== analyzeSeq || !pingEl) return; const tr = r && r.trace; pingEl.textContent = "🩺 서버 응답 " + ((Date.now() - p0) / 1000).toFixed(1) + "초 · " + (r && "trace" in r ? "서버 코드: 최신" : "⚠️ 서버 코드: 옛 버전") + " · 분석 단계: " + (tr ? tr.s + " (" + tr.ago + "초 전)" : "기록 없음(요청이 서버에 아직 안 닿음?)"); }).catch((e) => { if (seq === analyzeSeq && pingEl) pingEl.textContent = "🩺 서버가 확인 요청에도 답이 없어요 (" + ((Date.now() - p0) / 1000).toFixed(1) + "초 만에 실패: " + String((e && e.message) || e).slice(0, 60) + ")"; });
+          api({ action: "ping", token: myToken, ticker: symbol }, sg).then((r) => { if (seq !== analyzeSeq || !pingEl) return; const tr = r && r.trace; pingEl.textContent = "🩺 " + nth + "번째 조회 · 서버 응답 " + ((Date.now() - p0) / 1000).toFixed(1) + "초 · " + (r && "trace" in r ? "서버 코드: 최신" : "⚠️ 서버 코드: 옛 버전") + " · 분석 단계: " + (tr ? tr.s + " (" + tr.ago + "초 전)" : "기록 없음(요청이 서버에 아직 안 닿음?)"); }).catch((e) => { if (seq === analyzeSeq && pingEl) pingEl.textContent = "🩺 서버가 확인 요청에도 답이 없어요 (" + ((Date.now() - p0) / 1000).toFixed(1) + "초 만에 실패: " + String((e && e.message) || e).slice(0, 60) + ")"; });
         }
         if (shown && pingEl) { pingEl.remove(); pingEl = null; }
 
@@ -2749,7 +2751,7 @@
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
             const hold = mkEl("div"); hold.innerHTML = drawAiChartSvg(r.cd, { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" });
             q.appendChild(hold); imgDone = true;
-            const ib = mkEl("button", "imgBtn", "🖼 서버 이미지로 보기 (15초)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "만드는 중…"; imgDone = false; runFull().then(() => { if (img.src) q.style.display = "none"; }); }; q.appendChild(ib); q.appendChild(mkEl("div", "alertHint", "⏱ 전체 " + secs + "초 · 서버 처리 " + (r.ms != null ? (r.ms / 1000).toFixed(1) + "초" + (r.cached ? "(저장된 값)" : (r.fs != null ? " [야후 " + (r.fs / 1000).toFixed(1) + " + 계산 " + (((r.as || r.ms) - r.fs) / 1000).toFixed(1) + "]" : "")) : "?") + " · 구글 왕복·대기 " + ((Date.now() - t0 - (r.ms || 0)) / 1000).toFixed(1) + "초"));
+            const ib = mkEl("button", "imgBtn", "🖼 서버 이미지로 보기 (15초)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "만드는 중…"; imgDone = false; runFull().then(() => { if (img.src) q.style.display = "none"; }); }; q.appendChild(ib); q.appendChild(mkEl("div", "alertHint", "⏱ " + nth + "번째 조회 · 전체 " + secs + "초 · 서버 처리 " + (r.ms != null ? (r.ms / 1000).toFixed(1) + "초" + (r.cached ? "(저장된 값)" : (r.fs != null ? " [야후 " + (r.fs / 1000).toFixed(1) + " + 계산 " + (((r.as || r.ms) - r.fs) / 1000).toFixed(1) + "]" : "")) : "?") + " · 구글 왕복·대기 " + ((Date.now() - t0 - (r.ms || 0)) / 1000).toFixed(1) + "초"));
             loadExtras(); return;
           } catch (e) {}
         }
