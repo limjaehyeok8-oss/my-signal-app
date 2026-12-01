@@ -45,6 +45,7 @@ function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
     var token = data.token;
+    if (data.action === "analyzeFast" && data.ticker) _trc(data.ticker, "서버에 요청 도착(doPost)");
     var ex = handleExtra(data); if (ex) return json(ex);
     if (data.action === "register")      return json(registerToken(token));
     if (data.action === "setPaused")     return json(setPaused(token, data.paused));

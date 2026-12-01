@@ -351,6 +351,7 @@ function _okTicker(ticker) {
 }
 // 차트 없이 분석 글만 (1~2초). 5분 저장.
 function analyzeFastWeb(token, ticker, noCd) {
+  _trc(ticker, "등록 확인 중");
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var t = _okTicker(ticker);
   if (!t) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
