@@ -4702,6 +4702,16 @@
       box.appendChild(wrap);
     }
     function skelFill(box, n, h) { if (!box || box.childElementCount) return; for (let i = 0; i < n; i++) { const d = mkEl("div", "skel"); if (h) d.style.height = h + "px"; box.appendChild(d); } }
+    // 추천 화면 박스 순서: 추천 종목 → AI 점수 → 강한 업종 → 볼린저 이탈 → 한국 ETF (나중에 그려지는 박스도 자동으로 제자리에)
+    const REC_ORDER = ["💡", "🤖", "🏭", "📉", "🇰🇷"];
+    function orderRec() {
+      const box = $("todayRec"); if (!box) return;
+      const rank = (e) => { const h = e.querySelector("h3"), t = h ? h.textContent : ""; const i = REC_ORDER.findIndex((k) => t.indexOf(k) !== -1); return i < 0 ? 99 : i; };
+      const kids = [...box.children], sorted = kids.slice().sort((a, b) => rank(a) - rank(b));
+      if (sorted.every((e, i) => e === kids[i])) return;
+      sorted.forEach((e) => box.appendChild(e));
+    }
+    try { new MutationObserver(orderRec).observe($("todayRec"), { childList: true }); } catch (e) {}
     function loadTodayRec() {
       if (!myToken) return;
       const cp = lsGet("sigPicks");                                          // 지난번 추천은 폰에 저장해 둔 걸 바로 그리고, 새 걸 받으면 바꿔 그림 (서버가 느려도 빈 화면 없음)
