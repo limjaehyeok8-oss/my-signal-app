@@ -80,7 +80,7 @@ function _watchCurTokens() {
 function checkWatchTargets(force) {
   var now = new Date();
   var dow = Number(Utilities.formatDate(now, "America/New_York", "u")), hm = Number(Utilities.formatDate(now, "America/New_York", "HHmm"));
-  try { if (typeof checkBbAlerts === "function") checkBbAlerts(); } catch (e) {}          // 볼린저 하단 터치 (정규장)   // 먼저 돌려서 받은 현재가를 아래 알림들이 같이 씀
+  try { _ensureBbTrigger(); } catch (e) {}                                                // 볼린저 하단 알림은 15분 간격 전용 트리거
   try { if (typeof checkHoldAlerts === "function") checkHoldAlerts(); } catch (e) {}      // 보유 종목 목표가·손절가 (장외 시간 포함)
   try { if (typeof _ensureBotTrigger === "function") _ensureBotTrigger(); } catch (e) {}   // 시뮬봇 트리거 자동 설치·시작
   try { if (typeof checkBtcBottom === "function") checkBtcBottom(); } catch (e) {}       // BTC 200주선·Pi Cycle 바닥 구간 알림 (3시간 간격)
@@ -482,4 +482,10 @@ function getSectorStocks(token, etf) {
   var out = {ok: true, etf: etf, rows: rows};
   try { cache.put(ck, JSON.stringify(out), 1800); } catch (e) {}
   return out;
+}
+
+// 볼린저 하단 확인을 15분마다 따로 돌림 (없으면 자동 설치)
+function _ensureBbTrigger() {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "checkBbAlerts"; });
+  if (!has) ScriptApp.newTrigger("checkBbAlerts").timeBased().everyMinutes(15).create();
 }
