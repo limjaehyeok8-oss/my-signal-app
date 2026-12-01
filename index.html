@@ -2581,14 +2581,16 @@
       };
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글(빠름)과 차트 포함 전체(느림)를 동시에 요청 → 글이 먼저 뜨고 차트는 도착하면 붙임
-      const full = api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 });
+      let fastDone; const fastP = new Promise((res) => { fastDone = res; setTimeout(res, 9000); });     // 글 분석이 먼저 끝나면 그 데이터를 차트 분석이 재사용 (같은 시세를 두 번 안 받음)
+      const full = fastP.then(() => api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 }));
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
       api({ action: "getOversold", token: myToken, symbol, v: 2 }).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {});
       api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {});
       api({ action: "analyzeFast", token: myToken, ticker: symbol }).then((r) => {
+        fastDone();
         if (seq !== analyzeSeq || !r || !r.ok) return;
         showText(r.text, r.lev);
-      }).catch(() => {});
+      }).catch(() => { fastDone(); });
       try {
         const r = await full;
         if (seq !== analyzeSeq) return;

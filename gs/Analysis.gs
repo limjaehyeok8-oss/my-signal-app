@@ -487,12 +487,31 @@ function levBotChart(dData, ticker) {
   } catch (e) { return null; }
 }
 
-function analyzeStock(ticker, skipChart, stratKey) {
-  var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
+// 분석용 야후 시세(2년 일봉 + 10년 주봉)를 5분 동안 압축해서 저장: 글 분석과 차트 분석이 같은 데이터를 두 번 받지 않게
+function _ydFetch(ticker, base) {
+  var cache = CacheService.getScriptCache(), key = "yd2_" + ticker;
+  try {
+    var hit = cache.get(key);
+    if (hit) {
+      var o = JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(hit), "application/x-gzip")).getDataAsString());
+      return o.map(function (t) { return {getResponseCode: function () { return 200; }, getContentText: function () { return t; }}; });
+    }
+  } catch (e) {}
   var resps = _UFA([
     {url: base + "?range=2y&interval=1d", muteHttpExceptions: true},
     {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}
   ]);
+  try {
+    if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) {
+      var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify([resps[0].getContentText(), resps[1].getContentText()]))).getBytes());
+      if (z.length < 95000) cache.put(key, z, 300);
+    }
+  } catch (e) {}
+  return resps;
+}
+function analyzeStock(ticker, skipChart, stratKey) {
+  var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
+  var resps = _ydFetch(ticker, base);
   if (resps[0].getResponseCode() !== 200 || resps[1].getResponseCode() !== 200) {
     return {ok: false, msg: ticker + " 데이터를 찾을 수 없어요. 티커를 확인하세요."};
   }
