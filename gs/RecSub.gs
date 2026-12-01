@@ -1,7 +1,7 @@
 // ===== 🔔 추천 박스별 알림 =====
 // 추천 홈의 박스(추천 종목 / AI 점수 / 볼린저 이탈)마다 알림을 켜면, 추천이 새로 계산될 때 새로 들어온 종목이 있으면 목록을 푸시로 보내요.
 var RECSUB_SHEET = "RecSubs";
-var RECSUB_KEYS = {rec: "💡 추천 종목", ai: "🤖 AI 점수 높은 종목", bb: "📉 볼린저 이탈"};
+var RECSUB_KEYS = {rec: "💡 추천 종목", ai: "🤖 AI 점수 높은 종목", bb: "📉 볼린저 이탈", sec: "🏭 강한 업종 주도주"};
 function _recSubSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(RECSUB_SHEET);
   if (!sh) { sh = ss.insertSheet(RECSUB_SHEET); sh.getRange(1, 1, 1, 3).setValues([["token", "key", "last"]]); }
@@ -29,7 +29,7 @@ function _recFmt(x) {
   return x.s + " $" + x.p + " " + (x.ch >= 0 ? "+" : "") + x.ch + "%" + (x.note ? " · " + x.note : "");
 }
 // 박스별 후보 8개 (앱 화면과 같은 기준: 주간 상승률 순)
-function _recBoxLists(out, ais, bbs, held) {
+function _recBoxLists(out, ais, bbs, held, secs) {
   var ok = function (x) { return !held[String(x.s).toUpperCase()]; };
   // 추천 종목 알림은 "오늘" 매수 신호(또는 저점매수)가 막 뜬 종목만 보냄 (며칠 전 신호는 제외)
   var todayTag = function (x) { return (x.tag || []).filter(function (t) { return t.indexOf("오늘") !== -1; })[0]; };
@@ -51,7 +51,10 @@ function _recBoxLists(out, ais, bbs, held) {
     if (best) bb.push({s: x.s, p: x.p, ch: x.ch == null ? 0 : x.ch, note: best.nm + " " + best.gap + "%", sc: best.sc, gap: best.gap});
   });
   bb.sort(function (a, b) { return b.sc - a.sc || a.gap - b.gap; });
-  return {rec: rec, ai: ai, bb: bb.slice(0, 8)};
+  var sec = [];                                              // 강한 업종 주도주는 🎯 타점(눌림 반등·돌파)이 뜬 종목만
+  ((secs && secs.secs) || []).forEach(function (g) { (g.stocks || []).forEach(function (x) { if (x.tp && ok(x)) sec.push({s: x.s, p: x.p, ch: x.ch, note: "🎯 " + (x.tpn || "타점") + " · " + g.n, m1: x.m1 || 0}); }); });
+  sec.sort(function (a, b) { return b.m1 - a.m1; });
+  return {rec: rec, ai: ai, bb: bb.slice(0, 8), sec: sec.slice(0, 8)};
 }
 // 추천 계산이 끝나면 호출: 구독한 기기마다, 지난번에 보낸 것과 다른 새 종목이 있을 때만 보냄
 function notifyRecSubs(out, ais, bbs) {
@@ -59,11 +62,14 @@ function notifyRecSubs(out, ais, bbs) {
   var subs = sh.getRange(2, 1, last - 1, 3).getValues(), held = {};
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
   if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
-  var cache = {}, cur = _watchCurTokens(), sent = 0;
+  var cache = {}, cur = _watchCurTokens(), sent = 0, secs = null;
+  for (var q = 0; q < subs.length; q++) {                       // 업종 주도주 구독자가 있으면 업종 강도 → 주도주를 한 번만 계산 (30분 저장값이 있으면 요청 없이 씀)
+    if (String(subs[q][1]) === "sec" && subs[q][0]) { try { secs = getSectorLeaders(String(subs[q][0])); } catch (e) {} break; }
+  }
   subs.forEach(function (r, i) {
     try {
       var tk = String(r[0]), key = String(r[1]); if (!tk || !RECSUB_KEYS[key]) return;
-      var d = _dev(tk), L = cache[d] || (cache[d] = _recBoxLists(out, ais, bbs, hold[d] || {})), list = L[key] || [];
+      var d = _dev(tk), L = cache[d] || (cache[d] = _recBoxLists(out, ais, bbs, hold[d] || {}, secs)), list = L[key] || [];
       if (!list.length) return;
       var prev = _recPrevSet(r[2]);
       var fresh = list.filter(function (x) { return !prev[x.s]; });
