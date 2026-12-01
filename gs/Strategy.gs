@@ -10,6 +10,7 @@ var STRATEGY_KEYS = ["default", "base", "side", "cl1", "cl2", "cl3", "cl4", "cl5
 // 새 기능용 action 모음 (doPost에서 한 번에 연결)
 function handleExtra(data) {
   var token = data.token;
+  if (data.action === "ping")          return {ok: true, t: Date.now()};          // 서버가 살아서 바로 답하는지 확인용 (아무 일도 안 함)
   if (data.action === "backtest")      return backtestForWeb(token, data.ticker, data.years);
   if (data.action === "setStrategy")   return setStrategy(token, data.symbol, data.strategy);
   if (data.action === "getStrategies") return getStrategies(token);
