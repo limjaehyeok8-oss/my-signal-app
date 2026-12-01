@@ -49,6 +49,41 @@ function getDivergenceView(data, rsi, viewStartIdx, viewLen) {
   return {bull: bull, bear: bear};
 }
 
+
+// ==========================================================
+// 앱이 직접 그릴 수 있게 차트 데이터를 숫자로 정리 (이미지 서버 없이 차트를 그림). buildChartImage2 와 같은 값·같은 위치 계산을 씀
+// ==========================================================
+function buildChartPayload(ticker, dates, opens, highs, lows, closes, volumes, ma20, buyMarkers, sellMarkers,
+    lResArr, sResArr, sSupArr, lSupArr, lResG, sResG, sSupG, lSupG, highpointSell, volSurge,
+    longStopPrice, entryZone1, entryZone2, macdValues, cloverMarkers, rsiValues, stochValues, lowMk) {
+  var n = dates.length, r2 = function (v) { return v == null || !isFinite(v) ? null : Math.round(v * 100) / 100; };
+  var rangeMax = Math.max.apply(null, highs), rangeMin = Math.min.apply(null, lows);
+  var offset = (rangeMax - rangeMin) * 0.03 || closes[0] * 0.01;
+  var mk = function (arr) { return arr.map(r2); };
+  var hp = [], clover = [], lowBig = [], lowSmall = [], surge = [];
+  for (var i = 0; i < n; i++) {
+    hp.push(highpointSell[i] ? r2(highs[i] + offset * 2) : null);
+    clover.push(cloverMarkers[i] ? r2(lows[i] - offset) : null);
+    var lv = lowMk ? lowMk[i] : 0;
+    lowBig.push(lv === 2 ? r2(lows[i] - offset * 2.2) : null);
+    lowSmall.push(lv === 1 ? r2(lows[i] - offset * 1.6) : null);
+    surge.push(volSurge[i] === 'up' ? 1 : volSurge[i] === 'down' ? -1 : 0);
+  }
+  var last20 = function (v) { var a = []; for (var h = 0; h < n; h++) a.push(v && h >= n - 20 ? r2(v) : null); return a; };
+  return {
+    t: ticker, d: dates, o: mk(opens), h: mk(highs), l: mk(lows), c: mk(closes), v: volumes.map(function (x) { return Math.round(x); }),
+    ma: mk(ma20), z1: last20(entryZone1), z2: last20(entryZone2), stop: last20(longStopPrice),
+    tr: [
+      {n: lResG ? '장기추세저항' : '장기채널상단', k: 'lr', a: lResArr ? mk(lResArr) : null},
+      {n: sResG ? '단기추세저항' : '단기채널상단', k: 'sr', a: sResArr ? mk(sResArr) : null},
+      {n: sSupG ? '단기추세지지' : '단기채널하단', k: 'ss', a: sSupArr ? mk(sSupArr) : null},
+      {n: lSupG ? '장기추세지지' : '장기채널하단', k: 'ls', a: lSupArr ? mk(lSupArr) : null}
+    ],
+    buy: buyMarkers.map(r2), sell: sellMarkers.map(r2), hp: hp, clv: clover, lb: lowBig, ls: lowSmall, sg: surge,
+    macd: macdValues.map(function (x) { return r2(x == null ? 0 : x); }), rsi: rsiValues.map(r2), st: stochValues.map(r2)
+  };
+}
+
 var _QC_ERR = "";
 function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma20, buyMarkers, sellMarkers,
     lResArr, sResArr, sSupArr, lSupArr, lResG, sResG, sSupG, lSupG, highpointSell, volSurge,

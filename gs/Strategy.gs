@@ -357,8 +357,8 @@ function analyzeFastWeb(token, ticker) {
   var hit = c.get(k);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var r;
-  try { r = analyzeStock(t, true); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
-  var out = r && r.ok ? {ok: true, text: r.text, lev: r.lev || null} : {ok: false, msg: (r && r.msg) || "분석에 실패했어요"};
+  try { r = analyzeStock(t, true, undefined, true); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
+  var out = r && r.ok ? {ok: true, text: r.text, lev: r.lev || null, cd: r.cd || null} : {ok: false, msg: (r && r.msg) || "분석에 실패했어요"};
   if (out.ok) { try { c.put(k, JSON.stringify(out), 300); } catch (e) {} }
   return out;
 }

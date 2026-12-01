@@ -509,7 +509,7 @@ function _ydFetch(ticker, base) {
   } catch (e) {}
   return resps;
 }
-function analyzeStock(ticker, skipChart, stratKey) {
+function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
   var resps = _ydFetch(ticker, base);
   if (resps[0].getResponseCode() !== 200 || resps[1].getResponseCode() !== 200) {
@@ -635,8 +635,8 @@ function analyzeStock(ticker, skipChart, stratKey) {
   var meta = {price: cp, score: verdict.score, buyZone: entryZone1, trendUp: isDailyBullForVol, state: sigState,
               ctx: {cls: sigCtx.cls.name, atrPct: sigCtx.atrPct, stopPct: sigCtx.cls.stopPct, sideways: sigCtx.sideways}};
   var lev = levBotChart(dData, ticker);
-  if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev};
 
+  if (skipChart && !withCd) return {ok: true, text: res, image: null, meta: meta, lev: lev};   // 포트폴리오 표 등은 차트 데이터 계산을 건너뜀
   // ---------- 차트 데이터 ----------
   var chartDates = dData.dates.slice(-viewLen), chartOpens = dData.opens.slice(-viewLen);
   var chartCloses = dData.closes.slice(-viewLen), chartVolumes = dData.volumes.slice(-viewLen);
@@ -661,6 +661,17 @@ function analyzeStock(ticker, skipChart, stratKey) {
   var sSupArr = calcTrendLineArray(sPivotsL, viewStartIdx, viewLen, false, chartHighs, chartLows);
   var lSupArr = calcTrendLineArray(lPivotsL, viewStartIdx, viewLen, false, chartHighs, chartLows);
 
+  var cd = null;                                          // 앱이 직접 그리는 차트 데이터 (이미지 서버를 안 거침)
+  try {
+    cd = buildChartPayload(ticker, chartDates, chartOpens, chartHighs, chartLows, chartCloses, chartVolumes, chartMa20,
+      buyMarkers, sellMarkers, lResArr, sResArr, sSupArr, lSupArr, lResG, sResG, sSupG, lSupG,
+      getHighpointSellMarkersInView(dData, wData, haDaily, viewStartIdx, viewLen),
+      getVolumeSurgeMarkersInView(dData, haDaily, viewStartIdx, viewLen),
+      longStopPrice, entryZone1, entryZone2, macdData.slice(-viewLen),
+      getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen),
+      rsi9.slice(-viewLen), stochRSI.slice(-viewLen), weeklyLowMarkers(dData, viewStartIdx, viewLen, ticker));
+  } catch (e) { console.error("차트 데이터 실패: " + e.message); }
+  if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev, cd: cd};
   var image = null;
   try {
     image = buildChartImage2(ticker, chartDates, chartOpens, chartHighs, chartLows, chartCloses, chartVolumes, chartMa20,
@@ -674,7 +685,7 @@ function analyzeStock(ticker, skipChart, stratKey) {
   } catch (e) {
     console.error("차트 생성 실패: " + e.message); _QC_ERR = "차트 만들기 오류: " + e.message;
   }
-  return {ok: true, text: res, image: image, meta: meta, lev: lev, chartErr: image ? "" : String(typeof _QC_ERR !== "undefined" ? _QC_ERR : "").slice(0, 200)};
+  return {ok: true, text: res, image: image, meta: meta, lev: lev, cd: cd, chartErr: image ? "" : String(typeof _QC_ERR !== "undefined" ? _QC_ERR : "").slice(0, 200)};
 }
 
 // ==========================================================

@@ -2562,6 +2562,99 @@
         if (d && d.ok) drawBbCandle(bb, d); else bb.textContent = (d && d.msg) || "차트를 불러오지 못했어요";
       }).catch(() => { if (anaSym === sym && anaTab === t) bb.textContent = "차트를 불러오지 못했어요"; });
     });
+    // 앱이 직접 그리는 AI 타점 차트 (서버 이미지와 같은 데이터·같은 칸 구성). cd = 서버가 준 숫자 데이터, o = {cb, white}
+    function drawAiChartSvg(cd, o) {
+      o = o || {}; var cb = !!o.cb, white = !!o.white, n = cd.d.length;
+      var MAP = [];
+      if (cb) {
+        var Y = white ? "#d99a00" : "#ffd43b", Yr = white ? "rgba(217,154,0," : "rgba(255,212,59,", B = white ? "#0072b2" : "#4da3ff", Br = white ? "rgba(0,114,178," : "rgba(77,163,255,";
+        MAP.push(["#26a69a", Y], ["rgba(38,166,154,", Yr], ["#ef5350", B], ["rgba(239,83,80,", Br], ["#00e676", Y], ["rgba(0,230,118,", Yr], ["#ff5252", B], ["rgba(255,82,82,", Br],
+          ["#64dd17", "#ff9800"], ["#81c784", white ? "#b38600" : "#ffe58a"], ["#d50000", white ? "#000000" : "#ffffff"], ["#f5a623", white ? "#444b5e" : "#e8ecf2"], ["#ffb74d", white ? "#8a6d00" : "#f0d9a8"]);
+      }
+      if (white) MAP.push(["#d1d4dc", "#1a1f2e"], ["#787b86", "#5a6070"], ["#1e2336", "#e6e9f0"], ["#2b2b43", "#dfe3ea"], ["#3c4256", "#d0d5de"], ["#4dd0e1", "#0097a7"], ["#4aa7b3", "#00838f"], ["#ffd54f", "#e0a800"]);
+      var K = function (c) { for (var i = 0; i < MAP.length; i++) c = c.split(MAP[i][0]).join(MAP[i][1]); return c; };
+      var W = 600, H = 660, L = 6, R = 46, T = 30, Bt = 22, pw = W - L - R, slot = pw / n, ph = H - T - Bt;
+      var wts = [6, 1.7, 2, 2, 1.2], tw = 12.9, ys = [], acc = T;
+      wts.forEach(function (w) { var h = ph * w / tw; ys.push([acc, acc + h]); acc += h; });
+      var X = function (i) { return L + (i + 0.5) * slot; };
+      var out = [], f = function (v) { return Math.round(v * 10) / 10; };
+      var rect = function (x, y, w, h, fill) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="' + K(fill) + '"/>'; };
+      var txt = function (x, y, s, col, size, anchor, extra) { return '<text x="' + f(x) + '" y="' + f(y) + '" fill="' + K(col) + '" font-size="' + size + '" text-anchor="' + (anchor || 'start') + '"' + (extra || '') + '>' + s + '</text>'; };
+      var line = function (x1, y1, x2, y2, col, w, dash) { return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" stroke="' + K(col) + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; };
+      var path = function (pts, col, w, dash, fill) {
+        var segs = [], cur = []; pts.forEach(function (p) { if (p == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(p); }); if (cur.length) segs.push(cur);
+        return segs.map(function (s) { return '<polyline points="' + s.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '" fill="none" stroke="' + K(col) + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linejoin="round"/>'; }).join('');
+      };
+      var mkLine = function (arr, yf, col, w, dash) { return path(arr.map(function (v, i) { return v == null ? null : [X(i), yf(v)]; }), col, w, dash); };
+      var tri = function (x, y, r, col, up, border) { var d = up ? 'M' + f(x) + ' ' + f(y - r) + ' L' + f(x + r) + ' ' + f(y + r * 0.8) + ' L' + f(x - r) + ' ' + f(y + r * 0.8) + 'Z' : 'M' + f(x) + ' ' + f(y + r) + ' L' + f(x + r) + ' ' + f(y - r * 0.8) + ' L' + f(x - r) + ' ' + f(y - r * 0.8) + 'Z'; return '<path d="' + d + '" fill="' + K(col) + '"' + (border ? ' stroke="' + K(border) + '" stroke-width="1.5"' : '') + '/>'; };
+      var dia = function (x, y, r, col) { return '<path d="M' + f(x) + ' ' + f(y - r) + ' L' + f(x + r) + ' ' + f(y) + ' L' + f(x) + ' ' + f(y + r) + ' L' + f(x - r) + ' ' + f(y) + 'Z" fill="' + K(col) + '"/>'; };
+      var BG = white ? '#ffffff' : '#131722';
+      out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
+      out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + '일 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
+      // 칸별 눈금·격자
+      var grid = function (pi, lo, hi, ticks, labCol, fmt) {
+        var y0 = ys[pi][0], y1 = ys[pi][1], Yf = function (v) { return y1 - (v - lo) / (hi - lo) * (y1 - y0); };
+        ticks.forEach(function (t) { out.push(line(L, Yf(t), L + pw, Yf(t), '#2b2b43', 0.6)); out.push(txt(L + pw + 4, Yf(t) + 3, fmt ? fmt(t) : t, labCol, 9)); });
+        return Yf;
+      };
+      // x 격자·날짜
+      var step = Math.ceil(n / 11);
+      for (var i = n - 1; i >= 0; i -= step) { out.push(line(X(i), T, X(i), H - Bt, '#1e2336', 0.6)); out.push(txt(Math.max(14, Math.min(W - R, X(i))), H - 7, cd.d[i], '#787b86', 9, 'middle')); }
+      // ── 가격 칸
+      var pmin = Math.min.apply(null, cd.l), pmax = Math.max.apply(null, cd.h), pad = (pmax - pmin) * 0.06, lo = pmin - pad, hi = pmax + pad;
+      var tk = [], rs = (hi - lo) / 5, mg = Math.pow(10, Math.floor(Math.log10(rs))), nn = rs / mg, st0 = (nn < 1.5 ? 1 : nn < 3.5 ? 2 : nn < 7.5 ? 5 : 10) * mg;
+      for (var tv = Math.ceil(lo / st0) * st0; tv <= hi; tv += st0) tk.push(tv);
+      var Yp = grid(0, lo, hi, tk, '#787b86', function (v) { return st0 >= 1 ? Math.round(v) : v.toFixed(st0 >= 0.1 ? 1 : 2); });
+      var clipId = 'cp' + Math.floor(Math.random() * 1e6);
+      out.push('<clipPath id="' + clipId + '"><rect x="' + L + '" y="' + ys[0][0] + '" width="' + pw + '" height="' + (ys[0][1] - ys[0][0]) + '"/></clipPath><g clip-path="url(#' + clipId + ')">');
+      cd.tr.forEach(function (t) { if (t.a) { var col = { lr: '#ff5252', sr: '#ffb74d', ss: '#81c784', ls: '#26a69a' }[t.k]; out.push(mkLine(t.a, Yp, col, 1.1, '6 4')); } });
+      var bw = Math.max(1.6, slot * 0.5);
+      for (i = 0; i < n; i++) {
+        var up = cd.c[i] >= cd.o[i], col = cd.c[i] === cd.o[i] ? '#787b86' : up ? '#26a69a' : '#ef5350', x = X(i);
+        out.push(line(x, Yp(cd.h[i]), x, Yp(cd.l[i]), col, 1));
+        var yo = Yp(cd.o[i]), yc = Yp(cd.c[i]); out.push(rect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yo - yc)), col));
+      }
+      out.push(mkLine(cd.ma, Yp, '#f5a623', 1.4));
+      out.push(mkLine(cd.z1, Yp, '#00bcd4', 1.6)); out.push(mkLine(cd.z2, Yp, '#0091ea', 1.6, '4 3')); out.push(mkLine(cd.stop, Yp, '#d50000', 1.8, '3 3'));
+      out.push('</g>');
+      for (i = 0; i < n; i++) {
+        var x2 = X(i);
+        if (cd.lb[i] != null) out.push(tri(x2, Yp(cd.lb[i]), 8, '#00c853', true, '#ffffff'));
+        if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
+        if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
+        if (cd.buy[i] != null) out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true));
+        if (cd.sell[i] != null) out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252'));
+        if (cd.hp[i] != null) out.push('<rect x="' + f(x2 - 6) + '" y="' + f(Yp(cd.hp[i]) - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>');
+      }
+      // ── MACD 칸
+      var mab = Math.max.apply(null, cd.macd.map(Math.abs)) || 1, mlo = -mab * 1.15, mhi = mab * 1.15, Ym = function (v) { return ys[1][1] - (v - mlo) / (mhi - mlo) * (ys[1][1] - ys[1][0]); };
+      for (i = 0; i < n; i++) { var mv = cd.macd[i], y0 = Ym(0), yv = Ym(mv); out.push(rect(X(i) - bw / 2, Math.min(y0, yv), bw, Math.max(0.6, Math.abs(y0 - yv)), mv >= 0 ? 'rgba(38,166,154,0.7)' : 'rgba(239,83,80,0.7)')); }
+      out.push(mkLine(cd.macd, Ym, '#f5a623', 1.1));
+      out.push(txt(W - 8, (ys[1][0] + ys[1][1]) / 2, 'MACD', '#f5a623', 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f((ys[1][0] + ys[1][1]) / 2) + ')"'));
+      // ── RSI / 스토캐스틱RSI 칸
+      var osc = function (pi, arr, lo2, hi2, ticks, lineCol, labCol, hiL, loL, name) {
+        var Yf = grid(pi, lo2, hi2, ticks, labCol);
+        var zone = function (levelV, above, col) {
+          var top = [], base = []; arr.forEach(function (v, i2) { if (v == null) return; var m = above ? Math.max(v, levelV) : Math.min(v, levelV); top.push([X(i2), Yf(m)]); base.push([X(i2), Yf(levelV)]); });
+          if (top.length) out.push('<polygon points="' + top.concat(base.reverse()).map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '" fill="' + K(col) + '"/>');
+        };
+        zone(hiL, true, 'rgba(255,82,82,0.22)'); zone(loL, false, 'rgba(0,230,118,0.22)');
+        out.push(line(L, Yf(hiL), L + pw, Yf(hiL), 'rgba(255,82,82,0.65)', 0.9, '4 4')); out.push(line(L, Yf(loL), L + pw, Yf(loL), 'rgba(0,230,118,0.65)', 0.9, '4 4'));
+        out.push(mkLine(arr, Yf, lineCol, 1.3));
+        var cy = (ys[pi][0] + ys[pi][1]) / 2; out.push(txt(W - 8, cy, name, lineCol, 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f(cy) + ')"'));
+      };
+      osc(2, cd.rsi, 10, 90, [10, 30, 50, 70, 90], '#b388ff', '#8f78c8', 70, 30, 'RSI(9)');
+      osc(3, cd.st, 0, 100, [0, 20, 40, 60, 80, 100], '#4dd0e1', '#4aa7b3', 80, 20, '스토캐스틱RSI');
+      // ── 거래량 칸
+      var vmax = Math.max.apply(null, cd.v) * 1.1 || 100, Yv = function (v) { return ys[4][1] - v / vmax * (ys[4][1] - ys[4][0]); };
+      for (i = 0; i < n; i++) out.push(rect(X(i) - bw / 2, Yv(cd.v[i]), bw, Math.max(0.6, ys[4][1] - Yv(cd.v[i])), cd.c[i] >= cd.o[i] ? 'rgba(38,166,154,0.6)' : 'rgba(239,83,80,0.6)'));
+      for (i = 0; i < n; i++) { if (cd.sg[i] === 1) out.push(tri(X(i), Yv(cd.v[i] * 1.15), 4.5, '#ffd54f', true)); else if (cd.sg[i] === -1) out.push(dia(X(i), Yv(cd.v[i] * 1.15), 4.5, '#ffd54f')); }
+      out.push(txt(W - 8, (ys[4][0] + ys[4][1]) / 2, '거래량', '#787b86', 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f((ys[4][0] + ys[4][1]) / 2) + ')"'));
+      // 칸 윗변
+      ys.forEach(function (y) { out.push(line(L, y[0], L + pw, y[0], '#3c4256', 1)); });
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;font-family:-apple-system,\'Noto Sans KR\',sans-serif">' + out.join('') + '</svg>';
+    }
+    
     async function analyze(symbol) {
       symbol = String(symbol || "").trim().toUpperCase();
       if (!symbol) return log("종목을 입력하거나 검색해서 선택하세요");
@@ -2614,7 +2707,17 @@
         if (seq !== analyzeSeq) return;
         if (!r || !r.ok) { runFull(); return; }
         showText(r.text, r.lev);
-        runFull();                                                          // 이미지는 뒤에서 바로 만들기 시작 (빠른 차트가 먼저 보이고, 완성되면 자동으로 바뀜)
+        if (r.cd) {                                                         // 서버가 준 숫자로 앱이 직접 AI 타점 차트를 그림 (이미지 생성 15초 → 즉시)
+          try {
+            let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
+            q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
+            const hold = mkEl("div"); hold.innerHTML = drawAiChartSvg(r.cd, { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" });
+            q.appendChild(hold); imgDone = true;
+            const ib = mkEl("button", "imgBtn", "🖼 서버 이미지로 보기 (15초)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "만드는 중…"; imgDone = false; runFull().then(() => { if (img.src) q.style.display = "none"; }); }; q.appendChild(ib);
+            return;
+          } catch (e) {}
+        }
+        runFull();                                                          // cd가 없을 때만 예전 방식: 이미지 생성
       }).catch(() => { runFull(); });
     }
 
