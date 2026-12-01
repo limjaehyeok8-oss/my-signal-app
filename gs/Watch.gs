@@ -276,11 +276,22 @@ function _finraShortVol(s) {
   var top = rows.slice(0, 5), sum = 0; top.forEach(function (x) { sum += x.r; });
   return {r: Number(rows[0].r.toFixed(0)), a: Number((sum / top.length).toFixed(0)), d: rows[0].d.slice(4, 6) + "/" + rows[0].d.slice(6, 8)};
 }
+// 📉 공매도 흐름 해석 (참고용 규칙): 숏 커버링 반등 가능 / 숏 스퀴즈 대기 / 하락 베팅 증가
+// 숏 커버링 = 하락에 베팅했던 쪽이 빚을 갚으려고 주식을 되사서 가격이 오르는 현상. 공매도 잔고는 2주마다 갱신(며칠~2주 늦음)이고, 일별 공매도 비중에는 시장조성자 거래도 섞여 있어요.
+function _shortSig(sh, fv, chgToday) {
+  var sp = sh && sh.sp != null ? sh.sp : 0, sr = sh && sh.sr != null ? sh.sr : 0, ch = sh && sh.ch != null ? sh.ch : null;
+  var drop = fv && fv.a != null && fv.r != null ? fv.a - fv.r : 0, up = typeof chgToday === "number" ? chgToday : 0;
+  var heavy = sp >= 8 || sr >= 4;
+  if (heavy && up >= 1.5 && ((ch != null && ch <= -5) || drop >= 5)) return {k: "cover", t: "🔥 숏 커버링 반등 가능: 공매도가 많은 종목인데 오늘 오르고, 공매도가 줄어드는 흐름이에요. 되사려는 수요가 가격을 더 올릴 수 있지만, 끝나면 되돌릴 수도 있어요."};
+  if (sp >= 15 && sr >= 5) return {k: "squeeze", t: "⚠️ 숏 스퀴즈 대기: 공매도가 아주 많이 쌓였어요. 좋은 소식 하나에 급등할 수도 있지만, 그만큼 시장이 안 좋게 보는 종목이기도 해요."};
+  if ((fv && fv.r != null && fv.a != null && fv.r - fv.a >= 8) || (ch != null && ch >= 15)) return {k: "more", t: "📉 하락 베팅 늘어나는 중: 최근 공매도 비중이나 잔고가 늘었어요. 가격이 더 밀릴 수 있어요."};
+  return null;
+}
 function getFund(token, symbol) {
   if (!isRegistered(token)) return {ok: false};
   var s = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(s)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var cache = CacheService.getScriptCache(), ck = "fund4_" + s, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "fund5_" + s, hit = cache.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var q;
   try { q = _yhQuote([s]); } catch (e) { return {ok: false, msg: "가치 지표 오류: " + e.message}; }
@@ -293,7 +304,7 @@ function getFund(token, symbol) {
   try { sh = _yhShort(s); } catch (e) {}
   var fv = null;
   try { fv = _finraShortVol(s); } catch (e) {}
-  var out = {ok: true, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
+  var out = {ok: true, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sig: _shortSig(sh, fv, x.regularMarketChangePercent), sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
              mcap: n(x.marketCap, 0), div: n(x.trailingAnnualDividendYield != null ? x.trailingAnnualDividendYield * 100 : null, 1)};
   try { cache.put(ck, JSON.stringify(out), 3600); } catch (e) {}
   return out;
