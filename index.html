@@ -4601,15 +4601,16 @@
       let r; try { r = await api({ action: "getSectorLeaders", token: myToken }); } catch (e) { return; }
       if (!r || !r.ok || !r.secs || !r.secs.length || !box.isConnected) return;
       box.querySelectorAll(":scope > .recBox.secRec").forEach((e) => e.remove());
-      // 업종 강도 화면과 같은 방식: 강한 업종 순서대로, 각 업종 안에서 1개월 수익률 높은 종목 2개씩
-      const list = []; r.secs.forEach((s) => s.stocks.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 2).forEach((x) => list.push(Object.assign({ sec: s.n, secM1: s.m1 }, x)))); list.splice(8); if (!list.length) return;
+      // 대장주만 (업종보다 더 오르고 · 추세 우상향 · 고점 근처), 그중 🎯 타점(눌림 반등·돌파)이 뜬 종목을 맨 앞에
+      const list = []; r.secs.forEach((s) => s.stocks.forEach((x) => { if (!have[String(x.s).toUpperCase()]) list.push(Object.assign({ sec: s.n, secM3: s.m3 }, x)); }));
+      list.sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || b.m3 - a.m3); list.splice(8); if (!list.length) return;
       const wrap = mkEl("div", "recBox secRec");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🏭 강한 업종 주도주 " + list.length + (list.some((x) => x.tp) ? " · 🎯 타점 " + list.filter((x) => x.tp).length : "")); h3.style.margin = "0";
       const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "sec"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "sec")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); hd.appendChild(recSubBtn("sec")); wrap.appendChild(hd);
-      wrap.appendChild(mkEl("div", "alertHint", "시장 흐름에서 오르는 업종 안의 종목 · 200일선 위, 잡주·장기 횡보 제외 (이미 오른 상태일 수 있어요)"));
+      wrap.appendChild(mkEl("div", "alertHint", "강한 업종 안에서 업종보다 더 오르고 추세가 우상향인 대장주만 · 🎯 타점(눌림 반등·돌파)이 뜬 종목이 맨 앞이에요. 사려면 타점이 뜬 걸 보세요"));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
@@ -4618,8 +4619,8 @@
         const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK));
         if (x.tp) b.appendChild(mkEl("span", "pkBadge rr hi", "🎯 타점 · " + x.tpn));
-        m.appendChild(b); m.appendChild(mkEl("div", null, x.sec + " 업종 1달 +" + x.secM1 + "%"));
-        m.appendChild(mkEl("div", x.m1 >= 0 ? "up" : "down", "1달 " + (x.m1 >= 0 ? "+" : "") + x.m1.toFixed(1) + "%"));
+        m.appendChild(b); m.appendChild(mkEl("div", null, x.sec + " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "% (업종 +" + x.secM3 + "%) · 고점 -" + (x.d52 || 0) + "%"));
+        m.appendChild(mkEl("div", x.m1 >= 0 ? "up" : "down", perNm() + " " + (perVal(x) >= 0 ? "+" : "") + perVal(x).toFixed(1) + "%"));
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
           bt.disabled = true; bt.textContent = "추가 중…";

@@ -3,7 +3,7 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v4");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v5");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
@@ -29,17 +29,24 @@ function getSectorLeaders(token) {
       if (_pickJunkFalling(j.s, d) || _pickFlat(d)) return;
       var r = function (k2) { return Number(((px / d.closes[n - 1 - k2] - 1) * 100).toFixed(1)); }, hi = 0;
       for (var q2 = Math.max(0, n - 250); q2 < n; q2++) if (d.highs[q2] > hi) hi = d.highs[q2];
+      // 대장주 조건: 50일선이 200일선 위 · 200일선이 6개월 전보다 올라 있음 · 52주 고점에서 15% 안 · 1년 수익 플러스 (급반등만 한 종목은 제외)
+      if (n < 330) return;
+      var s50 = 0; for (var a2 = n - 50; a2 < n; a2++) s50 += d.closes[a2];
+      var s200b = 0; for (var a3 = n - 320; a3 < n - 120; a3++) s200b += d.closes[a3];
+      if (!(s50 / 50 > sum / 200 && sum / 200 > s200b / 200)) return;
+      if (hi > 0 && px / hi < 0.85) return;
+      if (px / d.closes[n - 252] - 1 <= 0) return;
       var tp = _secTiming(d);
       (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), tp: tp ? tp[0] : '', tpn: tp ? tp[1] : '', jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
     } catch (err) {}
   });
   var secs = strong.map(function (r) {
-    // 업종 안에서 1개월 수익률이 높은 순 (시장 흐름 > 업종 강도 화면과 같은 기준), 1개월 플러스인 종목만
-    var st = (bySec[r.s] || []).filter(function (x) { return x.m1 > 0; }).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
+    // 업종보다 3개월 더 오른 대장만, 3개월 수익률 높은 순
+    var st = (bySec[r.s] || []).filter(function (x) { return x.m1 > 0 && x.m3 >= r.m3; }).sort(function (a, b) { return b.m3 - a.m3; }).slice(0, 4);
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v4", JSON.stringify(out), 1800); } catch (e) {}
+  try { cache.put("secldr_v5", JSON.stringify(out), 1800); } catch (e) {}
   return out;
 }
 
