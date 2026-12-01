@@ -4453,23 +4453,29 @@
       else if (mark === "bb") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 4.5, fill: "none", stroke: "#00e676", "stroke-width": 1.8 });
       el.textContent = ""; el.appendChild(svg);
     }
+    // 미니차트: 지난번에 받은 차트는 폰에 저장해 두고 바로 그린 뒤(1시간 안이면 서버에 안 물어봄), 오래됐으면 뒤에서 새로 받아 바꿔 그림
+    let sparkLs = null; const SPK_FRESH = 30 * 60 * 1000;
+    function sparkStore() { if (!sparkLs) { try { sparkLs = lsGet("sigSparks") || {}; } catch (e) { sparkLs = {}; } } return sparkLs; }
+    function sparkSave() { try { const m = sparkStore(), ks = Object.keys(m); if (ks.length > 90) ks.sort((x, y) => (m[x].t || 0) - (m[y].t || 0)).slice(0, ks.length - 90).forEach((k) => delete m[k]); lsSet("sigSparks", m); } catch (e) {} }
     function queueSpark(sym, el) {
       if (sparkCache[sym]) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
+      const st = sparkStore()[sym];
+      if (st && st.d) { try { drawSpark(el, st.d, el.dataset.mk); } catch (e) {} if (Date.now() - st.t < SPK_FRESH) { sparkCache[sym] = st.d; return; } }
       (sparkWait[sym] = sparkWait[sym] || []).push(el);
       clearTimeout(sparkTimer);
-      sparkTimer = setTimeout(async () => {
+      sparkTimer = setTimeout(() => {
         const syms = Object.keys(sparkWait); if (!syms.length) return;
         const take = {}; syms.forEach((s) => { take[s] = sparkWait[s]; delete sparkWait[s]; });
-        for (let i = 0; i < syms.length; i += 24) {
-          const part = syms.slice(i, i + 24);
-          try {
-            const r = await api({ action: "getSparks", token: myToken, symbols: part });
-            if (r && r.ok) part.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; (take[s] || []).forEach((e) => drawSpark(e, r.map[s], e.dataset.mk)); } });
-          } catch (e) {}
+        const jobs = [];
+        for (let i = 0; i < syms.length; i += 12) {                                // 12개씩 한꺼번에 동시에 요청 → 먼저 온 것부터 바로 그림
+          const part = syms.slice(i, i + 12);
+          jobs.push(api({ action: "getSparks", token: myToken, symbols: part }).then((r) => {
+            if (!r || !r.ok) return;
+            part.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; sparkStore()[s] = { t: Date.now(), d: r.map[s] }; (take[s] || []).forEach((e) => { if (e.isConnected) drawSpark(e, r.map[s], e.dataset.mk); }); } });
+          }).catch(() => {}));
         }
-        return;
-        syms.forEach((s) => { delete sparkWait[s]; });
-      }, 60);
+        Promise.all(jobs).then(sparkSave);
+      }, 30);
     }
     function recGridAdd(wrap, row, sy, m, bt, sym) {
       row.classList.add("recCard");
