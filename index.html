@@ -1135,7 +1135,7 @@
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
-.recCard button.alOn{font-weight:800;color:#e5484d}
+.recSubBtn{font-size:12px;padding:6px 10px;border-radius:999px}.recSubBtn.on{font-weight:800;color:#e5484d}
 </style>
 </head>
 <body>
@@ -4474,30 +4474,32 @@
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
       const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
       sp.dataset.mk = /저점매수/.test(txt) ? "clover" : /매수 신호/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
-      {                                                                              // 카드마다 🔔 알림 켜기/끄기 (= 관심 종목 추가/해제. 켜면 신호·볼린저·목표가 알림이 와요)
-        const U = String(sym).toUpperCase(), inW = () => ((lsGet("sigWatch") || {}).items || []).some((h) => String(h.s).toUpperCase() === U);
-        const paint = () => { const on = inW(); bt.textContent = on ? "🔔 알림 켜짐" : "🔕 알림 꺼짐"; bt.classList.toggle("alOn", on); bt.disabled = false; };
-        bt.onclick = async (e) => {
-          e.stopPropagation(); bt.disabled = true; const was = inW(); bt.textContent = "…";
-          try {
-            const r = await api({ action: was ? "removeWatch" : "addWatch", token: myToken, symbol: sym });
-            if (r && r.ok !== false) { const cw = lsGet("sigWatch") || { ok: true, items: [] }, it = (cw.items || []).filter((h) => String(h.s).toUpperCase() !== U); if (!was) it.push({ s: U }); cw.items = it; lsSet("sigWatch", cw); loadWatch(true); }
-            else if (r && r.msg) $("wMsg").textContent = r.msg;
-          } catch (err) {}
-          paint();
-        };
-        paint();
-      }
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp);
       const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
+    }
+    // 🔔 추천 박스마다 알림 켜기/끄기 (새 추천이 계산되면 새로 들어온 종목 목록을 푸시로 받음)
+    let recSubKeys = (lsGet("sigRecSub") || {}).keys || [], recSubLoaded = false;
+    function recSubBtn(key) {
+      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.textContent = on ? "🔔 알림 켜짐" : "🔕 알림 받기"; b.classList.toggle("on", on); b.disabled = false; };
+      b.onclick = async (e) => {
+        e.stopPropagation(); if (!myToken) { alert("먼저 '알림 받기'로 등록하세요"); return; }
+        const on = recSubKeys.indexOf(key) === -1; b.disabled = true; b.textContent = "…";
+        try { const r = await api({ action: "setRecSub", token: myToken, key, on: on ? 1 : 0 }); if (r && r.ok) { recSubKeys = on ? recSubKeys.concat([key]) : recSubKeys.filter((k) => k !== key); lsSet("sigRecSub", { keys: recSubKeys }); } } catch (err) {}
+        paint();
+      };
+      paint();
+      if (!recSubLoaded && myToken) { recSubLoaded = true; api({ action: "getRecSubs", token: myToken }).then((r) => { if (r && r.ok) { recSubKeys = r.keys || []; lsSet("sigRecSub", { keys: recSubKeys }); document.querySelectorAll(".recSubBtn").forEach((x) => { if (x._paint) x._paint(); }); } }).catch(() => {}); }
+      b._paint = paint;
+      return b;
     }
     function paintTodayRec() {
       const box = $("todayRec"); if (!box) return; box.textContent = "";
       if (!recData) return;
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
+      try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
       const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort(perSort);   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
@@ -4505,7 +4507,7 @@
       paintSecRec(box, have); paintKrHome(box);
       if (!list.length) { paintBestPick(box, have); return; }
       const wrap = mkEl("div", "recBox");
-      wrap.appendChild(mkEl("h3", null, "💡 추천 종목 " + list.length)); wrap.appendChild(perChips(paintTodayRec));
+      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); hd0.appendChild(recSubBtn("rec")); wrap.appendChild(hd0); } wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
@@ -4628,10 +4630,10 @@
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
-      const h3 = mkEl("h3", null, "📉 볼린저 이탈 " + list.length); h3.style.margin = "0";
+      const h3 = mkEl("h3", null, "📉 볼린저 이탈 " + list.length); h3.style.margin = "0"; const subB = recSubBtn("bb");
       const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "bb"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "bb")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-      hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
+      hd.appendChild(h3); hd.appendChild(subB); hd.appendChild(more); wrap.appendChild(hd);
       wrap.appendChild(mkEl("div", "alertHint", "볼린저 하단 아래로 내려온 종목 · 과거 이탈 뒤 성적이 좋았던 순"));
       list.forEach((c) => {
         const x = c.x, row = mkEl("div", "recRow");
@@ -4661,10 +4663,10 @@
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
-      const h3 = mkEl("h3", null, "🤖 AI 점수 높은 종목 " + list.length); h3.style.margin = "0";
+      const h3 = mkEl("h3", null, "🤖 AI 점수 높은 종목 " + list.length); h3.style.margin = "0"; const subB = recSubBtn("ai");
       const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "ai"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "ai")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-      hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
+      hd.appendChild(h3); hd.appendChild(subB); hd.appendChild(more); wrap.appendChild(hd);
       wrap.appendChild(perChips(() => paintTodayRec())); wrap.appendChild(mkEl("div", "alertHint", "AI 점수 높은 종목 중 상승률 높은 순 · 지금 추세가 좋은 종목이에요 (이미 오른 상태일 수 있어요)"));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");

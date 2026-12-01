@@ -45,6 +45,8 @@ function handleExtra(data) {
   if (data.action === "setBbAlert")    return setBbAlert(token, data.symbol, data.on, data.kind);
   if (data.action === "getBbChart")    return getBbChart(token, data.symbol, data.kind);
   if (data.action === "getWatch")      return getWatch(token);
+  if (data.action === "getRecSubs")    return getRecSubs(token);
+  if (data.action === "setRecSub")     return setRecSub(token, data.key, data.on);
   if (data.action === "addWatch")      return addWatch(token, data.symbol, data.target);
   if (data.action === "removeWatch")   return removeWatch(token, data.symbol);
   if (data.action === "getMarket")     return getMarket(token);

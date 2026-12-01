@@ -1,0 +1,81 @@
+// ===== 🔔 추천 박스별 알림 =====
+// 추천 홈의 박스(추천 종목 / AI 점수 / 볼린저 이탈)마다 알림을 켜면, 추천이 새로 계산될 때 새로 들어온 종목이 있으면 목록을 푸시로 보내요.
+var RECSUB_SHEET = "RecSubs";
+var RECSUB_KEYS = {rec: "💡 추천 종목", ai: "🤖 AI 점수 높은 종목", bb: "📉 볼린저 이탈"};
+function _recSubSheet() {
+  var ss = getSheet().getParent(), sh = ss.getSheetByName(RECSUB_SHEET);
+  if (!sh) { sh = ss.insertSheet(RECSUB_SHEET); sh.getRange(1, 1, 1, 3).setValues([["token", "key", "last"]]); }
+  return sh;
+}
+function getRecSubs(token) {
+  if (!isRegistered(token)) return {ok: false};
+  var me = _dev(token), sh = _recSubSheet(), last = sh.getLastRow(), keys = [];
+  if (last >= 2) sh.getRange(2, 1, last - 1, 2).getValues().forEach(function (r) { if (r[0] && _dev(r[0]) === me) keys.push(String(r[1])); });
+  return {ok: true, keys: keys};
+}
+function setRecSub(token, key, on) {
+  if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
+  key = String(key || ""); if (!RECSUB_KEYS[key]) return {ok: false, msg: "알 수 없는 박스예요"};
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var me = _dev(token), sh = _recSubSheet(), last = sh.getLastRow(), at = -1;
+    if (last >= 2) { var v = sh.getRange(2, 1, last - 1, 2).getValues(); for (var i = 0; i < v.length; i++) if (v[i][0] && _dev(v[i][0]) === me && String(v[i][1]) === key) { at = i + 2; break; } }
+    if (on && at < 0) sh.appendRow([token, key, ""]);
+    else if (!on && at > 0) sh.deleteRow(at);
+  } finally { lock.releaseLock(); }
+  return {ok: true, on: !!on};
+}
+function _recFmt(x) {
+  return x.s + " $" + x.p + " " + (x.ch >= 0 ? "+" : "") + x.ch + "%" + (x.note ? " · " + x.note : "");
+}
+// 박스별 후보 8개 (앱 화면과 같은 기준: 주간 상승률 순)
+function _recBoxLists(out, ais, bbs, held) {
+  var ok = function (x) { return !held[String(x.s).toUpperCase()]; };
+  var rec = (out.items || []).filter(function (x) { return !x.lt && (x.tag || []).length && ok(x); });
+  var today = function (x) { return (x.tag || []).some(function (t) { return t.indexOf("오늘") !== -1; }); };
+  rec.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
+  rec = rec.filter(today).concat(rec.filter(function (x) { return !today(x); })).slice(0, 12);
+  rec.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
+  rec = rec.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: String((x.tag || [])[0] || "").replace(/^\S+\s/, "")}; });
+  var ai = (ais || []).filter(ok).slice(0, 30);
+  ai.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
+  ai = ai.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: "AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점"}; });
+  var bb = [];
+  (bbs || []).forEach(function (x) {
+    if (!ok(x)) return;
+    var best = null;
+    [["gw", "sw", "주봉"], ["gd", "sd", "일봉"]].forEach(function (a) {
+      if (x[a[0]] == null || x[a[0]] >= 0) return;
+      var st = x[a[1]], sc = st && st.sc != null ? st.sc : -1e9;
+      if (!best || sc > best.sc || (sc === best.sc && x[a[0]] < best.gap)) best = {x: x, nm: a[2], gap: x[a[0]], sc: sc};
+    });
+    if (best) bb.push({s: x.s, p: x.p, ch: x.ch == null ? 0 : x.ch, note: best.nm + " " + best.gap + "%", sc: best.sc, gap: best.gap});
+  });
+  bb.sort(function (a, b) { return b.sc - a.sc || a.gap - b.gap; });
+  return {rec: rec, ai: ai, bb: bb.slice(0, 8)};
+}
+// 추천 계산이 끝나면 호출: 구독한 기기마다, 지난번에 보낸 것과 다른 새 종목이 있을 때만 보냄
+function notifyRecSubs(out, ais, bbs) {
+  var sh = _recSubSheet(), last = sh.getLastRow(); if (last < 2) return 0;
+  var subs = sh.getRange(2, 1, last - 1, 3).getValues(), held = {};
+  var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
+  if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
+  var cache = {}, cur = _watchCurTokens(), sent = 0;
+  subs.forEach(function (r, i) {
+    try {
+      var tk = String(r[0]), key = String(r[1]); if (!tk || !RECSUB_KEYS[key]) return;
+      var d = _dev(tk), L = cache[d] || (cache[d] = _recBoxLists(out, ais, bbs, hold[d] || {})), list = L[key] || [];
+      if (!list.length) return;
+      var prev = {}; try { JSON.parse(String(r[2] || "[]")).forEach(function (s) { prev[s] = 1; }); } catch (e) {}
+      var fresh = list.filter(function (x) { return !prev[x.s]; });
+      if (!fresh.length) return;
+      var c = cur[d] || {t: tk, paused: false};
+      if (!c.paused) {
+        sendToToken(c.t, RECSUB_KEYS[key] + " · 새로 " + fresh.length + "개", list.map(function (x) { return (prev[x.s] ? "" : "🆕 ") + _recFmt(x); }).join("\n"));
+        sent++;
+      }
+      sh.getRange(i + 2, 3).setValue(JSON.stringify(list.map(function (x) { return x.s; })));
+    } catch (e) {}
+  });
+  return sent;
+}
