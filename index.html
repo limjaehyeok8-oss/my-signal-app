@@ -3701,6 +3701,23 @@
     }
     // ----- 시장 흐름: 업종 강도 / 신고가 / 실적 일정 -----
     let flowView = "heat", secPeriod = "m1", secData = null, secOpen = null; const secStocks = {};
+    // 업종 안 종목: 지난번 받은 건 폰에 저장해 바로 보여주고(30분 안이면 서버에 안 물음), 상위 업종은 미리 받아 둠
+    const SSK_FRESH = 30 * 60 * 1000;
+    function secStkLs() { return lsGet("sigSecStk") || {}; }
+    function loadSecStocks(etf, then) {
+      const ls = secStkLs(), hit = ls[etf];
+      if (hit && hit.x && !secStocks[etf]) secStocks[etf] = hit.x;
+      if (hit && Date.now() - hit.t < SSK_FRESH) { if (then) then(); return; }
+      api({ action: "getSectorStocks", token: myToken, etf }).then((x) => {
+        if (x && x.ok) { secStocks[etf] = x; const m = secStkLs(); m[etf] = { t: Date.now(), x }; lsSet("sigSecStk", m); }
+        else if (!secStocks[etf]) secStocks[etf] = { ok: false, msg: (x && x.msg) || "" };
+        if (then) then();
+      }).catch(() => {});
+    }
+    function prefetchSecStocks() {
+      if (!secData || !myToken) return;
+      secData.rows.filter((r) => r.s !== "SPY" && r.s !== "QQQ").sort((a, b) => b[secPeriod] - a[secPeriod]).slice(0, 3).forEach((r, i) => setTimeout(() => loadSecStocks(r.s), 400 * i));
+    }
     function paintSecStocks(host, etf) {
       host.textContent = "";
       const d = secStocks[etf];
@@ -3739,11 +3756,7 @@
         if (secOpen === r.s) paintSecStocks(host, r.s);
         row.onclick = () => {
           secOpen = secOpen === r.s ? null : r.s; paintSectors();
-          if (secOpen && !secStocks[secOpen]) {
-            const etf = secOpen;
-            api({ action: "getSectorStocks", token: myToken, etf }).then((x) => { secStocks[etf] = x && x.ok ? x : { ok: false, msg: (x && x.msg) || "" }; if (secOpen === etf && flowView === "sec") paintSectors(); if (!x || !x.ok) delete secStocks[etf]; })
-              .catch(() => {});
-          }
+          if (secOpen) { const etf = secOpen; loadSecStocks(etf, () => { if (secOpen === etf && flowView === "sec") paintSectors(); }); }
         };
       });
       box.appendChild(card);
@@ -3751,9 +3764,9 @@
     }
     function loadSectors() {
       if (!secData) { const c = lsGet("sigSec"); if (c && c.rows) secData = c; }
-      paintSectors();
+      paintSectors(); prefetchSecStocks();
       api({ action: "getSectors", token: myToken }).then((r) => {
-        if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paintSectors(); }
+        if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paintSectors(); prefetchSecStocks(); }
         else if (!secData) { const b = $("flowSec"); b.querySelectorAll(".skel").forEach((x) => x.remove()); b.appendChild(mkEl("div", "alertHint", (r && r.msg) || "업종 데이터를 불러오지 못했어요.")); }
       }).catch(() => {});
     }
