@@ -2674,8 +2674,8 @@
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
       let imgDone = false, imgBtnStart = null;
-      let pingDone = false; const tkStart = Date.now(), tkId = setInterval(() => {                    // 기다리는 동안 몇 초 지났는지 표시
-        if (seq !== analyzeSeq || (wait.style.display === "none" && shown)) { clearInterval(tkId); return; }
+      let pingDone = false, tkStop = false; const tkStart = Date.now(), tkId = setInterval(() => {                    // 기다리는 동안 몇 초 지났는지 표시
+        if (seq !== analyzeSeq || tkStop || (wait.style.display === "none" && shown)) { clearInterval(tkId); return; }
         const sec = ((Date.now() - tkStart) / 1000).toFixed(0) + "초";
         if (wait.style.display !== "none") wait.textContent = wait.textContent.replace(/ · \d+초$/, "") + " · " + sec;
         if (!shown) pre.textContent = pre.textContent.replace(/ · \d+초$/, "") + " · " + sec;
@@ -2720,14 +2720,8 @@
         }
       };
       imgBtnStart = runFull;
-      let tries = 0; const myAc = anaAc;
-      const fastGo = () => { const tc = new AbortController(), tm = setTimeout(() => tc.abort(), 20000); myAc.signal.addEventListener("abort", () => tc.abort()); return api({ action: "analyzeFast", token: myToken, ticker: symbol }, { signal: tc.signal }).finally(() => clearTimeout(tm)).then((r) => {
-        if (seq !== analyzeSeq) return;
-        if (!r || !r.ok) {                                                  // 빠른 분석 실패: 15초짜리 이미지로 바로 넘어가지 않고 한 번 더 빠른 분석을 시도
-          if (tries++ < 2) { wait.textContent = "📈 다시 시도하는 중…"; setTimeout(fastGo, 1500); return; }
-          if (!shown) pre.textContent = (r && r.msg) || "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요";
-          wait.style.display = "none"; return;
-        }
+      let tries = 0, got = false, lastMsg = "";
+      const handle = (r) => {
         showText(r.text, r.lev);
         const secs = ((Date.now() - t0) / 1000).toFixed(1);
         if (r.cd) {                                                         // 서버가 준 숫자로 앱이 직접 AI 타점 차트를 그림 (이미지 생성 15초 → 즉시)
@@ -2742,8 +2736,21 @@
         }
         runFull();                                                          // cd가 없을 때만 예전 방식: 이미지 생성
         loadExtras();
-      }).catch(() => { if (seq !== analyzeSeq) return; if (tries++ < 2) { wait.textContent = "📈 서버가 느려서 다시 시도하는 중…"; setTimeout(fastGo, 1000); } else { wait.style.display = "none"; if (!shown) pre.textContent = "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요"; } }); };
-      fastGo();
+      };
+      const giveUp = () => { tkStop = true; wait.style.display = "none"; if (!shown) pre.textContent = lastMsg || "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요"; };
+      const attempt = () => {                                                // 12초 안에 답이 없으면(또는 실패하면) 같은 요청을 다시 보냄. 먼저 온 성공 응답을 씀 (취소 기능에 의존하지 않음)
+        if (seq !== analyzeSeq || got) return;
+        const n = ++tries; if (n > 1) { wait.textContent = "📈 서버가 느려서 " + n + "번째 시도 중…"; wait.style.display = "block"; }
+        let fin = false;
+        const next = () => { if (fin) return; fin = true; clearTimeout(tm); if (seq !== analyzeSeq || got) return; if (tries < 3) attempt(); else giveUp(); };
+        const tm = setTimeout(next, 12000);
+        api({ action: "analyzeFast", token: myToken, ticker: symbol }, sg).then((r) => {
+          if (seq !== analyzeSeq || got) return;
+          if (r && r.ok) { got = true; fin = true; clearTimeout(tm); handle(r); }
+          else { if (r && r.msg) lastMsg = r.msg; setTimeout(next, 1200); }
+        }).catch(() => { setTimeout(next, 1000); });
+      };
+      attempt();
     }
 
     // ================= 종목 검색 =================
