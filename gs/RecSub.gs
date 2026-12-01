@@ -31,12 +31,11 @@ function _recFmt(x) {
 // 박스별 후보 8개 (앱 화면과 같은 기준: 주간 상승률 순)
 function _recBoxLists(out, ais, bbs, held) {
   var ok = function (x) { return !held[String(x.s).toUpperCase()]; };
-  var rec = (out.items || []).filter(function (x) { return !x.lt && (x.tag || []).length && ok(x); });
-  var today = function (x) { return (x.tag || []).some(function (t) { return t.indexOf("오늘") !== -1; }); };
+  // 추천 종목 알림은 "오늘" 매수 신호(또는 저점매수)가 막 뜬 종목만 보냄 (며칠 전 신호는 제외)
+  var todayTag = function (x) { return (x.tag || []).filter(function (t) { return t.indexOf("오늘") !== -1; })[0]; };
+  var rec = (out.items || []).filter(function (x) { return !x.lt && todayTag(x) && ok(x); });
   rec.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
-  rec = rec.filter(today).concat(rec.filter(function (x) { return !today(x); })).slice(0, 12);
-  rec.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
-  rec = rec.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: String((x.tag || [])[0] || "").replace(/^\S+\s/, "")}; });
+  rec = rec.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: String(todayTag(x) || "").replace(/^\S+\s/, "")}; });
   var ai = (ais || []).filter(ok).slice(0, 30);
   ai.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
   ai = ai.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: "AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점"}; });
