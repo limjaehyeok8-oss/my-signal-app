@@ -360,10 +360,11 @@ function analyzeFastWeb(token, ticker, noCd) {
   var hit = c.get(k);
   if (hit) { try { var ho = JSON.parse(hit); ho.ms = Date.now() - t0; ho.cached = 1; return ho; } catch (e) {} }
   var r;
+  _YD_FS = 0; var as0 = Date.now();
   try { r = analyzeStock(t, true, undefined, !noCd); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
   var out = r && r.ok ? {ok: true, text: r.text, lev: r.lev || null, cd: r.cd || null} : {ok: false, msg: (r && r.msg) || "분석에 실패했어요"};
   if (out.ok) { try { c.put(k, JSON.stringify(out), 300); } catch (e) {} }
-  out.ms = Date.now() - t0; _trc(t, "완료 (" + (out.ms / 1000).toFixed(1) + "초)");
+  out.ms = Date.now() - t0; out.fs = _YD_FS; out.as = Date.now() - as0;      // fs: 야후 받기 ms, as: 분석 전체 ms _trc(t, "완료 (" + (out.ms / 1000).toFixed(1) + "초)");
   return out;
 }
 // 차트 포함 전체 분석 (Code.gs 의 analyze 가 이걸 불러요). 5분 저장.

@@ -488,6 +488,7 @@ function levBotChart(dData, ticker) {
 }
 
 // 분석용 야후 시세(2년 일봉 + 10년 주봉)를 5분 동안 압축해서 저장: 글 분석과 차트 분석이 같은 데이터를 두 번 받지 않게
+var _YD_FS = 0;                                                      // 이번 분석에서 야후 시세 받는 데 쓴 시간(ms): 느릴 때 어디서 걸리는지 보려고
 function _ydFetch(ticker, base, noStore) {
   var cache = CacheService.getScriptCache(), key = "yd2_" + ticker;
   try {
@@ -497,7 +498,7 @@ function _ydFetch(ticker, base, noStore) {
       return o.map(function (t) { return {getResponseCode: function () { return 200; }, getContentText: function () { return t; }}; });
     }
   } catch (e) {}
-  var resps = null;
+  var resps = null; _YD_FS = 0; var fsT0 = Date.now();
   for (var at = 0; at < 3; at++) {                                   // 야후가 연달아 오는 요청을 잠깐 거절(429)할 수 있어, 주소를 바꿔 가며 최대 2번 더 시도
     var bs = at === 1 ? base.replace("query1.", "query2.") : base;
     if (at > 0) Utilities.sleep(700 * at);
@@ -509,6 +510,7 @@ function _ydFetch(ticker, base, noStore) {
     _trc(ticker, "야후 응답 " + resps[0].getResponseCode() + "/" + resps[1].getResponseCode() + " (" + ((Date.now() - ft0) / 1000).toFixed(1) + "초)");
     if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) break;
   }
+  _YD_FS = Date.now() - fsT0;
   if (noStore) return resps;                                          // 빠른 분석(글+간단차트)은 압축·저장 생략 (이 작업이 1초 가까이 걸려서)
   try {
     if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) {

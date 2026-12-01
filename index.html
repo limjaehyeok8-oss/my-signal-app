@@ -2741,7 +2741,7 @@
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
             const hold = mkEl("div"); hold.innerHTML = drawAiChartSvg(r.cd, { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" });
             q.appendChild(hold); imgDone = true;
-            const ib = mkEl("button", "imgBtn", "🖼 서버 이미지로 보기 (15초)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "만드는 중…"; imgDone = false; runFull().then(() => { if (img.src) q.style.display = "none"; }); }; q.appendChild(ib); q.appendChild(mkEl("div", "alertHint", "⏱ 전체 " + secs + "초 · 서버 처리 " + (r.ms != null ? (r.ms / 1000).toFixed(1) + "초" + (r.cached ? "(저장된 값)" : "") : "?")));
+            const ib = mkEl("button", "imgBtn", "🖼 서버 이미지로 보기 (15초)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "만드는 중…"; imgDone = false; runFull().then(() => { if (img.src) q.style.display = "none"; }); }; q.appendChild(ib); q.appendChild(mkEl("div", "alertHint", "⏱ 전체 " + secs + "초 · 서버 처리 " + (r.ms != null ? (r.ms / 1000).toFixed(1) + "초" + (r.cached ? "(저장된 값)" : (r.fs != null ? " [야후 " + (r.fs / 1000).toFixed(1) + " + 계산 " + (((r.as || r.ms) - r.fs) / 1000).toFixed(1) + "]" : "")) : "?") + " · 구글 왕복·대기 " + ((Date.now() - t0 - (r.ms || 0)) / 1000).toFixed(1) + "초"));
             loadExtras(); return;
           } catch (e) {}
         }
