@@ -488,7 +488,7 @@ function levBotChart(dData, ticker) {
 }
 
 // 분석용 야후 시세(2년 일봉 + 10년 주봉)를 5분 동안 압축해서 저장: 글 분석과 차트 분석이 같은 데이터를 두 번 받지 않게
-function _ydFetch(ticker, base) {
+function _ydFetch(ticker, base, noStore) {
   var cache = CacheService.getScriptCache(), key = "yd2_" + ticker;
   try {
     var hit = cache.get(key);
@@ -509,6 +509,7 @@ function _ydFetch(ticker, base) {
     _trc(ticker, "야후 응답 " + resps[0].getResponseCode() + "/" + resps[1].getResponseCode() + " (" + ((Date.now() - ft0) / 1000).toFixed(1) + "초)");
     if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) break;
   }
+  if (noStore) return resps;                                          // 빠른 분석(글+간단차트)은 압축·저장 생략 (이 작업이 1초 가까이 걸려서)
   try {
     if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) {
       var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify([resps[0].getContentText(), resps[1].getContentText()]))).getBytes());
@@ -519,7 +520,7 @@ function _ydFetch(ticker, base) {
 }
 function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker);
-  var resps = _ydFetch(ticker, base);
+  var resps = _ydFetch(ticker, base, skipChart);
   if (resps[0].getResponseCode() !== 200 || resps[1].getResponseCode() !== 200) {
     return {ok: false, msg: ticker + " 데이터를 찾을 수 없어요. 티커를 확인하세요."};
   }
