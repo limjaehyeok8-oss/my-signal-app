@@ -10,7 +10,7 @@ var STRATEGY_KEYS = ["default", "base", "side", "cl1", "cl2", "cl3", "cl4", "cl5
 // 새 기능용 action 모음 (doPost에서 한 번에 연결)
 function handleExtra(data) {
   var token = data.token;
-  if (data.action === "ping")          return {ok: true, t: Date.now()};          // 서버가 살아서 바로 답하는지 확인용 (아무 일도 안 함)
+  if (data.action === "ping")          { var tr = null; try { var tt = String(data.ticker || "").toUpperCase(); var th = tt && CacheService.getScriptCache().get("trc_" + tt); if (th) { tr = JSON.parse(th); tr.ago = Math.round((Date.now() - tr.t) / 100) / 10; } } catch (e) {} return {ok: true, t: Date.now(), trace: tr}; }   // 살아있는지 + 그 종목 분석이 서버에서 어디까지 갔는지          // 서버가 살아서 바로 답하는지 확인용 (아무 일도 안 함)
   if (data.action === "backtest")      return backtestForWeb(token, data.ticker, data.years);
   if (data.action === "setStrategy")   return setStrategy(token, data.symbol, data.strategy);
   if (data.action === "getStrategies") return getStrategies(token);
@@ -354,6 +354,7 @@ function analyzeFastWeb(token, ticker, noCd) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var t = _okTicker(ticker);
   if (!t) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
+  _trc(t, "요청 받음");
   var c = CacheService.getScriptCache(), k = (noCd ? "ansn_" : "ans_") + t, t0 = Date.now();      // noCd: 앱이 직접 그리는 차트 숫자 없이 글·간단차트만 (진단·대비용)
   var hit = c.get(k);
   if (hit) { try { var ho = JSON.parse(hit); ho.ms = Date.now() - t0; ho.cached = 1; return ho; } catch (e) {} }
@@ -361,7 +362,7 @@ function analyzeFastWeb(token, ticker, noCd) {
   try { r = analyzeStock(t, true, undefined, !noCd); } catch (e) { return {ok: false, msg: t + " 분석 중 오류: " + e.message}; }
   var out = r && r.ok ? {ok: true, text: r.text, lev: r.lev || null, cd: r.cd || null} : {ok: false, msg: (r && r.msg) || "분석에 실패했어요"};
   if (out.ok) { try { c.put(k, JSON.stringify(out), 300); } catch (e) {} }
-  out.ms = Date.now() - t0;
+  out.ms = Date.now() - t0; _trc(t, "완료 (" + (out.ms / 1000).toFixed(1) + "초)");
   return out;
 }
 // 차트 포함 전체 분석 (Code.gs 의 analyze 가 이걸 불러요). 5분 저장.
@@ -379,3 +380,5 @@ function analyzeCachedWeb(token, ticker, cb, wb) {
   if (r && r.ok && r.image) { try { var js = JSON.stringify(r); if (js.length < 95000) c.put(k, js, 300); } catch (e) {} }   // 차트가 없는 응답은 캐시하지 않음(실패가 5분간 굳지 않게)
   return r;
 }
+// 분석 진행 단계를 잠깐 기록 (느릴 때 어디서 멈췄는지 화면에서 보려고)
+function _trc(t, stage) { try { CacheService.getScriptCache().put("trc_" + String(t).toUpperCase(), JSON.stringify({s: stage, t: Date.now()}), 300); } catch (e) {} }

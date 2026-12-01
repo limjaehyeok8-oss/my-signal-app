@@ -501,10 +501,12 @@ function _ydFetch(ticker, base) {
   for (var at = 0; at < 3; at++) {                                   // 야후가 연달아 오는 요청을 잠깐 거절(429)할 수 있어, 주소를 바꿔 가며 최대 2번 더 시도
     var bs = at === 1 ? base.replace("query1.", "query2.") : base;
     if (at > 0) Utilities.sleep(700 * at);
+    _trc(ticker, "야후에 시세 요청 중 (" + (at + 1) + "번째 시도)"); var ft0 = Date.now();
     resps = _UFA([
       {url: bs + "?range=2y&interval=1d", muteHttpExceptions: true},
       {url: bs + "?range=10y&interval=1wk", muteHttpExceptions: true}
     ]);
+    _trc(ticker, "야후 응답 " + resps[0].getResponseCode() + "/" + resps[1].getResponseCode() + " (" + ((Date.now() - ft0) / 1000).toFixed(1) + "초)");
     if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) break;
   }
   try {
@@ -521,6 +523,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   if (resps[0].getResponseCode() !== 200 || resps[1].getResponseCode() !== 200) {
     return {ok: false, msg: ticker + " 데이터를 찾을 수 없어요. 티커를 확인하세요."};
   }
+  _trc(ticker, "계산 중");
   var dData = processYahooData(JSON.parse(resps[0].getContentText()));
   var wData = processYahooData(JSON.parse(resps[1].getContentText()));
   if (!dData || dData.closes.length < 60 || !wData) return {ok: false, msg: ticker + " 데이터 부족으로 분석 불가예요."};
