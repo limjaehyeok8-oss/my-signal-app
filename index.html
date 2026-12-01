@@ -2670,6 +2670,7 @@
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
       wait.textContent = "📈 차트 불러오는 중…"; wait.style.display = "block";
       pre.textContent = symbol + " 분석 중…";
+      { const dt = document.getElementById("anDetail"); if (dt) dt.remove(); const st = $("anaStrat"); if (st) { st.textContent = ""; st.style.display = "none"; } const bbx = $("chartBb"); if (bbx) bbx.textContent = ""; }   // 이전 종목의 자세한 분석·알림 전략 등이 남아 보이지 않게 비움
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
       let imgDone = false, imgBtnStart = null;
