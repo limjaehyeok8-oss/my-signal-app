@@ -3,7 +3,7 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v9");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v10");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
@@ -37,11 +37,11 @@ function getSectorLeaders(token) {
   });
   var secs = strong.map(function (r) {
     // 업종 강도(1개월) 상위 업종 안에서 1개월 수익률 높은 순
-    var st = (bySec[r.s] || []).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
+    var st = (bySec[r.s] || []).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 8);
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v9", JSON.stringify(out), 1800); } catch (e) {}
+  try { cache.put("secldr_v10", JSON.stringify(out), 1800); } catch (e) {}
   return out;
 }
 

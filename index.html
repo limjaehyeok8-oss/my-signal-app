@@ -4617,7 +4617,11 @@
       if (!r || !r.ok || !r.secs || !r.secs.length || !box.isConnected) return;
       box.querySelectorAll(":scope > .recBox.secRec").forEach((e) => e.remove());
       // 대장주만 (업종보다 더 오르고 · 추세 우상향 · 고점 근처), 그중 🎯 타점(눌림 반등·돌파)이 뜬 종목을 맨 앞에
-      const list = []; r.secs.forEach((s) => s.stocks.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 2).forEach((x) => list.push(Object.assign({ sec: s.n, secM1: s.m1 }, x)))); list.splice(8); if (!list.length) return;
+      // 업종마다 2개씩 먼저, 8개가 안 되면 1위·2위… 업종에서 다음으로 잘 간 종목으로 채움
+      const pool = r.secs.map((s) => s.stocks.filter((x) => !have[String(x.s).toUpperCase()]).map((x) => Object.assign({ sec: s.n, secM1: s.m1 }, x)));
+      const list = []; pool.forEach((a) => a.slice(0, 2).forEach((x) => list.push(x)));
+      for (let k = 2; list.length < 8 && k < 8; k++) pool.forEach((a) => { if (list.length < 8 && a[k]) list.push(a[k]); });
+      list.splice(8); if (!list.length) return;
       const wrap = mkEl("div", "recBox secRec");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🏭 강한 업종 주도주 " + list.length + (list.some((x) => x.tp) ? " · 🎯 타점 " + list.filter((x) => x.tp).length : "")); h3.style.margin = "0";
