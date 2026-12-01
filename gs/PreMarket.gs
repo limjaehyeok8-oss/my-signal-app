@@ -45,6 +45,8 @@ function checkPreMarketAlert(e) {
     cache.put("pre_sent_" + etDate, "1", 21600);
   }
 
+  try { if (!force && typeof recPreGapAlert === "function") recPreGapAlert(); } catch (e) { try { runLog("err", "추천 프리마켓 알림 실패: " + e.message); } catch (e2) {} }   // 아침에 알린 추천 종목의 프리마켓 갭
+
   var sh = getHoldingsSheet();
   var last = sh.getLastRow();
   if (last < 2) return;

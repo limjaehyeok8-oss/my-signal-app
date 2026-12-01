@@ -65,7 +65,7 @@ function notifyRecSubs(out, ais, bbs) {
       var tk = String(r[0]), key = String(r[1]); if (!tk || !RECSUB_KEYS[key]) return;
       var d = _dev(tk), L = cache[d] || (cache[d] = _recBoxLists(out, ais, bbs, hold[d] || {})), list = L[key] || [];
       if (!list.length) return;
-      var prev = {}; try { JSON.parse(String(r[2] || "[]")).forEach(function (s) { prev[s] = 1; }); } catch (e) {}
+      var prev = _recPrevSet(r[2]);
       var fresh = list.filter(function (x) { return !prev[x.s]; });
       if (!fresh.length) return;
       var c = cur[d] || {t: tk, paused: false};
@@ -73,7 +73,44 @@ function notifyRecSubs(out, ais, bbs) {
         sendToToken(c.t, RECSUB_KEYS[key] + " · 새로 " + fresh.length + "개", list.map(function (x) { return (prev[x.s] ? "" : "🆕 ") + _recFmt(x); }).join("\n"));
         sent++;
       }
-      sh.getRange(i + 2, 3).setValue(JSON.stringify(list.map(function (x) { return x.s; })));
+      sh.getRange(i + 2, 3).setValue(JSON.stringify({d: Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd"), l: list.map(function (x) { return {s: x.s, p: x.p}; })}));
+    } catch (e) {}
+  });
+  return sent;
+}
+
+// 저장해 둔 "지난번에 보낸 목록" 읽기 (예전 형식: 종목 배열 / 새 형식: {d: 날짜, l: [{s, p}]})
+function _recPrevSet(raw) {
+  var set = {};
+  try {
+    var v = JSON.parse(String(raw || "[]")), arr = Array.isArray(v) ? v : (v.l || []);
+    arr.forEach(function (x) { set[typeof x === "string" ? x : x.s] = 1; });
+  } catch (e) {}
+  return set;
+}
+// 개장 직전(프리마켓) 한 번 더: 오늘 아침 추천 알림으로 보낸 종목이 프리마켓에서 어제 종가 대비 얼마나 움직였는지 알려줌
+function recPreGapAlert() {
+  var sh = _recSubSheet(), last = sh.getLastRow(); if (last < 2) return 0;
+  var today = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd"), jobs = [], need = {};
+  sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+    if (String(r[1]) !== "rec" || !r[0]) return;
+    try {
+      var v = JSON.parse(String(r[2] || "")); if (!v || v.d !== today || !v.l || !v.l.length) return;
+      jobs.push({t: String(r[0]), l: v.l}); v.l.forEach(function (x) { need[x.s] = 1; });
+    } catch (e) {}
+  });
+  if (!jobs.length) return 0;
+  var pre = fetchPreMarket(Object.keys(need)), cur = _watchCurTokens(), sent = 0;
+  jobs.forEach(function (j) {
+    try {
+      var c = cur[_dev(j.t)] || {t: j.t, paused: false}; if (c.paused) return;
+      var lines = j.l.map(function (x) {
+        var q = pre[x.s]; if (!q || !(q.price > 0) || !(x.p > 0)) return x.s + " 프리마켓 거래 없음";
+        var g = (q.price / x.p - 1) * 100;
+        return x.s + " $" + q.price.toFixed(2) + " (종가 대비 " + (g >= 0 ? "+" : "") + g.toFixed(1) + "%)" + (g >= 3 ? " ⚠️ 갭 상승, 추격 주의" : g <= -3 ? " ⚠️ 갭 하락" : "");
+      });
+      sendToToken(c.t, "💡 개장 직전 · 오늘 신호 종목 프리마켓", lines.join("\n") + "\n(아침에 알린 종목이에요. 갭이 크면 한 번 더 보고 판단하세요)");
+      sent++;
     } catch (e) {}
   });
   return sent;
