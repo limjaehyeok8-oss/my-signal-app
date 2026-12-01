@@ -1140,6 +1140,7 @@
 .recSubBtn.on{background:var(--accent);color:#062}
 .bestHide{all:unset;cursor:pointer;display:block;margin:4px auto 0;font-size:12px;color:var(--sub);padding:8px 14px;border-radius:999px;background:var(--card2);text-align:center}
 .recBox > div > h3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}.recBox > div > button.recSubBtn{margin-left:8px;flex:none}.recBox > div > button:not(.recSubBtn){margin-left:8px;flex:none}
+.imgBtn{all:unset;cursor:pointer;display:block;margin:8px auto 0;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:999px;background:var(--card2);color:var(--sub)}.imgBtn[disabled]{opacity:.6}
 </style>
 </head>
 <body>
@@ -2570,29 +2571,27 @@
       pre.textContent = symbol + " 분석 중…";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
-      let imgDone = false;
+      let imgDone = false, imgBtnStart = null;
       const quick = (lev) => {                                                       // 이미지 차트(느림)가 올 때까지 빨리 그려지는 캔들 차트를 먼저 보여줌
         try {
           if (imgDone || !lev || anaTab !== "ai" || seq !== analyzeSeq) return;
           let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
           q.textContent = ""; q.style.display = "block"; q.appendChild(mkEl("div", "alertHint", "⚡ 빠른 차트 · AI 타점 이미지는 만드는 중이에요 (도착하면 바뀜)"));
           q.appendChild(botPosChart({ fx: 1, id: "v", noQty: true }, lev)); wait.style.display = "none";
+          if (!imgDone) { const ib = mkEl("button", "imgBtn", "🖼 AI 타점 이미지로 보기 (15초쯤 걸려요)"); ib.onclick = () => { ib.disabled = true; ib.textContent = "이미지 만드는 중…"; if (imgBtnStart) imgBtnStart(); }; q.appendChild(ib); }
         } catch (e) {}
       };
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
-      // 글(빠름)과 차트 포함 전체(느림)를 동시에 요청 → 글이 먼저 뜨고 차트는 도착하면 붙임
-      let fastDone; const fastP = new Promise((res) => { fastDone = res; setTimeout(res, 9000); });     // 글 분석이 먼저 끝나면 그 데이터를 차트 분석이 재사용 (같은 시세를 두 번 안 받음)
-      const full = fastP.then(() => api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 }));
+      // 글 분석(빠름)이 먼저 뜨고 그 데이터로 바로 캔들 차트를 그림. AI 타점 이미지(약 15초)는 서버에서 만들어야 해서 누를 때만 만듦 (글 분석이 실패하면 자동으로 만듦)
       $("anFund").style.display = "none"; $("anOvs").style.display = "none";
       api({ action: "getOversold", token: myToken, symbol, v: 2 }).then((o) => { if (seq === analyzeSeq) paintOversold($("anOvs"), o); }).catch(() => {});
       api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {});
-      api({ action: "analyzeFast", token: myToken, ticker: symbol }).then((r) => {
-        fastDone();
-        if (seq !== analyzeSeq || !r || !r.ok) return;
-        showText(r.text, r.lev);
-      }).catch(() => { fastDone(); });
-      try {
-        const r = await full;
+      let imgStarted = false;
+      const runFull = async () => {
+        if (imgStarted) return; imgStarted = true;
+        wait.textContent = "🖼 AI 타점 이미지 만드는 중… (15초쯤 걸려요)"; wait.style.display = "block";
+        try {
+        const r = await api({ action: "analyze", token: myToken, ticker: symbol, cb: document.documentElement.getAttribute("data-ud") === "cb" ? 1 : 0, wb: pref("sigChartBg", "dark") === "white" ? 1 : 0 });
         if (seq !== analyzeSeq) return;
         wait.style.display = "none";
         if (!r.ok) { if (!shown) pre.textContent = r.msg || "분석에 실패했어요"; return; }
@@ -2600,9 +2599,17 @@
         if (r.image) { img.src = "data:image/png;base64," + r.image; img.style.display = anaTab === "ai" ? "block" : "none"; }
         else { wait.textContent = "📉 AI 차트를 못 만들었어요 (차트 서버 문제). 위 '볼린저 일봉' 탭은 볼 수 있고, 잠시 뒤 다시 분석하면 돼요" + (r.chartErr ? " [" + r.chartErr + "]" : ""); wait.style.display = "block"; }
         showText(r.text, r.lev);
-      } catch (e) {
-        if (seq === analyzeSeq) { wait.style.display = "none"; if (!shown) pre.textContent = "오류: " + e.message; }
-      }
+        } catch (e) {
+          if (seq === analyzeSeq) { wait.style.display = "none"; if (!shown) pre.textContent = "오류: " + e.message; }
+        }
+      };
+      imgBtnStart = runFull;
+      api({ action: "analyzeFast", token: myToken, ticker: symbol }).then((r) => {
+        if (seq !== analyzeSeq) return;
+        if (!r || !r.ok) { runFull(); return; }
+        showText(r.text, r.lev);
+        if (!r.lev) runFull();
+      }).catch(() => { runFull(); });
     }
 
     // ================= 종목 검색 =================
