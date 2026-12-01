@@ -497,10 +497,16 @@ function _ydFetch(ticker, base) {
       return o.map(function (t) { return {getResponseCode: function () { return 200; }, getContentText: function () { return t; }}; });
     }
   } catch (e) {}
-  var resps = _UFA([
-    {url: base + "?range=2y&interval=1d", muteHttpExceptions: true},
-    {url: base + "?range=10y&interval=1wk", muteHttpExceptions: true}
-  ]);
+  var resps = null;
+  for (var at = 0; at < 3; at++) {                                   // 야후가 연달아 오는 요청을 잠깐 거절(429)할 수 있어, 주소를 바꿔 가며 최대 2번 더 시도
+    var bs = at === 1 ? base.replace("query1.", "query2.") : base;
+    if (at > 0) Utilities.sleep(700 * at);
+    resps = _UFA([
+      {url: bs + "?range=2y&interval=1d", muteHttpExceptions: true},
+      {url: bs + "?range=10y&interval=1wk", muteHttpExceptions: true}
+    ]);
+    if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) break;
+  }
   try {
     if (resps[0].getResponseCode() === 200 && resps[1].getResponseCode() === 200) {
       var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify([resps[0].getContentText(), resps[1].getContentText()]))).getBytes());

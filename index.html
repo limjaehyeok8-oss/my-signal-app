@@ -2707,9 +2707,14 @@
         }
       };
       imgBtnStart = runFull;
-      api({ action: "analyzeFast", token: myToken, ticker: symbol }).then((r) => {
+      let retried = false;
+      const fastGo = () => api({ action: "analyzeFast", token: myToken, ticker: symbol }).then((r) => {
         if (seq !== analyzeSeq) return;
-        if (!r || !r.ok) { runFull(); loadExtras(); return; }
+        if (!r || !r.ok) {                                                  // 빠른 분석 실패: 15초짜리 이미지로 바로 넘어가지 않고 한 번 더 빠른 분석을 시도
+          if (!retried) { retried = true; wait.textContent = "📈 다시 시도하는 중…"; setTimeout(fastGo, 1500); return; }
+          if (!shown) pre.textContent = (r && r.msg) || "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요";
+          wait.style.display = "none"; return;
+        }
         showText(r.text, r.lev);
         const secs = ((Date.now() - t0) / 1000).toFixed(1);
         if (r.cd) {                                                         // 서버가 준 숫자로 앱이 직접 AI 타점 차트를 그림 (이미지 생성 15초 → 즉시)
@@ -2724,7 +2729,8 @@
         }
         runFull();                                                          // cd가 없을 때만 예전 방식: 이미지 생성
         loadExtras();
-      }).catch(() => { runFull(); loadExtras(); });
+      }).catch(() => { if (seq !== analyzeSeq) return; if (!retried) { retried = true; setTimeout(fastGo, 1500); } else { wait.style.display = "none"; if (!shown) pre.textContent = "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요"; } });
+      fastGo();
     }
 
     // ================= 종목 검색 =================
