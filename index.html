@@ -464,14 +464,14 @@
     /* ===== 토스 스타일 구역 구분: 구역 사이에 화면 폭 전체 굵은 띠 ===== */
     :root { --band: #070a0d; }
     html[data-theme="light"] { --band: #cdd4de; }
-    .secDiv, #frHold, #todayRec .recBox { position: relative; }
-    .secDiv::before, #frHold::before, #todayRec .recBox::before {
+    .secDiv, #frHold, :is(#todayRec,#bestHome) .recBox { position: relative; }
+    .secDiv::before, #frHold::before, :is(#todayRec,#bestHome) .recBox::before {
       content: ""; position: absolute; top: 0; left: 50%; width: 100vw; margin-left: -50vw; height: 10px; background: var(--band); }
     .secDiv { margin-top: 30px !important; padding-top: 32px; }
     #frHold { margin-top: 30px; padding-top: 32px; }
     #frHold .frSec { margin-top: 0; }
-    #todayRec .recBox { margin-top: 30px; padding-top: 32px; }
-    #todayRec:empty { display: none; }
+    :is(#todayRec,#bestHome) .recBox { margin-top: 30px; padding-top: 32px; }
+    #todayRec:empty, #bestHome:empty { display: none; }
     .secDiv h3, #frHold .frSec h3, .recBox h3 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
     .secDiv + .alertHint, .recBox > .alertHint { font-size: 13px; margin: 2px 0 12px !important; }
     .btMore { display: none; }
@@ -686,12 +686,12 @@
     .pkSlider .pkPage .pkRow:first-child { padding-top: 14px !important; }
 
     /* ===== 구역을 "시트(패널)"로: 배경보다 밝은 둥근 면 + 사이 간격 ===== */
-    #homeView .blk, #frHold:not(:empty), #todayRec .recBox { background: var(--card); border-radius: 26px; margin: 0 -10px 14px !important; padding: 24px 18px 20px !important; border-top: none !important; position: relative; }
-    #homeView .blk::before, #frHold::before, #todayRec .recBox::before, .secDiv::before { display: none !important; }
+    #homeView .blk, #frHold:not(:empty), :is(#todayRec,#bestHome) .recBox { background: var(--card); border-radius: 26px; margin: 0 -10px 14px !important; padding: 24px 18px 20px !important; border-top: none !important; position: relative; }
+    #homeView .blk::before, #frHold::before, :is(#todayRec,#bestHome) .recBox::before, .secDiv::before { display: none !important; }
     #homeView .blk .secDiv { margin: 0 0 10px !important; padding: 0 !important; border: none !important; }
     #homeView .blk .secDiv + .blk, #homeView .blk + .blk { margin-top: 0; }
     #frHold .frSec { margin: 0 0 12px !important; }
-    #homeView .blk input, #homeView .blk select, #todayRec .recBox .recRow { background: var(--card2); }
+    #homeView .blk input, #homeView .blk select, :is(#todayRec,#bestHome) .recBox .recRow { background: var(--card2); }
     #homeView .ctaRow .pfCta { background: var(--card2); }
     #homeView .ctaRow .pfI { background: var(--card); }
     #homeView #srRow #analyze { background: var(--card2); }
@@ -702,7 +702,7 @@
     #list .frRow { border-top-color: var(--line); }
     #homeView .blk .frOn { background: var(--card2); }
     #frHold .frCard { background: var(--card2) !important; }
-    html[data-theme="light"] #homeView .blk, html[data-theme="light"] #frHold:not(:empty), html[data-theme="light"] #todayRec .recBox { box-shadow: 0 1px 3px rgba(25,40,70,.08); }
+    html[data-theme="light"] #homeView .blk, html[data-theme="light"] #frHold:not(:empty), html[data-theme="light"] :is(#todayRec,#bestHome) .recBox { box-shadow: 0 1px 3px rgba(25,40,70,.08); }
     html[data-theme="light"] #homeView .ctaRow .pfI { background: #fff; }
 
     #homeView .ctaRow { gap: 8px; }
@@ -732,8 +732,8 @@
     #frHold .frRow { padding: 16px 0 6px; row-gap: 6px; }
     #frHold .frCard { padding: 18px 16px 12px; }
     #frHold .frCard .alertHint { margin: 4px 0 10px; line-height: 1.6; }
-    #todayRec .recRow { padding: 16px 0; }
-    #todayRec .recBox .alertHint { margin-bottom: 14px; line-height: 1.65; }
+    :is(#todayRec,#bestHome) .recRow { padding: 16px 0; }
+    :is(#todayRec,#bestHome) .recBox .alertHint { margin-bottom: 14px; line-height: 1.65; }
 
     /* ===== 묶음 카드: 종목 하나 = 둥근 카드 하나 (나열 느낌 제거) ===== */
     #list .frCard > div:not(.frName) { background: var(--card2); border-radius: 18px; padding: 16px 16px 14px; margin: 0 0 10px; }
@@ -766,7 +766,7 @@
     #todayRec:empty::before { content: "오늘 새로 추천할 종목이 없어요"; }
     #frHold:empty::before { content: "아직 친구가 없어요"; }
     #frHold:empty { padding: 0 !important; margin: 0 !important; }
-    #homeView .pg .blk, #homeView .pg #frHold:not(:empty), #homeView .pg #todayRec .recBox { margin-left: -10px !important; margin-right: -10px !important; }
+    #homeView .pg .blk, #homeView .pg #frHold:not(:empty), #homeView .pg :is(#todayRec,#bestHome) .recBox { margin-left: -10px !important; margin-right: -10px !important; }
 
     @media (max-width: 420px) {
       .topBar > span:first-child { font-size: 17px; }
@@ -1113,7 +1113,7 @@
     .recGrid::-webkit-scrollbar { display: none; }
     .recGrid > .recCard:nth-child(4n+1) { scroll-snap-align: start; }
     .recHint { font-size: 11px; opacity: .6; text-align: right; margin-top: 4px; }
-    #todayRec .recRow.recCard { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px 12px !important; margin: 0; cursor: pointer; min-width: 0; }
+    :is(#todayRec,#bestHome) .recRow.recCard { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px 12px !important; margin: 0; cursor: pointer; min-width: 0; }
     .recCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
     .recCard .rs { min-width: 0; font-size: 17px; }
     .recCard .rm { flex: none; font-size: 11.5px; }
@@ -1138,6 +1138,7 @@
 .recSubBtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--card2);color:var(--sub);white-space:nowrap;transition:background .15s,color .15s}
 .recSubBtn:active{transform:scale(.97)}.recSubBtn[disabled]{opacity:.6;pointer-events:none}
 .recSubBtn.on{background:var(--accent);color:#062}
+.bestHide{all:unset;cursor:pointer;display:block;margin:4px auto 0;font-size:12px;color:var(--sub);padding:8px 14px;border-radius:999px;background:var(--card2);text-align:center}
 </style>
 </head>
 <body>
@@ -1178,6 +1179,7 @@
       <div id="pgNav"><button class="on">내 종목</button><button>관심</button><button>추천</button><button>친구</button></div>
       <div id="pgSlider">
       <div class="pg">
+      <div id="bestHome"></div>
       <div class="blk">
       <h3 class="srH">종목 검색</h3>
       <div class="row" id="srRow">
@@ -4536,7 +4538,11 @@
     }
     // 🌟 이건 어떤가요? — 후보 중 가장 괜찮은 1종목 (조건을 모두 만족한 '매수 추천'이 있으면 그중, 없으면 오늘 신호 중 건강한 눌림·상승 흐름 순)
     function paintBestPick(box, have) {
-      const ok = (recData || []).filter((x) => x && !x.lt && !x.jk && !(x.d52 >= 40) && (x.tag || []).length && !have[String(x.s).toUpperCase()] && !(x.why || []).some((w) => /횡보장/.test(w)));
+      const hb = $("bestHome"); if (!hb) return; hb.textContent = "";
+      const today0 = new Date().toLocaleDateString("sv-SE"); let hid = ""; try { hid = localStorage.getItem("bestHide") || ""; } catch (e) {}
+      if (hid === today0) return;                                                    // 오늘 하루 안보기를 눌렀으면 오늘은 숨김
+      // 떨어지는 칼날은 제외: 저점매수(☘️) 신호만 있는 종목, 최근 한 주·한 달이 내리막인 종목, 52주 고점에서 25% 넘게 빠진 종목
+      const ok = (recData || []).filter((x) => x && !x.lt && !x.jk && !(x.d52 >= 25) && (x.tag || []).length && !(x.tag || []).every((t) => t.indexOf("☘️") === 0) && (x.w1 == null || x.w1 > -2) && (x.m1 == null || x.m1 > -2) && !have[String(x.s).toUpperCase()] && !(x.why || []).some((w) => /횡보장/.test(w)));
       const today = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const score = (x) => (isBuyRec(x) ? 100 : 0) + (today(x) ? 20 : 0) + (x.sc || 0) * 3 + Math.min(x.rr || 0, 4) * 2 + Math.max(-5, Math.min(perVal(x) || 0, 20)) * 0.5 - (dipQ(x) && dipQ(x)[1] === "side" ? 15 : 0);
       const best = ok.filter((x) => isBuyRec(x) || (today(x) && x.sc >= 2)).sort((a, b) => score(b) - score(a))[0];
@@ -4554,7 +4560,9 @@
       recGridAdd(wrap, row, sy, m, bt, x.s);
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
       wrap.appendChild(mkEl("div", "alertHint", "오늘 신호가 있는 종목 중 점수·손익비·상승 흐름이 가장 괜찮은 1개예요. 보장은 아니니 나눠서 사세요."));
-      box.insertBefore(wrap, box.firstChild);
+      const hideB = mkEl("button", "bestHide", "오늘 하루 안보기"); hideB.onclick = () => { try { localStorage.setItem("bestHide", today0); } catch (e) {} hb.textContent = ""; };
+      wrap.appendChild(hideB);
+      hb.appendChild(wrap);
     }
     // 🇰🇷 한국 ETF (추천 홈): 1개월 상승률 상위 8개 · 조건 거르기 없음
     async function paintKrHome(box) {
