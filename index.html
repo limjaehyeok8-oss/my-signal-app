@@ -1135,11 +1135,11 @@
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
-.recSubBtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--card2);color:var(--sub);white-space:nowrap;transition:background .15s,color .15s}
+.recSubBtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--card2);color:var(--sub);white-space:nowrap;transition:background .15s,color .15s}
 .recSubBtn:active{transform:scale(.97)}.recSubBtn[disabled]{opacity:.6;pointer-events:none}
 .recSubBtn.on{background:var(--accent);color:#062}
 .bestHide{all:unset;cursor:pointer;display:block;margin:4px auto 0;font-size:12px;color:var(--sub);padding:8px 14px;border-radius:999px;background:var(--card2);text-align:center}
-.recBox > div > h3{flex:1;min-width:0}.recBox > div > button.recSubBtn{margin-left:8px;flex:none}.recBox > div > button:not(.recSubBtn){margin-left:8px;flex:none}
+.recBox > div > h3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}.recBox > div > button.recSubBtn{margin-left:8px;flex:none}.recBox > div > button:not(.recSubBtn){margin-left:8px;flex:none}
 </style>
 </head>
 <body>
@@ -4493,7 +4493,7 @@
     // 🔔 추천 박스마다 알림 켜기/끄기 (새 추천이 계산되면 새로 들어온 종목 목록을 푸시로 받음)
     let recSubKeys = (lsGet("sigRecSub") || {}).keys || [], recSubLoaded = false;
     function recSubBtn(key) {
-      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.textContent = on ? "🔔 알림 켜짐" : "🔔 알림 받기"; b.classList.toggle("on", on); b.disabled = false; };
+      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.textContent = on ? "🔔 켜짐" : "🔔 알림"; b.classList.toggle("on", on); b.disabled = false; };
       b.onclick = async (e) => {                                                   // 누르면 바로 바뀌고, 서버 저장은 뒤에서 (실패하면 되돌리고 알려줌)
         e.stopPropagation(); if (!myToken) { alert("먼저 '알림 받기'로 등록하세요"); return; }
         const on = recSubKeys.indexOf(key) === -1, set = (v) => { recSubKeys = v ? recSubKeys.concat([key]) : recSubKeys.filter((k) => k !== key); lsSet("sigRecSub", { keys: recSubKeys }); };
@@ -4577,7 +4577,7 @@
         const list = r.rows.slice().sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)).slice(0, 8); if (!list.length) return;
         const wrap = mkEl("div", "recBox krRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
         const h3 = mkEl("h3", null, "🇰🇷 한국 ETF " + list.length); h3.style.margin = "0";
-        const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+        const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
         more.onclick = () => { showPick(); pickFilter = "kr"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "kr")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
         wrap.appendChild(mkEl("div", "alertHint", "한국 상장 ETF 중 최근 1개월 많이 오른 순 (조건 거르기 없음 · 이미 오른 상태일 수 있어요)"));
@@ -4606,7 +4606,7 @@
       const wrap = mkEl("div", "recBox secRec");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🏭 강한 업종 주도주 " + list.length + (list.some((x) => x.tp) ? " · 🎯 타점 " + list.filter((x) => x.tp).length : "")); h3.style.margin = "0";
-      const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+      const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "sec"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "sec")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
       wrap.appendChild(perChips(() => paintTodayRec()));
@@ -4651,7 +4651,7 @@
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "📉 볼린저 이탈 " + list.length); h3.style.margin = "0"; const subB = recSubBtn("bb");
-      const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+      const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "bb"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "bb")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); hd.appendChild(subB); wrap.appendChild(hd);
       wrap.appendChild(mkEl("div", "alertHint", "볼린저 하단 아래로 내려온 종목 · 과거 이탈 뒤 성적이 좋았던 순"));
@@ -4684,7 +4684,7 @@
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🤖 AI 점수 높은 종목 " + list.length); h3.style.margin = "0"; const subB = recSubBtn("ai");
-      const more = mkEl("button", null, "전체 보기 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+      const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "ai"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "ai")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); hd.appendChild(subB); wrap.appendChild(hd);
       wrap.appendChild(perChips(() => paintTodayRec())); wrap.appendChild(mkEl("div", "alertHint", "AI 점수 높은 종목 중 상승률 높은 순 · 지금 추세가 좋은 종목이에요 (이미 오른 상태일 수 있어요)"));
