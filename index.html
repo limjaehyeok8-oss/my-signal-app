@@ -2674,6 +2674,12 @@
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
       let imgDone = false, imgBtnStart = null;
+      const tkStart = Date.now(), tkId = setInterval(() => {                    // 기다리는 동안 몇 초 지났는지 표시
+        if (seq !== analyzeSeq || (wait.style.display === "none" && shown)) { clearInterval(tkId); return; }
+        const sec = ((Date.now() - tkStart) / 1000).toFixed(0) + "초";
+        if (wait.style.display !== "none") wait.textContent = wait.textContent.replace(/ · \d+초$/, "") + " · " + sec;
+        if (!shown) pre.textContent = pre.textContent.replace(/ · \d+초$/, "") + " · " + sec;
+      }, 500);
       const quick = (lev) => {                                                       // 이미지 차트(느림)가 올 때까지 빨리 그려지는 캔들 차트를 먼저 보여줌
         try {
           if (imgDone || !lev || anaTab !== "ai" || seq !== analyzeSeq) return;
