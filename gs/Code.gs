@@ -328,19 +328,27 @@ function _searchNaver(query) {
   return out;
 }
 
+// 현재가 여러 개. 같은 가격을 4분 안에 또 받으면 구글 호출 없이 저장값을 써요 (10분 알림 한 번에 보유·관심·볼린저가 같은 종목을 세 번 받던 것 줄이기)
+function _pxCachePut(map) {
+  try { var put = {}; for (var s in map) { if (map[s] > 0) put["px1_" + s] = String(map[s]); } CacheService.getScriptCache().putAll(put, 240); } catch (e) {}
+}
 function fetchPrices(symbols) {
-  var reqs = symbols.map(function (s) {
+  var out = {}, need = [], hit = {};
+  try { hit = CacheService.getScriptCache().getAll(symbols.map(function (s) { return "px1_" + s; })); } catch (e) {}
+  symbols.forEach(function (s) { var v = Number(hit["px1_" + s]); if (v > 0) out[s] = v; else need.push(s); });
+  if (!need.length) return out;
+  var resps = UrlFetchApp.fetchAll(need.map(function (s) {
     return {
       url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5d&interval=1d",
       muteHttpExceptions: true
     };
-  });
-  var resps = UrlFetchApp.fetchAll(reqs);
-  var out = {};
+  }));
+  var got = {};
   resps.forEach(function (r, i) {
-    try { out[symbols[i]] = JSON.parse(r.getContentText()).chart.result[0].meta.regularMarketPrice; }
-    catch (e) { out[symbols[i]] = null; }
+    try { out[need[i]] = JSON.parse(r.getContentText()).chart.result[0].meta.regularMarketPrice; got[need[i]] = out[need[i]]; }
+    catch (e) { out[need[i]] = null; }
   });
+  _pxCachePut(got);
   return out;
 }
 

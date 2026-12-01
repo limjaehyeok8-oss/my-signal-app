@@ -176,6 +176,7 @@ function checkBbAlerts(force) {
       if (kd === "w") { var put = {}; for (var s1 in part) { try { put["bbw1_" + s1] = JSON.stringify(part[s1]); } catch (e) {} } try { wc.putAll(put, 3600); } catch (e) {} }
     }
   });
+  try { var pxm = {}; for (var sd in data.d) pxm[sd] = data.d[sd].px; _pxCachePut(pxm); } catch (e) {}   // 방금 받은 현재가는 다른 알림도 같이 씀
   for (var sw in data.w) {                                               // 저장된 주봉의 현재가·이번 주 저가는 방금 받은 일봉 쪽 값으로 갱신
     var dd = data.d[sw], ww = data.w[sw];
     if (dd && ww && dd.px > 0) { ww.px = dd.px; var li = ww.lows.length - 1; if (li >= 0 && dd.px < ww.lows[li]) ww.lows[li] = dd.px; }
