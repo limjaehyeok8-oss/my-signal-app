@@ -1883,7 +1883,7 @@
       alViewOpen = true; $("alertView").style.display = "block"; history.pushState({ al: 1 }, "");
       if (alLatest) lsSet("sigAlSeen", alLatest); setBadge(0); loadAlerts();
     };
-    $("alertBack").onclick = () => history.back();
+    $("alertBack").onclick = () => { alViewOpen = false; $("alertView").style.display = "none"; try { if (history.state && history.state.al) history.back(); } catch (e) {} };   // 기록에 의존하지 않고 먼저 닫음
     window.addEventListener("popstate", () => { alViewOpen = false; });
 
     // ===== 친구: 종목·평단 보기 =====
@@ -5487,7 +5487,7 @@
     });
     try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (curTheme() === "auto") applyTheme("auto"); }); } catch (e) {}
     $("setBtn").onclick = () => { applyTheme(curTheme()); $("setView").style.display = "block"; history.pushState({ set: 1 }, ""); };
-    $("setBack").onclick = () => history.back();
+    $("setBack").onclick = () => { $("setView").style.display = "none"; try { if (history.state && history.state.set) history.back(); } catch (e) {} };
     const QN = { _extPx: "장외·프리마켓 가격", getSectorLeaders: "업종 주도주", getHeat: "열지도", fetchPrices: "가격 조회", getSparks: "미니 차트", _finraShortVol: "공매도 거래량", _strategyRun: "전략 계산", getKrEtf: "한국 ETF", getSectors: "업종 강도", getSectorStocks: "업종별 종목", _defaultBadges: "배지", _ydFetch: "분석용 시세", analyzeStock: "종목 분석", _botFetch: "레버리지 봇", getOversold: "과매수·과매도", _yhQuote: "기업 가치", _yhSector: "업종 정보", _yhShort: "공매도 잔고", qcReq: "차트 이미지", searchSymbols: "종목 검색", getBbChart: "볼린저 차트", _yhAuth: "야후 인증" };
     async function loadQuota() {
       const box = $("quotaBox"); box.textContent = "불러오는 중…";
