@@ -4761,7 +4761,7 @@
       paintSecRec(box, have); paintKrHome(box);
       if (!list.length) { paintBestPick(box, have); return; }
       const wrap = mkEl("div", "recBox");
-      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); { const hr = mkEl("div"); hr.style.cssText = "display:flex;gap:6px;align-items:center"; hr.appendChild(botRecBtn()); hr.appendChild(recSubBtn("rec")); hd0.appendChild(hr); } wrap.appendChild(hd0); } wrap.appendChild(perChips(paintTodayRec));
+      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); hd0.appendChild(recSubBtn("rec")); wrap.appendChild(hd0); { const br0 = mkEl("div"); br0.style.cssText = "margin:8px 0 2px"; br0.appendChild(botRecBtn()); wrap.appendChild(br0); } } wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
