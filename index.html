@@ -1503,9 +1503,10 @@
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
     let botSet = null, botRec = false, botLoaded = false;
-    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; lsSet("sigBot", { s: botSet, r: botRec }); refreshBotUi(); } else { botLoaded = false; window._botErr = (r && r.msg) || "응답 이상"; } } catch (e) { botLoaded = false; window._botErr = e && e.message; } }
+    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; window._botErr = ""; refreshBotUi(); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
+      document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });
       document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
       document.querySelectorAll(".botLine[data-s]").forEach((el) => { const v = botSet && botSet[el.dataset.s]; el.style.display = v ? "flex" : "none"; if (v) el.querySelector(".bl").textContent = v === "bot" ? "봇이 추천에서 편입 · 매도 신호 뜨면 자동 정리" : "자동 봇 돌리는 중 · 매도 신호 뜨면 자동 정리"; });
       const bn = $("botBanner"); if (bn) { const n = botSet ? Object.keys(botSet).length : 0; bn.style.display = (n || botRec) ? "flex" : "none"; if (n || botRec) { bn.querySelector(".bb").textContent = "자동 봇 돌리는 중"; bn.querySelector("small").textContent = (n ? "내 종목 " + n + "개 매도 신호 감시" : "") + (n && botRec ? " · " : "") + (botRec ? "추천 종목 자동 편입 켜짐" : "") + " · 매일 아침 확인"; } }
@@ -4814,7 +4815,7 @@
       recGridAdd(wrap, row, sy, m, bt, x.s);
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
       wrap.appendChild(mkEl("div", "alertHint", "신호는 지금 시세로 다시 확인했어요 · 보장은 아니니 나눠서 사세요"));
-      { const br = mkEl("div"); br.style.margin = "6px 0"; br.appendChild(botRecBtn()); wrap.appendChild(br); }
+      { const br = mkEl("div"); br.style.margin = "6px 0"; br.appendChild(botRecBtn()); const dg = mkEl("div", "alertHint botDiag"); dg.style.display = "none"; br.appendChild(dg); wrap.appendChild(br); }
       const hideB = mkEl("button", "bestHide", "오늘 하루 안보기"); hideB.onclick = () => { try { localStorage.setItem("bestHide", today0); } catch (e) {} hb.textContent = ""; };
       wrap.appendChild(hideB);
       hb.appendChild(wrap);
