@@ -316,6 +316,7 @@ function refreshPicks() {
   } catch (e) {}
   props.deleteProperty("PICKS_RUN_AT");
   props.setProperty("PICKS_DONE_AT", String(Date.now()));
+  try { if (Date.now() - t0 < 5.3 * 60 * 1000) botFollowRun(out); } catch (e) { try { runLog("err", "봇 따라가기 실패: " + e.message); } catch (e2) {} }
   try { notifyRecSubs(out, typeof al2 === "undefined" ? [] : al2, typeof bl === "undefined" ? [] : bl); } catch (e) { try { runLog("err", "추천 알림 실패: " + e.message); } catch (e2) {} }
   return out;
 }

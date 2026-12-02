@@ -1,0 +1,101 @@
+// ===== 🤖 봇 따라가기 =====
+// 실제 주문은 안 나가요. 내 '보유 종목' 목록을 봇 신호에 맞춰 자동으로 고치고, 푸시로 알려줘요.
+//  · 종목별 켜기: 그 종목에 매도 신호가 뜨면 보유 목록에서 자동으로 정리(친구 알림 없이) + 알림
+//  · 추천 자동 편입 켜기: 오늘 매수 신호가 뜬 추천 종목을 보유 목록에 자동으로 넣고(현재가=평단), 이후 매도 신호가 뜨면 같이 정리
+// 매일 추천 계산(아침 7시경)이 끝날 때 한 번 돌아요. 신호가 일봉 기준이라 하루 한 번이면 충분해요.
+var BOTF_SHEET = "BotFollow";
+var BOTF_REC = "*REC*";
+var BOTF_MAX_NEW = 5;       // 하루에 새로 넣는 추천 종목 수 상한
+var BOTF_MAX_BOT = 10;      // 봇이 넣어 둔 종목 총 상한
+
+function _botSheet() {
+  var ss = getSheet().getParent(), sh = ss.getSheetByName(BOTF_SHEET);
+  if (!sh) { sh = ss.insertSheet(BOTF_SHEET); sh.getRange(1, 1, 1, 4).setValues([["token", "key", "src", "since"]]); }
+  return sh;
+}
+function getBotFollow(token) {
+  if (!isRegistered(token)) return {ok: false};
+  var me = _dev(token), sh = _botSheet(), last = sh.getLastRow(), syms = {}, rec = false;
+  if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+    if (!r[0] || _dev(r[0]) !== me) return;
+    if (String(r[1]) === BOTF_REC) rec = true; else syms[String(r[1])] = String(r[2] || "own");
+  });
+  return {ok: true, rec: rec, syms: syms};
+}
+function setBotFollow(token, key, on, src) {
+  if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
+  key = String(key || "").trim().toUpperCase();
+  if (key !== BOTF_REC && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var me = _dev(token), sh = _botSheet(), last = sh.getLastRow(), at = -1;
+    if (last >= 2) { var v = sh.getRange(2, 1, last - 1, 2).getValues(); for (var i = 0; i < v.length; i++) if (v[i][0] && _dev(v[i][0]) === me && String(v[i][1]) === key) { at = i + 2; break; } }
+    if (on && at < 0) sh.appendRow([token, key, src || "own", _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd")]);
+    else if (!on && at > 0) sh.deleteRow(at);
+  } finally { lock.releaseLock(); }
+  return {ok: true, on: !!on};
+}
+
+// 추천 계산이 끝난 뒤 호출. out = refreshPicks 결과
+function botFollowRun(out) {
+  var sh = _botSheet(), last = sh.getLastRow(); if (last < 2) return 0;
+  var rows = sh.getRange(2, 1, last - 1, 3).getValues(), byTok = {};
+  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, syms: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else byTok[d].syms[String(r[1])] = String(r[2] || "own"); });
+  var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
+  if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
+  var cur = _watchCurTokens(), acted = 0;
+  // 1) 따라가는 종목들의 지금 신호 계산 (종목당 야후 1회)
+  var need = {};
+  Object.keys(byTok).forEach(function (d) { Object.keys(byTok[d].syms).forEach(function (s) { need[s] = 1; }); });
+  var list = Object.keys(need), st = {};
+  for (var i = 0; i < list.length; i += 40) {
+    var part = list.slice(i, i + 40), resps;
+    try { resps = _UFA(part.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=1y&interval=1d", muteHttpExceptions: true}; })); } catch (e) { continue; }
+    part.forEach(function (s, j) {
+      try {
+        if (resps[j].getResponseCode() !== 200) return;
+        var d = processYahooData(JSON.parse(resps[j].getContentText())), n = d.closes.length;
+        var g = getSignalState(d, calculateHeikinAshi_GAS(d));
+        st[s] = {type: g ? g.type : null, p: d.closes[n - 1]};
+      } catch (e) {}
+    });
+  }
+  var msgs = {};   // d → 줄 목록
+  var say = function (d, line) { (msgs[d] = msgs[d] || []).push(line); };
+  // 2) 매도 신호 → 보유에서 정리
+  Object.keys(byTok).forEach(function (d) {
+    var b = byTok[d];
+    Object.keys(b.syms).forEach(function (s) {
+      try {
+        if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); delete b.syms[s]; return; }     // 이미 직접 정리한 종목
+        if (!st[s] || st[s].type !== "sell") return;
+        var rm = removeHolding(b.t, s, true);
+        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; say(d, "🔴 " + s + " 매도 신호 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
+      } catch (e) {}
+    });
+  });
+  // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
+  var buys = (out && out.items || []).filter(function (x) {
+    return !x.lt && !x.jk && (x.tag || []).some(function (t) { return t.indexOf("🟢 매수 신호 오늘") === 0; });
+  }).sort(function (a, b) { return (b.sc || 0) - (a.sc || 0) || (b.rr || 0) - (a.rr || 0); });
+  Object.keys(byTok).forEach(function (d) {
+    var b = byTok[d]; if (!b.rec) return;
+    var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
+    for (var k = 0; k < buys.length && added < BOTF_MAX_NEW && nBot < BOTF_MAX_BOT; k++) {
+      var x = buys[k], s = String(x.s).toUpperCase();
+      if (hold[d] && hold[d][s]) continue;
+      try {
+        var ad = addHolding(b.t, s, x.p);
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; say(d, "🟢 " + s + " 매수 신호 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+      } catch (e) {}
+    }
+  });
+  // 4) 알림
+  Object.keys(msgs).forEach(function (d) {
+    try {
+      var c = cur[d] || {t: byTok[d].t, paused: false}; if (c.paused) return;
+      sendToToken(c.t, "🤖 봇 따라가기 · " + msgs[d].length + "건", msgs[d].join("\n") + "\n(보유 목록만 바뀌었어요. 실제 주문은 직접 하세요)");
+    } catch (e) {}
+  });
+  return acted;
+}

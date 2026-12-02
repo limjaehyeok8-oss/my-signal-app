@@ -1486,6 +1486,18 @@
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
+    let botSet = null, botRec = false, botLoaded = false;
+    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); }); } else botLoaded = false; } catch (e) { botLoaded = false; } }
+    function botRecBtn() {
+      const b = mkEl("button", "botBtn linkBtn"); b.style.cssText = "font-size:12px;padding:6px 10px";
+      const paint = () => { b.textContent = botRec ? "🤖 추천 자동 편입 켜짐" : "🤖 추천 자동 편입"; b.classList.toggle("on", botRec); }; b._paint = paint; paint();
+      b.onclick = async () => {
+        const on = !botRec;
+        if (on && !confirm("켜면 아침에 추천이 계산될 때, 오늘 매수 신호가 뜬 추천 종목(하루 최대 5개, 총 10개까지)을 내 보유 목록에 자동으로 넣어요. 이후 매도 신호가 뜨면 알아서 정리하고 알려줘요.\n\n실제 주문은 안 나가요. 보유 목록만 바뀌어요. 켤까요?")) return;
+        b.disabled = true; try { const r = await api({ action: "setBotRec", token: myToken, on }); if (r && r.ok) botRec = on; } catch (e) {} b.disabled = false; document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
+      };
+      loadBot(); return b;
+    }
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 
     // 파이어베이스(푸시)는 화면을 막지 않게 뒤에서 불러옴 → 종목 목록은 먼저 뜸
@@ -3018,6 +3030,12 @@
           log(x.msg); loadHoldings();
         };
         det.appendChild(delQ);
+        { const bfRow = mkEl("div"); bfRow.style.margin = "8px 0"; const bfB = mkEl("button", "botBtn linkBtn");
+          const paintBf = () => { const on = botSet && botSet[h.symbol]; bfB.textContent = on ? "🤖 봇 따라가기 켜짐 · 누르면 끄기" : "🤖 봇 따라가기 (매도 신호 뜨면 자동 정리)"; }; bfB._paint = paintBf; paintBf();
+          bfB.onclick = async (e) => { e.stopPropagation(); const on = !(botSet && botSet[h.symbol]);
+            if (on && !confirm(h.symbol + " 에 매도 신호가 뜨면 보유 목록에서 자동으로 정리하고 알려줘요 (친구 알림 없이).\n실제 주문은 안 나가요. 켤까요?")) return;
+            bfB.disabled = true; try { const r = await api({ action: "setBotFollow", token: myToken, symbol: h.symbol, on }); if (r && r.ok) { botSet = botSet || {}; if (on) botSet[h.symbol] = "own"; else delete botSet[h.symbol]; } } catch (er) {} bfB.disabled = false; paintBf(); };
+          bfRow.appendChild(bfB); det.appendChild(bfRow); loadBot(); }
         const hidRow = mkEl("div"); hidRow.style.cssText = "margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px";
         const hMsg2 = mkEl("span", "btApplyMsg");
         const hb1 = mkEl("button", "linkBtn", "👁 친구에게 숨기기"), hb2 = mkEl("button", "linkBtn", "친구에게 보이기");
@@ -4717,7 +4735,7 @@
       paintSecRec(box, have); paintKrHome(box);
       if (!list.length) { paintBestPick(box, have); return; }
       const wrap = mkEl("div", "recBox");
-      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); hd0.appendChild(recSubBtn("rec")); wrap.appendChild(hd0); } wrap.appendChild(perChips(paintTodayRec));
+      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); { const hr = mkEl("div"); hr.style.cssText = "display:flex;gap:6px;align-items:center"; hr.appendChild(botRecBtn()); hr.appendChild(recSubBtn("rec")); hd0.appendChild(hr); } wrap.appendChild(hd0); } wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
@@ -4771,6 +4789,7 @@
       recGridAdd(wrap, row, sy, m, bt, x.s);
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
       wrap.appendChild(mkEl("div", "alertHint", "신호는 지금 시세로 다시 확인했어요 · 보장은 아니니 나눠서 사세요"));
+      { const br = mkEl("div"); br.style.margin = "6px 0"; br.appendChild(botRecBtn()); wrap.appendChild(br); }
       const hideB = mkEl("button", "bestHide", "오늘 하루 안보기"); hideB.onclick = () => { try { localStorage.setItem("bestHide", today0); } catch (e) {} hb.textContent = ""; };
       wrap.appendChild(hideB);
       hb.appendChild(wrap);
