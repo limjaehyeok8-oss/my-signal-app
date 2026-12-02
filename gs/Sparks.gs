@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk7_" + s);
+    var hit = cache.get("spk8_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -23,10 +23,10 @@ function getSparks(token, symbols) {
         if (c.length < 30) return;
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
-        v.bs = _sparkSignals(all, off, /\.KS$/.test(s));
+        v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
         map[s] = v;
-        try { cache.put("spk7_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk8_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -77,4 +77,15 @@ function _sparkTops(dts, c, h, off) {
     if (wh[j] >= mu + 2 * Math.sqrt(vv / 19) && wi[j] >= off) out.push([wi[j] - off, rs[j] >= 80 ? 2 : 1]);
   }
   return {out: out, rsi: Math.round(rs[m - 1])};
+}
+
+// 카드 차트의 ▲▼ — "마지막 신호 매수 · N일 전" 글자와 같은 계산(하이킨아시 색 전환 + 20일선 + 보유 상태)이라 둘이 항상 맞아요
+function _sparkSignalsHA(o, h, l, c, off) {
+  var n = c.length, N = Math.min(n, 250), st = n - N, d = {opens: o.slice(st), highs: h.slice(st), lows: l.slice(st), closes: c.slice(st)};
+  var fl = haSignalFlags(d, calculateHeikinAshi_GAS(d)), out = [];
+  for (var i = 0; i < N; i++) {
+    var gi = st + i; if (gi < off) continue;
+    if (fl.buy[i]) out.push([gi - off, 1]); else if (fl.sell[i]) out.push([gi - off, 2]);
+  }
+  return out;
 }
