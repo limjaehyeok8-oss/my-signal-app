@@ -2262,7 +2262,7 @@
     function pkChartify(c, sym) {
       c.classList.add("pkChart");
       const sp = mkEl("div", "recSpark"), txt = c.textContent || "";
-      sp.dataset.mk = /저점매수/.test(txt) ? "clover" : /매수 신호/.test(txt) ? "buy" : /(주봉|일봉)\s*-\d/.test(txt) ? "bb" : "";
+      sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-\d/.test(txt) ? "bb" : "";
       c.insertBefore(sp, c.firstChild); queueSpark(sym, sp);
       c.addEventListener("click", () => { const mo = c.querySelector(".pkMore"); c.classList.toggle("open", !!mo && mo.style.display !== "none"); });
       return c;
@@ -4724,7 +4724,7 @@
       row.classList.add("recCard");
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
       const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
-      sp.dataset.mk = /저점매수/.test(txt) ? "clover" : /매수 신호/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
+      sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp);
