@@ -4698,8 +4698,8 @@
     }
     // 미니차트: 지난번에 받은 차트는 폰에 저장해 두고 바로 그린 뒤(1시간 안이면 서버에 안 물어봄), 오래됐으면 뒤에서 새로 받아 바꿔 그림
     let sparkLs = null; const SPK_FRESH = 30 * 60 * 1000;
-    function sparkStore() { if (!sparkLs) { try { sparkLs = lsGet("sigSparks") || {}; } catch (e) { sparkLs = {}; } } return sparkLs; }
-    function sparkSave() { try { const m = sparkStore(), ks = Object.keys(m); if (ks.length > 90) ks.sort((x, y) => (m[x].t || 0) - (m[y].t || 0)).slice(0, ks.length - 90).forEach((k) => delete m[k]); lsSet("sigSparks", m); } catch (e) {} }
+    function sparkStore() { if (!sparkLs) { try { sparkLs = lsGet("sigSparks2") || {}; } catch (e) { sparkLs = {}; } } return sparkLs; }
+    function sparkSave() { try { const m = sparkStore(), ks = Object.keys(m); if (ks.length > 90) ks.sort((x, y) => (m[x].t || 0) - (m[y].t || 0)).slice(0, ks.length - 90).forEach((k) => delete m[k]); lsSet("sigSparks2", m); } catch (e) {} }
     function queueSpark(sym, el) {
       if (sparkCache[sym]) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
       const st = sparkStore()[sym];
