@@ -4754,7 +4754,7 @@
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
-      const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()]).sort(perSort);   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
+      const cand = recData.filter((x) => !x.lt && (x.tag || []).length && !have[String(x.s).toUpperCase()] && !(x.why || []).some((w) => /횡보장/.test(w))).sort(perSort);   // 횡보장 경고가 붙은 종목은 신호가 자주 틀려서 제외   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
