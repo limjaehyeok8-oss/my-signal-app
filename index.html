@@ -1120,6 +1120,17 @@
     .recCard .rm { flex: none; font-size: 11.5px; }
     .recCard .rm b { font-size: 13.5px; }
     .recCard button { width: 100%; padding: 8px 0; }
+    /* 🌟 이건 어떤가요? 박스: 가로로 납작하게 (차트 왼쪽 · 글 오른쪽) */
+    #homeView #bestHome .recBox { padding: 14px 14px 12px !important; margin-bottom: 12px !important; }
+    #bestHome .recBox h3 { font-size: 15px; margin: 0 0 8px; }
+    #bestHome .recGrid { display: block; margin-top: 0; overflow: visible; }
+    #bestHome .recRow.recCard { display: grid !important; grid-template-columns: 116px 1fr; grid-template-areas: "sp sy" "sp m" "sp bt"; column-gap: 12px; row-gap: 3px; align-items: center; padding: 8px 10px !important; }
+    #bestHome .recCard .recSpark { grid-area: sp; height: 78px; }
+    #bestHome .recCard .rs { grid-area: sy; font-size: 17px; }
+    #bestHome .recCard .rm { grid-area: m; font-size: 11.5px; line-height: 1.45; }
+    #bestHome .recCard button { grid-area: bt; width: auto; justify-self: start; padding: 5px 14px; font-size: 12px; }
+    #bestHome .recBox > .alertHint { font-size: 11.5px; line-height: 1.5; margin: 6px 0 0 !important; }
+    #bestHome .bestHide { margin-top: 6px; padding: 5px 12px; font-size: 11.5px; }
     .f13Row { margin: 8px 0; } .f13Top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .f13N { font-size: 12px; opacity: .65; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .f13B { font-size: 11px; padding: 2px 7px; border-radius: 8px; background: rgba(127,127,127,.15); } .f13B.new { background: rgba(0,230,118,.2); } .f13B.add { background: rgba(0,230,118,.12); } .f13B.cut { background: rgba(255,82,82,.18); }
     .f13Bar { position: relative; height: 16px; border-radius: 6px; background: rgba(127,127,127,.12); margin-top: 4px; overflow: hidden; } .f13Bar i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(100,140,255,.45); } .f13Bar b { position: absolute; left: 6px; top: 0; font-size: 11px; line-height: 16px; }
@@ -4748,7 +4759,7 @@
       bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
       recGridAdd(wrap, row, sy, m, bt, x.s);
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
-      wrap.appendChild(mkEl("div", "alertHint", "오늘 신호가 있는 종목 중 점수·손익비·상승 흐름이 가장 괜찮은 1개예요. 보장은 아니니 나눠서 사세요."));
+      wrap.appendChild(mkEl("div", "alertHint", "오늘 신호 종목 중 가장 괜찮은 1개 · 보장은 아니니 나눠서 사세요"));
       const hideB = mkEl("button", "bestHide", "오늘 하루 안보기"); hideB.onclick = () => { try { localStorage.setItem("bestHide", today0); } catch (e) {} hb.textContent = ""; };
       wrap.appendChild(hideB);
       hb.appendChild(wrap);
