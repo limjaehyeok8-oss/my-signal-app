@@ -8,14 +8,14 @@ var BOTF_REC = "*REC*";
 var BOTF_MAX_NEW = 5;       // 하루에 새로 넣는 추천 종목 수 상한
 var BOTF_MAX_BOT = 10;      // 봇이 넣어 둔 종목 총 상한
 
-function _botSheet() {
+function _bfSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(BOTF_SHEET);
   if (!sh) { sh = ss.insertSheet(BOTF_SHEET); sh.getRange(1, 1, 1, 4).setValues([["token", "key", "src", "since"]]); }
   return sh;
 }
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
-  var me = _dev(token), sh = _botSheet(), last = sh.getLastRow(), syms = {}, rec = false;
+  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, rec = false;
   if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
     if (!r[0] || _dev(r[0]) !== me) return;
     if (String(r[1]) === BOTF_REC) rec = true; else syms[String(r[1])] = String(r[2] || "own");
@@ -28,7 +28,7 @@ function setBotFollow(token, key, on, src) {
   if (key !== BOTF_REC && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var me = _dev(token), sh = _botSheet(), last = sh.getLastRow(), at = -1;
+    var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), at = -1;
     if (last >= 2) { var v = sh.getRange(2, 1, last - 1, 2).getValues(); for (var i = 0; i < v.length; i++) if (v[i][0] && _dev(v[i][0]) === me && String(v[i][1]) === key) { at = i + 2; break; } }
     if (on && at < 0) sh.appendRow([token, key, src || "own", _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd")]);
     else if (!on && at > 0) sh.deleteRow(at);
@@ -38,7 +38,7 @@ function setBotFollow(token, key, on, src) {
 
 // 추천 계산이 끝난 뒤 호출. out = refreshPicks 결과
 function botFollowRun(out) {
-  var sh = _botSheet(), last = sh.getLastRow(); if (last < 2) return 0;
+  var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
   var rows = sh.getRange(2, 1, last - 1, 3).getValues(), byTok = {};
   rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, syms: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else byTok[d].syms[String(r[1])] = String(r[2] || "own"); });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
