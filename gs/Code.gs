@@ -38,6 +38,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === "fearGreed") return json(fearGreedData());
   if (p.action === "fetchStats") return json(fetchStatsData());
+  if (p.action === "botDiag") { var bd = {fn: typeof setBotFollow + "/" + typeof getBotFollow + "/" + typeof botFollowRun}; try { var ss0 = getSheet().getParent(), b0 = ss0.getSheetByName("BotFollow"); bd.sheet = !!b0; bd.rows = b0 ? Math.max(0, b0.getLastRow() - 1) : 0; bd.head = b0 && b0.getLastRow() >= 1 ? b0.getRange(1, 1, 1, 4).getValues()[0] : null; bd.sample = b0 && b0.getLastRow() >= 2 ? b0.getRange(2, 2, Math.min(5, b0.getLastRow() - 1), 2).getValues() : []; } catch (e) { bd.err = String(e.message || e); } return json(bd); }
   return json({ok: true, time: new Date().toLocaleString("ko-KR", {timeZone: "Asia/Seoul"})});
 }
 
