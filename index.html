@@ -1492,12 +1492,6 @@
   </div>
 
   <script>
-    // [임시 진단] 앱 스크립트가 중간에 멈추면 화면 맨 위에 오류를 보여줌 (눌러서 닫기)
-    (function () { const show = (msg) => { try { let b = document.getElementById("errBar"); if (!b) { b = document.createElement("div"); b.id = "errBar"; b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;font-size:11px;padding:6px 10px;word-break:break-all"; b.onclick = () => b.remove(); document.body.appendChild(b); } b.textContent = "⚠️ 오류: " + msg; } catch (e) {} };
-      window.addEventListener("error", (e) => show((e.message || "") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno));
-      window.addEventListener("unhandledrejection", (e) => show("약속 오류: " + ((e.reason && e.reason.message) || e.reason))); })();
-</script>
-<script>
     const firebaseConfig = {
       apiKey: "AIzaSyADLXkO8UqJ048mG2HQCFJNmoL-xAcXY5c",
       authDomain: "mysignalpush.firebaseapp.com",
@@ -1514,7 +1508,7 @@
     function refreshBotUi() {
       document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });
       document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
-      document.querySelectorAll(".botLine[data-s]").forEach((el) => { const v = botSet && botSet[el.dataset.s]; el.style.display = v ? "flex" : "none"; if (v) el.querySelector(".bl").textContent = v === "bot" ? "봇이 추천에서 편입 · 매도 신호 뜨면 자동 정리" : "자동 봇 돌리는 중 · 매도 신호 뜨면 자동 정리"; });
+      document.querySelectorAll(".botMark[data-s]").forEach((el) => { const v = botSet && botSet[el.dataset.s]; el.style.display = v ? "" : "none"; el.title = v === "bot" ? "봇이 추천에서 편입 · 매도 신호 뜨면 자동 정리" : "봇 따라가기 중"; });
       const bn = $("botBanner"); if (bn) { const n = botSet ? Object.keys(botSet).length : 0; bn.style.display = (n || botRec) ? "flex" : "none"; if (n || botRec) { bn.querySelector(".bb").textContent = "자동 봇 돌리는 중"; bn.querySelector("small").textContent = (n ? "내 종목 " + n + "개 매도 신호 감시" : "") + (n && botRec ? " · " : "") + (botRec ? "추천 종목 자동 편입 켜짐" : "") + " · 매일 아침 확인"; } }
     }
     function botRecBtn() {
@@ -3010,7 +3004,7 @@
           h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"));
         row.style.cursor = "pointer";
         wrap.appendChild(row);
-        { const bl = mkEl("div", "botLine"); bl.dataset.s = h.symbol; bl.style.display = (botSet && botSet[h.symbol]) ? "flex" : "none"; bl.appendChild(mkEl("span", "botDot")); const bt2 = mkEl("span", "bl", ""); bl.appendChild(bt2); wrap.appendChild(bl); }
+        { const bm = mkEl("span", "botMark", " 🤖"); bm.dataset.s = h.symbol; bm.style.cssText = "font-size:.8em;margin-left:2px;" + ((botSet && botSet[h.symbol]) ? "" : "display:none"); sym.appendChild(bm); }
         const haLine = mkEl("div", "haLine"); haLine.dataset.ha = h.symbol; haLine.style.display = "none"; wrap.appendChild(haLine);
         const badge = mkEl("div", "alertHint", "");
         badge.dataset.sym = h.symbol;
