@@ -5362,19 +5362,28 @@
         box.appendChild(hb);
       }
       const sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cc = (v) => (v >= 0 ? cUp : cDn);
-      const cells = [];
+      const cells = []; let plBig = null;
       if (p) {
         const ev = p.q * p.px * fx, pl = p.q * (p.px - p.avg) * fx;
         cells.push(["평단 → 현재", "$" + p.avg.toFixed(2) + " → $" + last.toFixed(2)]);
         if (lv) cells.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", "$" + lv.toFixed(2) + " (" + sg((last / lv - 1) * 100) + ")", cc(last - lv)]);
         else if (ch.flat) cells.push(["손절선 대비", "$" + ch.flat.toFixed(2) + " (" + sg((last / ch.flat - 1) * 100) + ")", cc(last - ch.flat)]);
-        if (b.noQty) cells.push(["수익률", sg(p.pnl), cc(p.pnl)]); else cells.push(["평가금액", won(ev)], ["손익", (pl >= 0 ? "+" : "") + won(pl) + " (" + sg(p.pnl) + ")", cc(pl)]);
+        if (!b.noQty) cells.push(["평가금액", won(ev)]);
+        plBig = { amt: b.noQty ? null : (pl >= 0 ? "+" : "") + won(pl), pct: sg(p.pnl), up: (b.noQty ? p.pnl : pl) >= 0 };
       } else {
         cells.push(["현재가", "$" + last.toFixed(2)]);
         if (lv) cells.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", "$" + lv.toFixed(2) + " (" + sg((last / lv - 1) * 100) + ")", cc(last - lv)]);
       }
       const tb = mkEl("div"); tb.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px;font-size:12px";
       cells.forEach((r) => { const c = mkEl("div"); c.appendChild(mkEl("div", "sub", r[0])).style.fontSize = "10.5px"; const v = mkEl("b", null, r[1]); if (r[2]) v.style.color = r[2]; c.appendChild(v); tb.appendChild(c); });
+      if (plBig) {                                                                    // 손익은 크게, 이익은 빨강·손실은 파랑 띠로
+        const col = plBig.up ? cUp : cDn, pb = mkEl("div"); pb.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px solid " + col + "55;background:" + col + "1f";
+        const lt = mkEl("div"); lt.appendChild(mkEl("div", "sub", plBig.amt ? "내 손익" : "수익률")).style.fontSize = "11px";
+        const big = mkEl("b", null, plBig.amt || plBig.pct); big.style.cssText = "font-size:22px;font-weight:800;letter-spacing:-.5px;color:" + col; lt.appendChild(big);
+        pb.appendChild(lt);
+        if (plBig.amt) { const pc = mkEl("span", null, (plBig.up ? "▲ " : "▼ ") + plBig.pct.replace(/^[+-]/, "")); pc.style.cssText = "font-size:15px;font-weight:800;color:#fff;background:" + col + ";padding:6px 12px;border-radius:999px;white-space:nowrap"; pb.appendChild(pc); }
+        box.insertBefore(pb, tb);
+      }
       box.appendChild(tb); return box;
     }
     function botFold(title) { const d = mkEl("details", "botCard botFold"); d.appendChild(mkEl("summary", null, title)); return d; }
