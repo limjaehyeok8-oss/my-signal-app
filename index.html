@@ -1153,7 +1153,23 @@
 .bestHide{all:unset;cursor:pointer;display:block;margin:4px auto 0;font-size:12px;color:var(--sub);padding:8px 14px;border-radius:999px;background:var(--card2);text-align:center}
 .recBox > div > h3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}.recBox > div > button.recSubBtn{margin-left:8px;flex:none}.recBox > div > button:not(.recSubBtn){margin-left:8px;flex:none}
 .imgBtn{all:unset;cursor:pointer;display:block;margin:8px auto 0;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:999px;background:var(--card2);color:var(--sub)}.imgBtn[disabled]{opacity:.6}
-</style>
+
+    /* 🤖 봇 따라가기 */
+    .botSw { display: inline-flex; align-items: center; gap: 10px; background: var(--card2); border: 1px solid rgba(255,255,255,.06); border-radius: 999px; padding: 6px 12px 6px 8px; font-size: 12.5px; font-weight: 700; color: var(--sub); cursor: pointer; }
+    .botSw .trk { width: 40px; height: 22px; border-radius: 11px; background: #3a4258; position: relative; transition: background .2s; flex: none; }
+    .botSw .trk::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+    .botSw.on { color: var(--text, #e9edf5); border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.10); }
+    .botSw.on .trk { background: linear-gradient(90deg, #34d399, #60a5fa); }
+    .botSw.on .trk::after { left: 21px; }
+    .botSw:disabled { opacity: .6; }
+    .botLine { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 7px 11px; border-radius: 12px; font-size: 12px; font-weight: 600; color: #7ee8c0; background: linear-gradient(90deg, rgba(52,211,153,.14), rgba(96,165,250,.10)); border: 1px solid rgba(52,211,153,.22); }
+    .botDot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: botPulse 1.8s infinite; flex: none; }
+    @keyframes botPulse { 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+    .botBanner { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #d9fff0; background: linear-gradient(120deg, rgba(52,211,153,.22), rgba(96,165,250,.18)); border: 1px solid rgba(52,211,153,.3); }
+    .botBanner small { display: block; font-weight: 500; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+    html[data-theme="light"] .botLine { color: #0b7a55; }
+    html[data-theme="light"] .botBanner { color: #0b5a43; }
+  </style>
 </head>
 <body>
   <h2 class="topBar"><span><span class="tIco">📈 </span><span class="gt">주식 알리미</span></span><span class="topR"><button id="refBtn" aria-label="새로고침">🔄</button><span id="mktChip" class="mktChip"></span><button id="toggle">알림 받기</button><button id="bellBtn" aria-label="받은 알림">🔔<i id="alertCnt"></i></button><button id="setBtn" aria-label="설정">⚙️</button></span></h2>
@@ -1487,14 +1503,20 @@
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
     let botSet = null, botRec = false, botLoaded = false;
-    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); }); } else botLoaded = false; } catch (e) { botLoaded = false; } }
+    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; refreshBotUi(); } else botLoaded = false; } catch (e) { botLoaded = false; } }
+    function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
+    function refreshBotUi() {
+      document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
+      document.querySelectorAll(".botLine[data-s]").forEach((el) => { const v = botSet && botSet[el.dataset.s]; el.style.display = v ? "flex" : "none"; if (v) el.querySelector(".bl").textContent = v === "bot" ? "봇이 추천에서 편입 · 매도 신호 뜨면 자동 정리" : "자동 봇 돌리는 중 · 매도 신호 뜨면 자동 정리"; });
+      const bn = $("botBanner"); if (bn) { const n = botSet ? Object.keys(botSet).length : 0; bn.style.display = (n || botRec) ? "flex" : "none"; if (n || botRec) { bn.querySelector(".bb").textContent = "자동 봇 돌리는 중"; bn.querySelector("small").textContent = (n ? "내 종목 " + n + "개 매도 신호 감시" : "") + (n && botRec ? " · " : "") + (botRec ? "추천 종목 자동 편입 켜짐" : "") + " · 매일 아침 확인"; } }
+    }
     function botRecBtn() {
-      const b = mkEl("button", "botBtn linkBtn"); b.style.cssText = "font-size:12px;padding:6px 10px";
-      const paint = () => { b.textContent = botRec ? "🤖 추천 자동 편입 켜짐" : "🤖 추천 자동 편입"; b.classList.toggle("on", botRec); }; b._paint = paint; paint();
+      const b = botSwitch("🤖 추천 자동 편입"); b.style.fontSize = "12px";
+      b._paint = () => b._set(botRec); b._paint();
       b.onclick = async () => {
         const on = !botRec;
         if (on && !confirm("켜면 아침에 추천이 계산될 때, 오늘 매수 신호가 뜬 추천 종목(하루 최대 5개, 총 10개까지)을 내 보유 목록에 자동으로 넣어요. 이후 매도 신호가 뜨면 알아서 정리하고 알려줘요.\n\n실제 주문은 안 나가요. 보유 목록만 바뀌어요. 켤까요?")) return;
-        b.disabled = true; try { const r = await api({ action: "setBotRec", token: myToken, on }); if (r && r.ok) botRec = on; } catch (e) {} b.disabled = false; document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
+        b.disabled = true; try { const r = await api({ action: "setBotRec", token: myToken, on }); if (r && r.ok) botRec = on; } catch (e) {} b.disabled = false; refreshBotUi();
       };
       loadBot(); return b;
     }
@@ -2969,6 +2991,7 @@
       meNm.appendChild(document.createTextNode("나"));
       meNm.appendChild(mkEl("span", "frOn" + (paused ? " off" : ""), paused ? "○ 알림 꺼짐" : "● 알림 켜짐"));
       card.appendChild(meNm);
+      { const bn = mkEl("div", "botBanner"); bn.id = "botBanner"; bn.style.display = "none"; bn.appendChild(mkEl("span", "botDot")); const bd = mkEl("div"); bd.appendChild(mkEl("span", "bb", "")); bd.appendChild(mkEl("small", null, "")); bn.appendChild(bd); card.appendChild(bn); }
       hs.forEach((h) => {
         const wrap = mkEl("div");
         const row = mkEl("div", "frRow"); row.dataset.xsym = h.symbol; if (h.avgPrice != null) row.dataset.avg = h.avgPrice; row.dataset.px = h.price; row.dataset.cur = h.price;
@@ -2980,6 +3003,7 @@
           h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"));
         row.style.cursor = "pointer";
         wrap.appendChild(row);
+        { const bl = mkEl("div", "botLine"); bl.dataset.s = h.symbol; bl.style.display = (botSet && botSet[h.symbol]) ? "flex" : "none"; bl.appendChild(mkEl("span", "botDot")); const bt2 = mkEl("span", "bl", ""); bl.appendChild(bt2); wrap.appendChild(bl); }
         const haLine = mkEl("div", "haLine"); haLine.dataset.ha = h.symbol; haLine.style.display = "none"; wrap.appendChild(haLine);
         const badge = mkEl("div", "alertHint", "");
         badge.dataset.sym = h.symbol;
@@ -3030,12 +3054,12 @@
           log(x.msg); loadHoldings();
         };
         det.appendChild(delQ);
-        { const bfRow = mkEl("div"); bfRow.style.margin = "8px 0"; const bfB = mkEl("button", "botBtn linkBtn");
-          const paintBf = () => { const on = botSet && botSet[h.symbol]; bfB.textContent = on ? "🤖 봇 따라가기 켜짐 · 누르면 끄기" : "🤖 봇 따라가기 (매도 신호 뜨면 자동 정리)"; }; bfB._paint = paintBf; paintBf();
+        { const bfRow = mkEl("div"); bfRow.style.margin = "8px 0"; const bfB = botSwitch("🤖 봇 따라가기");
+          bfB._paint = () => bfB._set(botSet && botSet[h.symbol]); bfB._paint();
           bfB.onclick = async (e) => { e.stopPropagation(); const on = !(botSet && botSet[h.symbol]);
             if (on && !confirm(h.symbol + " 에 매도 신호가 뜨면 보유 목록에서 자동으로 정리하고 알려줘요 (친구 알림 없이).\n실제 주문은 안 나가요. 켤까요?")) return;
-            bfB.disabled = true; try { const r = await api({ action: "setBotFollow", token: myToken, symbol: h.symbol, on }); if (r && r.ok) { botSet = botSet || {}; if (on) botSet[h.symbol] = "own"; else delete botSet[h.symbol]; } } catch (er) {} bfB.disabled = false; paintBf(); };
-          bfRow.appendChild(bfB); det.appendChild(bfRow); loadBot(); }
+            bfB.disabled = true; try { const r = await api({ action: "setBotFollow", token: myToken, symbol: h.symbol, on }); if (r && r.ok) { botSet = botSet || {}; if (on) botSet[h.symbol] = "own"; else delete botSet[h.symbol]; } } catch (er) {} bfB.disabled = false; refreshBotUi(); };
+          bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint", "켜 두면 이 종목에 매도 신호가 뜰 때 보유 목록에서 자동으로 정리해요 (실제 주문 X)")); det.appendChild(bfRow); loadBot(); }
         const hidRow = mkEl("div"); hidRow.style.cssText = "margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px";
         const hMsg2 = mkEl("span", "btApplyMsg");
         const hb1 = mkEl("button", "linkBtn", "👁 친구에게 숨기기"), hb2 = mkEl("button", "linkBtn", "친구에게 보이기");
@@ -3061,6 +3085,7 @@
       if (!fromCache) loadHoldingBadges(hsSeq);
       updateSummary(); applyHoldAl(); loadHoldAl(); applyBb(); loadBb();
       loadExt();
+      loadBot(); refreshBotUi();
     }
 
     // ================= 포트폴리오 (표 + 종목별 차트) =================
