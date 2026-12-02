@@ -3,7 +3,7 @@
 //  · 종목별 켜기: 그 종목에 매도 신호가 뜨면 보유 목록에서 자동으로 정리(친구 알림 없이) + 알림
 //  · 추천 자동 편입 켜기: 오늘 매수 신호가 뜬 추천 종목을 보유 목록에 자동으로 넣고(현재가=평단), 이후 매도 신호가 뜨면 같이 정리
 // 매일 추천 계산(아침 7시경)이 끝날 때 한 번 돌아요. 신호가 일봉 기준이라 하루 한 번이면 충분해요.
-var BOTF_SHEET = "BotFollow";
+var BOTF_SHEET = "BotFollowMe";
 var BOTF_REC = "*REC*";
 var BOTF_MAX_NEW = 5;       // 하루에 새로 넣는 추천 종목 수 상한
 var BOTF_MAX_BOT = 10;      // 봇이 넣어 둔 종목 총 상한
@@ -11,7 +11,24 @@ var BOTF_MAX_BOT = 10;      // 봇이 넣어 둔 종목 총 상한
 function _bfSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(BOTF_SHEET);
   if (!sh) { sh = ss.insertSheet(BOTF_SHEET); sh.getRange(1, 1, 1, 4).setValues([["token", "key", "src", "since"]]); }
+  _bfMigrate(ss);
   return sh;
+}
+// 한 번만: 예전에 이름이 겹쳤을 때 "BotFollow" 시트에 잘못 저장된 기존 봇 시뮬레이션 기록을 원래 시트("bot")로 돌려놓고 비움
+function _bfMigrate(ss) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty("BF_MIGRATED")) return;
+    props.setProperty("BF_MIGRATED", "1");
+    var old = ss.getSheetByName("BotFollow"); if (!old) return;
+    var last = old.getLastRow(); if (last < 2) return;
+    var rows = old.getRange(2, 1, last - 1, 2).getValues(), mine = _botLoadAll(), moved = 0;
+    rows.forEach(function (r) {
+      try { if (/^(w|d|m|v)_(state|eq|log|closed)$/.test(String(r[0])) && !(r[0] in mine)) { mine[r[0]] = JSON.parse(String(r[1])); moved++; } } catch (e) {}
+    });
+    if (moved) _botSaveAll(mine);
+    old.getRange(2, 1, last - 1, Math.max(2, old.getLastColumn())).clearContent();
+  } catch (e) { try { runLog("err", "봇 시트 정리 실패: " + e.message); } catch (e2) {} }
 }
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
