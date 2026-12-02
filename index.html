@@ -5388,7 +5388,7 @@
         const big = mkEl("b", null, plBig.amt || plBig.pct); big.style.cssText = "font-size:22px;font-weight:800;letter-spacing:-.5px;color:" + col; lt.appendChild(big);
         pb.appendChild(lt);
         if (plBig.amt) { const pc = mkEl("span", null, (plBig.up ? "▲ " : "▼ ") + plBig.pct.replace(/^[+-]/, "")); pc.style.cssText = "font-size:15px;font-weight:800;color:#fff;background:" + col + ";padding:6px 12px;border-radius:999px;white-space:nowrap"; pb.appendChild(pc); }
-        box.insertBefore(pb, tb);
+        box.appendChild(pb);
       }
       box.appendChild(tb); return box;
     }
