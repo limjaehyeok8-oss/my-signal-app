@@ -1503,7 +1503,7 @@
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
     let botSet = null, botRec = false, botLoaded = false;
-    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; refreshBotUi(); } else botLoaded = false; } catch (e) { botLoaded = false; } }
+    async function loadBot() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; lsSet("sigBot", { s: botSet, r: botRec }); refreshBotUi(); } else { botLoaded = false; window._botErr = (r && r.msg) || "응답 이상"; } } catch (e) { botLoaded = false; window._botErr = e && e.message; } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
       document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
@@ -1516,7 +1516,7 @@
       b.onclick = async () => {
         const on = !botRec;
         if (on && !confirm("켜면 아침에 추천이 계산될 때, 오늘 매수 신호가 뜬 추천 종목(하루 최대 5개, 총 10개까지)을 내 보유 목록에 자동으로 넣어요. 이후 매도 신호가 뜨면 알아서 정리하고 알려줘요.\n\n실제 주문은 안 나가요. 보유 목록만 바뀌어요. 켤까요?")) return;
-        b.disabled = true; try { const r = await api({ action: "setBotRec", token: myToken, on }); if (r && r.ok) botRec = on; } catch (e) {} b.disabled = false; refreshBotUi();
+        b.disabled = true; try { const r = await api({ action: "setBotRec", token: myToken, on }); if (r && r.ok) botRec = on; else alert("저장하지 못했어요: " + ((r && r.msg) || "서버가 알 수 없는 오류를 냈어요 (서버 업데이트 중이면 1~2분 뒤 다시)")); } catch (e) { alert("저장하지 못했어요: " + (e && e.message ? e.message : e)); } b.disabled = false; try { lsSet("sigBot", { s: botSet, r: botRec }); } catch (e) {} refreshBotUi();
       };
       loadBot(); return b;
     }
@@ -3058,7 +3058,7 @@
           bfB._paint = () => bfB._set(botSet && botSet[h.symbol]); bfB._paint();
           bfB.onclick = async (e) => { e.stopPropagation(); const on = !(botSet && botSet[h.symbol]);
             if (on && !confirm(h.symbol + " 에 매도 신호가 뜨면 보유 목록에서 자동으로 정리하고 알려줘요 (친구 알림 없이).\n실제 주문은 안 나가요. 켤까요?")) return;
-            bfB.disabled = true; try { const r = await api({ action: "setBotFollow", token: myToken, symbol: h.symbol, on }); if (r && r.ok) { botSet = botSet || {}; if (on) botSet[h.symbol] = "own"; else delete botSet[h.symbol]; } } catch (er) {} bfB.disabled = false; refreshBotUi(); };
+            bfB.disabled = true; try { const r = await api({ action: "setBotFollow", token: myToken, symbol: h.symbol, on }); if (r && r.ok) { botSet = botSet || {}; if (on) botSet[h.symbol] = "own"; else delete botSet[h.symbol]; } else alert("저장하지 못했어요: " + ((r && r.msg) || "서버가 알 수 없는 오류를 냈어요 (서버 업데이트 중이면 1~2분 뒤 다시)")); } catch (er) { alert("저장하지 못했어요: " + (er && er.message ? er.message : er)); } bfB.disabled = false; try { lsSet("sigBot", { s: botSet, r: botRec }); } catch (e) {} refreshBotUi(); };
           bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint", "켜 두면 이 종목에 매도 신호가 뜰 때 보유 목록에서 자동으로 정리해요 (실제 주문 X)")); det.appendChild(bfRow); loadBot(); }
         const hidRow = mkEl("div"); hidRow.style.cssText = "margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px";
         const hMsg2 = mkEl("span", "btApplyMsg");
