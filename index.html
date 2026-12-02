@@ -4942,7 +4942,7 @@
       const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
       more.onclick = () => { showPick(); pickFilter = "ai"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "ai")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
       hd.appendChild(h3); hd.appendChild(more); hd.appendChild(subB); wrap.appendChild(hd);
-      wrap.appendChild(perChips(() => paintTodayRec())); wrap.appendChild(mkEl("div", "alertHint", "AI 점수 높은 종목 중 상승률 높은 순 · 지금 추세가 좋은 종목이에요 (이미 오른 상태일 수 있어요)"));
+      wrap.appendChild(perChips(() => paintTodayRec())); wrap.appendChild(mkEl("div", "alertHint", "🔔 알림은 이 중 오늘 매수 신호가 뜬 종목만 와요 · AI 점수 높은 종목 중 상승률 높은 순 · 지금 추세가 좋은 종목이에요 (이미 오른 상태일 수 있어요)"));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);

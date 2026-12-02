@@ -1,7 +1,7 @@
 // ===== 🔔 추천 박스별 알림 =====
 // 추천 홈의 박스(추천 종목 / AI 점수 / 볼린저 이탈)마다 알림을 켜면, 추천이 새로 계산될 때 새로 들어온 종목이 있으면 목록을 푸시로 보내요.
 var RECSUB_SHEET = "RecSubs";
-var RECSUB_KEYS = {rec: "💡 추천 종목", ai: "🤖 AI 점수 높은 종목", bb: "📉 볼린저 이탈", sec: "🏭 강한 업종 주도주"};
+var RECSUB_KEYS = {rec: "💡 추천 종목", ai: "🤖 AI 점수 높은 종목 · 오늘 매수", bb: "📉 볼린저 이탈", sec: "🏭 강한 업종 주도주"};
 function _recSubSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(RECSUB_SHEET);
   if (!sh) { sh = ss.insertSheet(RECSUB_SHEET); sh.getRange(1, 1, 1, 3).setValues([["token", "key", "last"]]); }
@@ -36,9 +36,9 @@ function _recBoxLists(out, ais, bbs, held, secs) {
   var rec = (out.items || []).filter(function (x) { return !x.lt && todayTag(x) && ok(x); });
   rec.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
   rec = rec.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: String(todayTag(x) || "").replace(/^\S+\s/, "")}; });
-  var ai = (ais || []).filter(ok).slice(0, 30);
+  var ai = (ais || []).filter(function (x) { return ok(x) && x.bt; }).slice(0, 30);   // AI 점수 높은 종목 중 오늘 매수 신호가 뜬 것만 알림
   ai.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
-  ai = ai.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: "AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점"}; });
+  ai = ai.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: "🟢 오늘 매수 신호 · AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점"}; });
   var bb = [];
   (bbs || []).forEach(function (x) {
     if (!ok(x)) return;
