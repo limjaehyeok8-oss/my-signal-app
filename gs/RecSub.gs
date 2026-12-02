@@ -33,7 +33,7 @@ function _recBoxLists(out, ais, bbs, held, secs) {
   var ok = function (x) { return !held[String(x.s).toUpperCase()]; };
   // 추천 종목 알림은 "오늘" 매수 신호(또는 저점매수)가 막 뜬 종목만 보냄 (며칠 전 신호는 제외)
   var todayTag = function (x) { return (x.tag || []).filter(function (t) { return t.indexOf("오늘") !== -1; })[0]; };
-  var rec = (out.items || []).filter(function (x) { return !x.lt && todayTag(x) && ok(x) && !(x.why || []).some(function (w) { return /횡보장/.test(w); }); });
+  var rec = (out.items || []).filter(function (x) { return !x.lt && (x.tag || []).some(function (t) { return t.indexOf("☘️") !== 0; }) && todayTag(x) && ok(x) && !(x.why || []).some(function (w) { return /횡보장/.test(w); }); });
   rec.sort(function (a, b) { return (b.w1 == null ? -99 : b.w1) - (a.w1 == null ? -99 : a.w1); });
   rec = rec.slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: String(todayTag(x) || "").replace(/^\S+\s/, "")}; });
   var ai = (ais || []).filter(function (x) { return ok(x) && x.bt; }).slice(0, 30);   // AI 점수 높은 종목 중 오늘 매수 신호가 뜬 것만 알림
