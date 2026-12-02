@@ -175,7 +175,7 @@ function _extPx(symbols) {
         }
       } catch (e) {}
     });
-    try { cache.putAll(put, 15); } catch (e) {}
+    try { cache.putAll(put, _extTtl()); } catch (e) {}
   }
   return out;
 }
@@ -437,7 +437,7 @@ function getSectors(token) {
   });
   if (!rows.length) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("sectors_v1", JSON.stringify(out), 1800); } catch (e) {}
+  try { cache.put("sectors_v1", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
@@ -488,4 +488,14 @@ function getSectorStocks(token, etf) {
 function _ensureBbTrigger() {
   var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "checkBbAlerts"; });
   if (!has) ScriptApp.newTrigger("checkBbAlerts").timeBased().everyMinutes(15).create();
+}
+
+// 장외 가격 기억 시간: 미국장이 완전히 닫혀 가격이 안 바뀔 때는 길게, 정규장(화면에서 안 쓰임)은 중간, 프리·애프터·데이장은 짧게
+function _extTtl() {
+  try {
+    var now = new Date(), hm = Number(_FD(now, "America/New_York", "HHmm")), d = Number(_FD(now, "America/New_York", "u"));   // 1=월 … 7=일
+    if (d === 6 || (d === 5 && hm >= 2000) || (d === 7 && hm < 2000)) return 1800;     // 주말 휴장
+    if (hm >= 930 && hm < 1600) return 120;                                              // 정규장
+  } catch (e) {}
+  return 45;
 }

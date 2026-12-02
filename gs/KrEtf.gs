@@ -44,6 +44,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v1", JSON.stringify(out), 1800); } catch (e) {}
+  try { cache.put("kretf_v1", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
