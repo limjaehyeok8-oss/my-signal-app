@@ -1485,7 +1485,7 @@
       appId: "1:224309937152:web:0e79104fb7aea5b86dc4e5"
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
-    let recData = null, recBbs = null, recAi = null;
+    let recData = null, recBbs = null, recAi = null, recUpd = "";
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 
     // 파이어베이스(푸시)는 화면을 막지 않게 뒤에서 불러옴 → 종목 목록은 먼저 뜸
@@ -4759,7 +4759,7 @@
       bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
       recGridAdd(wrap, row, sy, m, bt, x.s);
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
-      wrap.appendChild(mkEl("div", "alertHint", "오늘 신호 종목 중 가장 괜찮은 1개 · 보장은 아니니 나눠서 사세요"));
+      wrap.appendChild(mkEl("div", "alertHint", "추천은 " + (recUpd ? recUpd.replace(/^\d{4}-/, "") + " 기준" : "하루 한 번") + "으로 계산한 값이라, 분석 화면(지금 시세)과 신호가 다를 수 있어요 · 보장은 아니니 나눠서 사세요"));
       const hideB = mkEl("button", "bestHide", "오늘 하루 안보기"); hideB.onclick = () => { try { localStorage.setItem("bestHide", today0); } catch (e) {} hb.textContent = ""; };
       wrap.appendChild(hideB);
       hb.appendChild(wrap);
@@ -4920,7 +4920,7 @@
       const cp = lsGet("sigPicks");                                          // 지난번 추천은 폰에 저장해 둔 걸 바로 그리고, 새 걸 받으면 바꿔 그림 (서버가 느려도 빈 화면 없음)
       if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} }, 0); }
       else skelFill($("todayRec"), 1, 120);
-      api({ action: "getPicks", token: myToken }).then((r) => { if (r && r.ok) { recData = r.items || []; recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); paintTodayRec(); lsSet("sigPicks", { items: r.items || [], bbs: r.bbs || null, ai: r.ai || [] }); } }).catch(() => {});
+      api({ action: "getPicks", token: myToken }).then((r) => { if (r && r.ok) { recData = r.items || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); paintTodayRec(); lsSet("sigPicks", { items: r.items || [], bbs: r.bbs || null, ai: r.ai || [] }); } }).catch(() => {});
     }
     function paintWatch(r) {
       const box = $("wList"); box.textContent = "";
