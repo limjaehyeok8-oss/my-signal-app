@@ -1,52 +1,77 @@
 {
-  "updated": "2026-12-04T09:17:24+09:00",
+  "updated": "2026-12-05T08:26:33+09:00",
   "sentiment": {
-    "score": 47,
-    "rating": "neutral",
-    "label": "😐 중립"
+    "score": 39,
+    "rating": "fear",
+    "label": "😨 공포"
   },
-  "fearStats": null,
+  "fearStats": {
+    "streak": 1,
+    "results": {
+      "20": {
+        "mean": 0.007,
+        "win": 0.6489,
+        "n": 131
+      },
+      "60": {
+        "mean": 0.0382,
+        "win": 0.7984,
+        "n": 129
+      }
+    },
+    "base": {
+      "20": {
+        "mean": 0.0111,
+        "win": 0.6812
+      },
+      "60": {
+        "mean": 0.0337,
+        "win": 0.7675
+      }
+    },
+    "text": "과거 공포 1일째 도달 129회: 20일 후 +0.7%(승률 65%) · 60일 후 +3.8%(승률 80%)\n전체 평균 20일 +1.1% / 60일 +3.4% → 평균보다 좋았던 구간"
+  },
   "macro": {
     "lines": [
-      "10년물 금리 5.08% (-0bp) · ⚠️ 위험 구간",
-      "VIX 18.5 · 안정",
-      "WTI $84.45 (-2.92%) · 정상",
-      "금 $3,763 (+2.27%) / 달러인덱스 105.05 (+0.20%)",
-      "종합: 일부 경계 신호 (2개)"
+      "10년물 금리 5.02% (-5bp) · ⚠️ 위험 구간",
+      "VIX 21.7 · ⚠️ 변동성 확대",
+      "WTI $83.07 (-1.53%) · 정상",
+      "금 $3,820 (+1.30%) / 달러인덱스 104.94 (-0.09%)",
+      "🚨 종합: 위험자산 비우호적 (경계 3개)"
     ],
-    "score": 2
+    "score": 3
   },
   "strong": [
     {
       "symbol": "COST",
-      "text": "COST  3개월 +21.9%"
+      "text": "COST  3개월 +24.2%"
     },
     {
       "symbol": "LLY",
-      "text": "LLY  3개월 +20.1%"
+      "text": "LLY  3개월 +24.1%"
     },
     {
       "symbol": "PG",
-      "text": "PG  3개월 +20.0%"
+      "text": "PG  3개월 +20.9%"
     },
     {
       "symbol": "WMT",
-      "text": "WMT  3개월 +16.3%"
+      "text": "WMT  3개월 +18.3%"
     },
     {
       "symbol": "MA",
-      "text": "MA  3개월 +14.0%"
+      "text": "MA  3개월 +15.5%"
     }
   ],
   "value": {
-    "total": 34,
+    "total": 33,
     "items": [
       {
-        "symbol": "MU",
-        "star": false
+        "symbol": "SMCI",
+        "star": true
       },
       {
-        "symbol": "SMCI",
+        "symbol": "MU",
         "star": true
       },
       {
@@ -62,12 +87,12 @@
         "star": false
       },
       {
-        "symbol": "MPC",
-        "star": false
-      },
-      {
         "symbol": "FSLR",
         "star": true
+      },
+      {
+        "symbol": "UHS",
+        "star": false
       }
     ]
   },
@@ -119,5 +144,6 @@
       "g": "소비",
       "t": ""
     }
-  ]
+  ],
+  "econ": null
 }
