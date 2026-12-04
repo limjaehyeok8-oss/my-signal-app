@@ -281,7 +281,8 @@ function refreshPicks() {
       } catch (e) { /* 한 종목 실패는 무시 */ }
     });
   }
-  items.sort(function (x, y) { return y.sc - x.sc || y.ch - x.ch; });
+  var _trRank = function (x) { var t = String(x.tr || "").split("|"); return (t[1] === "상승" && t[2] === "상승" && t[0] !== "하락") ? (t[0] === "상승" ? 2 : 1) : 0; };   // 추세 좋은 종목이 분야별 15개 컷에서 안 밀리게 먼저
+  items.sort(function (x, y) { return _trRank(y) - _trRank(x) || y.sc - x.sc || y.ch - x.ch; });
   var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150)};
   var sh = getPicksSheet();
   sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
