@@ -5,8 +5,8 @@
 // 매일 추천 계산(아침 7시경)이 끝날 때 한 번 돌아요. 신호가 일봉 기준이라 하루 한 번이면 충분해요.
 var BOTF_SHEET = "BotFollowMe";
 var BOTF_REC = "*REC*";
-var BOTF_MAX_NEW = 5;       // 하루에 새로 넣는 추천 종목 수 상한
-var BOTF_MAX_BOT = 10;      // 봇이 넣어 둔 종목 총 상한
+var BOTF_MAX_NEW = 2;       // 하루에 새로 넣는 추천 종목 수 상한
+var BOTF_MAX_BOT = 5;       // 봇이 넣어 둔 종목 총 상한
 
 function _bfSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(BOTF_SHEET);
