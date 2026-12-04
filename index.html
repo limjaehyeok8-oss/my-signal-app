@@ -5213,14 +5213,14 @@
     function paintCoins(r) {
       const box = $("coinList"); box.textContent = "";
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "코인 시세를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
-      $("coinUpd").textContent = r.updated + " 기준 · 자동 새로고침";
+      $("coinUpd").textContent = (r.ex ? r.ex + " 원화 " : "") + r.updated + " 기준 · 자동 새로고침";
       r.coins.forEach((x) => {
         const c = mkEl("div", "coinCard");
         const top = mkEl("div", "coinTop"); top.appendChild(mkEl("b", null, x.name + " " + x.sym)); top.appendChild(mkEl("b", null, "하루 " + cPct(x.d1))); c.appendChild(top);
-        const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4;
-        c.appendChild(mkEl("div", "coinPx", "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) + (x.krw ? "  ·  " + x.krw.toLocaleString("ko-KR") + "원" : "")));
+        const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4, usdTx = x.usd ? "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) : "";
+        c.appendChild(mkEl("div", "coinPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" + (x.ex ? "  ·  " + x.ex : "") + (usdTx ? "  ·  " + usdTx : "") : usdTx));
         const sp = mkEl("div", "recSpark"); sp.style.marginTop = "8px"; sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
-        c.appendChild(mkEl("div", "coinSub", "7일 " + cPct(x.d7) + " · 30일 " + cPct(x.d30) + " · 1년 고점 대비 " + x.fromHigh.toFixed(0) + "%"));
+        c.appendChild(mkEl("div", "coinSub", "7일 " + cPct(x.d7) + " · 30일 " + cPct(x.d30) + " · 고점 대비 " + x.fromHigh.toFixed(0) + "%"));
         if (x.dayGreen != null) c.appendChild(mkEl("div", "coinSub", "평균 캔들: 일봉 " + (x.dayGreen ? "▲ 양봉" : "❗ 음봉") + " · 주봉 " + (x.weekGreen ? "▲ 양봉" : "❗ 음봉")));
         box.appendChild(c);
       });

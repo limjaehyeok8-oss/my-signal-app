@@ -138,8 +138,45 @@ function getMarket(token) {
 
 // ---------- 🪙 코인 ----------
 var COIN_LIST = [["BTC-USD", "비트코인", "BTC"], ["ETH-USD", "이더리움", "ETH"], ["SOL-USD", "솔라나", "SOL"], ["XRP-USD", "리플", "XRP"], ["DOGE-USD", "도지코인", "DOGE"]];
+// 코인 목록: 업비트(안 되면 빗썸) 원화 시세 기준. 둘 다 안 되면 예전 방식(야후 달러 × 환율)으로
 function getCoins(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
+  var cache = CacheService.getScriptCache(), hit = cache.get("coin_v2");
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var out = null;
+  try { out = _coinsKrw("upbit", "업비트"); } catch (e) { out = null; }
+  if (!out) { try { out = _coinsKrw("bithumb", "빗썸"); } catch (e) { out = null; } }
+  if (out) { try { cache.put("coin_v2", JSON.stringify(out), 20); } catch (e) {} return out; }
+  return _getCoinsYahoo(token);
+}
+function _coinsKrw(host, label) {
+  var H = {accept: "application/json"}, base = "https://api." + host + ".com/v1/", mks = COIN_LIST.map(function (c) { return "KRW-" + c[2]; });
+  var reqs = [{url: base + "ticker?markets=" + mks.join(","), muteHttpExceptions: true, headers: H}];
+  mks.forEach(function (m) { reqs.push({url: base + "candles/days?market=" + m + "&count=200", muteHttpExceptions: true, headers: H}); });
+  var resps = _UFA(reqs), tk = _jsonOr(resps[0], null);
+  if (!tk || !tk.length) return null;
+  var byM = {}; tk.forEach(function (t) { byM[t.market] = t; });
+  var coins = [];
+  COIN_LIST.forEach(function (c, k) {
+    var t = byM["KRW-" + c[2]], cd = _jsonOr(resps[k + 1], []);
+    if (!t || !t.trade_price || !cd || cd.length < 40) return;
+    cd = cd.slice().reverse();
+    var o = [], h = [], l = [], cl = [], dates = [];
+    cd.forEach(function (x) { if (x.trade_price == null) return; o.push(Number(x.opening_price)); h.push(Number(x.high_price)); l.push(Number(x.low_price)); cl.push(Number(x.trade_price)); dates.push(String(x.candle_date_time_utc || "").slice(0, 10)); });
+    var px = Number(t.trade_price), n = cl.length;
+    cl[n - 1] = px;
+    var back = function (days) { return n - 1 - days >= 0 ? (px / cl[n - 1 - days] - 1) * 100 : null; };
+    var o2 = {sym: c[2], name: c[1], krw: px, usd: null, ex: label, d1: Number(t.signed_change_rate) * 100, d7: back(7), d30: back(30), fromHigh: (px / Math.max.apply(null, h) - 1) * 100, spark: cl.slice(-60)};
+    if (typeof botHaGreen === "function") {
+      var g = botHaGreen(o, h, l, cl); o2.dayGreen = g[n - 1];
+      var w = botWeeklyHa(dates, o, h, l, cl, true); o2.weekGreen = w.green[w.green.length - 1];
+    }
+    coins.push(o2);
+  });
+  if (!coins.length) return null;
+  return {ok: true, coins: coins, fx: null, ex: label, updated: _FD(new Date(), "Asia/Seoul", "HH:mm:ss")};
+}
+function _getCoinsYahoo(token) {
   var cache = CacheService.getScriptCache(), hit = cache.get("coin_v1");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var reqs = COIN_LIST.map(function (c) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + c[0] + "?range=1y&interval=1d", muteHttpExceptions: true}; });
