@@ -943,6 +943,11 @@
     .econRow:first-child { border-top: none; } .econRow .eN { flex: 1; min-width: 0; } .econRow .eN b { font-size: 13px; display: block; } .econRow .eN small { color: var(--sub); font-size: 11.5px; }
     .econRow .eV { text-align: right; font-size: 13px; font-weight: 800; } .econRow .eV small { display: block; color: var(--sub); font-weight: 500; font-size: 11px; }
     .econEv { display: flex; align-items: center; gap: 8px; padding: 7px 2px; font-size: 13px; } .econEv .dd { margin-left: auto; font-weight: 800; color: #60a5fa; } .econEvH { margin: 12px 0 2px; font-size: 12px; font-weight: 800; color: var(--sub); }
+    .mkVerdict { margin: 4px 0 14px; padding: 16px 16px 14px; border-radius: 16px; text-align: center; }
+    .mkVerdict.good { background: rgba(52,211,153,.14); border: 1px solid rgba(52,211,153,.4); } .mkVerdict.mid { background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.4); } .mkVerdict.bad { background: rgba(248,113,113,.14); border: 1px solid rgba(248,113,113,.45); }
+    .mvT { font-size: 26px; font-weight: 900; letter-spacing: -.5px; } .mkVerdict.good .mvT { color: #34d399; } .mkVerdict.mid .mvT { color: #facc15; } .mkVerdict.bad .mvT { color: #f87171; }
+    .mvS { margin-top: 6px; font-size: 13.5px; font-weight: 700; } .mvW, .mvN { margin-top: 8px; font-size: 11.5px; color: var(--sub); line-height: 1.5; }
+    .mkGrp { margin: 18px 0 2px; padding-top: 12px; border-top: 1px dashed rgba(148,163,184,.3); font-size: 13px; font-weight: 800; color: #60a5fa; }
     .heatSub { font-size: 12px; color: var(--sub); margin: 10px 2px 24px; line-height: 1.5; }
     html[data-theme="light"] .heatSeg { background: #eef1f6; } html[data-theme="light"] .heatSeg button.on { background: #fff; }
 
@@ -5122,11 +5127,23 @@
       const box = $("mkBox"); box.textContent = "";
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "시장 점수를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
       const c = mkEl("div", "mkCard");
+      { // 한눈에: 사도 되는 시장인지 (점수 기준, 참고용)
+        const T = r.total, V = T >= 60 ? ["good", "✅ 사도 돼요", "시장이 좋아요 · 그래도 한 번에 말고 2~3번 나눠서 사요"]
+          : T >= 50 ? ["good", "🟢 분할매수 해도 돼요", "평균보다 괜찮아요 · 3번에 나눠서(1/3씩) 사요"]
+          : T >= 40 ? ["mid", "🟡 조금씩만 분할로", "평균 수준이에요 · 소액으로 나눠서, 추세 좋은 종목만"]
+          : ["bad", "⛔ 지금은 사지 마세요", "시장이 나빠요 · 새로 사기보다 현금을 늘리고 손절선을 지켜요"];
+        const vb = mkEl("div", "mkVerdict " + V[0]); vb.appendChild(mkEl("div", "mvT", V[1])); vb.appendChild(mkEl("div", "mvS", V[2]));
+        const srt = r.items.slice().sort((x, y) => x.score - y.score), nm = (x) => x.name.replace(/^\S+\s/, "").replace(/\s*\(.*$/, "") + " " + x.score + "점";
+        if (srt.length >= 4) vb.appendChild(mkEl("div", "mvW", "발목 잡는 것: " + srt.slice(0, 2).map(nm).join(", ") + " · 받쳐주는 것: " + srt.slice(-2).reverse().map(nm).join(", ")));
+        vb.appendChild(mkEl("div", "mvN", "점수 기준의 참고용이에요 · 투자 조언이 아니에요")); c.appendChild(vb);
+      }
       c.appendChild(mkEl("h4", null, "🌡️ 시장 점수"));
       const big = mkEl("div", "mkBig"); big.appendChild(document.createTextNode(r.total + " ")); big.appendChild(mkEl("small", null, "/ 100점")); c.appendChild(big);
       c.appendChild(mkEl("div", "mkP", (r.total >= 60 ? "▲ 좋음" : r.total >= 40 ? "● 중립" : "❗ 나쁨") + " · " + r.label + " · 평균(50점)보다 " + (r.diff >= 0 ? "+" : "") + r.diff + "점"));
       c.appendChild(mkEl("div", "mkVal", "지난 5년과 비교해 지금이 얼마나 좋은지예요. 세로선이 평균(50점). 60점 이상 좋음 · 40~59 중립 · 39 이하 나쁨. 항목을 누르면 설명이 나와요. · " + r.updated + " 기준"));
+      let econHdr = false;
       r.items.forEach((x) => {
+        if (x.g === "econ" && !econHdr) { econHdr = true; const es = r.items.filter((y) => y.g === "econ"), ea = Math.round(es.reduce((t, y) => t + y.score, 0) / es.length); const h = mkEl("div", "mkGrp", "📊 경제지표 (고용·물가·소비) · 평균 " + ea + "점"); c.appendChild(h); }
         const row = mkEl("div", "mkRow");
         const top = mkEl("div", "mkTop"); top.appendChild(mkEl("span", null, x.name)); top.appendChild(mkEl("span", null, x.score + "점 (" + (x.score >= 60 ? "▲ 좋음" : x.score >= 40 ? "● 중립" : "❗ 나쁨") + ")")); row.appendChild(top);
         row.appendChild(mkEl("div", "mkVal", x.val));

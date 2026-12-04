@@ -45,16 +45,17 @@ function _mkFred(resp) {                                  // FRED CSV → [{d: "
 function _mkYoY(s) { var out = []; for (var i = 12; i < s.length; i++) out.push((s[i].v / s[i - 12].v - 1) * 100); return out; }
 
 function marketData() {
-  var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v1");
+  var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v2");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var syms = ["SPY", "^VIX", "^TNX", "^IRX", "HYG", "IEF", "DX-Y.NYB", "RSP"];
   var reqs = syms.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5y&interval=1d", muteHttpExceptions: true}; });
-  ["PPIFIS", "CPIAUCSL"].forEach(function (id) { reqs.push({url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id + "&cosd=2010-01-01", muteHttpExceptions: true}); });
+  ["PPIFIS", "CPIAUCSL", "PAYEMS", "UNRATE", "CPILFESL", "RSAFS", "UMCSENT", "ICSA", "INDPRO"].forEach(function (id) { reqs.push({url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id + "&cosd=2010-01-01", muteHttpExceptions: true}); });
   var resps;
   try { resps = _UFA(reqs); } catch (e) { return {ok: false, msg: "시장 데이터를 불러오지 못했어요"}; }
   var D = {};
   syms.forEach(function (s, i) { D[s] = _mkParse(resps[i]); });
   var ppi = _mkFred(resps[syms.length]), cpi = _mkFred(resps[syms.length + 1]);
+  var FR = {}; ["PAYEMS", "UNRATE", "CPILFESL", "RSAFS", "UMCSENT", "ICSA", "INDPRO"].forEach(function (id, k) { FR[id] = _mkFred(resps[syms.length + 2 + k]); });
   var items = [], L = function (a) { return a[a.length - 1]; };
   var add = function (name, score, val, good, tip) { items.push({name: name, score: Math.round(Math.max(0, Math.min(100, score))), val: val, good: good, tip: tip}); };
   var chg = function (c, back) { var out = []; for (var i = back; i < c.length; i++) out.push(c[i] - c[i - back]); return out; };
@@ -101,12 +102,33 @@ function marketData() {
               cpiMonth: cpi ? L(cpi).d.slice(0, 7) : "", cpiYoy: cy ? Number(L(cy).toFixed(1)) : null,
               hist: py.slice(-24).map(function (x) { return Number(x.toFixed(1)); })};
   }
+  // ----- 📊 경제지표 (고용·물가·소비 등) — 같은 방식으로 최근 5년과 비교한 점수 -----
+  var eadd = function (name, score, val, good, tip) { add(name, score, val, good, tip); items[items.length - 1].g = "econ"; };
+  var last5 = function (a, n) { return a.slice(-n); }, sg = function (v, d) { return (v >= 0 ? "+" : "") + v.toFixed(d); };
+  try {
+    if (FR.PAYEMS) { var pv = FR.PAYEMS.map(function (o) { return o.v; }), pd = []; for (var q = 1; q < pv.length; q++) pd.push(pv[q] - pv[q - 1]); var pw = last5(pd, 60);
+      eadd("👷 고용 (일자리 증가)", _mkPct(pw, L(pd)), "한 달 새 " + sg(L(pd), 0) + "천 명 (전달 " + sg(pd[pd.length - 2], 0) + "천)", "많이 늘수록 좋음", "비농업 일자리가 얼마나 늘었는지예요. 15만 이상이면 견조, 5만 미만이면 약해요."); }
+    if (FR.UNRATE) { var uv = FR.UNRATE.map(function (o) { return o.v; });
+      eadd("🧑‍💼 실업률", 100 - _mkPct(last5(uv, 60), L(uv)), L(uv).toFixed(1) + "% (전달 " + uv[uv.length - 2].toFixed(1) + "%)", "낮을수록 좋음", "일자리가 있는 사람이 많을수록 좋아요. 오르는 중이면 경기 둔화 신호예요."); }
+    if (cpi) { var cyy = _mkYoY(cpi);
+      eadd("🛍️ 물가 (CPI)", 100 - _mkPct(last5(cyy, 60), L(cyy)), "소비자물가 1년 전보다 " + sg(L(cyy), 1) + "%", "낮을수록 좋음", "물가가 잡혀야 금리를 내릴 수 있어요."); }
+    if (FR.CPILFESL) { var ccy = _mkYoY(FR.CPILFESL);
+      eadd("🔎 근원 물가 (식품·에너지 제외)", 100 - _mkPct(last5(ccy, 60), L(ccy)), "1년 전보다 " + sg(L(ccy), 1) + "%", "낮을수록 좋음", "들쭉날쭉한 항목을 뺀 물가라 금리 결정에 더 중요해요."); }
+    if (FR.RSAFS) { var rv = FR.RSAFS.map(function (o) { return o.v; }), rm = []; for (var q2 = 1; q2 < rv.length; q2++) rm.push((rv[q2] / rv[q2 - 1] - 1) * 100);
+      eadd("🛒 소비 (소매판매)", _mkPct(last5(rm, 60), L(rm)), "전월 대비 " + sg(L(rm), 1) + "%", "높을수록 좋음", "미국 경제의 약 70%가 소비라서 소매판매가 늘어야 경기가 버텨요."); }
+    if (FR.UMCSENT) { var sv = FR.UMCSENT.map(function (o) { return o.v; });
+      eadd("🧾 소비자 심리", _mkPct(last5(sv, 60), L(sv)), L(sv).toFixed(1) + " (전달 " + sv[sv.length - 2].toFixed(1) + ")", "높을수록 좋음", "미시간대 소비자심리지수예요. 사람들이 앞날을 낙관할수록 높아요."); }
+    if (FR.ICSA) { var iv = FR.ICSA.map(function (o) { return o.v / 1000; }), im = []; for (var q3 = 3; q3 < iv.length; q3++) im.push((iv[q3] + iv[q3 - 1] + iv[q3 - 2] + iv[q3 - 3]) / 4);
+      eadd("📉 실업수당 청구 (4주 평균)", 100 - _mkPct(last5(im, 260), L(im)), L(im).toFixed(0) + "천 건", "적을수록 좋음", "해고된 사람이 새로 신청한 수예요. 늘어나면 고용이 나빠지는 신호예요."); }
+    if (FR.INDPRO) { var xv = FR.INDPRO.map(function (o) { return o.v; }), xm = []; for (var q4 = 1; q4 < xv.length; q4++) xm.push((xv[q4] / xv[q4 - 1] - 1) * 100);
+      eadd("🏭 생산 (산업생산)", _mkPct(last5(xm, 60), L(xm)), "전월 대비 " + sg(L(xm), 1) + "%", "높을수록 좋음", "공장·광산·전력 등의 생산 활동이에요."); }
+  } catch (e) {}
   if (!items.length) return {ok: false, msg: "시장 데이터를 불러오지 못했어요"};
   var total = Math.round(items.reduce(function (s, x) { return s + x.score; }, 0) / items.length);
   var label = total >= 65 ? "평균보다 좋은 시장" : total >= 55 ? "평균보다 조금 좋은 시장" : total >= 45 ? "평균 수준의 시장" : total >= 35 ? "평균보다 조금 나쁜 시장" : "평균보다 나쁜 시장";
   var out = {ok: true, total: total, diff: total - 50, label: label, items: items, ppi: ppiOut,
              updated: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("mkt_v1", JSON.stringify(out), 1800); } catch (e) {}
+  try { cache.put("mkt_v2", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 function getMarket(token) {
