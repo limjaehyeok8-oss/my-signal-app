@@ -1,6 +1,9 @@
 name: 매수 신호 조건별 성적
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        default: entry_bt.py
 permissions:
   contents: write
 jobs:
@@ -13,9 +16,9 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install yfinance pandas numpy lxml
-      - run: python tools/entry_bt.py | tee entry_bt.txt
+      - run: python tools/${{ inputs.script }} | tee entry_bt.txt
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p data && mv entry_bt.txt data/entry_bt.txt && git add data/entry_bt.txt
+          mkdir -p data && mv entry_bt.txt data/${{ inputs.script }}.txt && git add data/${{ inputs.script }}.txt
           git diff --cached --quiet || (git commit -m "entry backtest result" && git pull -q --rebase && git push)
