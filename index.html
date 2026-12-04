@@ -1182,7 +1182,7 @@
     .botDot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: botPulse 1.8s infinite; flex: none; }
     @keyframes botPulse { 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
     .botBanner { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #d9fff0; background: linear-gradient(120deg, rgba(52,211,153,.22), rgba(96,165,250,.18)); border: 1px solid rgba(52,211,153,.3); }
-    .recTr { margin-top: 3px; line-height: 1.2; } .recTr .trMark { margin-left: 0; font-size: 10.5px; padding: 1px 6px; }
+    .rs .trMark { font-size: 10.5px; padding: 1px 6px; margin-left: 5px; font-weight: 800; letter-spacing: 0; }
     .trMark { font-size: 11px; font-weight: 800; margin-left: 6px; padding: 2px 7px; border-radius: 8px; white-space: nowrap; vertical-align: middle; }
     .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); } .tr_pull { color: #fb923c; background: rgba(251,146,60,.15); } .tr_bounce { color: #34d399; background: rgba(52,211,153,.14); }
     .botGrp { margin: 14px 0 4px; padding: 6px 4px 4px; font-size: 12px; font-weight: 800; color: #6ee7b7; border-top: 1px dashed rgba(52,211,153,.35); }
@@ -2266,7 +2266,7 @@
     const perNm = () => (recPer === "m" ? "월간" : "주간");
     const JK = "⚠️ 잡주";
     // 매수 추천: 오늘 신호 + 점수 3 이상 + 손익비 2 이상 + 주봉 양봉 + 횡보·잡주 아님 (과거 통계가 아니라 조건 묶음이에요)
-    const isBuyRec = (x) => !!x && !x.lt && !x.jk && !(x.d52 >= 40) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
+    const isBuyRec = (x) => !!x && !x.lt && !x.jk && trOk(x) && !(x.d52 >= 40) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
     // 저점매수 품질: 잡주·많이 망가진 종목(1년 고점 대비 -60% 이하)은 '싼 게 아니라 이유가 있는 하락'일 수 있어서 구분해 표시
     const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 >= 35) return ["⚠️ 깊이 빠진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
@@ -2389,7 +2389,7 @@
       if (!pickAi || !pickAi.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 아래 새로고침을 눌러 주세요 (계산에 몇 분 걸려요)")); return; }
       list.appendChild(mkEl("div", "alertHint", "AI 점수가 높은 종목 중 상승률(주간·월간) 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
       list.appendChild(perChips(renderAiList));
-      appendLimited(list, pickAi.slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
+      appendLimited(list, pickAi.filter(trOk).slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
     // 🏭 시장 흐름에서 강한 업종 → 그 안에서 200일선 위·잡주 아님·장기 횡보 아님인 주도주를 상승률 순으로
     async function renderSecLeaders() {
@@ -2463,6 +2463,7 @@
       if (pickFilter === "d3") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("일 전") !== -1 || t.indexOf("오늘") !== -1));
       if (pickFilter === "today") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1));
       if (pickFilter === "rec") { items = items.filter(isBuyRec); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 조건을 모두 만족한 종목이 없어요 (오늘 신호 · 점수 3↑ · 손익비 2↑ · 주봉 양봉 · 횡보·잡주 아님)")); }
+      if (["d3", "today", "buy", "rec"].indexOf(pickFilter) > -1) items = items.filter(trOk);   // 추세가 상승(중기·장기)인 종목만
       if (pickFilter === "clover") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("저점매수") !== -1));
       if (pickFilter === "buy") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("매수 신호") !== -1));
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
@@ -4821,7 +4822,7 @@
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
       const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
-      { const tl = mkEl("div", "recTr"), tm = mkEl("span", "trMark"); tm.dataset.tr = sym; tl.appendChild(tm); m.appendChild(tl); }
+      { const tm = mkEl("span", "trMark"); tm.dataset.tr = sym; sy.appendChild(tm); }          // 티커 바로 옆에 추세 표시
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp); setTimeout(() => { try { paintTrends(); } catch (e) {} }, 0);
@@ -4988,7 +4989,7 @@
       if (!recBbs || !recBbs.length) return;
       const cand = [];
       recBbs.forEach((x) => {
-        if (have[String(x.s).toUpperCase()]) return;
+        if (have[String(x.s).toUpperCase()] || !trOk(x)) return;
         let best = null;
         [["w", "gw", "sw", "주봉"], ["d", "gd", "sd", "일봉"]].forEach(([k, g, sk, nm]) => {
           if (x[g] == null || x[g] >= 0) return;
@@ -5031,7 +5032,7 @@
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     function paintAiRec(box, have) {
       if (!recAi || !recAi.length) return;
-      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 30).sort(perSort).slice(0, 8);
+      const list = recAi.filter((x) => !have[String(x.s).toUpperCase()] && trOk(x)).slice(0, 30).sort(perSort).slice(0, 8);
       if (!list.length) return;
       const wrap = mkEl("div", "recBox");
       const hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
