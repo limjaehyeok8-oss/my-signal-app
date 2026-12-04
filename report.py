@@ -736,6 +736,60 @@ if not earn_cal:                       # Finnhub 키가 없거나 비었으면 �
     print(f"실적 달력(야후): {len(earn_cal)}건")
 web["earnCal"] = earn_cal
 
+# ===== 경제지표 요약 (FRED 공개 CSV · 규칙 점수는 참고용) =====
+def _fred(sid):
+    r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    df = pd.read_csv(io.StringIO(r.text))
+    df.columns = ["d", "v"]
+    df["v"] = pd.to_numeric(df["v"], errors="coerce")
+    df = df.dropna()
+    df["d"] = pd.to_datetime(df["d"])
+    return df.reset_index(drop=True)
+
+def build_econ():
+    items = []
+    def add(k, name, val, prev, note, rate, d):
+        items.append({"k": k, "name": name, "val": val, "prev": prev, "note": note, "r": rate, "d": d.strftime("%Y-%m")})
+    try:
+        p = _fred("PAYEMS"); ch = p["v"].diff(); a, b = ch.iloc[-1], ch.iloc[-2]
+        add("nfp", "고용 (비농업 일자리)", f"{a:+,.0f}천 명", f"전달 {b:+,.0f}천", "5만 미만이면 약함, 15만 이상이면 견조", "good" if a >= 150 else "mid" if a >= 50 else "bad", p["d"].iloc[-1])
+    except Exception as e: print("econ nfp", e)
+    try:
+        u = _fred("UNRATE"); a, b = u["v"].iloc[-1], u["v"].iloc[-2]
+        add("unr", "실업률", f"{a:.1f}%", f"전달 {b:.1f}%", "오르는 중이면 경기 둔화 신호", "bad" if (a - b >= 0.2 or a >= 5.0) else "good" if (a <= b and a <= 4.5) else "mid", u["d"].iloc[-1])
+    except Exception as e: print("econ unr", e)
+    for sid, k, nm, g, m in (("CPIAUCSL", "cpi", "물가 (CPI, 전년 대비)", 2.5, 3.2), ("CPILFESL", "core", "근원 물가 (식품·에너지 제외)", 2.7, 3.3)):
+        try:
+            c = _fred(sid); y = c["v"].pct_change(12) * 100; a, b = y.iloc[-1], y.iloc[-2]
+            add(k, nm, f"{a:.1f}%", f"전달 {b:.1f}%", "낮고 내려갈수록 금리 인하에 유리", "good" if a <= g else "mid" if a <= m else "bad", c["d"].iloc[-1])
+        except Exception as e: print("econ", sid, e)
+    try:
+        r = _fred("RSAFS"); y = r["v"].pct_change() * 100; a, b = y.iloc[-1], y.iloc[-2]
+        add("ret", "소매판매 (전월 대비)", f"{a:+.1f}%", f"전달 {b:+.1f}%", "소비가 늘어야 경기가 버텨요", "good" if a >= 0.3 else "mid" if a >= 0 else "bad", r["d"].iloc[-1])
+    except Exception as e: print("econ ret", e)
+    try:
+        c = _fred("UMCSENT"); a, b = c["v"].iloc[-1], c["v"].iloc[-2]
+        add("sent", "소비자 심리 (미시간)", f"{a:.1f}", f"전달 {b:.1f}", "85 이상 양호, 70 미만 위축", "good" if a >= 85 else "mid" if a >= 70 else "bad", c["d"].iloc[-1])
+    except Exception as e: print("econ sent", e)
+    try:
+        c = _fred("ICSA"); a = c["v"].tail(4).mean() / 1000; b = c["v"].iloc[-8:-4].mean() / 1000
+        add("claims", "신규 실업수당 청구 (4주 평균)", f"{a:,.0f}천 건", f"그 전 4주 {b:,.0f}천", "23만 이하면 안정, 26만 넘으면 악화", "good" if a <= 230 else "mid" if a <= 260 else "bad", c["d"].iloc[-1])
+    except Exception as e: print("econ claims", e)
+    try:
+        c = _fred("INDPRO"); y = c["v"].pct_change() * 100; a, b = y.iloc[-1], y.iloc[-2]
+        add("ind", "산업생산 (전월 대비)", f"{a:+.1f}%", f"전달 {b:+.1f}%", "제조·생산 활동", "good" if a >= 0.2 else "mid" if a >= -0.1 else "bad", c["d"].iloc[-1])
+    except Exception as e: print("econ ind", e)
+    if len(items) < 4: return None
+    sc = sum(1 if x["r"] == "good" else -1 if x["r"] == "bad" else 0 for x in items) / len(items)
+    return {"items": items, "overall": "good" if sc >= 0.3 else "bad" if sc <= -0.3 else "mid", "score": round(sc, 2), "month": next((x["d"] for x in items if x["k"] == "nfp"), items[0]["d"])}
+
+try:
+    web["econ"] = build_econ()
+    print("경제지표:", (web["econ"] or {}).get("overall"), len((web["econ"] or {}).get("items", [])))
+except Exception as e:
+    print("경제지표 실패:", e); web["econ"] = None
+
 with open("report.json", "w", encoding="utf-8") as fp:
     json.dump(web, fp, ensure_ascii=False, indent=2)
 print("report.json 저장 완료")
