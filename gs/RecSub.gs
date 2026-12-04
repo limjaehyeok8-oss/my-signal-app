@@ -30,7 +30,7 @@ function _recFmt(x) {
 }
 // 박스별 후보 8개 (앱 화면과 같은 기준: 주간 상승률 순)
 // 중기·장기 상승(단기 횡보 OK, 단기 하락 제외) — 봇 편입·추천 목록과 같은 기준. 추세 정보 없는 예전 데이터는 통과
-function _trendOk(x) { if (!x || !x.tr) return true; var t = String(x.tr).split("|"); return t[1] === "상승" && t[2] === "상승" && t[0] !== "하락"; }
+function _trendOk(x) { if (!x || !x.tr) return true; var t = String(x.tr).split("|"); return t[1] === "상승" && (t[2] === "상승" || !t[2]) && t[0] !== "하락"; }
 function _recBoxLists(out, ais, bbs, held, secs) {
   var ok = function (x) { return !held[String(x.s).toUpperCase()]; };
   // 추천 종목 알림은 "오늘" 매수 신호(또는 저점매수)가 막 뜬 종목만 보냄 (며칠 전 신호는 제외)

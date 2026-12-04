@@ -2273,7 +2273,7 @@
     const BUYREC = "✅ 매수 추천";
     // 추세 기준 (봇 편입과 동일): 중기·장기가 모두 상승이어야 하고(단기 횡보는 OK, 단기 하락은 제외), 단기 상승인 종목을 먼저. 추세 정보가 없는 예전 데이터는 그대로 통과
     const trParts = (x) => String((x && x.tr) || "").split("|");
-    const trOk = (x) => { if (!x || !x.tr) return true; const t = trParts(x); return t[1] === "상승" && t[2] === "상승" && t[0] !== "하락"; };
+    const trOk = (x) => { if (!x || !x.tr) return true; const t = trParts(x); return t[1] === "상승" && (t[2] === "상승" || !t[2]) && t[0] !== "하락"; };   // 장기 정보가 아직 없으면(예전 계산분) 통과
     const trTop = (x) => (trParts(x)[0] === "상승" ? 1 : 0);
     const perSort = (a, b) => trTop(b) - trTop(a) || perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치

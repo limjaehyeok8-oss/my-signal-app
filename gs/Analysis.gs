@@ -402,6 +402,19 @@ function levBotView(dData, sym) {
 
 // 📊 이 종목의 과거 주봉 신호 뒤 성적: 주봉 RSI(14) 80↑ + 볼린저 상단(초고점), RSI 30↓ + 볼린저 하단(초저점)이었던 주 이후 4주·13주 뒤 변화 (최대 10년, 연속된 주는 한 번으로 셈)
 // 단기·중기·장기 추세를 [단기, 중기, 장기] ("상승"/"하락"/"횡보"/null)로 — trendView와 같은 기준
+// 추천 계산용: 일봉이 1년치뿐이라 200일선 기울기를 못 구하므로, 장기 추세는 주봉 40주선(≈200일선)으로 대신 계산
+function _trPW(d, w) {
+  var t = trendParts(d);
+  try {
+    if (t[2] == null && w && w.closes && w.closes.length >= 60) {
+      var c = w.closes, m = c.length, px = c[m - 1];
+      var avg = function (e) { var x = 0; for (var i = e - 39; i <= e; i++) x += c[i]; return x / 40; };
+      var ma = avg(m - 1), mo = avg(m - 13), sl = (ma / mo - 1) * 100;
+      t[2] = px > ma && sl > 2 ? "상승" : (px < ma && sl < -2 ? "하락" : "횡보");
+    }
+  } catch (e) {}
+  return t.join("|");
+}
 function trendParts(dData) {
   try {
     var c = dData.closes, n = c.length; if (n < 60) return [null, null, null];
