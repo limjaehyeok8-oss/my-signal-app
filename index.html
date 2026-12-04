@@ -2236,10 +2236,8 @@
       const head = mkEl("div", "pkHead"); head.appendChild(sym);
       if (isBuyRec(x)) head.appendChild(mkEl("span", "pkBadge rr hi", BUYREC));
       { const q = dipQ(x); if (q) head.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
-      { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; head.appendChild(tm); if (x.tr) { const t = trendOf({ tr: x.tr }), T = { up: ["📈", "추세 상승"], midup: ["📈", "중장기 상승·단기 횡보"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] }; if (t) { tm.textContent = " " + T[t.k][0] + T[t.k][1]; tm.className = "trMark tr_" + t.k; tm.title = t.tip; } } }
+      { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; head.appendChild(tm); if (!x.tr) needTrend(x.s); if (x.tr) { const t = trendOf({ tr: x.tr }), T = { up: ["📈", "추세 상승"], midup: ["📈", "중장기 상승·단기 횡보"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] }; if (t) { tm.textContent = " " + T[t.k][0] + T[t.k][1]; tm.className = "trMark tr_" + t.k; tm.title = t.tip; } } }
       if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
-      const side = (x.why || []).some((w) => /횡보장/.test(w));          // 서버 why 문구로 횡보장 판별 (서버 수정 불필요)
-      if (side) head.appendChild(mkEl("span", "pkBadge side", "⚠️ 횡보장"));
       mid.appendChild(head);
       { const sm = mkEl("div", "pkSum"); sm.appendChild(document.createTextNode("점수 ")); sm.appendChild(mkEl("b", null, String(x.sc)));
         if (x.rr != null) { sm.appendChild(document.createTextNode("  ·  손익비 ")); sm.appendChild(mkEl("b", x.rr >= 2 ? "hi" : "", String(x.rr))); } mid.appendChild(sm); }
@@ -2256,6 +2254,7 @@
       const more = mkEl("div", "pkMore"); more.style.display = "none";
       const wl = (x.why || []).filter((w) => !/일반 매수 신호가 떴어요|횡보장이라/.test(w));   // 태그와 겹치는 문구는 숨김
       if (x.cls) wl.unshift("성격: " + x.cls);
+      if ((x.why || []).some((w) => /횡보장/.test(w))) wl.unshift("⚠️ 횡보장: 방향 없이 오르내리는 구간이라 신호가 자주 틀려요");
       if (wl.length) { const why = mkEl("div", "pkWhy", wl.map((w) => "• " + w).join("\n")); why.style.whiteSpace = "pre-wrap"; more.appendChild(why); }
       const wb = mkEl("button", "pkWatch", "👀 관심 종목에 추가");
       wb.onclick = async (e) => {
@@ -4797,6 +4796,8 @@
       document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) return;
         el.textContent = " " + T[t.k][0] + T[t.k][1]; el.className = "trMark tr_" + t.k; el.title = t.tip; });
     }
+    const trWait = {}; let trTimer = null;
+    function needTrend(sym) { trWait[sym] = 1; clearTimeout(trTimer); trTimer = setTimeout(() => { const l = Object.keys(trWait); l.forEach((k) => delete trWait[k]); try { loadTrends(l); } catch (e) {} }, 60); }
     function loadTrends(syms) {
       paintTrends();
       const need = syms.filter((s) => !(sparkCache[s] || (sparkStore()[s] || {}).d) && /^[A-Za-z0-9.\-^=]{1,12}$/.test(s));
