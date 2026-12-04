@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk8_" + s);
+    var hit = cache.get("spk9_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -24,9 +24,10 @@ function getSparks(token, symbols) {
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
+        try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
         map[s] = v;
-        try { cache.put("spk8_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk9_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }

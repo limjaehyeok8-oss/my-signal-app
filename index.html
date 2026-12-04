@@ -1183,7 +1183,7 @@
     @keyframes botPulse { 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
     .botBanner { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #d9fff0; background: linear-gradient(120deg, rgba(52,211,153,.22), rgba(96,165,250,.18)); border: 1px solid rgba(52,211,153,.3); }
     .trMark { font-size: 11px; font-weight: 800; margin-left: 6px; padding: 2px 7px; border-radius: 8px; white-space: nowrap; vertical-align: middle; }
-    .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); }
+    .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); } .tr_pull { color: #fb923c; background: rgba(251,146,60,.15); } .tr_bounce { color: #34d399; background: rgba(52,211,153,.14); }
     .botGrp { margin: 14px 0 4px; padding: 6px 4px 4px; font-size: 12px; font-weight: 800; color: #6ee7b7; border-top: 1px dashed rgba(52,211,153,.35); }
     .botBanner small { display: block; font-weight: 500; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
     html[data-theme="light"] .botLine { color: #0b7a55; }
@@ -4773,18 +4773,20 @@
     }
     // 미니차트: 지난번에 받은 차트는 폰에 저장해 두고 바로 그린 뒤(1시간 안이면 서버에 안 물어봄), 오래됐으면 뒤에서 새로 받아 바꿔 그림
     let sparkLs = null; const SPK_FRESH = 30 * 60 * 1000;
-    function sparkStore() { if (!sparkLs) { try { sparkLs = lsGet("sigSparks2") || {}; } catch (e) { sparkLs = {}; } } return sparkLs; }
-    function sparkSave() { try { const m = sparkStore(), ks = Object.keys(m); if (ks.length > 90) ks.sort((x, y) => (m[x].t || 0) - (m[y].t || 0)).slice(0, ks.length - 90).forEach((k) => delete m[k]); lsSet("sigSparks2", m); } catch (e) {} }
+    function sparkStore() { if (!sparkLs) { try { sparkLs = lsGet("sigSparks3") || {}; } catch (e) { sparkLs = {}; } } return sparkLs; }
+    function sparkSave() { try { const m = sparkStore(), ks = Object.keys(m); if (ks.length > 90) ks.sort((x, y) => (m[x].t || 0) - (m[y].t || 0)).slice(0, ks.length - 90).forEach((k) => delete m[k]); lsSet("sigSparks3", m); } catch (e) {} }
     // 추세 표시: 20일선 방향 + 종가 위치로 상승/하락/횡보 (카드 미니차트와 같은 데이터 사용)
+    // 분석 화면과 같은 기준: 단기(20일선)·중기(50일선)·장기(200일선)를 종합해서 한 줄로
     function trendOf(d) {
-      try { const c = d.c, m = d.m, n = c.length; if (!m || n < 12 || m[n - 1] == null || m[n - 11] == null) return null;
-        const sl = m[n - 1] / m[n - 11] - 1, px = c[n - 1], mm = m[n - 1];
-        if (sl > 0.012 && px >= mm * 0.98) return "up"; if (sl < -0.012 && px <= mm * 1.02) return "down"; return "side"; } catch (e) { return null; }
+      try { const t = String(d.tr || "").split("|"); if (t.length < 3 || (!t[0] && !t[1])) return null; const sh = t[0], md = t[1], lg = t[2] || null;
+        let k; if (sh === "상승" && md === "상승" && (lg === "상승" || lg == null)) k = "up"; else if (sh === "하락" && md === "하락" && (lg === "하락" || lg == null)) k = "down";
+        else if (lg === "상승" && sh === "하락") k = "pull"; else if (lg === "하락" && sh === "상승") k = "bounce"; else k = "side";
+        return { k, tip: "단기 " + sh + " · 중기 " + md + " · 장기 " + (lg || "-") }; } catch (e) { return null; }
     }
     function paintTrends() {
-      const T = { up: ["📈", "추세 상승"], down: ["📉", "추세 하락"], side: ["➡️", "횡보"] };
+      const T = { up: ["📈", "추세 상승"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] };
       document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) { el.textContent = ""; return; }
-        el.textContent = " " + T[t][0] + T[t][1]; el.className = "trMark tr_" + t; });
+        el.textContent = " " + T[t.k][0] + T[t.k][1]; el.className = "trMark tr_" + t.k; el.title = t.tip; });
     }
     function loadTrends(syms) {
       paintTrends();
