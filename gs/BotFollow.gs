@@ -93,7 +93,7 @@ function botFollowRun(out) {
   });
   // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
   var buys = (out && out.items || []).filter(function (x) {
-    return !x.lt && !x.jk && !(x.why || []).some(function (w) { return /횡보장/.test(w); }) && (x.tag || []).some(function (t) { return t.indexOf("🟢 매수 신호 오늘") === 0; });
+    return !x.lt && !x.jk && (x.d52 || 0) <= 30 && !/횡보|하락/.test(String(x.cls || "")) && !(x.why || []).some(function (w) { return /횡보장/.test(w); }) && (x.tag || []).some(function (t) { return t.indexOf("🟢 매수 신호 오늘") === 0; });
   }).sort(function (a, b) { return (b.sc || 0) - (a.sc || 0) || (b.rr || 0) - (a.rr || 0); });
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
