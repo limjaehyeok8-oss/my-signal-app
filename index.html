@@ -1163,6 +1163,7 @@
     .pkCard.pkChart.open { grid-column: 1 / -1; }
     .pkSlider .pkPage .pkRow:first-child { padding-top: 8px !important; }
     .coinCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
+.anAbout{margin:6px 0 2px;font-size:13.5px;line-height:1.5;color:var(--muted,#9aa4b2)}.anAbout:empty{display:none}
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
@@ -1694,6 +1695,7 @@
         const aiLine = (ai.split("\n")[1] || "").trim();
         const one = aiLine;
         const top = mk("anTop"); top.appendChild(mk("anSym", sym)); top.appendChild(mk("anPx", px)); pre.appendChild(top);
+        { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) ab.textContent = "🏢 " + t; else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
@@ -4782,6 +4784,12 @@
     function sparkSave() { try { const m = sparkStore(), ks = Object.keys(m); if (ks.length > 90) ks.sort((x, y) => (m[x].t || 0) - (m[y].t || 0)).slice(0, ks.length - 90).forEach((k) => delete m[k]); lsSet("sigSparks3", m); } catch (e) {} }
     // 추세 표시: 20일선 방향 + 종가 위치로 상승/하락/횡보 (카드 미니차트와 같은 데이터 사용)
     // 분석 화면과 같은 기준: 단기(20일선)·중기(50일선)·장기(200일선)를 종합해서 한 줄로
+    // 종목 한 줄 소개 (data/about.json: 추천에 쓰는 종목 660개. 목록에 없는 종목은 안 보여줌)
+    let aboutP = null;
+    function aboutFor(sym) {
+      if (!aboutP) aboutP = fetch("data/about.json?v=1").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      return aboutP.then((m) => m[String(sym || "").toUpperCase()] || "");
+    }
     function trendOf(d) {
       try { const t = String(d.tr || "").split("|"); if (t.length < 3 || (!t[0] && !t[1])) return null; const sh = t[0], md = t[1], lg = t[2] || null;
         let k; if (sh === "상승" && md === "상승" && (lg === "상승" || lg == null)) k = "up"; else if (sh === "하락" && md === "하락" && (lg === "하락" || lg == null)) k = "down";
