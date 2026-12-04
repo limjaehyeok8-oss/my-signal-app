@@ -1,74 +1,49 @@
 {
-  "updated": "2026-12-03T09:27:24+09:00",
+  "updated": "2026-12-04T09:17:24+09:00",
   "sentiment": {
-    "score": 32,
-    "rating": "fear",
-    "label": "😨 공포"
+    "score": 47,
+    "rating": "neutral",
+    "label": "😐 중립"
   },
-  "fearStats": {
-    "streak": 37,
-    "results": {
-      "20": {
-        "mean": 0.0138,
-        "win": 0.7857,
-        "n": 14
-      },
-      "60": {
-        "mean": 0.0492,
-        "win": 0.7857,
-        "n": 14
-      }
-    },
-    "base": {
-      "20": {
-        "mean": 0.0112,
-        "win": 0.6816
-      },
-      "60": {
-        "mean": 0.0337,
-        "win": 0.7679
-      }
-    },
-    "text": "과거 공포 37일째 도달 14회: 20일 후 +1.4%(승률 79%) · 60일 후 +4.9%(승률 79%)\n전체 평균 20일 +1.1% / 60일 +3.4% → 평균보다 좋았던 구간"
-  },
+  "fearStats": null,
   "macro": {
     "lines": [
-      "10년물 금리 5.08% (+2bp) · ⚠️ 위험 구간",
-      "VIX 18.4 · 안정",
-      "WTI $87.18 (+0.89%) · ⚠️ 인플레 우려",
-      "금 $3,669 (+1.13%) / 달러인덱스 104.84 (+0.12%)",
-      "🚨 종합: 위험자산 비우호적 (경계 4개)"
+      "10년물 금리 5.08% (-0bp) · ⚠️ 위험 구간",
+      "VIX 18.5 · 안정",
+      "WTI $84.45 (-2.92%) · 정상",
+      "금 $3,763 (+2.27%) / 달러인덱스 105.05 (+0.20%)",
+      "종합: 일부 경계 신호 (2개)"
     ],
-    "score": 4
+    "score": 2
   },
   "strong": [
     {
-      "symbol": "LLY",
-      "text": "LLY  3개월 +21.7%"
-    },
-    {
       "symbol": "COST",
-      "text": "COST  3개월 +20.9%"
+      "text": "COST  3개월 +21.9%"
     },
     {
-      "symbol": "WMT",
-      "text": "WMT  3개월 +19.4%"
+      "symbol": "LLY",
+      "text": "LLY  3개월 +20.1%"
     },
     {
       "symbol": "PG",
-      "text": "PG  3개월 +18.9%"
+      "text": "PG  3개월 +20.0%"
     },
     {
-      "symbol": "CME",
-      "text": "CME  3개월 +17.1%"
+      "symbol": "WMT",
+      "text": "WMT  3개월 +16.3%"
+    },
+    {
+      "symbol": "MA",
+      "text": "MA  3개월 +14.0%"
     }
   ],
   "value": {
-    "total": 35,
+    "total": 34,
     "items": [
       {
         "symbol": "MU",
-        "star": true
+        "star": false
       },
       {
         "symbol": "SMCI",
@@ -87,12 +62,12 @@
         "star": false
       },
       {
-        "symbol": "FSLR",
-        "star": true
+        "symbol": "MPC",
+        "star": false
       },
       {
-        "symbol": "VLO",
-        "star": false
+        "symbol": "FSLR",
+        "star": true
       }
     ]
   },
