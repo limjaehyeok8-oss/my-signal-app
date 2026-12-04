@@ -558,6 +558,9 @@
     html[data-theme="light"] .pkGrpBtn, html[data-theme="light"] .pkGrpMenu { background: #fff; box-shadow: 0 1px 2px rgba(25,40,70,.12); }
     html[data-theme="light"] .pkGrpMenu button.on { background: #eef1f6; color: #191f28; }
 
+    .pkSum { font-size: 12.5px; color: var(--sub); margin-top: 4px; } .pkSum b { color: var(--text, #e5e7eb); font-weight: 800; } .pkSum b.hi { color: #34d399; }
+    .pkGrp { font-size: 11.5px; color: var(--sub); margin-top: 3px; opacity: .85; }
+    .pkCard .pkTag { font-weight: 700; }
     .pkHead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pkBadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card2); color: var(--sub); white-space: nowrap; }
     .pkBadge.rr { color: var(--sub); } .pkBadge.rr.hi { background: rgba(60,200,140,.18); color: #3cc88c; }
@@ -1183,6 +1186,7 @@
     @keyframes botPulse { 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
     .botBanner { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #d9fff0; background: linear-gradient(120deg, rgba(52,211,153,.22), rgba(96,165,250,.18)); border: 1px solid rgba(52,211,153,.3); }
     .rs .trMark { font-size: 10.5px; padding: 1px 6px; margin-left: 5px; font-weight: 800; letter-spacing: 0; }
+    .trMark:empty { display: none; }
     .trMark { font-size: 11px; font-weight: 800; margin-left: 6px; padding: 2px 7px; border-radius: 8px; white-space: nowrap; vertical-align: middle; }
     .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); } .tr_pull { color: #fb923c; background: rgba(251,146,60,.15); } .tr_bounce { color: #34d399; background: rgba(52,211,153,.14); }
     .botGrp { margin: 14px 0 4px; padding: 6px 4px 4px; font-size: 12px; font-weight: 800; color: #6ee7b7; border-top: 1px dashed rgba(52,211,153,.35); }
@@ -2232,14 +2236,15 @@
       const head = mkEl("div", "pkHead"); head.appendChild(sym);
       if (isBuyRec(x)) head.appendChild(mkEl("span", "pkBadge rr hi", BUYREC));
       { const q = dipQ(x); if (q) head.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
-      head.appendChild(mkEl("span", "pkBadge", "점수 " + x.sc));
-      if (x.rr != null) head.appendChild(mkEl("span", "pkBadge rr" + (x.rr >= 2 ? " hi" : ""), "손익비 " + x.rr));
-      if (x.cls) head.appendChild(mkEl("span", "pkBadge cls", x.cls));
+      { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; head.appendChild(tm); if (x.tr) { const t = trendOf({ tr: x.tr }), T = { up: ["📈", "추세 상승"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] }; if (t) { tm.textContent = " " + T[t.k][0] + T[t.k][1]; tm.className = "trMark tr_" + t.k; tm.title = t.tip; } } }
       if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
       const side = (x.why || []).some((w) => /횡보장/.test(w));          // 서버 why 문구로 횡보장 판별 (서버 수정 불필요)
-      if (side) head.appendChild(mkEl("span", "pkBadge side", "횡보"));
+      if (side) head.appendChild(mkEl("span", "pkBadge side", "⚠️ 횡보장"));
       mid.appendChild(head);
-      mid.appendChild(mkEl("div", "pkTag", (x.tag || []).join(" · ") + (showGroup && x.g ? " · " + x.g : "")));
+      { const sm = mkEl("div", "pkSum"); sm.appendChild(document.createTextNode("점수 ")); sm.appendChild(mkEl("b", null, String(x.sc)));
+        if (x.rr != null) { sm.appendChild(document.createTextNode("  ·  손익비 ")); sm.appendChild(mkEl("b", x.rr >= 2 ? "hi" : "", String(x.rr))); } mid.appendChild(sm); }
+      mid.appendChild(mkEl("div", "pkTag", (x.tag || []).join(" · ")));
+      if (showGroup && x.g) mid.appendChild(mkEl("div", "pkGrp", x.g));
       main.appendChild(mid);
       const rt = mkEl("div", "pkRt"); rt.dataset.pks = x.s; rt.dataset.p = x.p; rt.dataset.ch = x.ch;
       rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
@@ -2250,6 +2255,7 @@
       // 눌러서 펼치면: 점수·이유·관심 추가
       const more = mkEl("div", "pkMore"); more.style.display = "none";
       const wl = (x.why || []).filter((w) => !/일반 매수 신호가 떴어요|횡보장이라/.test(w));   // 태그와 겹치는 문구는 숨김
+      if (x.cls) wl.unshift("성격: " + x.cls);
       if (wl.length) { const why = mkEl("div", "pkWhy", wl.map((w) => "• " + w).join("\n")); why.style.whiteSpace = "pre-wrap"; more.appendChild(why); }
       const wb = mkEl("button", "pkWatch", "👀 관심 종목에 추가");
       wb.onclick = async (e) => {
@@ -4787,7 +4793,7 @@
     }
     function paintTrends() {
       const T = { up: ["📈", "추세 상승"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] };
-      document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) { el.textContent = ""; return; }
+      document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) return;
         el.textContent = " " + T[t.k][0] + T[t.k][1]; el.className = "trMark tr_" + t.k; el.title = t.tip; });
     }
     function loadTrends(syms) {
