@@ -393,17 +393,17 @@ function _trc(t, stage) { try { CacheService.getScriptCache().put("trc_" + Strin
 // 추천 박스에 뜬 종목을 '지금 시세'로 다시 확인 (분석 화면과 같은 신호 계산). 종목당 야후 1회, 10분 기억
 function verifyPicks(token, symbols) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var syms = (symbols || []).slice(0, 4).map(function (x) { return String(x).toUpperCase(); }), cache = CacheService.getScriptCache(), out = {}, need = [];
-  syms.forEach(function (s) { var h = cache.get("vp_" + s); if (h) { try { out[s] = JSON.parse(h); return; } catch (e) {} } need.push(s); });
+  var syms = (symbols || []).slice(0, 6).map(function (x) { return String(x).toUpperCase(); }), cache = CacheService.getScriptCache(), out = {}, need = [];
+  syms.forEach(function (s) { var h = cache.get("vp2_" + s); if (h) { try { out[s] = JSON.parse(h); return; } catch (e) {} } need.push(s); });
   if (need.length) {
-    var resps = _UFA(need.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=1y&interval=1d", muteHttpExceptions: true}; }));
+    var resps = _UFA(need.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=2y&interval=1d", muteHttpExceptions: true}; }));
     need.forEach(function (s, i) {
       try {
         if (resps[i].getResponseCode() !== 200) return;
         var d = processYahooData(JSON.parse(resps[i].getContentText())), n = d.closes.length;
         var st = getSignalState(d, calculateHeikinAshi_GAS(d));
-        var r = {p: Number(d.closes[n - 1].toFixed(2)), ch: Number(((d.closes[n - 1] / d.closes[n - 2] - 1) * 100).toFixed(1)), type: st ? st.type : null, days: st ? st.days : null};
-        out[s] = r; cache.put("vp_" + s, JSON.stringify(r), 600);
+        var r = {p: Number(d.closes[n - 1].toFixed(2)), ch: Number(((d.closes[n - 1] / d.closes[n - 2] - 1) * 100).toFixed(1)), type: st ? st.type : null, days: st ? st.days : null, tr: trendParts(d).join("|")};
+        out[s] = r; cache.put("vp2_" + s, JSON.stringify(r), 600);
       } catch (e) {}
     });
   }
