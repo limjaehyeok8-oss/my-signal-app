@@ -1706,7 +1706,9 @@
             const box = mk("anTrend"); box.appendChild(mk("anTrH " + (/상승 중 눌림|하락 중 반등|횡보/.test(hd) ? "" : /추세 상승/.test(hd) ? "up" : "down"), hd));
             const row = mk("anTrR");
             (/단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || "") || []).slice(1).forEach((v, i) => row.appendChild(mk("anTrC " + (v === "상승" ? "up" : v === "하락" ? "down" : ""), ["단기", "중기", "장기"][i] + " " + v)));
-            box.appendChild(row); if (L[2]) box.appendChild(mk("anTrP", L[2])); pre.appendChild(box); } }
+            box.appendChild(row); if (L[2]) box.appendChild(mk("anTrP", L[2])); pre.appendChild(box);
+            try { const m3 = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || ""); const key = String(sym || "").toUpperCase();   // 분석 화면이 방금 계산한 추세로 카드의 추세 표시도 맞춤 (카드는 최대 1시간 전 값일 수 있어서)
+              if (m3 && key) { const tr = [m3[1], m3[2], m3[3] === "-" ? "" : m3[3]].join("|"); const sc0 = sparkCache[key] || ((sparkStore()[key] || {}).d); if (sc0) { sc0.tr = tr; sparkSave(); paintTrends(); } } } catch (e) {} } }
         if (one) pre.appendChild(mk("anOne", one.replace(/\s*\(-?\d+점\)/, "")));
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
