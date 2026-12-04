@@ -1166,6 +1166,7 @@
     .botDot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: botPulse 1.8s infinite; flex: none; }
     @keyframes botPulse { 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
     .botBanner { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #d9fff0; background: linear-gradient(120deg, rgba(52,211,153,.22), rgba(96,165,250,.18)); border: 1px solid rgba(52,211,153,.3); }
+    .botGrp { margin: 14px 0 4px; padding: 6px 4px 4px; font-size: 12px; font-weight: 800; color: #6ee7b7; border-top: 1px dashed rgba(52,211,153,.35); }
     .botBanner small { display: block; font-weight: 500; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
     html[data-theme="light"] .botLine { color: #0b7a55; }
     html[data-theme="light"] .botBanner { color: #0b5a43; }
@@ -1503,7 +1504,7 @@
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
     let botSet = null, botRec = false, botLoaded = false;
-    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; window._botErr = ""; refreshBotUi(); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
+    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
       document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });
@@ -2987,14 +2988,18 @@
       if (sortMode === "hi") hs.sort((a, b) => (b.pnl == null ? -1e9 : b.pnl) - (a.pnl == null ? -1e9 : a.pnl));
       else if (sortMode === "lo") hs.sort((a, b) => (a.pnl == null ? 1e9 : a.pnl) - (b.pnl == null ? 1e9 : b.pnl));
       else if (sortMode === "name") hs.sort((a, b) => String(a.symbol).localeCompare(String(b.symbol)));
+      window._lastHold = [r, sr, fromCache];
+      { const isBot = (h) => botSet && botSet[h.symbol] === "bot"; hs.sort((a, b) => (isBot(a) ? 1 : 0) - (isBot(b) ? 1 : 0)); }
       const card = mkEl("div", "frCard");                       // 친구들 종목과 같은 모양
       const meNm = mkEl("div", "frName");
       meNm.appendChild(document.createTextNode("나"));
       meNm.appendChild(mkEl("span", "frOn" + (paused ? " off" : ""), paused ? "○ 알림 꺼짐" : "● 알림 켜짐"));
       card.appendChild(meNm);
       { const bn = mkEl("div", "botBanner"); bn.id = "botBanner"; bn.style.display = "none"; bn.appendChild(mkEl("span", "botDot")); const bd = mkEl("div"); bd.appendChild(mkEl("span", "bb", "")); bd.appendChild(mkEl("small", null, "")); bn.appendChild(bd); card.appendChild(bn); }
+      let botHdr = false;
       hs.forEach((h) => {
         const wrap = mkEl("div");
+        if (botSet && botSet[h.symbol] === "bot" && !botHdr) { botHdr = true; const bh = mkEl("div", "botGrp", "🤖 봇이 편입한 종목"); card.appendChild(bh); }
         const row = mkEl("div", "frRow"); row.dataset.xsym = h.symbol; if (h.avgPrice != null) row.dataset.avg = h.avgPrice; row.dataset.px = h.price; row.dataset.cur = h.price;
         const sym = mkEl("span", "sym", h.symbol);
         sym.onclick = (e) => { e.stopPropagation(); symbolEl.value = h.symbol; analyze(h.symbol); };
