@@ -164,7 +164,7 @@ function pickOne(symbol, d, w) {
   spPct = Number(spPct.toFixed(1));
   var rr = spPct > 0 ? Number((upPct / spPct).toFixed(1)) : 0;
   if (_pickJunkFalling(symbol, d) || _pickFlat(d, w)) return null;
-  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
+  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), tr: trendParts(d).join("|"), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
           lt: cloverRepeat ? 1 : 0, cn: cc ? cc.n : 0, dd: cc ? Math.round(cc.dd) : 0};
 }
 

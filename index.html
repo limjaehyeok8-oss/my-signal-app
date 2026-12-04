@@ -2264,7 +2264,11 @@
     // 저점매수 품질: 잡주·많이 망가진 종목(1년 고점 대비 -60% 이하)은 '싼 게 아니라 이유가 있는 하락'일 수 있어서 구분해 표시
     const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 >= 35) return ["⚠️ 깊이 빠진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
-    const perSort = (a, b) => perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
+    // 추세 기준 (봇 편입과 동일): 중기·장기가 모두 상승이어야 하고(단기 횡보는 OK, 단기 하락은 제외), 단기 상승인 종목을 먼저. 추세 정보가 없는 예전 데이터는 그대로 통과
+    const trParts = (x) => String((x && x.tr) || "").split("|");
+    const trOk = (x) => { if (!x || !x.tr) return true; const t = trParts(x); return t[1] === "상승" && t[2] === "상승" && t[0] !== "하락"; };
+    const trTop = (x) => (trParts(x)[0] === "상승" ? 1 : 0);
+    const perSort = (a, b) => trTop(b) - trTop(a) || perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치
       const row = mkEl("div", "perRow");
       row.appendChild(mkEl("span", "perLb", "📈 상승률 순"));
@@ -4839,7 +4843,7 @@
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
-      const cand = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && !(x.why || []).some((w) => /횡보장/.test(w))).sort(perSort);   // 횡보장 경고가 붙은 종목은 신호가 자주 틀려서 제외   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
+      const cand = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && trOk(x)).sort(perSort);   // 횡보장 경고가 붙은 종목은 신호가 자주 틀려서 제외   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintBbRec(box, have); paintAiRec(box, have);
@@ -4871,9 +4875,9 @@
       const today0 = new Date().toLocaleDateString("sv-SE"); let hid = ""; try { hid = localStorage.getItem("bestHide") || ""; } catch (e) {}
       if (hid === today0) return;                                                    // 오늘 하루 안보기를 눌렀으면 오늘은 숨김
       // 떨어지는 칼날은 제외: 저점매수(☘️) 신호만 있는 종목, 최근 한 주·한 달이 내리막인 종목, 52주 고점에서 25% 넘게 빠진 종목
-      const ok = (recData || []).filter((x) => x && !x.lt && !x.jk && !(x.d52 >= 25) && (x.tag || []).length && !(x.tag || []).every((t) => t.indexOf("☘️") === 0) && (x.w1 == null || x.w1 > -2) && (x.m1 == null || x.m1 > -2) && !have[String(x.s).toUpperCase()] && !(x.why || []).some((w) => /횡보장/.test(w)));
+      const ok = (recData || []).filter((x) => x && !x.lt && !x.jk && !(x.d52 >= 25) && (x.tag || []).length && !(x.tag || []).every((t) => t.indexOf("☘️") === 0) && (x.w1 == null || x.w1 > -2) && (x.m1 == null || x.m1 > -2) && !have[String(x.s).toUpperCase()] && trOk(x));
       const today = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
-      const score = (x) => (isBuyRec(x) ? 100 : 0) + (today(x) ? 20 : 0) + (x.sc || 0) * 3 + Math.min(x.rr || 0, 4) * 2 + Math.max(-5, Math.min(perVal(x) || 0, 20)) * 0.5 - (dipQ(x) && dipQ(x)[1] === "side" ? 15 : 0);
+      const score = (x) => (isBuyRec(x) ? 100 : 0) + trTop(x) * 10 + (today(x) ? 20 : 0) + (x.sc || 0) * 3 + Math.min(x.rr || 0, 4) * 2 + Math.max(-5, Math.min(perVal(x) || 0, 20)) * 0.5 - (dipQ(x) && dipQ(x)[1] === "side" ? 15 : 0);
       const cands = ok.filter((x) => isBuyRec(x) || (today(x) && x.sc >= 2)).sort((a, b) => score(b) - score(a)).slice(0, 4);
       if (!cands.length) return;
       if (!box._bpOk) {                                                            // 지금 시세로 한 번 더 확인해서, 이미 신호가 사라진 종목은 빼고 가격도 새로 고침

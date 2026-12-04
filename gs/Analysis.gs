@@ -401,6 +401,15 @@ function levBotView(dData, sym) {
 }
 
 // 📊 이 종목의 과거 주봉 신호 뒤 성적: 주봉 RSI(14) 80↑ + 볼린저 상단(초고점), RSI 30↓ + 볼린저 하단(초저점)이었던 주 이후 4주·13주 뒤 변화 (최대 10년, 연속된 주는 한 번으로 셈)
+// 단기·중기·장기 추세를 [단기, 중기, 장기] ("상승"/"하락"/"횡보"/null)로 — trendView와 같은 기준
+function trendParts(dData) {
+  try {
+    var c = dData.closes, n = c.length; if (n < 60) return [null, null, null];
+    var avg = function (e, L) { var t = 0; for (var i = e - L + 1; i <= e; i++) t += c[i]; return t / L; }, px = c[n - 1];
+    var st = function (L, k, thr) { if (n < L + k) return null; var m = avg(n - 1, L), mo = avg(n - 1 - k, L), sl = (m / mo - 1) * 100; return px > m && sl > thr ? "상승" : (px < m && sl < -thr ? "하락" : "횡보"); };
+    return [st(20, 10, 1), st(50, 20, 1.5), st(200, 60, 2)];
+  } catch (e) { return [null, null, null]; }
+}
 // 📍 현재 종목 상황: 단기(20일선)·중기(50일선)·장기(200일선) 추세 + 고점/200일선 대비 위치
 function trendView(dData) {
   try {

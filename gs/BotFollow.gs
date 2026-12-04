@@ -92,9 +92,14 @@ function botFollowRun(out) {
     });
   });
   // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
+  // 편입 조건: 오늘 매수 신호 + 중기·장기 추세가 모두 상승 (단기가 횡보여도 OK, 단기 하락은 제외). 단기 상승인 종목을 먼저.
   var buys = (out && out.items || []).filter(function (x) {
-    return !x.lt && !x.jk && (x.d52 || 0) <= 30 && !/횡보|하락/.test(String(x.cls || "")) && !(x.why || []).some(function (w) { return /횡보장/.test(w); }) && (x.tag || []).some(function (t) { return t.indexOf("🟢 매수 신호 오늘") === 0; });
-  }).sort(function (a, b) { return (b.sc || 0) - (a.sc || 0) || (b.rr || 0) - (a.rr || 0); });
+    var t = String(x.tr || "").split("|");
+    return !x.lt && !x.jk && (x.d52 || 0) <= 30 && t[1] === "상승" && t[2] === "상승" && t[0] !== "하락" && (x.tag || []).some(function (t2) { return t2.indexOf("🟢 매수 신호 오늘") === 0; });
+  }).sort(function (a, b) {
+    var sa = String(a.tr || "").split("|")[0] === "상승" ? 1 : 0, sb = String(b.tr || "").split("|")[0] === "상승" ? 1 : 0;
+    return (sb - sa) || (b.sc || 0) - (a.sc || 0) || (b.rr || 0) - (a.rr || 0);
+  });
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
