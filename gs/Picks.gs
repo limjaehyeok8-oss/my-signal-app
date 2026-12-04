@@ -103,7 +103,7 @@ function pickOne(symbol, d, w) {
   var haD = calculateHeikinAshi_GAS(d), haW = calculateHeikinAshi_GAS(w);
 
   var st = getSignalState(d, haD);
-  var buyToday = !!(st && st.type === "buy" && st.days <= 2);
+  var buyToday = !!(st && st.type === "buy" && st.days <= 3);
   var ctx = getSignalContext(d, w, haD, haW, symbol);
 
   // 오늘 저점매수(클로버) 여부: Signal.gs 와 같은 기준
