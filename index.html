@@ -1188,7 +1188,7 @@
     .rs .trMark { font-size: 10.5px; padding: 1px 6px; margin-left: 5px; font-weight: 800; letter-spacing: 0; }
     .trMark:empty { display: none; }
     .trMark { font-size: 11px; font-weight: 800; margin-left: 6px; padding: 2px 7px; border-radius: 8px; white-space: nowrap; vertical-align: middle; }
-    .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); } .tr_pull { color: #fb923c; background: rgba(251,146,60,.15); } .tr_bounce { color: #34d399; background: rgba(52,211,153,.14); }
+    .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_midup { color: #fca5a5; background: rgba(248,113,113,.08); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); } .tr_pull { color: #fb923c; background: rgba(251,146,60,.15); } .tr_bounce { color: #34d399; background: rgba(52,211,153,.14); }
     .botGrp { margin: 14px 0 4px; padding: 6px 4px 4px; font-size: 12px; font-weight: 800; color: #6ee7b7; border-top: 1px dashed rgba(52,211,153,.35); }
     .botBanner small { display: block; font-weight: 500; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
     html[data-theme="light"] .botLine { color: #0b7a55; }
@@ -2236,7 +2236,7 @@
       const head = mkEl("div", "pkHead"); head.appendChild(sym);
       if (isBuyRec(x)) head.appendChild(mkEl("span", "pkBadge rr hi", BUYREC));
       { const q = dipQ(x); if (q) head.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
-      { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; head.appendChild(tm); if (x.tr) { const t = trendOf({ tr: x.tr }), T = { up: ["📈", "추세 상승"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] }; if (t) { tm.textContent = " " + T[t.k][0] + T[t.k][1]; tm.className = "trMark tr_" + t.k; tm.title = t.tip; } } }
+      { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; head.appendChild(tm); if (x.tr) { const t = trendOf({ tr: x.tr }), T = { up: ["📈", "추세 상승"], midup: ["📈", "중장기 상승·단기 횡보"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] }; if (t) { tm.textContent = " " + T[t.k][0] + T[t.k][1]; tm.className = "trMark tr_" + t.k; tm.title = t.tip; } } }
       if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
       const side = (x.why || []).some((w) => /횡보장/.test(w));          // 서버 why 문구로 횡보장 판별 (서버 수정 불필요)
       if (side) head.appendChild(mkEl("span", "pkBadge side", "⚠️ 횡보장"));
@@ -4788,11 +4788,12 @@
     function trendOf(d) {
       try { const t = String(d.tr || "").split("|"); if (t.length < 3 || (!t[0] && !t[1])) return null; const sh = t[0], md = t[1], lg = t[2] || null;
         let k; if (sh === "상승" && md === "상승" && (lg === "상승" || lg == null)) k = "up"; else if (sh === "하락" && md === "하락" && (lg === "하락" || lg == null)) k = "down";
+        else if (md === "상승" && lg === "상승" && sh === "횡보") k = "midup";
         else if (lg === "상승" && sh === "하락") k = "pull"; else if (lg === "하락" && sh === "상승") k = "bounce"; else k = "side";
         return { k, tip: "단기 " + sh + " · 중기 " + md + " · 장기 " + (lg || "-") }; } catch (e) { return null; }
     }
     function paintTrends() {
-      const T = { up: ["📈", "추세 상승"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] };
+      const T = { up: ["📈", "추세 상승"], midup: ["📈", "중장기 상승·단기 횡보"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] };
       document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) return;
         el.textContent = " " + T[t.k][0] + T[t.k][1]; el.className = "trMark tr_" + t.k; el.title = t.tip; });
     }
