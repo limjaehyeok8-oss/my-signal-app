@@ -4861,7 +4861,12 @@
       const list = cand.filter(isToday).concat(cand.filter((x) => !isToday(x))).slice(0, 12).sort(perSort).slice(0, 8);   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintAiRec(box, have);
       paintSecRec(box, have);
-      if (!list.length) { paintBestPick(box, have); return; }
+      if (!list.length) {
+        const cut = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && !trOk(x)).length;
+        const nb = mkEl("div", "recBox"); nb.appendChild(mkEl("h3", null, "💡 추천 종목 0"));
+        nb.appendChild(mkEl("div", "alertHint", "지금은 중기·장기 상승 추세인 매수 신호 종목이 없어요" + (cut ? " (추세가 안 맞아 뺀 종목 " + cut + "개)" : "") + ". 억지로 채우지 않았어요."));
+        box.appendChild(nb); paintBestPick(box, have); return;
+      }
       const wrap = mkEl("div", "recBox");
       { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); hd0.appendChild(recSubBtn("rec")); wrap.appendChild(hd0); { const br0 = mkEl("div"); br0.style.cssText = "margin:8px 0 2px"; br0.appendChild(botRecBtn()); wrap.appendChild(br0); } } wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
