@@ -3,7 +3,7 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v10");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v11");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
@@ -31,8 +31,10 @@ function getSectorLeaders(token) {
       if (!(px > sm20 / 20 && px > sm50 / 50 && sm20 > sm20b)) return;
       var r = function (k2) { return Number(((px / d.closes[n - 1 - k2] - 1) * 100).toFixed(1)); }, hi = 0;
       for (var q2 = Math.max(0, n - 250); q2 < n; q2++) if (d.highs[q2] > hi) hi = d.highs[q2];
+      var trp = trendParts(d);                                             // 중기·장기 상승 + 단기 하락 아님만 (횡보·하락 종목 제외)
+      if (!(trp[1] === "상승" && trp[2] === "상승" && trp[0] !== "하락")) return;
       var tp = _secTiming(d);
-      (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), tp: tp ? tp[0] : '', tpn: tp ? tp[1] : '', jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
+      (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), tr: trp.join("|"), tp: tp ? tp[0] : '', tpn: tp ? tp[1] : '', jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
     } catch (err) {}
   });
   var secs = strong.map(function (r) {
@@ -41,7 +43,7 @@ function getSectorLeaders(token) {
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v10", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("secldr_v11", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
