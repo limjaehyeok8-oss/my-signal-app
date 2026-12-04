@@ -5085,7 +5085,17 @@
       const cp = lsGet("sigPicks");                                          // 지난번 추천은 폰에 저장해 둔 걸 바로 그리고, 새 걸 받으면 바꿔 그림 (서버가 느려도 빈 화면 없음)
       if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} }, 0); }
       else skelFill($("todayRec"), 1, 120);
-      api({ action: "getPicks", token: myToken }).then((r) => { if (r && r.ok) { recData = r.items || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); paintTodayRec(); lsSet("sigPicks", { items: r.items || [], bbs: r.bbs || null, ai: r.ai || [] }); } }).catch(() => {});
+      const fetchPicks = (n) => api({ action: "getPicks", token: myToken }).then((r) => {
+        if (r && r.ok) { recData = r.items || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], bbs: r.bbs || null, ai: r.ai || [] }); return; }
+        throw new Error((r && r.msg) || "fail");
+      }).catch(() => {                                                         // 구글 서버가 처음엔 느리거나 실패할 수 있어서 두 번까지 다시 시도하고, 그래도 안 되면 안내 + 다시 불러오기 버튼
+        if (recData) return;
+        if (n < 2) { setTimeout(() => fetchPicks(n + 1), n ? 8000 : 3000); return; }
+        const box = $("todayRec"); if (!box || box.children.length && !box.querySelector(".skel")) return;
+        box.textContent = ""; const w = mkEl("div", "recBox"); w.appendChild(mkEl("div", "alertHint", "추천을 못 불러왔어요 (서버가 느리거나 요청 한도 때문일 수 있어요)"));
+        const rb = mkEl("button", null, "🔄 다시 불러오기"); rb.style.marginTop = "8px"; rb.onclick = () => { box.textContent = ""; skelFill(box, 1, 120); fetchPicks(0); }; w.appendChild(rb); box.appendChild(w);
+      });
+      fetchPicks(0);
     }
     function paintWatch(r) {
       const box = $("wList"); box.textContent = "";
