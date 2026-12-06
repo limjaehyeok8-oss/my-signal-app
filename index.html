@@ -1719,7 +1719,8 @@
         });
         if (!sym && !px && !sig) ok = false;
       } catch (e) { ok = false; }
-      const rest = blocks.filter((b, i) => i > 0 || !ok);
+      const DUP = ["[봇 상태]", "[종목 성격", "[AI 전략 요약]", "[현재 종목 상황]"];                 // 위쪽 요약에 이미 나온 내용은 자세한 분석에서 뺌
+      const rest = blocks.filter((b, i) => (i > 0 || !ok) && !(ok && DUP.some((k) => b.indexOf(k) !== -1)));
       if (rest.length) {
         const det = document.createElement("details");
         det.className = "anMore";
@@ -1737,7 +1738,7 @@
           det.appendChild(el); });
         { const ov = document.getElementById("anOvs"); if (ov) pre.appendChild(ov); }   // 처음 보이는 요약 바로 아래에 과매수·과매도 표
         { let dh = document.getElementById("anDetail"); if (!dh) { dh = document.createElement("div"); dh.id = "anDetail"; pre.parentNode.insertBefore(dh, document.getElementById("anaStrat")); } dh.appendChild(det); }   // 자세한 분석 글은 요약·차트·기업가치 아래로
-        det.open = true;                                           // 정보는 접지 않고 전부 펼쳐서 보여줌
+        det.open = false;                                          // 글이 많아서 접어둠 (누르면 펼침)
       }
     }
 
@@ -2635,7 +2636,6 @@
       if (main.length) box.appendChild(grid(main));
       if (bet.length) { box.appendChild(mkEl("div", "afSub", "📉 하락 베팅 (공매도)")); box.appendChild(grid(bet)); }
       if (f.sig) { const sg = mkEl("div", "afSig " + f.sig.k, f.sig.t); box.appendChild(sg); }   // 숏 커버링 반등 등 한 줄 해석
-      if (hasVal) box.appendChild(mkEl("div", "afN", f.secPe ? "👍 좋음 · 😐 보통 · ⚠️ 주의 — 참고용이에요." : "👍 좋음 · 😐 보통 · ⚠️ 주의 — 참고용이에요. 성장주는 원래 비싸 보여요."));
       box.style.display = "block";
     }
     // 과매도 뒤 성적 (최근 5년, RSI 30 아래로 내려간 날 이후)
