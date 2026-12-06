@@ -761,7 +761,7 @@ def build_econ():
     except Exception as e: print("econ unr", e)
     for sid, k, nm, g, m in (("CPIAUCSL", "cpi", "물가 (CPI, 전년 대비)", 2.5, 3.2), ("CPILFESL", "core", "근원 물가 (식품·에너지 제외)", 2.7, 3.3)):
         try:
-            c = _fred(sid); y = c["v"].pct_change(12) * 100; a, b = y.iloc[-1], y.iloc[-2]
+            c = _fred(sid); y = (c.set_index("d")["v"].asfreq("MS").pct_change(12, fill_method=None) * 100).dropna().reset_index(drop=True); a, b = y.iloc[-1], y.iloc[-2]   # 빠진 달이 있어도 12개월 전과 정확히 비교
             add(k, nm, f"{a:.1f}%", f"전달 {b:.1f}%", "낮고 내려갈수록 금리 인하에 유리", "good" if a <= g else "mid" if a <= m else "bad", c["d"].iloc[-1])
         except Exception as e: print("econ", sid, e)
     try:

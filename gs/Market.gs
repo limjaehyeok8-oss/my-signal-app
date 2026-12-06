@@ -37,12 +37,16 @@ function _mkFred(resp) {                                  // FRED CSV → [{d: "
     var out = [];
     resp.getContentText().split("\n").slice(1).forEach(function (ln) {
       var p = ln.trim().split(","), v = Number(p[1]);
-      if (p.length >= 2 && p[1] !== "." && !isNaN(v)) out.push({d: p[0], v: v});
+      if (p.length >= 2 && p[1] !== "." && String(p[1]).trim() !== "" && !isNaN(v) && v !== 0) out.push({d: p[0], v: v});
     });
     return out.length > 24 ? out : null;
   } catch (e) { return null; }
 }
-function _mkYoY(s) { var out = []; for (var i = 12; i < s.length; i++) out.push((s[i].v / s[i - 12].v - 1) * 100); return out; }
+function _mkYoY(s) {                                      // 1년 전 같은 달과 비교 (빠진 달이 있어도 달이 밀리지 않게 날짜로 찾음)
+  var by = {}, out = []; s.forEach(function (x) { by[x.d.slice(0, 7)] = x.v; });
+  s.forEach(function (x) { var y = Number(x.d.slice(0, 4)) - 1, k = y + x.d.slice(4, 7), b = by[k]; if (b) out.push((x.v / b - 1) * 100); });
+  return out;
+}
 
 function marketData() {
   var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v2");
