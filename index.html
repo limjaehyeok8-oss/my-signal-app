@@ -2157,13 +2157,6 @@
         hh[i] = Math.max(d.h[i], ho[i], hc[i]); hl[i] = Math.min(d.l[i], ho[i], hc[i]);
       }
       const upc = (i) => hc[i] >= ho[i];
-      let run = 1; for (let i = n - 1; i > 0 && upc(i - 1) === upc(n - 1); i--) run++;
-      const nm = d.kind === "w" ? "주봉" : d.kind === "m" ? "월봉" : "일봉", u = d.kind === "w" ? "주" : d.kind === "m" ? "달" : "일";
-      const sum = mkEl("div", "bbSum"); sum.appendChild(document.createTextNode("하이킨아시 " + nm + " · 지금 "));
-      const sb = mkEl("b", null, (upc(n - 1) ? "상승(양봉)" : "하락(음봉)") + " " + run + "봉째"); sb.style.color = upc(n - 1) ? cvar("--up") : cvar("--down"); sum.appendChild(sb);
-      const strong = upc(n - 1) ? Math.abs(hl[n - 1] - ho[n - 1]) < (hh[n - 1] - hl[n - 1]) * 0.02 : Math.abs(hh[n - 1] - ho[n - 1]) < (hh[n - 1] - hl[n - 1]) * 0.02;
-      sum.appendChild(mkEl("div", null, strong ? (upc(n - 1) ? "💪 아래꼬리가 없는 양봉 = 상승이 힘 있게 이어지는 중" : "💧 위꼬리가 없는 음봉 = 하락이 힘 있게 이어지는 중") : "꼬리가 있는 봉 = 추세가 약해지거나 흔들리는 중일 수 있어요"));
-      box.appendChild(sum);
       const W = 360, H = 220, L = 6, R = 44, T = 12, B = 20, NS = "http://www.w3.org/2000/svg";
       let lo = Math.min.apply(null, hl), hi = Math.max.apply(null, hh); const pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;
       const X = (i) => L + (W - L - R) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
@@ -2187,7 +2180,7 @@
         }
       }
       box.appendChild(svg);
-      const nt = mkEl("div", "afN", "하이킨아시는 봉을 평균내서 그려 잔물결을 줄인 차트예요. 같은 색이 길게 이어지면 추세가 유지되는 중이고, ▲▼는 색이 바뀐 자리예요. 신호가 늦게 나오는 대신 가짜 신호가 적은 편이에요. 참고용이에요."); nt.style.cssText = "font-size:12px;line-height:1.5;margin-top:6px"; box.appendChild(nt);
+      
     }
     function drawBbCandle(box, d) {
       box.textContent = "";
