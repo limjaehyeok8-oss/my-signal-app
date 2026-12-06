@@ -1164,6 +1164,7 @@
     .pkSlider .pkPage .pkRow:first-child { padding-top: 8px !important; }
     .coinCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
 .anAbout{margin:10px 0 6px;padding:11px 14px;border-radius:12px;background:var(--card2);border-left:4px solid #3182f6;font-size:15px;line-height:1.5;color:var(--txt)}.anAbout b{color:#6ea8ff;font-weight:800}.anAbout small{display:block;font-size:11.5px;color:var(--sub);margin-bottom:2px;font-weight:700}.anAbout:empty{display:none}
+.anShort{display:inline-block;margin:10px 0 0 8px;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:800;background:rgba(229,72,77,.18);color:#ff6b70;vertical-align:top}.anShort.hot{background:#e5484d;color:#fff}.anShortN{margin:6px 0 0;font-size:12px;color:var(--sub);line-height:1.5}
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
@@ -2585,6 +2586,18 @@
     // 기업 가치 지표 (PER·PBR·시총·배당)
     function paintFund(box, f) {
       box.textContent = ""; box.style.display = "none";
+      { const old = document.querySelector("#analysisText .anShort"); if (old) old.remove(); }
+      if (f && f.ok && (f.svr != null || f.sp != null)) {                         // 공매도(하락 베팅)가 많으면 마지막 신호 옆에 빨간 경고 배지
+        const hi = (f.svr != null && f.svr >= 50) || (f.sp != null && f.sp >= 10), vhi = (f.svr != null && f.svr >= 60) || (f.sp != null && f.sp >= 20);
+        const sg = document.querySelector("#analysisText .anSig");
+        if (hi && sg) {
+          const bd = mkEl("span", "anShort" + (vhi ? " hot" : ""), "🚨 공매도 " + (vhi ? "매우 많음!" : "많음!"));
+          bd.title = (f.svr != null ? "어제 하락 베팅 비율 " + f.svr + "%" : "") + (f.sp != null ? " · 쌓인 양 " + f.sp + "%" : "");
+          sg.after(bd);
+          const dt = mkEl("div", "anShortN", (f.svr != null ? "어제 거래 중 공매도 " + f.svr + "%" : "") + (f.svr != null && f.sp != null ? " · " : "") + (f.sp != null ? "발행 주식 대비 공매도 쌓인 양 " + f.sp + "%" : "") + " — 반등이 급하게 튀거나 급락할 수 있어요");
+          bd.after(dt);
+        }
+      }
       if (!f || !f.ok) return;
       const krw = f.cur === "KRW";
       const cap = f.mcap ? (krw ? (f.mcap >= 1e12 ? (f.mcap / 1e12).toFixed(1) + "조 원" : Math.round(f.mcap / 1e8).toLocaleString("ko-KR") + "억 원") : (f.mcap >= 1e12 ? (f.mcap / 1e12).toFixed(2) + "조 달러" : Math.round(f.mcap / 1e8).toLocaleString("ko-KR") + "억 달러")) : null;
