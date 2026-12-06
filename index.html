@@ -1165,6 +1165,7 @@
     .coinCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
 .anAbout{margin:8px 0 4px;padding:7px 11px;border-radius:10px;background:var(--card2);border-left:3px solid #3182f6;font-size:13.5px;line-height:1.45;color:var(--txt)}.anAbout b{color:#6ea8ff;font-weight:800}.anAbout small{display:block;font-size:10.5px;color:var(--sub);margin-bottom:1px;font-weight:700}.anAbout:empty{display:none}
 .anShort{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(229,72,77,.22);color:#ff7378;vertical-align:middle;white-space:nowrap}.anShort.hot{background:#e5484d;color:#fff}
+.anHaM{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(59,130,246,.2);color:#6ea8ff;vertical-align:middle;white-space:nowrap}
 .anTrend{margin:8px 0}.anTrH{font-weight:800;font-size:15px;margin-bottom:5px}.anTrH.up{color:#e5484d}.anTrH.down{color:#3b82f6}
 .anTrR{display:flex;gap:6px;flex-wrap:wrap}.anTrC{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(128,128,128,.15)}.anTrC.up{background:rgba(229,72,77,.16);color:#e5484d}.anTrC.down{background:rgba(59,130,246,.16);color:#3b82f6}
 .anTrP{font-size:12px;opacity:.7;margin-top:5px}
@@ -1695,7 +1696,13 @@
         const kind = (/성격:\s*([^\(\n]+)/.exec(chr) || [])[1] || "", mood = (/상태:\s*([^\(\n]+)/.exec(chr) || [])[1] || "";
         const aiLine = (ai.split("\n")[1] || "").trim();
         const one = aiLine;
-        const top = mk("anTop"); top.appendChild(mk("anSym", sym)); top.appendChild(mk("anPx", px)); pre.appendChild(top);
+        const top = mk("anTop"), symEl = mk("anSym", sym); top.appendChild(symEl); top.appendChild(mk("anPx", px)); pre.appendChild(top);
+        if (sym) api({ action: "getBbChart", token: myToken, symbol: sym, kind: "m" }).then((d) => {          // 하이킨아시 월봉이 음봉이면 종목 이름 옆에 바로 표시
+          if (!d || !d.ok || !symEl.isConnected || d.c.length < 3) return;
+          const n = d.c.length; let po = (d.o[0] + d.c[0]) / 2, pc = (d.o[0] + d.h[0] + d.l[0] + d.c[0]) / 4;
+          for (let i = 1; i < n; i++) { po = (po + pc) / 2; pc = (d.o[i] + d.h[i] + d.l[i] + d.c[i]) / 4; }      // 하이킨아시: 시가=앞 봉 (시가+종가)/2, 종가=(시+고+저+종)/4
+          if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉"));
+        }).catch(() => {});
         { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
         const st = mk("anStats");
