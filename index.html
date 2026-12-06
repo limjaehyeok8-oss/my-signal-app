@@ -819,7 +819,7 @@
     #analysis #anDetail { order: 4; margin-top: 14px; }
     #analysis #chartImg { order: 2; margin: 18px 0 4px; border-radius: 14px; }
     #analysis #chartTabs { order: 2; margin: 18px 0 0; } #analysis #chartBb { order: 2; margin: 8px 0 4px; padding: 10px; background: var(--card); border-radius: 14px; min-height: 120px; }
-    #analysis #chartTabs + #chartImg { margin-top: 8px; }
+    #analysis #chartSub { order: 2; margin: 6px 0 0; } #analysis #chartTabs + #chartImg, #analysis #chartSub + #chartImg { margin-top: 8px; }
     #analysis #chartQuick { order: 2; margin: 8px 0 4px; border-radius: 14px; overflow: hidden; } #analysis #chartWait { order: 2; }
     html[data-theme="light"] #analysis #chartBb { background: #fff; }
     #analysis #anaStrat { order: 5; margin-top: 14px; padding: 14px; border: none; background: var(--card); border-radius: 16px; }
@@ -1248,7 +1248,7 @@
 
       <div id="analysis">
         <button id="anaClose" aria-label="분석 닫기">✕ 닫기</button>
-        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">🤖 AI 타점</button><button data-t="d">볼린저 일봉</button><button data-t="w">볼린저 주봉</button><button data-t="m">볼린저 월봉</button><button data-t="hd">하이킨 일봉</button><button data-t="hw">하이킨 주봉</button><button data-t="hm">하이킨 월봉</button><button data-t="lev">🍀 1년6개월(봇)</button></div>
+        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">🤖 AI 타점</button><button data-t="bb">📊 볼린저</button><button data-t="ha">🕯️ 하이킨아시</button><button data-t="lev">🍀 1년6개월(봇)</button></div><div id="chartSub" class="pkChips tfBar" style="display:none"><button data-f="d" class="on">일봉</button><button data-f="w">주봉</button><button data-f="m">월봉</button></div>
         <img id="chartImg" alt="차트">
         <div id="chartBb" style="display:none"></div>
         <div id="anOvs" style="display:none"></div>
@@ -2667,11 +2667,24 @@
     }
     // 분석 화면 차트 전환: AI 타점 차트 ↔ 볼린저 밴드(일봉·주봉·월봉)
     let anaSym = "", anaTab = "ai", anaLev = null, levWant = "";
+    let anaTf = "d";
+    $("chartSub").addEventListener("click", (e) => {                                  // 볼린저·하이킨아시 안에서 일봉/주봉/월봉 고르기
+      const b = e.target.closest("button"); if (!b || !anaSym) return;
+      anaTf = b.dataset.f; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x === b));
+      showChartTab(anaGrp === "ha" ? "h" + anaTf : anaTf);
+    });
+    let anaGrp = "";
     $("chartTabs").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || !anaSym) return;
-      const t = b.dataset.t, sym = anaSym, img = $("chartImg"), bb = $("chartBb"), wait = $("chartWait");
+      [...$("chartTabs").children].forEach((x) => x.classList.toggle("on", x === b));
+      const g = b.dataset.t; anaGrp = g;
+      $("chartSub").style.display = g === "bb" || g === "ha" ? "flex" : "none";
+      showChartTab(g === "bb" ? anaTf : g === "ha" ? "h" + anaTf : g);
+    });
+    function showChartTab(t) {
+      const sym = anaSym, img = $("chartImg"), bb = $("chartBb"), wait = $("chartWait");
       { const q1 = $("chartQuick"); if (q1 && t !== "ai") q1.style.display = "none"; }
-      anaTab = t; [...$("chartTabs").children].forEach((x) => x.classList.toggle("on", x === b));
+      anaTab = t;
       if (t === "ai") { bb.style.display = "none"; if (img.src && img.getAttribute("src")) img.style.display = "block"; else { const q3 = $("chartQuick"); if (q3 && q3.childElementCount) q3.style.display = "block"; } return; }
       img.style.display = "none"; if (wait) wait.style.display = "none";
       if (t === "lev") {                                                            // 레버리지봇 규칙 차트 (약 1년 6개월)
@@ -2688,7 +2701,7 @@
         if (anaSym !== sym || anaTab !== t) return;
         if (d && d.ok) { if (isHa) drawHaCandle(bb, d); else drawBbCandle(bb, d); } else bb.textContent = (d && d.msg) || "차트를 불러오지 못했어요";
       }).catch(() => { if (anaSym === sym && anaTab === t) bb.textContent = "차트를 불러오지 못했어요"; });
-    });
+    }
     // 앱이 직접 그리는 AI 타점 차트 (서버 이미지와 같은 데이터·같은 칸 구성). cd = 서버가 준 숫자 데이터, o = {cb, white}
     function drawAiChartSvg(cd, o) {
       o = o || {}; var cb = !!o.cb, white = !!o.white, n = cd.d.length;
@@ -2792,7 +2805,7 @@
       box.style.display = "block";
       { const q2 = $("chartQuick"); if (q2) { q2.style.display = "none"; q2.textContent = ""; } }
       img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; $("chartBb").style.display = "none"; $("chartTabs").style.display = "flex";
-      [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai"));
+      [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai")); anaGrp = "ai"; anaTf = "d"; $("chartSub").style.display = "none"; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x.dataset.f === "d"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
       wait.textContent = "📈 차트 불러오는 중…"; wait.style.display = "block";
