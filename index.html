@@ -4930,10 +4930,17 @@
         else if (lg === "상승" && sh === "하락") k = "pull"; else if (lg === "하락" && sh === "상승") k = "bounce"; else k = "side";
         return { k, tip: "단기 " + sh + " · 중기 " + md + " · 장기 " + (lg || "-") }; } catch (e) { return null; }
     }
+    function rsiOf(c) {
+      if (!c || c.length < 16) return null; let g = 0, l = 0;
+      for (let i = 1; i <= 14; i++) { const x = c[i] - c[i - 1]; if (x >= 0) g += x; else l -= x; } g /= 14; l /= 14;
+      for (let i = 15; i < c.length; i++) { const x = c[i] - c[i - 1]; g = (g * 13 + (x > 0 ? x : 0)) / 14; l = (l * 13 + (x < 0 ? -x : 0)) / 14; }
+      return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+    }
     function paintTrends() {
       const T = { up: ["📈", "추세 상승"], midup: ["📈", "중장기 상승·단기 횡보"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] };
       document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) return;
-        el.textContent = " " + T[t.k][0] + T[t.k][1]; el.className = "trMark tr_" + t.k; el.title = t.tip; });
+        const rsi = rsiOf(d.c), ob = rsi == null ? "" : rsi >= 70 ? " · 🔥과매수" : rsi <= 30 ? " · 🧊과매도" : "";            // RSI(14) 70↑ 과매수 · 30↓ 과매도
+        el.textContent = " " + T[t.k][0] + T[t.k][1] + ob; el.className = "trMark tr_" + t.k; el.title = t.tip; });
     }
     const trWait = {}; let trTimer = null;
     function needTrend(sym) { trWait[sym] = 1; clearTimeout(trTimer); trTimer = setTimeout(() => { const l = Object.keys(trWait); l.forEach((k) => delete trWait[k]); try { loadTrends(l); } catch (e) {} }, 60); }
