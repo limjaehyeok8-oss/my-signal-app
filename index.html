@@ -2790,6 +2790,10 @@
       for (var i = n - 1; i >= 0; i -= step) { out.push(line(X(i), T, X(i), H - Bt, '#1e2336', 0.6)); out.push(txt(Math.max(14, Math.min(W - R, X(i))), H - 7, cd.d[i], '#787b86', 9, 'middle')); }
       // ── 가격 칸
       var pmin = Math.min.apply(null, cd.l), pmax = Math.max.apply(null, cd.h), pad = (pmax - pmin) * 0.06, lo = pmin - pad, hi = pmax + pad;
+      var mine = []; try {                                                              // 내가 산 가격(평단) · 내가 정한 목표가·손절가
+        var hr0 = document.querySelector('#list .frRow[data-xsym="' + anaSym + '"]'), av0 = hr0 && hr0.dataset.avg ? Number(hr0.dataset.avg) : 0, al0 = (typeof holdAl !== 'undefined' && holdAl && holdAl[anaSym]) || {};
+        [[av0, '내 평단', '#4da3ff'], [al0.t, '🎯 목표', '#3cb371'], [al0.s, '🛑 손절', '#ff5a5f']].forEach(function (q) { if (q[0] > 0 && q[0] > lo - (hi - lo) * 0.6 && q[0] < hi + (hi - lo) * 0.6) { mine.push(q); lo = Math.min(lo, q[0] - pad); hi = Math.max(hi, q[0] + pad); } });
+      } catch (e) {}
       var tk = [], rs = (hi - lo) / 5, mg = Math.pow(10, Math.floor(Math.log10(rs))), nn = rs / mg, st0 = (nn < 1.5 ? 1 : nn < 3.5 ? 2 : nn < 7.5 ? 5 : 10) * mg;
       for (var tv = Math.ceil(lo / st0) * st0; tv <= hi; tv += st0) tk.push(tv);
       var Yp = grid(0, lo, hi, tk, '#787b86', function (v) { return st0 >= 1 ? Math.round(v) : v.toFixed(st0 >= 0.1 ? 1 : 2); });
@@ -2804,6 +2808,7 @@
       }
       out.push(mkLine(cd.ma, Yp, '#f5a623', 1.4));
       out.push(mkLine(cd.z1, Yp, '#00bcd4', 1.6)); out.push(mkLine(cd.z2, Yp, '#0091ea', 1.6, '4 3')); out.push(mkLine(cd.stop, Yp, '#d50000', 1.8, '3 3'));
+      mine.forEach(function (q) { var yy = Yp(q[0]); out.push(line(L, yy, L + pw, yy, q[2], 1.6, '7 4')); out.push(txt(L + 4, yy - 4, q[1] + ' ' + (q[0] >= 100 ? Math.round(q[0]) : q[0].toFixed(2)), q[2], 10)); });
       out.push('</g>');
       for (i = 0; i < n; i++) {
         var x2 = X(i);
