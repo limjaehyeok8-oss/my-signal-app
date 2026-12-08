@@ -2297,7 +2297,6 @@
         if (bi >= 0) {
           const top = d.l[bi], bot = top * (1 + d.dm), x0 = X(bi) - bw, x1 = W - R;
           add("rect", { x: x0, y: Y(top), width: x1 - x0, height: Math.max(2, Y(Math.max(bot, lo)) - Y(top)), fill: cbm ? "rgba(77,163,255,0.13)" : "rgba(80,200,120,0.13)", stroke: cbm ? "#4da3ff" : "#3cb371", "stroke-width": 1, "stroke-dasharray": "3 2", rx: 2 });
-          add("text", { x: x1 - 3, "text-anchor": "end", y: Math.max(T + 9, Y(top) - 4), fill: cbm ? "#4da3ff" : "#3cb371", "font-size": 9, "font-weight": "bold" }, "단기 매수구간 $" + fmt(bot) + "~" + fmt(top));
           let cf = -1; for (let j = bi + 1; j < n; j++) if (d.c[j] > d.h[j - 1]) { cf = j; break; }      // 반전 확인: 종가가 바로 전 캔들 고점을 넘은 첫 봉
           if (cf >= 0) add("text", { x: X(cf), y: Math.min(H - B - 14, Y(d.l[cf]) + 20), fill: cbm ? "#ffd43b" : "#3cb371", "font-size": 12, "font-weight": "bold", "text-anchor": "middle" }, "✓");
           bx = { top: top, bot: bot, vr: d.vr[bi], cf: cf, need: d.h[n - 1] };
