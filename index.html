@@ -230,7 +230,17 @@
     .hold select { width: 100%; margin-top: 8px; font-size: 12px; padding: 8px; background: var(--bg); color: var(--txt); border: 1px solid var(--line); border-radius: 8px; }
     .hold .hMsg { font-size: 11px; color: var(--sub); }
     .tinyRow { margin-top: 10px; text-align: center; }
-    .linkBtn { background: none; border: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 6px; }
+    .hSec{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.hSec .alertHint{margin:6px 0 0;font-size:12px}.hSecT{font-size:12.5px;font-weight:800;color:var(--sub);margin-bottom:8px}
+.hSegRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hSegB{padding:10px 0;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px;font-weight:700}
+.hSegB:active{transform:scale(.97)}
+.hBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.hBtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:15px}
+.hBtn b{font-weight:800}.hBtn small{font-size:11px;color:var(--sub)}
+.hBtn.danger{border-color:rgba(255,93,115,.55);background:rgba(255,93,115,.12);color:#ff5d73}.hBtn.danger small{color:#ff8a9a}
+.hBtn:active{transform:scale(.97)}
+.linkBtn { background: none; border: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 6px; }
     .stLine { display: flex; gap: 6px; margin-top: 8px; }
     .stLine select { flex: 1; min-width: 0; font-size: 12px; padding: 8px; background: var(--bg); color: var(--txt); border: 1px solid var(--line); border-radius: 8px; }
     .stLine button { font-size: 12px; padding: 8px 12px; white-space: nowrap; }
@@ -3142,7 +3152,7 @@
         haBox.addEventListener("click", (e) => e.stopPropagation());
         det.appendChild(haBox);
         const bbRow = mkEl("div"); bbRow.style.marginBottom = "8px"; bbRow.appendChild(bbPill(h.symbol, true)); bbRow.addEventListener("click", (e) => e.stopPropagation()); det.appendChild(bbRow);
-        const del = mkEl("button", "linkBtn", "📤 이 종목 매도(삭제)"); del.style.cssText = "color:#ff5d73;font-weight:700";
+        const del = mkEl("button", "hBtn danger"); del.innerHTML = "<b>📤 매도하기</b><small>친구에게 알림이 가요</small>";
         del.onclick = async () => {
           if (!confirm(h.symbol + " 을(를) 매도 처리할까요?\n보유 종목에서 삭제되고, 친구들에게 수익률·평단·매도가 알림이 가요.\n(친구에게 숨긴 종목이면 알림이 가지 않아요)")) return;
           bbOffQuiet(h.symbol);
@@ -3150,8 +3160,7 @@
           if ((holdAl || {})[h.symbol]) { try { await api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }); } catch (e) {} }
           log(x.msg); loadHoldings();
         };
-        det.appendChild(del);
-        const delQ = mkEl("button", "linkBtn", "🤫 친구에게 알리지 않고 매도"); delQ.style.marginLeft = "12px";
+        const delQ = mkEl("button", "hBtn"); delQ.innerHTML = "<b>🤫 조용히 매도</b><small>친구에게 알리지 않아요</small>";
         delQ.onclick = async () => {
           if (!confirm(h.symbol + " 을(를) 친구 알림 없이 매도 처리할까요?\n보유 종목에서만 삭제돼요.")) return;
           bbOffQuiet(h.symbol);
@@ -3159,19 +3168,19 @@
           if ((holdAl || {})[h.symbol]) { try { await api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }); } catch (e) {} }
           log(x.msg); loadHoldings();
         };
-        det.appendChild(delQ);
-        { const bfRow = mkEl("div"); bfRow.style.margin = "8px 0"; const bfB = botSwitch("🤖 봇 따라가기");
+        { const bfRow = mkEl("div", "hSec"); const bfB = botSwitch("🤖 봇 따라가기");
           bfB._paint = () => bfB._set(botSet && botSet[h.symbol]); bfB._paint();
           bfB.onclick = async (e) => { e.stopPropagation(); const on = !(botSet && botSet[h.symbol]);
             if (on && !confirm(h.symbol + " 에 매도 신호가 뜨면 보유 목록에서 자동으로 정리하고 알려줘요 (친구 알림 없이).\n실제 주문은 안 나가요. 켤까요?")) return;
             bfB.disabled = true; try { const r = await api({ action: "setBotFollow", token: myToken, symbol: h.symbol, on }); if (r && r.ok) { botSet = botSet || {}; if (on) botSet[h.symbol] = "own"; else delete botSet[h.symbol]; } else alert("저장하지 못했어요: " + ((r && r.msg) || "서버가 알 수 없는 오류를 냈어요 (서버 업데이트 중이면 1~2분 뒤 다시)")); } catch (er) { alert("저장하지 못했어요: " + (er && er.message ? er.message : er)); } bfB.disabled = false; refreshBotUi(); };
           bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint", "켜 두면 이 종목에 매도 신호가 뜰 때 보유 목록에서 자동으로 정리해요 (실제 주문 X)")); det.appendChild(bfRow); loadBotFollow(); }
-        const hidRow = mkEl("div"); hidRow.style.cssText = "margin-top:8px;display:flex;gap:8px;align-items:center;font-size:12px";
+        const hidRow = mkEl("div", "hSec hSeg"); hidRow.appendChild(mkEl("div", "hSecT", "친구에게 이 종목 공개"));
         const hMsg2 = mkEl("span", "btApplyMsg");
-        const hb1 = mkEl("button", "linkBtn", "👁 친구에게 숨기기"), hb2 = mkEl("button", "linkBtn", "친구에게 보이기");
+        const hb1 = mkEl("button", "hSegB", "🙈 숨기기"), hb2 = mkEl("button", "hSegB", "👁 보이기");
         hb1.onclick = async () => { const x = await api({ action: "setHidden", token: myToken, symbol: h.symbol, hidden: true }); hMsg2.textContent = x.msg || ""; };
         hb2.onclick = async () => { const x = await api({ action: "setHidden", token: myToken, symbol: h.symbol, hidden: false }); hMsg2.textContent = x.msg || ""; };
-        hidRow.appendChild(hb1); hidRow.appendChild(hb2); hidRow.appendChild(hMsg2); det.appendChild(hidRow);
+        { const sg = mkEl("div", "hSegRow"); sg.appendChild(hb1); sg.appendChild(hb2); hidRow.appendChild(sg); } hidRow.appendChild(hMsg2); det.appendChild(hidRow);
+        { const sellRow = mkEl("div", "hBtns"); sellRow.appendChild(del); sellRow.appendChild(delQ); det.appendChild(sellRow); }
         wrap.appendChild(det);
         const exp = mkEl("div", "expHint", "▾ 매도 · 알림 설정");                              // 펼치면 매도·목표가·알림 전략이 나온다는 안내
         const tog = () => { const open = det.style.display === "none"; det.style.display = open ? "block" : "none"; exp.textContent = open ? "▴ 접기" : "▾ 매도 · 알림 설정"; };
