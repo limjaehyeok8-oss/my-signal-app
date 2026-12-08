@@ -1297,6 +1297,9 @@
         <button id="wAdd">추가</button>
       </div>
       <div id="wMsg" class="alertHint"></div>
+      <div class="secHead secDiv" style="margin-top:22px"><h3>🤖 시뮬봇</h3></div>
+      <div class="botNote">가상 매매예요. 실제 거래가 아니에요.</div>
+      <div id="botBody"></div>
       </div>
       </div>
       <div class="pg"><div id="todayRec"></div></div>
@@ -5632,44 +5635,11 @@
       // 3) 종목별 차트 (캔들 + 기준선 + 평단 + 매매 표시)
       if (b.charts && b.charts.length) b.charts.slice(0, 8).forEach((ch) => body.appendChild(botPosChart(b, ch)));
 
-      // 3) 그래프
-      const c2 = botFold("📈 수익률 비교 그래프"); c2.appendChild(botChart(b.eq)); body.appendChild(c2);
-
-      // 4) 보유 종목
-      const c3 = mkEl("div", "botCard"); c3.appendChild(mkEl("h4", null, "보유 종목 " + b.pos.length + " / " + b.max + "  ·  현금 " + Math.round(b.cash / 10000).toLocaleString("ko-KR") + "만원"));
-      if (!b.pos.length) c3.appendChild(mkEl("div", "alertHint", "지금은 들고 있는 종목이 없어요."));
-      b.pos.forEach((p) => {
-        const row = mkEl("div", "botPos"); const l = mkEl("div", "bpL"); l.appendChild(mkEl("b", null, (p.low ? "🍀 " : "") + p.s + (p.q != null ? "  " + shr(p.q) : "")));
-        l.appendChild(mkEl("span", "sub", "평단 $" + p.avg.toFixed(2) + " → $" + p.px + " · " + p.d.slice(5).replace("-", "/") + " 매수"));
-        row.appendChild(l); row.appendChild(mkEl("b", "bpPnl " + cls(p.pnl), (p.pnl >= 0 ? "▲ " : "▼ ") + bPct(p.pnl))); c3.appendChild(row);
-      });
-      body.appendChild(c3);
-
-      if (b.bt) body.appendChild(botBtCard(b));
-
-      // 5) 성적표
-      const c4 = botFold("🏆 성적표");
-      const g2 = mkEl("div", "botGrid");
-      [["승률", b.stat.n ? Math.round(b.stat.win / b.stat.n * 100) + "%" : "-", b.stat.n ? b.stat.win + "승 " + (b.stat.n - b.stat.win) + "패" : ""], ["평균 수익", b.stat.n ? bPct(b.stat.avgWin) : "-", "이길 때"], ["평균 손실", b.stat.n ? bPct(b.stat.avgLoss) : "-", "질 때"], ["최대 낙폭", "-" + b.stat.mdd.toFixed(1) + "%", "가장 크게 빠진 폭"]].forEach(([k, v, sub]) => { const d = mkEl("div"); d.appendChild(mkEl("span", null, k)); d.appendChild(mkEl("b", null, v)); if (sub) d.appendChild(mkEl("em", null, sub)); g2.appendChild(d); });
-      c4.appendChild(g2); body.appendChild(c4);
-
-      // 6) 매매 일지 (최근 5건 + 더보기)
-      const c5 = botFold("📒 매매 일지 (" + b.log.length + ")");
-      if (!b.log.length) c5.appendChild(mkEl("div", "alertHint", "아직 매매가 없어요."));
-      const addLog = (x) => { const row = mkEl("div", "botRow"); row.appendChild(mkEl("span", "bpTag " + (x.t === "buy" ? "buy" : "sell"), x.t === "buy" ? "매수" : "매도")); const l = mkEl("div", "bpL"); l.appendChild(mkEl("b", null, x.s + (x.q != null ? "  " + shr(x.q) : "") + "  @$" + x.px)); l.appendChild(mkEl("span", "sub", x.d.slice(5).replace("-", "/") + " · " + x.why)); row.appendChild(l); return row; };
-      const shown = b.log.slice(0, 5); shown.forEach((x) => c5.appendChild(addLog(x)));
-      if (b.log.length > 5) { const mb = mkEl("button", "emBtn", "더보기 (" + (b.log.length - 5) + ")"); mb.style.cssText = "width:100%;margin-top:10px"; mb.onclick = () => { mb.remove(); b.log.slice(5).forEach((x) => c5.appendChild(addLog(x))); }; c5.appendChild(mb); }
-      body.appendChild(c5);
-
-      // 7) 규칙은 접어두기
-      const det = mkEl("details", "botRule"); det.appendChild(mkEl("summary", null, "봇 규칙 보기"));
-      det.appendChild(mkEl("p", null, b.desc)); det.appendChild(mkEl("p", null, "시작 " + won(b.startCash) + " · 최대 " + b.max + "종목 · 신호 다음 장 시가 체결 · 비용 " + b.fee + "%씩 · 환율 반영"));
-      body.appendChild(det);
+      // (수익률 비교 그래프·보유 종목·성적표·매매 일지·봇 규칙은 화면에서 뺌)
     }
     function closeBot() { $("setView").style.display = "none"; $("alertView").style.display = "none"; }
     let botBusy = false;
     function loadBot() {
-      return;                                                                       // 시뮬봇 화면은 없앰 (잘 안 봐서). 서버 요청도 보내지 않음
       if (!myToken || botBusy) return;
       botBusy = true; setTimeout(() => { botBusy = false; }, 15000);
       const cb = lsGet("sigBot"); if (cb) paintBot(cb); else $("botBody").textContent = "불러오는 중…";
