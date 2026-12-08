@@ -5664,7 +5664,7 @@
       }
 
       // 3) 종목별 차트 (캔들 + 기준선 + 평단 + 매매 표시)
-      if (b.charts && b.charts.length) b.charts.slice(0, 8).forEach((ch) => body.appendChild(botPosChart(b, ch)));
+      if (b.charts && b.charts.length) b.charts.slice().sort((x, y) => ((y.pos && y.pos.pnl != null) ? y.pos.pnl : -1e9) - ((x.pos && x.pos.pnl != null) ? x.pos.pnl : -1e9)).slice(0, 8).forEach((ch) => body.appendChild(botPosChart(b, ch)));
 
       // (수익률 비교 그래프·보유 종목·성적표·매매 일지·봇 규칙은 화면에서 뺌)
     }
