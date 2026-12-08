@@ -191,8 +191,13 @@ function calcTrendLineArray(pivots, viewStartIdx, viewLen, isResistance, priceHi
   for (var i = 1; i < pivots.length; i++) {
     if (isResistance ? pivots[i].val > p1.val : pivots[i].val < p1.val) { p2 = pivots[i]; break; }
   }
-  if (!p2) p2 = pivots[1];
+  var fallback = false;
+  if (!p2) { p2 = pivots[1]; fallback = true; }
   var slope = (p1.val - p2.val) / (p1.idx - p2.idx);
+  if (fallback && priceHighs && priceHighs.length) {                // 채널선(진짜 추세선 아님)이 현재가에서 너무 멀면 숨김 — 하락 중인데 위로 뻗은 선 방지
+    var lastX = viewStartIdx + viewLen - 1, lastV = p1.val + slope * (lastX - p1.idx), lastP = priceHighs[priceHighs.length - 1];
+    if (lastP > 0 && (isResistance ? lastV > lastP * 1.1 : lastV < lastP * 0.9)) return null;
+  }
   var lineStartIdx = Math.min(p1.idx, p2.idx);
   var arr = [], broken = false;
   for (var x = viewStartIdx; x < viewStartIdx + viewLen; x++) {
