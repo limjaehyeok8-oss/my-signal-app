@@ -1748,7 +1748,16 @@
         if (!sym && !px && !sig) ok = false;
       } catch (e) { ok = false; }
       const DUP = ["[봇 상태]", "[종목 성격", "[AI 전략 요약]", "[현재 종목 상황]"];                 // 위쪽 요약에 이미 나온 내용은 자세한 분석에서 뺌
-      const rest = blocks.filter((b, i) => (i > 0 || !ok) && !(ok && DUP.some((k) => b.indexOf(k) !== -1)));
+      const slim = (b) => {                                                          // 자세한 분석 글 줄이기
+        if (b.indexOf("[레버리지봇 규칙으로 보면]") !== -1) return null;             // 🍀 저점봇 탭·월봉 배지와 겹침
+        if (b.indexOf("[이 종목의 과거 주봉 신호 뒤 성적]") !== -1) {              // 핵심 줄만: 초고점/초저점 뒤 4주·13주 평균
+          const ls = b.split("\n"), out = [ls[0]];
+          ls.slice(1).forEach((x) => { if (/^\s*•/.test(x) && !/과매수·과매도 아님/.test(x)) out.push(x.replace(/\(중앙[^)]*\)/g, "").replace(/\s{2,}/g, " ").replace(/\s+,/g, ",")); });
+          return out.length > 1 ? out.join("\n") : null;
+        }
+        return b.replace(/\s*\((다른 조건과 상관없이[^)]*)\)/g, "").replace(/\n※[^\n]*/g, "");
+      };
+      const rest = blocks.filter((b, i) => (i > 0 || !ok) && !(ok && DUP.some((k) => b.indexOf(k) !== -1))).map(slim).filter(Boolean);
       if (rest.length) {
         const det = document.createElement("details");
         det.className = "anMore";
