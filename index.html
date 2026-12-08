@@ -1694,7 +1694,7 @@
         const ago = (/(\d+일 전|오늘)/.exec(botL[1] || "") || [])[1] || "";
         const ret = (/\(([+\-][\d.]+%)\)/.exec(botL[2] || "") || [])[1] || "";
         const score = (/종합 점수:\s*([+\-]?\d+)/.exec(sc) || [])[1];
-        const kind = (/성격:\s*([^\(\n]+)/.exec(chr) || [])[1] || "", mood = (/상태:\s*([^\(\n]+)/.exec(chr) || [])[1] || "";
+        const kind = (/성격:\s*([^\(\n]+)/.exec(chr) || [])[1] || "", mood = ((/상태:\s*([^\(\n]+)/.exec(chr) || [])[1] || "").replace(/\s+[-–]\s+.*$/, "");   // "횡보장 - ADX 19" 같은 어려운 숫자 설명은 뺌
         const aiLine = (ai.split("\n")[1] || "").trim();
         let stopTxt = ""; const one = aiLine;
         const top = mk("anTop"), symEl = mk("anSym", sym); top.appendChild(symEl); top.appendChild(mk("anPx", px)); pre.appendChild(top);
