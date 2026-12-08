@@ -995,6 +995,9 @@
     .haChip.stop { background: rgba(255,170,60,.16); color: #ffa63c; } .haChip.done { opacity: .55; }
     .haBox { margin-top: 12px; } .haBox .haT { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
     .haRow { display: flex; gap: 6px; } .haRow input { flex: 1; min-width: 0; padding: 11px 10px; border-radius: 12px; border: none; background: var(--card); color: var(--txt); font-size: 14px; }
+    .anSub { margin: 0; padding: 0; border-top: 1px solid var(--line, rgba(255,255,255,.08)); } .anSub > summary { padding: 13px 2px; font-weight: 700; font-size: 14px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+    .anSub > summary::-webkit-details-marker { display: none; } .anSub > summary::after { content: "›"; color: var(--sub); transform: rotate(90deg); transition: transform .15s; } .anSub[open] > summary::after { transform: rotate(-90deg); }
+    .anSubBody { padding: 0 2px 14px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: var(--sub); }
     .haAuto { margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; }
     .haRow .haSave { flex: none; padding: 0 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; background: var(--accent); color: #06130d; }
     html[data-theme="light"] .haRow input { background: #fff; } html[data-theme="light"] .haChip.stop { background: #fff1de; color: #c46a00; }
@@ -1753,7 +1756,10 @@
         sm.textContent = "📄 자세한 분석";
         det.appendChild(sm);
         rest.forEach((b) => {
-          const el = mk("anBlock", b);
+          const nl = b.indexOf("\n"), hd = nl > 0 ? b.slice(0, nl).trim() : "", isHd = /^\S*\s*\[.+\]\s*$/.test(hd);   // "📊 [제목]" 첫 줄은 접는 제목으로
+          let el;
+          if (isHd) { el = document.createElement("details"); el.className = "anBlock anSub"; const sm2 = document.createElement("summary"); sm2.textContent = hd.replace(/[\[\]]/g, ""); el.appendChild(sm2); el.appendChild(mk("anSubBody", b.slice(nl + 1).trim())); }
+          else el = mk("anBlock", b);
           if (lev && b.indexOf("[레버리지봇 규칙으로 보면]") !== -1) {                 // 누르면 1년 6개월 차트
             el.style.cursor = "pointer"; el.appendChild(mk("sub", "👆 누르면 1년 6개월 차트 (200일선 · 🍀 저점 · 🔥 고점)"));
             let chartEl = null;
