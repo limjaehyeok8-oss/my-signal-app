@@ -266,8 +266,10 @@ function getVolumeSurgeMarkersInView(dData, haDaily, viewStartIdx, viewLen) {
   for (var x = viewStartIdx; x < viewStartIdx + viewLen; x++) {
     if (x < 20) continue;
     var volMA20 = calculateMA(dData.volumes.slice(x - 20, x), 20);
-    if (volMA20 <= 0 || dData.volumes[x] / volMA20 < 1.5) continue;
-    result[x - viewStartIdx] = haDaily.closes[x] > haDaily.opens[x] ? 'up' : 'down';
+    if (volMA20 <= 0 || dData.volumes[x] / volMA20 < 2.5) continue;                  // 평소(20일 평균)의 2.5배 이상 터진 날만
+    var chg = dData.closes[x] / dData.closes[x - 1] - 1;
+    if (Math.abs(chg) < 0.02) continue;                                                // 가격도 2% 넘게 움직인 날만 (거래량만 큰 날 제외)
+    result[x - viewStartIdx] = chg > 0 ? 'up' : 'down';
   }
   return result;
 }
