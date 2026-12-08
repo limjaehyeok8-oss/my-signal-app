@@ -2942,7 +2942,7 @@
     const resultsEl = $("results");
     let searchTimer = null, searchSeq = 0;
 
-    function hideResults() { resultsEl.style.display = "none"; resultsEl.textContent = ""; }
+    function hideResults() { clearTimeout(searchTimer); searchSeq++; resultsEl.style.display = "none"; resultsEl.textContent = ""; }
 
     symbolEl.addEventListener("input", () => {
       clearTimeout(searchTimer);
