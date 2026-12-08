@@ -2726,11 +2726,14 @@
       }
       const isHa = t.length === 2 && t[0] === "h", kind = isHa ? t[1] : t;
       bb.style.display = "block"; bb.textContent = (isHa ? "하이킨아시" : "볼린저") + " 차트 불러오는 중…";
-      api({ action: "getBbChart", token: myToken, symbol: sym, kind: kind }).then((d) => {
+      bbGet(sym, kind).then((d) => {
         if (anaSym !== sym || anaTab !== t) return;
         if (d && d.ok) { if (isHa) drawHaCandle(bb, d); else drawBbCandle(bb, d); } else bb.textContent = (d && d.msg) || "차트를 불러오지 못했어요";
       }).catch(() => { if (anaSym === sym && anaTab === t) bb.textContent = "차트를 불러오지 못했어요"; });
     }
+    const bbMemo = {};                                                              // 볼린저·하이킨아시 일/주/월봉 데이터 — 한 번 받으면 재사용 (분석 열리면 미리 받아둠)
+    function bbGet(sym, kind) { const k = sym + "|" + kind; if (!bbMemo[k]) bbMemo[k] = api({ action: "getBbChart", token: myToken, symbol: sym, kind: kind }).then((d) => { if (!(d && d.ok)) delete bbMemo[k]; return d; }, (e) => { delete bbMemo[k]; throw e; }); return bbMemo[k]; }
+    function bbPrefetch(sym) { ["d", "w", "m"].forEach((k, i) => setTimeout(() => { if (anaSym === sym) bbGet(sym, k).catch(() => {}); }, 600 + i * 400)); }
     // 앱이 직접 그리는 AI 타점 차트 (서버 이미지와 같은 데이터·같은 칸 구성). cd = 서버가 준 숫자 데이터, o = {cb, white}
     function drawAiChartSvg(cd, o) {
       o = o || {}; var cb = !!o.cb, white = !!o.white, n = cd.d.length;
@@ -2833,7 +2836,7 @@
       const box = $("analysis"), img = $("chartImg"), pre = $("analysisText");
       box.style.display = "block";
       { const q2 = $("chartQuick"); if (q2) { q2.style.display = "none"; q2.textContent = ""; } }
-      img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; $("chartBb").style.display = "none"; $("chartTabs").style.display = "grid";
+      img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; bbPrefetch(symbol); $("chartBb").style.display = "none"; $("chartTabs").style.display = "grid";
       [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai")); anaGrp = "ai"; anaTf = "d"; $("chartSub").style.display = "none"; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x.dataset.f === "d"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
