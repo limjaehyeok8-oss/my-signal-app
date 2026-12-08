@@ -990,6 +990,7 @@
     .haChip.stop { background: rgba(255,170,60,.16); color: #ffa63c; } .haChip.done { opacity: .55; }
     .haBox { margin-top: 12px; } .haBox .haT { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
     .haRow { display: flex; gap: 6px; } .haRow input { flex: 1; min-width: 0; padding: 11px 10px; border-radius: 12px; border: none; background: var(--card); color: var(--txt); font-size: 14px; }
+    .haAuto { margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; }
     .haRow .haSave { flex: none; padding: 0 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; background: var(--accent); color: #06130d; }
     html[data-theme="light"] .haRow input { background: #fff; } html[data-theme="light"] .haChip.stop { background: #fff1de; color: #c46a00; }
 
@@ -3148,7 +3149,18 @@
           } catch (err) { haMsg.textContent = "오류가 났어요"; }
           haSave.disabled = false;
         };
-        haRow.appendChild(inT); haRow.appendChild(inS); haRow.appendChild(haSave); haBox.appendChild(haRow); haBox.appendChild(haMsg);
+        const haAuto = mkEl("button", "haAuto", "✨ 자동 설정");
+        haAuto.onclick = (e) => {
+          e.stopPropagation();
+          const base = Number(h.avgPrice) > 0 ? Number(h.avgPrice) : Number(h.price), d = sparkCache[h.symbol] || ((sparkStore()[h.symbol] || {}).d);
+          if (!(base > 0)) { haMsg.textContent = "가격 정보가 없어요"; return; }
+          let sp = 12;                                                    // 변동성 기준 손절폭: 안정 8 / 보통 12 / 고변동 20
+          if (d && d.c && d.c.length >= 15) { const n = d.c.length, a = []; for (let i = n - 14; i < n; i++) a.push((d.h[i] - d.l[i]) / d.c[i] * 100); const atr = a.reduce((x, y) => x + y, 0) / a.length; sp = atr < 2 ? 8 : atr < 4 ? 12 : 20; }
+          const dec = base < 10 ? 2 : 1;
+          inS.value = (base * (1 - sp / 100)).toFixed(dec); inT.value = (base * (1 + sp * 2 / 100)).toFixed(dec);
+          haMsg.textContent = "손절 -" + sp + "% · 목표 +" + sp * 2 + "% (평단 기준) — 저장을 눌러 확정하세요";
+        };
+        haRow.appendChild(inT); haRow.appendChild(inS); haRow.appendChild(haSave); haBox.appendChild(haRow); haBox.appendChild(haAuto); haBox.appendChild(haMsg);
         haBox.addEventListener("click", (e) => e.stopPropagation());
         det.appendChild(haBox);
         const bbRow = mkEl("div"); bbRow.style.marginBottom = "8px"; bbRow.appendChild(bbPill(h.symbol, true)); bbRow.addEventListener("click", (e) => e.stopPropagation()); det.appendChild(bbRow);
