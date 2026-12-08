@@ -1297,9 +1297,6 @@
         <button id="wAdd">추가</button>
       </div>
       <div id="wMsg" class="alertHint"></div>
-      <div class="secHead secDiv" style="margin-top:22px"><h3>🤖 시뮬봇</h3></div>
-      <div class="botNote">가상 매매예요. 실제 거래가 아니에요.</div>
-      <div id="botBody"></div>
       </div>
       </div>
       <div class="pg"><div id="todayRec"></div></div>
@@ -5672,6 +5669,7 @@
     function closeBot() { $("setView").style.display = "none"; $("alertView").style.display = "none"; }
     let botBusy = false;
     function loadBot() {
+      return;                                                                       // 시뮬봇 화면은 없앰 (잘 안 봐서). 서버 요청도 보내지 않음
       if (!myToken || botBusy) return;
       botBusy = true; setTimeout(() => { botBusy = false; }, 15000);
       const cb = lsGet("sigBot"); if (cb) paintBot(cb); else $("botBody").textContent = "불러오는 중…";
