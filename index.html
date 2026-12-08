@@ -1725,7 +1725,7 @@
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
         if (ret) cell("신호 후", ret, ret[0] === "-" ? "down" : "up");
-        if (score != null) cell("종합 점수", (+score > 0 ? "+" : "") + score);
+        if (score != null) { const n = +score, em = n >= 6 ? "🤩" : n >= 3 ? "😄" : n >= 1 ? "🙂" : n === 0 ? "😐" : n >= -2 ? "😕" : n >= -5 ? "😟" : "🤮"; cell("종합 점수", (n > 0 ? "+" : "") + n + " " + em); }
         if (kind || mood) cell("성격·장세", (kind.trim() + " · " + mood.trim()).replace(/^ · | · $/g, ""));
         if (st.childElementCount) pre.appendChild(st);
         { const tv = pick("[현재 종목 상황]") || "";
