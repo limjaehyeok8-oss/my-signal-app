@@ -2807,8 +2807,8 @@
         var yo = Yp(cd.o[i]), yc = Yp(cd.c[i]); out.push(rect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yo - yc)), col));
       }
       out.push(mkLine(cd.ma, Yp, '#f5a623', 1.4));
-      out.push(mkLine(cd.z1, Yp, '#00bcd4', 1.6)); out.push(mkLine(cd.z2, Yp, '#0091ea', 1.6, '4 3')); out.push(mkLine(cd.stop, Yp, '#d50000', 1.8, '3 3'));
-      mine.forEach(function (q) { var yy = Yp(q[0]); out.push(line(L, yy, L + pw, yy, q[2], 1.6, '7 4')); out.push(txt(L + 4, yy - 4, q[1] + ' ' + (q[0] >= 100 ? Math.round(q[0]) : q[0].toFixed(2)), q[2], 10)); });
+      if (!mine.length) { out.push(mkLine(cd.z1, Yp, '#00bcd4', 1.6)); out.push(mkLine(cd.z2, Yp, '#0091ea', 1.6, '4 3')); out.push(mkLine(cd.stop, Yp, '#d50000', 1.8, '3 3')); }   // 내 선이 있으면 시스템 매수구간·손절선은 숨겨서 덜 복잡하게
+      mine.forEach(function (q) { var yy = Yp(q[0]); out.push(line(L, yy, L + pw, yy, q[2], 1, '4 4')); out.push(txt(L + 4, yy - 4, q[1] + ' ' + (q[0] >= 100 ? Math.round(q[0]) : q[0].toFixed(2)), q[2], 10)); });
       out.push('</g>');
       for (i = 0; i < n; i++) {
         var x2 = X(i);
