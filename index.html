@@ -3154,15 +3154,23 @@
           haSave.disabled = false;
         };
         const haAuto = mkEl("button", "haAuto", "✨ 자동 설정");
-        haAuto.onclick = (e) => {
+        haAuto.onclick = (e) => {                                          // 차트 기준: 손절 = 최근 저점 바로 아래, 목표 = 가장 가까운 위쪽 고점 (저항)
           e.stopPropagation();
-          const base = Number(h.avgPrice) > 0 ? Number(h.avgPrice) : Number(h.price), d = sparkCache[h.symbol] || ((sparkStore()[h.symbol] || {}).d);
-          if (!(base > 0)) { haMsg.textContent = "가격 정보가 없어요"; return; }
-          let sp = 12;                                                    // 변동성 기준 손절폭: 안정 8 / 보통 12 / 고변동 20
-          if (d && d.c && d.c.length >= 15) { const n = d.c.length, a = []; for (let i = n - 14; i < n; i++) a.push((d.h[i] - d.l[i]) / d.c[i] * 100); const atr = a.reduce((x, y) => x + y, 0) / a.length; sp = atr < 2 ? 8 : atr < 4 ? 12 : 20; }
-          const dec = base < 10 ? 2 : 1;
-          inS.value = (base * (1 - sp / 100)).toFixed(dec); inT.value = (base * (1 + sp * 2 / 100)).toFixed(dec);
-          haMsg.textContent = "손절 -" + sp + "% · 목표 +" + sp * 2 + "% (평단 기준) — 저장을 눌러 확정하세요";
+          const d = sparkCache[h.symbol] || ((sparkStore()[h.symbol] || {}).d), px = Number(h.price);
+          if (!d || !d.c || d.c.length < 30 || !(px > 0)) { haMsg.textContent = "차트 데이터가 아직 없어요. 잠시 뒤 다시 눌러주세요"; return; }
+          const n = d.c.length, lowOf = (k) => Math.min.apply(null, d.l.slice(n - k));
+          let stop = lowOf(10); if (stop >= px * 0.985) stop = lowOf(20); if (stop >= px * 0.985) stop = lowOf(40);
+          stop = Math.min(stop * 0.99, px * 0.97);
+          const from = Math.max(3, n - 120); let tgt = null;
+          for (let i = n - 4; i >= from; i--) {                           // 가까운 최근 고점(좌우 3봉보다 높은 봉) 중 현재가보다 2% 넘게 위인 첫 번째
+            let top = true; for (let j = 1; j <= 3; j++) if (d.h[i - j] > d.h[i] || d.h[i + j] > d.h[i]) { top = false; break; }
+            if (top && d.h[i] > px * 1.02 && (tgt == null || d.h[i] < tgt)) tgt = d.h[i];
+          }
+          let why = "직전 고점";
+          if (tgt == null) { const mx = Math.max.apply(null, d.h.slice(from)); if (mx > px * 1.02) { tgt = mx; why = "최근 6개월 고점"; } else { tgt = px + 2 * (px - stop); why = "신고가 구간 · 손익비 2:1"; } }
+          const dec = px < 10 ? 2 : 1;
+          inS.value = stop.toFixed(dec); inT.value = tgt.toFixed(dec);
+          haMsg.textContent = "손절 " + ((stop / px - 1) * 100).toFixed(1) + "% (최근 저점 아래) · 목표 +" + ((tgt / px - 1) * 100).toFixed(1) + "% (" + why + ") — 현재가 기준, 저장을 눌러 확정하세요";
         };
         haRow.appendChild(inT); haRow.appendChild(inS); haRow.appendChild(haSave); haBox.appendChild(haRow); haBox.appendChild(haAuto); haBox.appendChild(haMsg);
         haBox.addEventListener("click", (e) => e.stopPropagation());
