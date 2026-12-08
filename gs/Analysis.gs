@@ -185,6 +185,24 @@ function isGenuineSupport(pivots) {
   return false;
 }
 
+// 장기 하락선: 확정된 큰 고점 + 그 뒤 가장 최근의 낮은 단기 고점을 이음 (고점 확정에 3주 걸려 장기선이 비는 하락 초입용). 현재가가 큰 고점보다 3% 넘게 아래일 때만
+function _downLineFromPeak(lP, sP, viewStartIdx, viewLen, chartHighs, cp) {
+  if (!lP || !lP.length || !sP || !cp) return null;
+  var p1 = lP[0];
+  if (!(cp < p1.val * 0.97)) return null;
+  var p2 = null;
+  for (var i = 0; i < sP.length; i++) { if (sP[i].idx > p1.idx + 3 && sP[i].val < p1.val) { p2 = sP[i]; break; } }
+  if (!p2) return null;
+  var slope = (p2.val - p1.val) / (p2.idx - p1.idx), arr = [], broken = false;
+  for (var x = viewStartIdx; x < viewStartIdx + viewLen; x++) {
+    if (x < p1.idx || broken) { arr.push(null); continue; }
+    var v = p1.val + slope * (x - p1.idx);
+    if (chartHighs[x - viewStartIdx] > v && x > p2.idx) broken = true;
+    arr.push(v);
+  }
+  return arr;
+}
+
 function calcTrendLineArray(pivots, viewStartIdx, viewLen, isResistance, priceHighs, priceLows) {
   if (!pivots || pivots.length < 2) return null;
   var p1 = pivots[0], p2 = null;
@@ -705,6 +723,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
 
   var viewStartIdx = len - viewLen;
   var lResArr = calcTrendLineArray(lPivotsH, viewStartIdx, viewLen, true, chartHighs, chartLows);
+  if (!lResArr) lResArr = _downLineFromPeak(lPivotsH, sPivotsH, viewStartIdx, viewLen, chartHighs, cp);
   var sResArr = calcTrendLineArray(sPivotsH, viewStartIdx, viewLen, true, chartHighs, chartLows);
   var sSupArr = calcTrendLineArray(sPivotsL, viewStartIdx, viewLen, false, chartHighs, chartLows);
   var lSupArr = calcTrendLineArray(lPivotsL, viewStartIdx, viewLen, false, chartHighs, chartLows);
