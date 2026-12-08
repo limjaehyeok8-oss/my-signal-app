@@ -998,6 +998,9 @@
     .anSub { margin: 0; padding: 0; border-top: 1px solid var(--line, rgba(255,255,255,.08)); } .anSub > summary { padding: 13px 2px; font-weight: 700; font-size: 14px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
     .anSub > summary::-webkit-details-marker { display: none; } .anSub > summary::after { content: "›"; color: var(--sub); transform: rotate(90deg); transition: transform .15s; } .anSub[open] > summary::after { transform: rotate(-90deg); }
     .anSubBody { padding: 0 2px 14px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: var(--sub); }
+    .botLogT { margin: 14px 0 6px; font-weight: 800; font-size: 14px; } .botLog { background: var(--card); border-radius: 14px; padding: 4px 12px; }
+    .botLogRow { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,.06); } .botLogRow:first-child { border-top: none; }
+    .botLogRow .d { color: var(--sub); width: 38px; flex: none; } .botLogRow .s { flex: 1; } .botLogRow .p { color: var(--sub); }
     .haAuto { margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; }
     .haRow .haSave { flex: none; padding: 0 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; background: var(--accent); color: #06130d; }
     html[data-theme="light"] .haRow input { background: #fff; } html[data-theme="light"] .haChip.stop { background: #fff1de; color: #c46a00; }
@@ -5694,6 +5697,14 @@
 
       // 3) 종목별 차트 (캔들 + 기준선 + 평단 + 매매 표시)
       if (b.charts && b.charts.length) b.charts.slice().sort((x, y) => ((y.pos && y.pos.pnl != null) ? y.pos.pnl : -1e9) - ((x.pos && x.pos.pnl != null) ? x.pos.pnl : -1e9)).slice(0, 8).forEach((ch) => body.appendChild(botPosChart(b, ch)));
+      if (b.log && b.log.length) {                                                // 최근 매매 기록 (최근 8건)
+        body.appendChild(mkEl("div", "botLogT", "최근 매매"));
+        const lg = mkEl("div", "botLog");
+        b.log.slice(0, 8).forEach((x) => { const r = mkEl("div", "botLogRow"), pc = (/([+\-]\d+(?:\.\d+)?%)\s*$/.exec(x.why || "") || [])[1];
+          r.appendChild(mkEl("span", "bl d", String(x.d || "").slice(5))); r.appendChild(mkEl("span", "bpTag " + (x.t === "buy" ? "buy" : "sell"), x.t === "buy" ? "매수" : "매도"));
+          r.appendChild(mkEl("b", "bl s", x.s)); r.appendChild(mkEl("span", "bl p", (x.px != null ? "$" + fmt(x.px) : "") + (pc ? " · " + pc : ""))); lg.appendChild(r); });
+        body.appendChild(lg);
+      }
 
       // (수익률 비교 그래프·보유 종목·성적표·매매 일지·봇 규칙은 화면에서 뺌)
     }
