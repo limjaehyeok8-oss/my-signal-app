@@ -449,6 +449,15 @@ function trendView(dData) {
     var out = "📍 [현재 종목 상황] " + head + "\n단기 " + s + " · 중기 " + m + " · 장기 " + (l || "-");
     out += "\n고점 대비 " + fromHi.toFixed(1) + "%";
     if (n >= 200) out += " · 200일선 대비 " + ((px / avg(n - 1, 200) - 1) * 100 >= 0 ? "+" : "") + ((px / avg(n - 1, 200) - 1) * 100).toFixed(1) + "%";
+    try {                                                                          // 🛑 손절선: 최근 10일 저점 / 장기: 60·120·252일 저점 중 단기보다 1% 넘게 낮은 첫 값
+      var lw = dData.lows || [], mn = function (d) { var v = Infinity; for (var q = Math.max(0, lw.length - d); q < lw.length; q++) if (lw[q] > 0 && lw[q] < v) v = lw[q]; return v; };
+      if (lw.length >= 20) {
+        var s1 = mn(10), s2 = Infinity, ds = [60, 120, 252];
+        for (var z = 0; z < ds.length; z++) { var v2 = mn(ds[z]); if (v2 < s1 * 0.99) { s2 = v2; break; } }
+        var pc = function (v) { var r = (v / px - 1) * 100; return (r >= 0 ? "+" : "") + r.toFixed(1) + "%"; };
+        out += "\n🛑 손절선 $" + s1.toFixed(2) + " (" + pc(s1) + ")" + (s2 < Infinity ? "|장기 손절선 $" + s2.toFixed(2) + " (" + pc(s2) + ")" : "|장기 손절선 없음 (1년 신저가 구간)");
+      }
+    } catch (e2) {}
     return out + "\n\n";
   } catch (e) { return ""; }
 }
