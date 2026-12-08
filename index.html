@@ -1718,7 +1718,7 @@
           if (!d || !d.ok || !symEl.isConnected || d.c.length < 3) return;
           const n = d.c.length; let po = (d.o[0] + d.c[0]) / 2, pc = (d.o[0] + d.h[0] + d.l[0] + d.c[0]) / 4;
           for (let i = 1; i < n; i++) { po = (po + pc) / 2; pc = (d.o[i] + d.h[i] + d.l[i] + d.c[i]) / 4; }      // 하이킨아시: 시가=앞 봉 (시가+종가)/2, 종가=(시+고+저+종)/4
-          if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉"));
+          if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉 - 매도"));
         }).catch(() => {});
         { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
