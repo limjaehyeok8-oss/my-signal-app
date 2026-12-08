@@ -2208,7 +2208,7 @@
       }
       const upc = (i) => hc[i] >= ho[i];
       const W = 360, H = 220, L = 6, R = 44, T = 12, B = 20, NS = "http://www.w3.org/2000/svg";
-      let lo = Math.min.apply(null, hl), hi = Math.max.apply(null, hh); const pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;
+      let lo = Math.min.apply(null, hl), hi = Math.max.apply(null, hh); const pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;; { const a = (holdAl || {})[d.s]; if (a) [a.t, a.s].forEach((v) => { if (v > 0 && v > lo - (hi - lo) * 0.6 && v < hi + (hi - lo) * 0.6) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }
       const X = (i) => L + (W - L - R) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
       const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
       const add = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
@@ -2229,6 +2229,7 @@
           add("path", { d: m, fill: up ? "#00c27a" : "#ff5a5f" });
         }
       }
+      { const a = (holdAl || {})[d.s]; if (a) [[a.t, "🎯 목표", "#3cb371"], [a.s, "🛑 손절", "#ff5a5f"]].forEach((q) => { if (!(q[0] > 0)) return; const y = Y(q[0]); add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: q[2], "stroke-width": 1.2, "stroke-dasharray": "5 3" }); add("text", { x: L + 3, y: y - 3, fill: q[2], "font-size": 9, "font-weight": "bold" }, q[1] + " $" + fmt(q[0])); }); }
       box.appendChild(svg);
       
     }
@@ -2246,7 +2247,7 @@
       box.appendChild(sum);
       let lo = Infinity, hi = -Infinity;
       for (let i = 0; i < n; i++) { lo = Math.min(lo, d.l[i], d.lo[i] == null ? Infinity : d.lo[i]); hi = Math.max(hi, d.h[i], d.up[i] == null ? -Infinity : d.up[i]); }
-      const pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;
+      const pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;; { const a = (holdAl || {})[d.s]; if (a) [a.t, a.s].forEach((v) => { if (v > 0 && v > lo - (hi - lo) * 0.6 && v < hi + (hi - lo) * 0.6) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }
       const X = (i) => L + (W - L - R) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
       const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
       const add = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
@@ -2299,6 +2300,7 @@
       let zone = 0;                                                                  // 종가가 하단 아래인 봉 = '과거엔 이 구간에서 사면 대체로 올랐던' 구간 → 캔들 아래에 작은 ▲
       for (let i = 0; i < n; i++) if (d.lo[i] != null && d.lo[i] > 0 && d.c[i] < d.lo[i]) { zone++; const x = X(i), y = Y(d.l[i]) + 5; add("polygon", { points: (x - 3.5) + "," + (y + 6) + " " + (x + 3.5) + "," + (y + 6) + " " + x + "," + y, fill: cLo }); }
       if (d.c[last] < lw) add("circle", { cx: X(last), cy: Y(d.c[last]), r: 4, fill: "none", stroke: cLo, "stroke-width": 1.5 });
+      { const a = (holdAl || {})[d.s]; if (a) [[a.t, "🎯 목표", "#3cb371"], [a.s, "🛑 손절", "#ff5a5f"]].forEach((q) => { if (!(q[0] > 0)) return; const y = Y(q[0]); add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: q[2], "stroke-width": 1.2, "stroke-dasharray": "5 3" }); add("text", { x: L + 3, y: y - 3, fill: q[2], "font-size": 9, "font-weight": "bold" }, q[1] + " $" + fmt(q[0])); }); }
       box.appendChild(svg);
       if (bx) { const nb = mkEl("div", "bbSum", "🟩 단기 매수 구간 $" + fmt(bx.bot) + " ~ $" + fmt(bx.top) + (bx.cf >= 0 ? " · 반전 확인 ✓" : "")); nb.style.cssText = "font-size:13px;margin-top:8px;font-weight:700"; box.appendChild(nb); }
     }
