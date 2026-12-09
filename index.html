@@ -791,7 +791,6 @@
     /* ===== 종목 분석: 핵심만 요약, 나머지는 자세히 보기 ===== */
     #analysisText .anTop { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
     .anText .anTop { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
-    .anToss{display:inline-block;margin:6px 0 2px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#3182f6;color:#fff;text-decoration:none;white-space:nowrap}
     #analysisText .anSym { font-size: 22px; font-weight: 800; color: var(--accent2); }
     .anText .anSym { font-size: 22px; font-weight: 800; color: var(--accent2); }
     #analysisText .anPx { font-size: 22px; font-weight: 800; }
@@ -1744,8 +1743,7 @@
           for (let i = 1; i < n; i++) { po = (po + pc) / 2; pc = (d.o[i] + d.h[i] + d.l[i] + d.c[i]) / 4; }      // 하이킨아시: 시가=앞 봉 (시가+종가)/2, 종가=(시+고+저+종)/4
           if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉 - 매도"));
         }).catch(() => {});
-        if (sym) { const code = sym.replace(/\..*$/, ""), tb = mkEl("a", "anToss", "📋 " + code + " 복사하고 토스 열기 ›"); tb.href = "intent://#Intent;scheme=supertoss;package=viva.republica.toss;end"; tb.onclick = () => { try { navigator.clipboard.writeText(code); } catch (e) {} }; top.insertAdjacentElement("afterend", tb); }
-        { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
+                { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
