@@ -1236,7 +1236,13 @@
     .botBanner small { display: block; font-weight: 500; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
     html[data-theme="light"] .botLine { color: #0b7a55; }
     html[data-theme="light"] .botBanner { color: #0b5a43; }
-  </style>
+      #list .frCard > div:not(.frName) { padding: 10px 14px 9px !important; margin: 0 0 8px !important; border-radius: 16px; }
+    #list .frCard .frName { margin: 0 !important; min-height: 0 !important; padding: 0 !important; line-height: 0; }
+    #list .frCard .frName:empty { display: none; }
+    #list .frRow { row-gap: 3px !important; align-items: center; }
+    #list .frRow .sub { margin-top: 0 !important; }
+    #list .expHint.mini { padding: 3px 9px; font-size: 11.5px; }
+</style>
 </head>
 <body>
   <h2 class="topBar"><span><span class="tIco">📈 </span><span class="gt">주식 알리미</span></span><span class="topR"><button id="refBtn" aria-label="새로고침">🔄</button><span id="mktChip" class="mktChip"></span><button id="toggle">알림 받기</button><button id="bellBtn" aria-label="받은 알림">🔔<i id="alertCnt"></i></button><button id="setBtn" aria-label="설정">⚙️</button></span></h2>
@@ -3263,7 +3269,7 @@
         wrap.appendChild(det);
         const exp = mkEl("div", "expHint mini", "⚙️ 매도·알림");                              // 펼치면 매도·목표가·알림 전략이 나온다는 안내
         const tog = () => { const open = det.style.display === "none"; det.style.display = open ? "block" : "none"; exp.textContent = open ? "▴ 접기" : "⚙️ 매도·알림"; };
-        row.style.position = "relative"; row.style.minHeight = "78px"; row.appendChild(exp); exp.onclick = (e) => { e.stopPropagation(); tog(); };
+        row.style.position = "relative"; row.style.minHeight = "60px"; row.appendChild(exp); exp.onclick = (e) => { e.stopPropagation(); tog(); };
         row.onclick = tog;
         onLong(wrap, () => openAct(h.symbol, [
           ["📈 분석 보기", () => { symbolEl.value = h.symbol; analyze(h.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); }],
