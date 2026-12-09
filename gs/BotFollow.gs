@@ -105,10 +105,10 @@ function botFollowRun(out) {
     });
   });
   // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
-  // 편입 조건: 오늘 매수 신호 + 중기·장기 추세가 모두 상승 (단기가 횡보여도 OK, 단기 하락은 제외). 단기 상승인 종목을 먼저.
+  // 편입 조건: 오늘 매수 신호 + 단기·중기·장기 추세가 모두 상승 (백테스트: 중기·장기 상승 안에서도 단기 횡보 진입은 평균 -0.1%, 단기 상승은 +0.6%라 횡보는 거름)
   var buys = (out && out.items || []).filter(function (x) {
     var t = String(x.tr || "").split("|");
-    return !x.lt && !x.jk && (x.d52 || 0) <= 30 && t[1] === "상승" && t[2] === "상승" && t[0] !== "하락" && (x.tag || []).some(function (t2) { return t2.indexOf("🟢 매수 신호 오늘") === 0; });
+    return !x.lt && !x.jk && (x.d52 || 0) <= 30 && t[1] === "상승" && t[2] === "상승" && t[0] === "상승" && (x.tag || []).some(function (t2) { return t2.indexOf("🟢 매수 신호 오늘") === 0; });
   }).sort(function (a, b) {
     var sa = String(a.tr || "").split("|")[0] === "상승" ? 1 : 0, sb = String(b.tr || "").split("|")[0] === "상승" ? 1 : 0;
     return (sb - sa) || (b.sc || 0) - (a.sc || 0) || (b.rr || 0) - (a.rr || 0);
