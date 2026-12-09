@@ -1005,6 +1005,9 @@
     .indCnt { font-size: 12px; color: var(--sub); } .indG { position: relative; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--down), #6b7280 50%, var(--up)); margin: 6px 0; } .indG i { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
     .indScale { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); margin-bottom: 4px; } .indRow { padding: 12px 0 10px; border-top: 1px solid rgba(255,255,255,.07); } .indT { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; } .indT span { font-size: 13px; }
     .indF { display: flex; justify-content: space-between; font-size: 12.5px; margin-top: 2px; gap: 8px; } .indF .sub { text-align: right; }
+    .rsD { padding: 6px 2px 2px; } .rsH { font-weight: 800; font-size: 14px; margin: 12px 0 6px; } .rsRow { display: grid; grid-template-columns: 62px 1fr 56px 56px; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,.06); }
+    .rsRow.rsBk { grid-template-columns: 62px 1fr 56px; } .rsRow.rsHd { font-size: 11px; color: var(--sub); border-top: none; padding: 2px 0; } .rsRow > span { text-align: right; font-weight: 700; } .rsRow b.cur { color: var(--accent); }
+    .rsW { display: flex; align-items: center; gap: 6px; } .rsW small { width: 34px; text-align: right; font-size: 12px; } .rsBar { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; } .rsBar i { display: block; height: 100%; background: #8a93a6; border-radius: 4px; } .rsBar i.up { background: var(--up); } .rsBar i.down { background: var(--down); }
     .haAuto { margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; }
     .haRow .haSave { flex: none; padding: 0 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; background: var(--accent); color: #06130d; }
     html[data-theme="light"] .haRow input { background: #fff; } html[data-theme="light"] .haChip.stop { background: #fff1de; color: #c46a00; }
@@ -2703,10 +2706,22 @@
         sec.appendChild(g);
         sec.appendChild(mkEl("div", "ovNote", "이 종목이 지금과 비슷했던 " + (at.length ? st.at.n + u : st.cnt + "번") + " 기준 · 보통 수익률(중앙값)"));
         const dt = mkEl("details", "anMore"); dt.appendChild(mkEl("summary", null, "자세히"));
-        const pre = mkEl("div", "afN"); pre.style.whiteSpace = "pre-line";
-        const hs = rows.map((r) => r.h);
-        pre.textContent = (rows.length ? (hot ? "70 넘은 직후" : "30 밑으로 간 직후") + " (" + st.cnt + "번)\n" + rows.map((r) => r.h + u + " 뒤 " + pc(r.med != null ? r.med : r.avg) + " · 오른 " + r.win + "% · 가장 나빴을 때 " + pc(r.worst)).join("\n") : "") +
-          (st.bk && st.bk.some((b) => b.n) ? "\n\nRSI 구간별 오른 비율(" + (hs[1] || "") + u + " 뒤)\n" + st.bk.filter((b) => b.n).map((b) => "RSI " + (b.lo === 0 ? "20 미만" : b.hi > 100 ? b.lo + " 이상" : b.lo + "~" + b.hi) + ": " + (() => { const x = b.r.find((y) => y[0] === hs[1]); return x && x[1] ? x[2] + "% (" + pc(x[3]) + ")" : "-"; })()).join("\n") : "") + "\n\n과거 기록일 뿐이에요.";
+        const hs = rows.map((r) => r.h), pre = mkEl("div", "rsD");
+        const bar = (w) => { const t = mkEl("div", "rsBar"), f = mkEl("i"); f.style.width = Math.max(2, Math.min(100, w)) + "%"; f.className = w >= 55 ? "up" : w <= 45 ? "down" : ""; t.appendChild(f); return t; };
+        if (rows.length) {
+          pre.appendChild(mkEl("div", "rsH", (hot ? "70 넘은 직후" : "30 밑으로 간 직후") + " · " + st.cnt + "번"));
+          const hd = mkEl("div", "rsRow rsHd"); ["기간", "오른 비율", "보통", "최악"].forEach((x) => hd.appendChild(mkEl("span", null, x))); pre.appendChild(hd);
+          rows.forEach((r) => { const m = r.med != null ? r.med : r.avg, w = mkEl("div", "rsRow"); w.appendChild(mkEl("b", null, r.h + u + " 뒤"));
+            const c2 = mkEl("div", "rsW"); c2.appendChild(bar(r.win)); c2.appendChild(mkEl("small", null, r.win + "%")); w.appendChild(c2);
+            const v = mkEl("span", m >= 0 ? "up" : "down", pc(m)); w.appendChild(v); const wo = mkEl("span", "down", pc(r.worst)); w.appendChild(wo); pre.appendChild(w); });
+        }
+        if (st.bk && st.bk.some((b) => b.n)) {
+          pre.appendChild(mkEl("div", "rsH", "RSI 구간별 오른 비율 · " + (hs[1] || "") + u + " 뒤"));
+          st.bk.filter((b) => b.n).forEach((b) => { const x = b.r.find((y) => y[0] === hs[1]); if (!x || !x[1]) return;
+            const w = mkEl("div", "rsRow rsBk"), cur = st.rsiX >= b.lo && st.rsiX < b.hi; w.appendChild(mkEl("b", cur ? "cur" : "", "RSI " + (b.lo === 0 ? "20↓" : b.hi > 100 ? b.lo + "↑" : b.lo + "~" + b.hi)));
+            const c2 = mkEl("div", "rsW"); c2.appendChild(bar(x[2])); c2.appendChild(mkEl("small", null, x[2] + "%")); w.appendChild(c2); w.appendChild(mkEl("span", x[3] >= 0 ? "up" : "down", pc(x[3]))); pre.appendChild(w); });
+        }
+        pre.appendChild(mkEl("div", "ovNote", "과거 기록일 뿐이에요."));
         dt.appendChild(pre); sec.appendChild(dt);
         box.appendChild(sec);
       });
