@@ -2664,6 +2664,7 @@
         [(f.sec || "업종") + " 평균 PER", f.secPe ? f.secPe + "배" : null, null],
         ["배당금", f.div ? f.div + "%" : null, f.div ? L(f.div, [[1.5, "낮음", "mid"], [4, "보통", "mid"], [1e9, "높음", "good"]]) : null]].filter((c) => c[1] != null && c[2]);
       if (f.svr != null) cells.push(["하락 베팅(어제)", f.svr + "%", L(f.svr, [[35, "낮음", "good"], [50, "보통", "mid"], [60, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
+      if (f.sva != null) cells.push(["하락 베팅(주간)", f.sva + "%", L(f.sva, [[35, "낮음", "good"], [50, "보통", "mid"], [60, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
       if (f.sp != null) cells.push(["하락 베팅 쌓인 양", f.sp + "%", L(f.sp, [[3, "낮음", "good"], [10, "보통", "mid"], [20, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
       if (f.sr != null) cells.push(["하락 베팅 풀리는 데", f.sr + "일", L(f.sr, [[2, "짧음", "good"], [5, "보통", "mid"], [1e9, "오래 걸림", "bad"]])]);
       if (!cells.length) return;
@@ -2692,7 +2693,7 @@
           const d = mkEl("div", "afR afGr"), t = mkEl("div", "afGt"); t.appendChild(mkEl("span", "k", k)); const rt = mkEl("span", "afGrt"); rt.appendChild(mkEl("b", null, v)); rt.appendChild(mkEl("span", "gr " + lab[1], icon(lab[1]) + lab[0])); t.appendChild(rt); d.appendChild(t);
           const bar = mkEl("div", "afGb"), dot = mkEl("i"); dot.style.left = ((sc + 100) / 2) + "%"; bar.appendChild(dot); d.appendChild(bar); g.appendChild(d); });
         return g; };
-      const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
+      const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅(주간)": "주간 비율(5일)", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
       const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
       if (main.length) box.appendChild(grid(main));
       if (bet.length) { box.appendChild(mkEl("div", "afSub", "📉 하락 베팅 (공매도)")); box.appendChild(grid(bet)); }
