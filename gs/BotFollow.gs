@@ -5,6 +5,7 @@
 // 매일 추천 계산(아침 7시경)이 끝날 때 한 번 돌아요. 신호가 일봉 기준이라 하루 한 번이면 충분해요.
 var BOTF_SHEET = "BotFollowMe";
 var BOTF_REC = "*REC*";
+var BOTF_CAP = "*CAP*";    // 사용자가 정한 봇 편입 종목 수 상한 (src 칸에 숫자 저장)
 var BOTF_MAX_NEW = 2;       // 하루에 새로 넣는 추천 종목 수 상한
 var BOTF_MAX_BOT = 5;       // 봇이 넣어 둔 종목 총 상한
 
@@ -30,14 +31,26 @@ function _bfMigrate(ss) {
     old.getRange(2, 1, last - 1, Math.max(2, old.getLastColumn())).clearContent();
   } catch (e) { try { runLog("err", "봇 시트 정리 실패: " + e.message); } catch (e2) {} }
 }
+function _bfCap(v) { v = Number(v); return v === 3 || v === 5 || v === 10 ? v : BOTF_MAX_BOT; }
+function setBotCap(token, n) {
+  if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
+  n = _bfCap(n);
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), at = -1;
+    if (last >= 2) { var v = sh.getRange(2, 1, last - 1, 2).getValues(); for (var i = 0; i < v.length; i++) if (v[i][0] && _dev(v[i][0]) === me && String(v[i][1]) === BOTF_CAP) { at = i + 2; break; } }
+    if (at > 0) sh.getRange(at, 3).setValue(n); else sh.appendRow([token, BOTF_CAP, n, _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd")]);
+  } finally { lock.releaseLock(); }
+  return {ok: true, cap: n};
+}
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
-  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, rec = false;
+  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, rec = false, cap = BOTF_MAX_BOT;
   if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
     if (!r[0] || _dev(r[0]) !== me) return;
-    if (String(r[1]) === BOTF_REC) rec = true; else syms[String(r[1])] = String(r[2] || "own");
+    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else syms[String(r[1])] = String(r[2] || "own");
   });
-  return {ok: true, rec: rec, syms: syms};
+  return {ok: true, rec: rec, syms: syms, cap: cap};
 }
 function setBotFollow(token, key, on, src) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
@@ -57,7 +70,7 @@ function setBotFollow(token, key, on, src) {
 function botFollowRun(out) {
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
   var rows = sh.getRange(2, 1, last - 1, 3).getValues(), byTok = {};
-  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, syms: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else byTok[d].syms[String(r[1])] = String(r[2] || "own"); });
+  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, cap: BOTF_MAX_BOT, syms: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else byTok[d].syms[String(r[1])] = String(r[2] || "own"); });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
   if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
   var cur = _watchCurTokens(), acted = 0;
@@ -103,7 +116,7 @@ function botFollowRun(out) {
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
-    for (var k = 0; k < buys.length && added < BOTF_MAX_NEW && nBot < BOTF_MAX_BOT; k++) {
+    for (var k = 0; k < buys.length && added < (b.cap >= 10 ? 4 : BOTF_MAX_NEW) && nBot < b.cap; k++) {
       var x = buys[k], s = String(x.s).toUpperCase();
       if (hold[d] && hold[d][s]) continue;
       try {

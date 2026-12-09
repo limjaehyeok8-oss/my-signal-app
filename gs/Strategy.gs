@@ -27,6 +27,7 @@ function handleExtra(data) {
   if (data.action === "verifyPicks")   return verifyPicks(token, data.symbols);
   if (data.action === "getBotFollow")  return getBotFollow(token);
   if (data.action === "setBotFollow")  return setBotFollow(token, data.symbol, data.on === true, "own");
+  if (data.action === "setBotCap")     return setBotCap(token, data.n);
   if (data.action === "setBotRec")     return setBotFollow(token, BOTF_REC, data.on === true, "rec");
   if (data.action === "friendStates")  return friendStates(token);
   if (data.action === "holdingStates") return holdingStates(token);

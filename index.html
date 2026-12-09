@@ -1227,6 +1227,9 @@
     .trMark:empty { display: none; }
     .trMark { font-size: 11px; font-weight: 800; margin-left: 6px; padding: 2px 7px; border-radius: 8px; white-space: nowrap; vertical-align: middle; }
     .tr_up { color: #f87171; background: rgba(248,113,113,.14); } .tr_midup { color: #fca5a5; background: rgba(248,113,113,.08); } .tr_down { color: #60a5fa; background: rgba(96,165,250,.14); } .tr_side { color: var(--sub); background: rgba(148,163,184,.14); } .tr_pull { color: #fb923c; background: rgba(251,146,60,.15); } .tr_bounce { color: #34d399; background: rgba(52,211,153,.14); }
+    .botGrp { display: flex; align-items: center; justify-content: space-between; }
+    .botCapSel { display: inline-flex; align-items: center; gap: 4px; } .botCapSel small { font-size: 11px; font-weight: 600; color: var(--sub); margin-right: 2px; }
+    .botCapSel button { border: 1px solid rgba(52,211,153,.35); background: transparent; color: #6ee7b7; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; } .botCapSel button.on { background: #34d399; color: #06130d; }
     .botGrp { margin: 14px 0 4px; padding: 6px 4px 4px; font-size: 12px; font-weight: 800; color: #6ee7b7; border-top: 1px dashed rgba(52,211,153,.35); }
     .botBanner small { display: block; font-weight: 500; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
     html[data-theme="light"] .botLine { color: #0b7a55; }
@@ -1561,8 +1564,8 @@
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
-    let botSet = null, botRec = false, botLoaded = false;
-    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
+    let botSet = null, botRec = false, botLoaded = false, botCap = 5;
+    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; botCap = r.cap || 5; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
       document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });
@@ -3160,7 +3163,9 @@
       let botHdr = false;
       hs.forEach((h) => {
         const wrap = mkEl("div");
-        if (botSet && botSet[h.symbol] === "bot" && !botHdr) { botHdr = true; const bh = mkEl("div", "botGrp", "🤖 봇이 편입한 종목"); card.appendChild(bh); }
+        if (botSet && botSet[h.symbol] === "bot" && !botHdr) { botHdr = true; const bh = mkEl("div", "botGrp"); bh.appendChild(mkEl("span", null, "🤖 봇이 편입한 종목")); const cp = mkEl("span", "botCapSel"); cp.appendChild(mkEl("small", null, "최대"));
+          [3, 5, 10].forEach((n) => { const cb = mkEl("button", n === botCap ? "on" : "", n + "개"); cb.onclick = async (e) => { e.stopPropagation(); if (n === botCap) return; try { const r = await api({ action: "setBotCap", token: myToken, n }); if (r && r.ok) { botCap = r.cap; cp.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.textContent === botCap + "개")); } } catch (_) {} }; cp.appendChild(cb); });
+          bh.appendChild(cp); card.appendChild(bh); }
         const row = mkEl("div", "frRow"); row.dataset.xsym = h.symbol; if (h.avgPrice != null) row.dataset.avg = h.avgPrice; row.dataset.px = h.price; row.dataset.cur = h.price;
         const sym = mkEl("span", "sym", h.symbol);
         sym.onclick = (e) => { e.stopPropagation(); symbolEl.value = h.symbol; analyze(h.symbol); };
