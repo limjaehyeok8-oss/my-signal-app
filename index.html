@@ -1008,8 +1008,8 @@
     .rsD { padding: 6px 2px 2px; } .rsH { font-weight: 800; font-size: 14px; margin: 12px 0 6px; } .rsRow { display: grid; grid-template-columns: 62px 1fr 56px 56px; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,.06); }
     .rsRow.rsBk { grid-template-columns: 62px 1fr 56px; } .rsRow.rsHd { font-size: 11px; color: var(--sub); border-top: none; padding: 2px 0; } .rsRow > span { text-align: right; font-weight: 700; } .rsRow b.cur { color: var(--accent); }
     .rsW { display: flex; align-items: center; gap: 6px; } .rsW small { width: 34px; text-align: right; font-size: 12px; } .rsBar { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; } .rsBar i { display: block; height: 100%; background: #8a93a6; border-radius: 4px; } .rsBar i.up { background: var(--up); } .rsBar i.down { background: var(--down); }
-    #anFund .afG .afGr { display: block; padding: 11px 0 9px; } .afGt { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; } .afGt .gr { font-size: 13px; font-weight: 700; }
-    .afGb { position: relative; height: 5px; border-radius: 3px; margin: 7px 0 5px; background: linear-gradient(90deg, #ff9f43, #6b7280 50%, #3ddc97); } .afGb i { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); } .afGv { font-size: 16px; font-weight: 800; }
+    #anFund .afG .afGr { display: block; padding: 8px 0 7px; } .afGt { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; } .afGrt { display: inline-flex; align-items: baseline; gap: 8px; } .afGrt b { font-size: 15px; } .afGt .gr { font-size: 13px; font-weight: 700; }
+    .afGb { position: relative; height: 5px; border-radius: 3px; margin: 6px 0 2px; background: linear-gradient(90deg, #ff9f43, #6b7280 50%, #3ddc97); } .afGb i { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); } .afGv { font-size: 16px; font-weight: 800; }
     .haAuto { margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; }
     .haRow .haSave { flex: none; padding: 0 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; background: var(--accent); color: #06130d; }
     html[data-theme="light"] .haRow input { background: #fff; } html[data-theme="light"] .haChip.stop { background: #fff1de; color: #c46a00; }
@@ -2681,9 +2681,8 @@
       const icon = (c) => (c === "good" ? "👍 " : c === "bad" ? "⚠️ " : "😐 ");
       const grid = (arr) => { const g = mkEl("div", "afList afG");                  // 지표별 게이지: 이름 · 등급 / 막대(점) / 값
         arr.forEach(([k, v, lab]) => { const sc = (lab[1] === "good" ? 1 : lab[1] === "bad" ? -1 : 0) * (/매우|초/.test(lab[0]) ? 100 : lab[1] === "mid" ? 0 : 60);
-          const d = mkEl("div", "afR afGr"), t = mkEl("div", "afGt"); t.appendChild(mkEl("b", null, k)); t.appendChild(mkEl("span", "gr " + lab[1], icon(lab[1]) + lab[0])); d.appendChild(t);
-          const bar = mkEl("div", "afGb"), dot = mkEl("i"); dot.style.left = ((sc + 100) / 2) + "%"; bar.appendChild(dot); d.appendChild(bar);
-          d.appendChild(mkEl("div", "afGv", v)); g.appendChild(d); });
+          const d = mkEl("div", "afR afGr"), t = mkEl("div", "afGt"); t.appendChild(mkEl("span", "k", k)); const rt = mkEl("span", "afGrt"); rt.appendChild(mkEl("b", null, v)); rt.appendChild(mkEl("span", "gr " + lab[1], icon(lab[1]) + lab[0])); t.appendChild(rt); d.appendChild(t);
+          const bar = mkEl("div", "afGb"), dot = mkEl("i"); dot.style.left = ((sc + 100) / 2) + "%"; bar.appendChild(dot); d.appendChild(bar); g.appendChild(d); });
         return g; };
       const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
       const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
