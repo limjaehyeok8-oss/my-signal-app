@@ -3232,17 +3232,19 @@
         const del = mkEl("button", "hBtn danger"); del.innerHTML = "<b>📤 매도하기</b><small>친구에게 알림이 가요</small>";
         del.onclick = async () => {
           if (!confirm(h.symbol + " 을(를) 매도 처리할까요?\n보유 종목에서 삭제되고, 친구들에게 수익률·평단·매도가 알림이 가요.\n(친구에게 숨긴 종목이면 알림이 가지 않아요)")) return;
-          bbOffQuiet(h.symbol);
-          const x = await api({ action: "removeHolding", token: myToken, symbol: h.symbol });
-          if ((holdAl || {})[h.symbol]) { try { await api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }); } catch (e) {} }
+          bbOffQuiet(h.symbol); wrap.style.opacity = ".45"; wrap.style.pointerEvents = "none"; log(h.symbol + " 매도 처리 중…");           // 바로 흐리게: 서버 응답 기다리는 동안 먹통처럼 보이지 않게
+          const hs0 = (holdAl || {})[h.symbol] ? api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }).catch(() => {}) : null;   // 알림 정리는 동시에
+          let x; try { x = await api({ action: "removeHolding", token: myToken, symbol: h.symbol }); } catch (e) { x = { msg: "매도 처리에 실패했어요" }; wrap.style.opacity = ""; wrap.style.pointerEvents = ""; }
+          if (x && x.ok !== false) wrap.remove(); if (hs0) await hs0;
           log(x.msg); loadHoldings();
         };
         const delQ = mkEl("button", "hBtn"); delQ.innerHTML = "<b>🤫 조용히 매도</b><small>친구에게 알리지 않아요</small>";
         delQ.onclick = async () => {
           if (!confirm(h.symbol + " 을(를) 친구 알림 없이 매도 처리할까요?\n보유 종목에서만 삭제돼요.")) return;
-          bbOffQuiet(h.symbol);
-          const x = await api({ action: "removeHolding", token: myToken, symbol: h.symbol, quiet: true });
-          if ((holdAl || {})[h.symbol]) { try { await api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }); } catch (e) {} }
+          bbOffQuiet(h.symbol); wrap.style.opacity = ".45"; wrap.style.pointerEvents = "none"; log(h.symbol + " 매도 처리 중…");           // 바로 흐리게: 서버 응답 기다리는 동안 먹통처럼 보이지 않게
+          const hs0 = (holdAl || {})[h.symbol] ? api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }).catch(() => {}) : null;   // 알림 정리는 동시에
+          let x; try { x = await api({ action: "removeHolding", token: myToken, symbol: h.symbol, quiet: true }); } catch (e) { x = { msg: "매도 처리에 실패했어요" }; wrap.style.opacity = ""; wrap.style.pointerEvents = ""; }
+          if (x && x.ok !== false) wrap.remove(); if (hs0) await hs0;
           log(x.msg); loadHoldings();
         };
         { const bfRow = mkEl("div", "hSec"); const bfB = botSwitch("🤖 봇 따라가기");

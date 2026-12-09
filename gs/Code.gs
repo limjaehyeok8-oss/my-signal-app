@@ -396,12 +396,16 @@ function removeHolding(token, symbol, quiet) {
   var avg = 0, hidden = false;
   try {
     var sh = getHoldingsSheet(), removed = 0;
-    for (var r = sh.getLastRow(); r >= 2; r--) {
-      var row = sh.getRange(r, 1, 1, 6).getValues()[0];
-      if (_dev(row[0]) === _dev(token) && row[1] === symbol) {
-        if (Number(row[2]) > 0) avg = Number(row[2]);
-        if (row[5] === 1 || row[5] === "1") hidden = true;
-        sh.deleteRow(r); removed++;
+    var lastR = sh.getLastRow(), me = _dev(token);
+    if (lastR >= 2) {
+      var vals = sh.getRange(2, 1, lastR - 1, 6).getValues();          // 한 번에 읽고, 맞는 줄만 아래에서부터 삭제 (줄마다 시트를 읽던 걸 없앰)
+      for (var r = vals.length - 1; r >= 0; r--) {
+        var row = vals[r];
+        if (row[1] === symbol && _dev(row[0]) === me) {
+          if (Number(row[2]) > 0) avg = Number(row[2]);
+          if (row[5] === 1 || row[5] === "1") hidden = true;
+          sh.deleteRow(r + 2); removed++;
+        }
       }
     }
     if (!removed) return {ok: false, msg: "해당 종목이 없어요"};
