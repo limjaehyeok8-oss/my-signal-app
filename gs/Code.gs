@@ -287,9 +287,13 @@ function searchSymbols(token, query) {
   if (cached) return JSON.parse(cached);
 
   // 한글로 검색하면 네이버 종목 자동완성으로 찾아요 (국장은 코드.KS / 코드.KQ, 미국 주식은 티커로 바꿔 줌)
+  var mkt = "";                                                  // "국장 삼성전자" · "미장 엔비디아"처럼 앞에 시장 말을 붙여도 찾게 (말은 빼고 검색)
+  var mm = /^(국장|한국|국내|코스피|코스닥|미장|미국)\s+|\s+(국장|한국|국내|코스피|코스닥|미장|미국)$/.exec(query);
+  if (mm) { var w = mm[1] || mm[2]; mkt = /미장|미국/.test(w) ? "US" : "KR"; query = query.replace(mm[0], " ").trim(); }
   if (/[가-힣]/.test(query)) {
     try {
       var kr = _searchNaver(query);
+      if (mkt) { var kk = kr.filter(function (x) { return mkt === "KR" ? /\.(KS|KQ)$/.test(x.symbol) : !/\.(KS|KQ)$/.test(x.symbol); }); if (kk.length) kr = kk; }
       if (kr.length) { var outK = {ok: true, results: kr}; cache.put(key, JSON.stringify(outK), 3600); return outK; }
     } catch (e) {}
   }
