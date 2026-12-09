@@ -1001,6 +1001,10 @@
     .botLogT { margin: 14px 0 6px; font-weight: 800; font-size: 14px; } .botLog { background: var(--card); border-radius: 14px; padding: 4px 12px; }
     .botLogRow { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,.06); } .botLogRow:first-child { border-top: none; }
     .botLogRow .d { color: var(--sub); width: 38px; flex: none; } .botLogRow .s { flex: 1; } .botLogRow .p { color: var(--sub); }
+    .indP { padding: 4px 2px 8px; } .indHd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .indHl { display: flex; align-items: center; gap: 8px; font-size: 17px; } .indDot { width: 10px; height: 10px; border-radius: 50%; }
+    .indCnt { font-size: 12px; color: var(--sub); } .indG { position: relative; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--down), #6b7280 50%, var(--up)); margin: 6px 0; } .indG i { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+    .indScale { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); margin-bottom: 4px; } .indRow { padding: 12px 0 10px; border-top: 1px solid rgba(255,255,255,.07); } .indT { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; } .indT span { font-size: 13px; }
+    .indF { display: flex; justify-content: space-between; font-size: 12.5px; margin-top: 2px; gap: 8px; } .indF .sub { text-align: right; }
     .haAuto { margin-top: 8px; padding: 8px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 13px; }
     .haRow .haSave { flex: none; padding: 0 16px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; background: var(--accent); color: #06130d; }
     html[data-theme="light"] .haRow input { background: #fff; } html[data-theme="light"] .haChip.stop { background: #fff1de; color: #c46a00; }
@@ -1759,29 +1763,22 @@
         const all = blk2.join("\n\n"), out = [], nm = (x) => x.replace(/\s*\([+\-]\d+\)\s*$/, "").replace(/\s*[-–]\s.*$/, "").replace(/\(([^)]*)\)/g, "").replace(/\s+/g, " ").trim();
         const grab = (re) => { const m = re.exec(all); return m ? m[1] : ""; };
         const lines = (t) => t.split("\n").map((x) => x.replace(/^\s*•\s*/, "").trim()).filter(Boolean);
-        const plus = grab(/가점 요인 \(\+\):\n([\s\S]*?)(?:\n\s*\n|\n🔴|$)/), minus = grab(/감점 요인 \(-\):\n([\s\S]*?)(?:\n\s*\n|$)/);
-        if (plus || minus) {
-          const pl = lines(plus).filter((x) => x !== "없음").map(nm), mi = lines(minus).filter((x) => x !== "없음").map(nm);
-          out.push("🟢 " + (pl.length ? pl.join(" · ") : "없음")); out.push("🔴 " + (mi.length ? mi.join(" · ") : "없음"));
-        }
-        const wk = /📈 \[중장기 추세 점수[^\]]*\]\n([^\n]*)\n([\s\S]*?)(?:\n\s*\n|$)/.exec(all);
-        if (wk) { const sc = (/\(([+\-]\d+)점\)/.exec(wk[1]) || [])[1]; out.push("📈 중장기 " + wk[1].replace(/\s*\(.*$/, "").replace(/^[^\s]*\s/, "").replace(/중장기\s*/, "") + (sc ? " " + sc : "") + (lines(wk[2]).length ? " · " + lines(wk[2]).map(nm).join(" · ") : "")); }
         const tl = []; [["장기저항", "저항(장기)"], ["단기저항", "저항(단기)"], ["단기지지", "지지(단기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([\\d.,]+)\\$\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) tl.push(k[1] + " $" + m[1] + " " + m[2]); });
         if (tl.length) out.push("📍 " + tl.join(" · "));
-        const ha = [["일봉", "일"], ["주봉", "주"], ["월봉", "월"]].map((k) => { const m = new RegExp(k[0] + ":\\s*(\\S+)\\s*(양봉|음봉)\\s*(\\d+)").exec(all); return m ? k[1] + " " + m[2] + m[3] : ""; }).filter(Boolean);
-        if (ha.length) out.push("🕯️ 하이킨 " + ha.join(" · ") + (/월봉 하이킨아시 음봉 마감/.test(all) ? " → 월봉 매도" : ""));
         const hist = []; all.split("\n").forEach((x) => { const m = /(초고점|초저점)\([^)]*\)\s*(\d+)번\s*→\s*4주 뒤 평균\s*([+\-]?\d+)%.*?13주 뒤 평균\s*([+\-]?\d+)%/.exec(x); if (m) hist.push((m[1] === "초고점" ? "🔥" : "🍀") + m[1] + " " + m[2] + "번 → 4주 " + m[3] + "% · 13주 " + m[4] + "%"); });
         if (hist.length) out.push("📊 과거 주봉: " + hist.join(" / "));
         const known = /가점 요인|감점 요인|AI 지표 스코어보드|중장기 추세 점수|트렌드 라인|하이킨 아시 추세|레버리지봇 규칙|과거 주봉 신호/;
         blk2.forEach((b) => { if (!known.test(b) && !/^🟢|^🔴|^•/.test(b)) out.push(b.replace(/\s*\((다른 조건과[^)]*)\)/g, "").replace(/\n※[^\n]*/g, "")); });
         return out;
       })();
-      if (rest.length) {
+      const panel = indPanel(anaSym, blk2.join("\n\n"));
+      if (rest.length || panel) {
         const det = document.createElement("details");
         det.className = "anMore";
         const sm = document.createElement("summary");
         sm.textContent = "📄 자세한 분석";
         det.appendChild(sm);
+        if (panel) det.appendChild(panel);
         rest.forEach((b) => {
           const el = mk("anBlock", b);
           if (lev && b.indexOf("[레버리지봇 규칙으로 보면]") !== -1) {                 // 누르면 1년 6개월 차트
@@ -4928,6 +4925,37 @@
         else if (md === "상승" && lg === "상승" && sh === "횡보") k = "midup";
         else if (lg === "상승" && sh === "하락") k = "pull"; else if (lg === "하락" && sh === "상승") k = "bounce"; else k = "side";
         return { k, tip: "단기 " + sh + " · 중기 " + md + " · 장기 " + (lg || "-") }; } catch (e) { return null; }
+    }
+    function indPanel(sym, all) {                                                  // 자세한 분석: 지표별 게이지 (하락 다수 ↔ 상승 다수)
+      const d = sparkCache[sym] || ((sparkStore()[sym] || {}).d), rows = [], clip = (v) => Math.max(-100, Math.min(100, v));
+      const lab = (v) => v >= 60 ? "상승 다수" : v >= 20 ? "상승 우위" : v > -20 ? "중립·혼조" : v > -60 ? "하락 우위" : "하락 다수";
+      const fx = (v) => v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(v < 10 ? 2 : 1);
+      if (d && d.c && d.c.length >= 60) {
+        const c = d.c, n = c.length, sma = (k, e) => { let t = 0; for (let i = e - k; i < e; i++) t += c[i]; return t / k; };
+        const m20 = sma(20, n), m50 = n >= 50 ? sma(50, n) : null, m200 = n >= 200 ? sma(200, n) : null;
+        let ms = 0, mc = 0; [[c[n - 1], m20], [m20, m50], [m50, m200]].forEach((q) => { if (q[0] != null && q[1] != null) { mc++; ms += q[0] > q[1] ? 1 : -1; } });
+        if (mc) rows.push({ name: "이동평균선 배열", s: ms / mc * 100, l: "20일 " + fx(m20) + (m50 ? " / 50일 " + fx(m50) : ""), r: ms === mc ? "정배열" : ms === -mc ? "역배열" : "혼조" });
+        const rsi = rsiOf(c);
+        if (rsi != null) rows.push({ name: "RSI 모멘텀", s: clip((rsi - 50) * 2.5), l: "RSI14 " + rsi.toFixed(1), r: rsi >= 70 ? "과매수 구간" : rsi <= 30 ? "과매도 구간" : rsi >= 45 && rsi <= 55 ? "45~55 중립 구간" : rsi > 55 ? "상승 모멘텀" : "하락 모멘텀" });
+        const ema = (k) => { const a = 2 / (k + 1), o = [c[0]]; for (let i = 1; i < n; i++) o.push(c[i] * a + o[i - 1] * (1 - a)); return o; };
+        const e12 = ema(12), e26 = ema(26), mac = e12.map((v, i) => v - e26[i]), a9 = 2 / 10, sig = [mac[0]]; for (let i = 1; i < n; i++) sig.push(mac[i] * a9 + sig[i - 1] * (1 - a9));
+        const h1 = mac[n - 1] - sig[n - 1], h0 = mac[n - 2] - sig[n - 2], grow = Math.abs(h1) > Math.abs(h0);
+        rows.push({ name: "MACD 추세", s: (h1 >= 0 ? 1 : -1) * (grow ? 70 : 40), l: "Hist " + (h1 >= 0 ? "+" : "") + h1.toFixed(2), r: (h1 >= 0 ? "시그널 상단" : "시그널 하단") + " · 히스토그램 " + (grow ? "확대" : "축소") });
+        const w = c.slice(n - 20), mu = w.reduce((x, y) => x + y, 0) / 20, sd = Math.sqrt(w.reduce((x, y) => x + (y - mu) * (y - mu), 0) / 20), up = mu + 2 * sd, lo = mu - 2 * sd;
+        if (sd > 0) { const pos = Math.round((c[n - 1] - lo) / (up - lo) * 100); rows.push({ name: "볼린저밴드 위치", s: clip((pos - 50) * 1.6), l: "밴드 위치 " + pos + "%", r: pos >= 95 ? "상단 이탈 근처" : pos >= 80 ? "상단 부근" : pos <= 5 ? "하단 이탈 근처" : pos <= 20 ? "하단 부근" : "밴드 중단 부근" }); }
+      }
+      [["일봉", "일", 10], ["주봉", "주", 15], ["월봉", "개월", 30]].forEach((k) => { const m = new RegExp(k[0] + ":\\s*\\S+\\s*(양봉|음봉)\\s*(\\d+)").exec(all || ""); if (!m) return;
+        const up = m[1] === "양봉", nn = +m[2]; rows.push({ name: "하이킨아시 " + k[0], s: (up ? 1 : -1) * Math.min(100, 35 + nn * k[2]), l: m[1] + " " + nn + k[1] + " 연속", r: up ? "상승 흐름" : "하락 흐름" }); });
+      if (!rows.length) return null;
+      const avg = rows.reduce((x, r) => x + r.s, 0) / rows.length, nu = rows.filter((r) => r.s >= 20).length, nd = rows.filter((r) => r.s <= -20).length, col = (v) => v >= 20 ? "var(--up)" : v <= -20 ? "var(--down)" : "var(--sub)";
+      const box = mkEl("div", "indP"), hd = mkEl("div", "indHd"), hl = mkEl("div", "indHl");
+      const dot = mkEl("span", "indDot"); dot.style.background = col(avg); hl.appendChild(dot); const tt = mkEl("b", null, lab(avg) === "중립·혼조" ? "지표 혼조" : lab(avg).replace("상승 다수", "상승 지표 다수").replace("상승 우위", "상승 지표 우위").replace("하락 다수", "하락 지표 다수").replace("하락 우위", "하락 지표 우위")); tt.style.color = col(avg); hl.appendChild(tt); hd.appendChild(hl);
+      hd.appendChild(mkEl("span", "indCnt", "상승 " + nu + " · 중립 " + (rows.length - nu - nd) + " · 하락 " + nd)); box.appendChild(hd);
+      const gauge = (v) => { const g = mkEl("div", "indG"), k = mkEl("i"); k.style.left = ((v + 100) / 2) + "%"; g.appendChild(k); return g; };
+      box.appendChild(gauge(avg)); const sc = mkEl("div", "indScale"); ["하락 다수", "하락 우위", "중립", "상승 우위", "상승 다수"].forEach((x) => sc.appendChild(mkEl("span", null, x))); box.appendChild(sc);
+      rows.forEach((r) => { const w = mkEl("div", "indRow"), t = mkEl("div", "indT"); t.appendChild(mkEl("b", null, r.name)); const sv = mkEl("span", null, lab(r.s) + " " + (r.s >= 0 ? "+" : "") + Math.round(r.s)); sv.style.color = col(r.s); sv.style.fontWeight = 700; t.appendChild(sv); w.appendChild(t); w.appendChild(gauge(r.s));
+        const f = mkEl("div", "indF"); f.appendChild(mkEl("span", null, r.l)); f.appendChild(mkEl("span", "sub", r.r)); w.appendChild(f); box.appendChild(w); });
+      return box;
     }
     function rsiOf(c) {
       if (!c || c.length < 16) return null; let g = 0, l = 0;
