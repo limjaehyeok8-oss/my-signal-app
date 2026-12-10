@@ -2790,6 +2790,16 @@
       }).catch(() => { if (anaSym === sym && anaTab === t) bb.textContent = "차트를 불러오지 못했어요"; });
     }
     const bbMemo = {};                                                              // 볼린저·하이킨아시 일/주/월봉 데이터 — 한 번 받으면 재사용 (분석 열리면 미리 받아둠)
+    function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
+      try {
+        const n = d.c.length; if (!d.v || d.v.length !== n || !d.vr || d.dm == null || n < 20) return null;
+        const vs = d.v.slice().sort((a, b) => a - b), med = vs[Math.floor(n / 2)], p92 = vs[Math.floor(n * 0.85)];
+        let bi = -1; for (let i = Math.max(0, n - 40); i < n; i++) { const sp = d.v[i] >= p92 && d.v[i] >= med * 1.4; if (sp && d.lo[i] > 0 && d.l[i] <= d.lo[i] && (bi < 0 || d.v[i] > d.v[bi])) bi = i; }
+        if (bi < 0) return null;
+        let cf = -1; for (let j = bi + 1; j < n; j++) if (d.c[j] > d.h[j - 1]) { cf = j; break; }
+        const top = d.l[bi]; return { n: n, bi: bi, cf: cf, top: top, bot: top * (1 + d.dm) };
+      } catch (e) { return null; }
+    }
     function bbGet(sym, kind) { const k = sym + "|" + kind; if (!bbMemo[k]) bbMemo[k] = api({ action: "getBbChart", token: myToken, symbol: sym, kind: kind }).then((d) => { if (!(d && d.ok)) delete bbMemo[k]; return d; }, (e) => { delete bbMemo[k]; throw e; }); return bbMemo[k]; }
     function bbPrefetch(sym) { ["d", "w", "m"].forEach((k, i) => setTimeout(() => { if (anaSym === sym) bbGet(sym, k).catch(() => {}); }, 600 + i * 400)); }
     // 앱이 직접 그리는 AI 타점 차트 (서버 이미지와 같은 데이터·같은 칸 구성). cd = 서버가 준 숫자 데이터, o = {cb, white}
@@ -2849,6 +2859,10 @@
         var yo = Yp(cd.o[i]), yc = Yp(cd.c[i]); out.push(rect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yo - yc)), col));
       }
       out.push(mkLine(cd.ma, Yp, '#f5a623', 1.4));
+      if (o.box) { var bb = o.box, off = bb.n - n, x0b = X(Math.max(0, bb.bi - off)) - bw, yt = Yp(bb.top), yb = Yp(Math.max(bb.bot, lo));
+        out.push('<rect x="' + f(x0b) + '" y="' + f(yt) + '" width="' + f(L + pw - x0b) + '" height="' + f(Math.max(2, yb - yt)) + '" fill="' + K('rgba(80,200,120,0.13)') + '" stroke="#3cb371" stroke-width="1" stroke-dasharray="3 2" rx="2"/>');
+        out.push(txt(x0b + 4, Math.max(ys[0][0] + 10, yt + 11), '단기 매수구간', '#3cb371', 9, 'start', ' font-weight="700"'));
+        if (bb.cf >= 0 && bb.cf - off >= 0) out.push(txt(X(bb.cf - off), Math.min(ys[0][1] - 6, Yp(cd.l[bb.cf - off]) + 16), '✓', '#3cb371', 12, 'middle', ' font-weight="700"')); }
       if (!mine.length) { out.push(mkLine(cd.z1, Yp, '#00bcd4', 1.6)); out.push(mkLine(cd.z2, Yp, '#0091ea', 1.6, '4 3')); out.push(mkLine(cd.stop, Yp, '#d50000', 1.8, '3 3')); }   // 내 선이 있으면 시스템 매수구간·손절선은 숨겨서 덜 복잡하게
       mine.forEach(function (q) { var yy = Yp(q[0]); out.push(line(L, yy, L + pw, yy, q[2], 1, '4 4')); out.push(txt(L + 4, yy - 4, q[1] + ' ' + (q[0] >= 100 ? Math.round(q[0]) : q[0].toFixed(2)), q[2], 10)); });
       out.push('</g>');
@@ -2977,7 +2991,8 @@
           try {
             let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
-            const hold = mkEl("div"); hold.innerHTML = drawAiChartSvg(r.cd, { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" });
+            const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
+            bbGet(symbol, "d").then((bd) => { const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             q.appendChild(hold); imgDone = true;
             // (서버 이미지로 보기 버튼과 소요시간 안내는 뺌: 앱이 같은 데이터로 직접 그려서 필요 없음)
             loadExtras(); return;
