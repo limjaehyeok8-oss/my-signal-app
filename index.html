@@ -5691,6 +5691,8 @@
     function loadCoinAn(sym, box) {
       const tk = sym + "-USD"; if (tk.length > 10) return;
       const card = mkEl("div", "coinAn"); card.appendChild(mkEl("h4", null, "📊 " + sym + " 차트·신호 분석")); card.appendChild(mkEl("div", "caNote", "해외 달러 시세 기준"));
+      { const fb = mkEl("button", "pkWatch", "📈 주식과 같은 전체 분석 화면으로 보기 (탭·과매수 표·하이킨아시)"); fb.style.cssText = "width:100%;margin:8px 0 4px;padding:11px 0;font-weight:700";
+        fb.onclick = () => { showPage("home"); symbolEl.value = tk; analyze(tk); window.scrollTo({ top: 0, behavior: "smooth" }); }; card.appendChild(fb); }
       const txt = mkEl("div", "anText"); txt.appendChild(mkEl("div", "skel")); card.appendChild(txt);
       const img = document.createElement("img"); img.alt = "차트"; img.style.display = "none"; card.appendChild(img);
       box.appendChild(card);
