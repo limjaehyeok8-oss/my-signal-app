@@ -36,23 +36,25 @@ def events(hi, lo, c, bull):
         t = b+1
         if not pivot(b, t) or np.isnan(sma[t]): continue
         pv = [i for i in range(max(3, b-56), b) if pivot(i, b)]
-        hit = False; hh = False; tri = False
+        hit = False; hh = False; tri = False; chain = None
         for a in reversed(pv):
             if b-a > 52: break
             if b-a >= 4 and ((arr[b] < arr[a]) if bull else (arr[b] > arr[a])): hh = True
             if good(a, b):
                 hit = True
-                if any(good(x, a) for x in pv if x < a and a-x <= 52): tri = True
+                xs = [x for x in pv if x < a and a-x <= 52 and good(x, a)]
+                if xs: tri = True; chain = (xs[-1], a, b)
                 break
-        if hit: out.append((t, c[t] > sma[t], tri))
+        if hit: out.append((t, c[t] > sma[t], tri, chain))
         elif hh: plain.append((t, c[t] > sma[t]))
     return out, plain
 
 import json
-def dedup(ts):
+r14 = lambda c: wilder(c, 14)
+def dedup(items):
     out = []; last = -99
-    for t in ts:
-        if t - last >= 13: out.append(t); last = t
+    for it in items:
+        if it[0] - last >= 13: out.append(it); last = it[0]
     return out
 cases = []
 for s in T:
@@ -64,15 +66,16 @@ for s in T:
         hi, lo, c = df["High"].values, df["Low"].values, df["Close"].values
     except Exception as e:
         continue
-    n = len(c); ev, _ = events(hi, lo, c, False)
-    for t in dedup(sorted(e[0] for e in ev if e[2])):
-        if t < 56 or t >= n-1: continue
-        a = max(0, t-26); b = min(n, t+27)
-        seg = [round(float(x)/float(c[t])*100, 1) for x in c[a:b]]
-        k = t - a
+    n = len(c); ev, _ = events(hi, lo, c, False); rs = r14(c)
+    for t, up, tri, ch in dedup([e for e in sorted(ev) if e[2]]):
+        if t < 66 or t >= n-1 or ch is None: continue
+        a0 = max(0, t-46); b0 = min(n, t+27); k = t - a0
+        seg = [round(float(x)/float(c[t])*100, 1) for x in c[a0:b0]]
+        rsi = [None if np.isnan(x) else round(float(x), 0) for x in rs[a0:b0]]
+        pk = [[int(i - a0), round(float(hi[i])/float(c[t])*100, 1), int(round(float(rs[i])))] for i in ch]
         dd = round(float((np.min(lo[t+1:t+14])/c[t]-1)*100), 1) if t+13 < n else None
         r13 = round(float((c[t+13]/c[t]-1)*100), 1) if t+13 < n else None
-        hot = bool(max(c[t-k2]/c[t-k2-52]-1 for k2 in range(0, 14) if t-k2-52 >= 0) >= 1.0) if t >= 66 else False
-        cases.append({"s": s, "d": str(df.index[t].date()), "k": k, "c": seg, "dd": dd, "r": r13, "h": int(hot)})
+        hot = bool(max(c[t-k2]/c[t-k2-52]-1 for k2 in range(0, 14)) >= 1.0)
+        cases.append({"s": s, "d": str(df.index[t].date()), "k": k, "c": seg, "r": rsi, "p": pk, "dd": dd, "x": r13, "h": int(hot)})
 cases.sort(key=lambda x: x["d"], reverse=True)
-print(json.dumps({"n": len(cases), "cases": cases[:450]}, separators=(",", ":")))
+print(json.dumps({"n": len(cases), "cases": cases[:400]}, separators=(",", ":")))

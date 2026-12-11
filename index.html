@@ -168,7 +168,9 @@
     #btView select { padding: 10px; font-size: 15px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
     #btChips { display: flex; gap: 6px; align-items: center; } #btChips .btChipLb { font-size: 12px; color: var(--sub); width: 100%; margin-top: 4px; } #btChips button { padding: 6px 12px; border-radius: 999px; font-size: 13px; }
     .mkNowBox{margin:8px 0;padding:9px 12px;border-radius:10px;background:rgba(245,185,66,.14);border:1px solid rgba(245,185,66,.4);font-weight:700;font-size:13.5px;line-height:1.5}.bNow .bLb{font-weight:800}.bNow .bTr{outline:2px solid rgba(245,185,66,.8);outline-offset:1px}
-.btGraph { margin: 4px 0 12px; } .btLegend { font-size: 12.5px; margin: 2px 0 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+.triSum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; } .triSum div { background: var(--card2); border-radius: 10px; padding: 8px 6px; text-align: center; } .triSum b { display: block; font-size: 17px; } .triSum small { color: var(--sub); font-size: 11px; }
+    .triCard { background: var(--card2); border-radius: 14px; padding: 10px 12px 8px; margin: 8px 0; } .triHd { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; } .triHd b { font-size: 15px; } .triHd span { color: var(--sub); font-size: 12px; } .triFt { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; font-size: 12px; } .triFt span { background: rgba(127,127,127,.15); border-radius: 8px; padding: 2px 7px; }
+    .btGraph { margin: 4px 0 12px; } .btLegend { font-size: 12.5px; margin: 2px 0 4px; display: flex; gap: 12px; flex-wrap: wrap; }
     .btBar { display: grid; grid-template-columns: 92px 1fr 46px 1fr 40px; gap: 5px; align-items: center; margin: 5px 0; font-size: 12px; }
     .btBar .bLb { color: var(--sub); line-height: 1.2; } .btBar .bVl { text-align: right; font-weight: 700; } .btBar .bDv { color: var(--sub); font-weight: 600; }
     .btBar .bTr { height: 9px; background: var(--card2); border-radius: 5px; } .btBar .bTr i { display: block; height: 100%; border-radius: 5px; } .btBar .bDd i { background: #4da3ff; opacity: .8; }
@@ -1547,6 +1549,8 @@
     </div>
     <p class="btNote">내 신호 로직을 과거 데이터에 그대로 돌려서 전략별 성과를 비교해요. 종가 체결을 가정했고 수수료·세금·슬리피지는 빼서, 실제보다 좋게 나올 수 있어요. 과거 성과는 미래를 보장하지 않아요.</p>
     <div id="btChips" class="pkChips" style="margin:6px 0 10px;flex-wrap:wrap"></div>
+    <button id="triBtn" class="linkBtn" style="margin:2px 0 10px">🔍 3중 하락 다이버 과거 사례 차트로 보기</button>
+    <div id="triBox" style="display:none"></div>
     <div id="btMsg"></div>
     <div id="btOut"></div>
   </div>
@@ -4609,6 +4613,58 @@
       if (!$("btSymbol").value) $("btSymbol").value = ($("symbol").value || "").trim().toUpperCase();
       paintBtChips();
     }
+
+    // ===== 3중 하락 다이버 과거 사례 (러너가 모아 둔 data/tri_cases.py.txt) =====
+    (function () {
+      let tri = null, flt = "all", shown = 12;
+      const box = $("triBox"), FL = [["all", "전체"], ["hot", "🔥 급등주"], ["fell", "크게 빠짐(-20%↓)"], ["ok", "안 빠짐"], ["live", "최근(결과 대기)"]];
+      const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && c.dd != null && c.dd <= -20) || (flt === "ok" && c.dd != null && c.dd > -20) || (flt === "live" && c.dd == null);
+      function chart(c) {
+        const W = 300, H = 74, n = c.c.length, lo = Math.min.apply(null, c.c), hi = Math.max.apply(null, c.c), pd = (hi - lo) * 0.08 || 1, NS = "http://www.w3.org/2000/svg";
+        const X = (i) => 4 + (W - 8) * i / 52, Y = (v) => 4 + (H - 8) * (1 - (v - lo + pd) / (hi - lo + 2 * pd));
+        const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + H); sv.style.cssText = "width:100%;height:auto;display:block";
+        const ad = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); sv.appendChild(e); return e; };
+        const off = 26 - c.k;                                         // 신호 주를 항상 가운데(26번째)에 맞춤
+        const pts = (a, b) => c.c.slice(a, b).map((v, i) => X(a + i + off).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+        ad("line", { x1: 4, x2: W - 4, y1: Y(100), y2: Y(100), stroke: "currentColor", "stroke-opacity": 0.15, "stroke-dasharray": "3 3" });
+        ad("line", { x1: X(26), x2: X(26), y1: 2, y2: H - 2, stroke: "#ff5a6a", "stroke-opacity": 0.7, "stroke-dasharray": "3 3" });
+        ad("polyline", { points: pts(0, c.k + 1), fill: "none", stroke: "#8a94a6", "stroke-width": 1.6 });
+        const down = c.dd != null && c.dd <= -20;
+        if (n > c.k + 1) ad("polyline", { points: pts(c.k, n), fill: "none", stroke: down ? "#4da3ff" : "#ff7a85", "stroke-width": 2 });
+        return sv;
+      }
+      function paint() {
+        box.textContent = "";
+        const all = tri.cases, done = all.filter((c) => c.dd != null && pass(c));
+        const bar = mkEl("div", "pkChips"); bar.style.cssText = "flex-wrap:wrap;margin:4px 0";
+        FL.forEach(([k, l]) => { const b = mkEl("button", k === flt ? "on" : "", l); b.onclick = () => { flt = k; shown = 12; paint(); }; bar.appendChild(b); });
+        box.appendChild(bar);
+        if (done.length) {
+          const pc = (f) => Math.round(100 * done.filter(f).length / done.length);
+          const sm = mkEl("div", "triSum");
+          [[pc((c) => c.dd <= -20) + "%", "13주 안 -20%↓"], [pc((c) => c.r < 0) + "%", "13주 뒤 내려 있음"], [pc((c) => c.r >= 0) + "%", "13주 뒤 올라 있음"]].forEach(([v, l]) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("small", null, l)); sm.appendChild(d); });
+          box.appendChild(sm);
+          box.appendChild(mkEl("div", "btNote", "결과가 나온 " + done.length + "건 기준 · 124종목 주봉, 최근 사례 위주. 세로 점선 = 3중이 뜬 주, 회색 = 그 전, 파랑 = 이후 크게 빠짐, 분홍 = 이후 안 빠짐"));
+        }
+        const list = all.filter(pass);
+        list.slice(0, shown).forEach((c) => {
+          const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"); const nm = mkEl("b", null, c.s + (c.h ? " 🔥" : "")); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
+          hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d + " 3중 하락 다이버")); cd.appendChild(hd); cd.appendChild(chart(c));
+          const ft = mkEl("div", "triFt");
+          if (c.dd == null) ft.appendChild(mkEl("span", null, "⏳ 13주가 아직 안 지났어요"));
+          else { const a = mkEl("span", null, "13주 안 최저 " + c.dd + "%"); if (c.dd <= -20) a.style.color = "#4da3ff"; ft.appendChild(a); const b2 = mkEl("span", null, "13주 뒤 " + (c.r >= 0 ? "+" : "") + c.r + "%"); b2.style.color = c.r >= 0 ? "#ff7a85" : "#4da3ff"; ft.appendChild(b2); }
+          cd.appendChild(ft); box.appendChild(cd);
+        });
+        if (!list.length) box.appendChild(mkEl("div", "alertHint", "해당하는 사례가 없어요"));
+        if (list.length > shown) { const mb = mkEl("button", "linkBtn", "더 보기 (" + (list.length - shown) + "건 남음)"); mb.onclick = () => { shown += 12; paint(); }; box.appendChild(mb); }
+      }
+      $("triBtn").onclick = async () => {
+        if (box.style.display !== "none") { box.style.display = "none"; $("triBtn").textContent = "🔍 3중 하락 다이버 과거 사례 차트로 보기"; return; }
+        box.style.display = "block"; $("triBtn").textContent = "접기";
+        if (!tri) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/tri_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); tri = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
+        paint();
+      };
+    })();
     function paintBtChips() {                                                         // 입력칸 아래: 내 보유·관심 종목 + 최근에 돌린 종목을 누르면 바로 실행
       const box = $("btChips"); if (!box) return; box.textContent = "";
       const seen = {}, add = (label, syms) => { const l = syms.filter((x) => x && !seen[x] && (seen[x] = 1)); if (!l.length) return; box.appendChild(mkEl("div", "btChipLb", label)); l.slice(0, 14).forEach((x) => { const b = mkEl("button", null, x); b.onclick = () => { $("btSymbol").value = x; $("btRun").onclick(); }; box.appendChild(b); }); };
