@@ -1447,7 +1447,7 @@
       <div class="setOpts" id="fontOpts"><button data-v="n">보통</button><button data-v="l">크게</button></div>
     </div>
     <div class="setRow"><h4>가격 자동 갱신</h4>
-      <div class="setOpts" id="liveOpts"><button data-v="1">켜기 (20초마다)</button><button data-v="0">끄기</button></div>
+      <div class="setOpts" id="liveOpts"><button data-v="1">켜기 (1분마다)</button><button data-v="0">끄기</button></div>
     </div>
     <div class="setRow" id="stResetRow"><h4>알림 전략</h4><div class="tinyRow"><button id="stResetAll" class="linkBtn">알림 전략 모두 기본으로 되돌리기</button> <span id="stResetMsg" class="btApplyMsg"></span></div></div>
       <details id="frBox" class="alertBox" open>
@@ -4144,7 +4144,7 @@
         "구역을 둥근 패널로 나눠서 구분이 확실해졌어요",
         "내 종목 화면을 옆으로 넘겨서 내 종목·관심·추천·친구 보기",
         "종목 분석을 핵심만 요약 (나머지는 자세히 보기)",
-        "수익률·현재가를 실시간(20초마다) 갱신, 프리·애프터장은 그 시간 가격 기준",
+        "수익률·현재가를 실시간(1분마다) 갱신, 프리·애프터장은 그 시간 가격 기준",
         "설정에 등락 색상(한국/미국식)·글자 크기·자동 갱신 on/off 추가",
         "보유 종목 정렬·평균 수익률 요약·길게 눌러 메뉴·관심→보유 '샀어요'",
         "관심·추천·친구 로딩 중 회색 틀 표시",
@@ -5015,13 +5015,13 @@
     }
     paintSortBtn();
 
-    // 실시간 느낌: 화면이 보이는 동안 20초마다 현재가·수익률 갱신
+    // 실시간 느낌: 화면이 보이는 동안 1분마다 현재가·수익률 갱신
     setInterval(() => {
       if (document.visibilityState !== "visible" || !myToken || pref("sigLive", "1") === "0") return;
       const hv = $("homeView"); if (!hv || hv.style.display === "none") return;
       Object.keys(apiMemo).forEach((k) => { if (k.indexOf("getExtPrices") > -1) delete apiMemo[k]; });
       loadExt();
-    }, 20000);
+    }, 60000);
 
     // ===== 👀 관심 종목 =====
     // ===== 💡 오늘 매수 신호 종목 추천 (추천 탭 데이터 재사용) =====
