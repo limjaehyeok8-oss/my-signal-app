@@ -2393,7 +2393,7 @@
       [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; seg.appendChild(b); });
       row.appendChild(seg);
       const row2 = mkEl("div", "perRow"); row2.appendChild(mkEl("span", "perLb", "📊 차트 기간")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
-      [["3m", "3개월"], ["18m", "1년6개월"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
+      [["3m", "3개월"], ["18m", "1년6개월"], ["hm", "월봉 하이킨"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
       row2.appendChild(sg2);
       const wrap = mkEl("div"); wrap.appendChild(row); wrap.appendChild(row2);
       return wrap;
@@ -4952,9 +4952,10 @@
       return out;
     }
     let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
-    const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
+    const sparkOk = (d) => !!d && (sparkRange === "18m" ? !!d.w : sparkRange === "hm" ? !!d.hm : true);
     function drawSpark(el, d, mark) {
-      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null });
+      else if (sparkRange === "hm" && d && d.hm) d = Object.assign({}, d, d.hm, { bs: [], tp: [], wr: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
       let lo = Math.min(...d.l), hi = Math.max(...d.h); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;

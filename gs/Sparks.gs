@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk10_" + s);
+    var hit = cache.get("spk11_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -33,8 +33,19 @@ function getSparks(token, symbols) {
           var W2 = {o: [], h: [], l: [], c: []}; wo.slice(-78).forEach(function (mk) { var b = wb[mk]; W2.o.push(b.o); W2.h.push(b.h); W2.l.push(b.l); W2.c.push(b.c); });
           W2.m = _sma(W2.c, 10); v.w = W2;
         } catch (e) {}
+        try {                                                                  // 월봉 하이킨아시 보기용 (일봉을 월로 묶어서 계산, 약 24개월)
+          var mb = {}, mo = [], mm;
+          for (var y = 0; y < dts.length; y++) { var ky = dts[y].slice(0, 7);
+            if (!mb[ky]) { mb[ky] = {o: o[y], h: h[y], l: l[y], c: c[y]}; mo.push(ky); } else { mm = mb[ky]; mm.h = Math.max(mm.h, h[y]); mm.l = Math.min(mm.l, l[y]); mm.c = c[y]; } }
+          if (mo.length >= 4) {
+            var H2 = {o: [], h: [], l: [], c: [], m: []}, pO = 0, pC = 0;
+            mo.forEach(function (kk, ix) { var b = mb[kk], hc = (b.o + b.h + b.l + b.c) / 4, ho = ix === 0 ? (b.o + b.c) / 2 : (pO + pC) / 2;
+              H2.o.push(Number(ho.toFixed(2))); H2.c.push(Number(hc.toFixed(2))); H2.h.push(Number(Math.max(b.h, ho, hc).toFixed(2))); H2.l.push(Number(Math.min(b.l, ho, hc).toFixed(2))); H2.m.push(null); pO = ho; pC = hc; });
+            v.hm = H2;
+          }
+        } catch (e) {}
         map[s] = v;
-        try { cache.put("spk10_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk11_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
