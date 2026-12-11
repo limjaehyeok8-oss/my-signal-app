@@ -49,17 +49,17 @@ function _mkYoY(s) {                                      // 1년 전 같은 달
 }
 
 function marketData() {
-  var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v2");
+  var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v3");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var syms = ["SPY", "^VIX", "^TNX", "^IRX", "HYG", "IEF", "DX-Y.NYB", "RSP"];
   var reqs = syms.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5y&interval=1d", muteHttpExceptions: true}; });
-  ["PPIFIS", "CPIAUCSL", "PAYEMS", "UNRATE", "CPILFESL", "RSAFS", "UMCSENT", "ICSA", "INDPRO"].forEach(function (id) { reqs.push({url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id + "&cosd=2010-01-01", muteHttpExceptions: true}); });
+  ["PPIFIS", "CPIAUCSL", "PAYEMS", "UNRATE", "CPILFESL", "RSAFS", "UMCSENT", "ICSA", "INDPRO", "FEDTARMD", "FEDTARRH", "FEDTARRL", "FEDTARMDLR", "FEDFUNDS"].forEach(function (id) { reqs.push({url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id + "&cosd=2010-01-01", muteHttpExceptions: true}); });
   var resps;
   try { resps = _UFA(reqs); } catch (e) { return {ok: false, msg: "시장 데이터를 불러오지 못했어요"}; }
   var D = {};
   syms.forEach(function (s, i) { D[s] = _mkParse(resps[i]); });
   var ppi = _mkFred(resps[syms.length]), cpi = _mkFred(resps[syms.length + 1]);
-  var FR = {}; ["PAYEMS", "UNRATE", "CPILFESL", "RSAFS", "UMCSENT", "ICSA", "INDPRO"].forEach(function (id, k) { FR[id] = _mkFred(resps[syms.length + 2 + k]); });
+  var FR = {}; ["PAYEMS", "UNRATE", "CPILFESL", "RSAFS", "UMCSENT", "ICSA", "INDPRO", "FEDTARMD", "FEDTARRH", "FEDTARRL", "FEDTARMDLR", "FEDFUNDS"].forEach(function (id, k) { FR[id] = _mkFred(resps[syms.length + 2 + k]); });
   var items = [], L = function (a) { return a[a.length - 1]; };
   var add = function (name, score, val, good, tip) { items.push({name: name, score: Math.round(Math.max(0, Math.min(100, score))), val: val, good: good, tip: tip}); };
   var chg = function (c, back) { var out = []; for (var i = back; i < c.length; i++) out.push(c[i] - c[i - back]); return out; };
@@ -104,6 +104,7 @@ function marketData() {
     add("🏭 물가(PPI)", 100 - _mkPct(py, L(py)), "생산자물가 1년 전보다 " + (L(py) >= 0 ? "+" : "") + L(py).toFixed(1) + "%", "낮을수록 좋음", "물가가 높으면 금리를 못 내려서 주식에 부담이에요.");
     ppiOut = {month: ppi[n - 1].d.slice(0, 7), yoy: Number(L(py).toFixed(1)), prevYoy: Number(py[py.length - 2].toFixed(1)), mom: Number(mom.toFixed(1)),
               cpiMonth: cpi ? L(cpi).d.slice(0, 7) : "", cpiYoy: cy ? Number(L(cy).toFixed(1)) : null,
+              avg5: Number((py.slice(-60).reduce(function (a, b) { return a + b; }, 0) / Math.min(60, py.length)).toFixed(1)), pct5: Math.round(100 * py.slice(-60).filter(function (x) { return x <= L(py); }).length / Math.min(60, py.length)),
               hist: py.slice(-24).map(function (x) { return Number(x.toFixed(1)); })};
   }
   // ----- 📊 경제지표 (고용·물가·소비 등) — 같은 방식으로 최근 5년과 비교한 점수 -----
@@ -130,9 +131,16 @@ function marketData() {
   if (!items.length) return {ok: false, msg: "시장 데이터를 불러오지 못했어요"};
   var total = Math.round(items.reduce(function (s, x) { return s + x.score; }, 0) / items.length);
   var label = total >= 65 ? "평균보다 좋은 시장" : total >= 55 ? "평균보다 조금 좋은 시장" : total >= 45 ? "평균 수준의 시장" : total >= 35 ? "평균보다 조금 나쁜 시장" : "평균보다 나쁜 시장";
-  var out = {ok: true, total: total, diff: total - 50, label: label, items: items, ppi: ppiOut,
+  var dots = null;                                                   // 점도표(연준 금리 전망): 연말 금리 중앙값·범위 + 현재 금리 + 장기 중립금리
+  try {
+    var yr = function (a) { var m = {}; (a || []).forEach(function (o) { m[o.d.slice(0, 4)] = o.v; }); return m; };
+    var fm = yr(FR.FEDTARMD), fh = yr(FR.FEDTARRH), fl = yr(FR.FEDTARRL), rows = [];
+    Object.keys(fm).sort().forEach(function (y) { rows.push({y: y, med: fm[y], hi: fh[y], lo: fl[y]}); });
+    if (rows.length) dots = {rows: rows, now: FR.FEDFUNDS ? L(FR.FEDFUNDS).v : null, nowMonth: FR.FEDFUNDS ? L(FR.FEDFUNDS).d.slice(0, 7) : "", lr: FR.FEDTARMDLR ? L(FR.FEDTARMDLR).v : null};
+  } catch (e) {}
+  var out = {ok: true, dots: dots, total: total, diff: total - 50, label: label, items: items, ppi: ppiOut,
              updated: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("mkt_v2", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("mkt_v3", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 function getMarket(token) {

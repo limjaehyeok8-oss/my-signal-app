@@ -514,6 +514,11 @@
     .tinyRow { text-align: right; }
 
     #noteDot { display: none; width: 7px; height: 7px; border-radius: 50%; background: #ff4d5e; margin-left: 4px; vertical-align: super; }
+    .mkStar { color: #f5b942; font-size: 11px; letter-spacing: 1px; white-space: nowrap; margin-left: 4px; }
+    .dotTrack { position: relative; height: 14px; margin: 6px 0 2px; background: var(--card2); border-radius: 7px; }
+    .dotTrack .dotRng { position: absolute; top: 4px; height: 6px; background: rgba(77,163,255,.35); border-radius: 3px; }
+    .dotTrack .dotMed { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #4da3ff; }
+    .dotTrack .dotNow { position: absolute; top: 0; width: 2px; height: 14px; background: #f5b942; text-decoration: none; }
     .noteCard { background: var(--card); border-radius: 18px; padding: 16px 18px; margin: 0 0 12px; }
     .noteDate { font-size: 12px; color: var(--sub); font-weight: 700; }
     .noteTitle { font-size: 17px; font-weight: 800; margin: 4px 0 8px; }
@@ -5575,7 +5580,10 @@
       r.items.forEach((x) => {
         if (x.g === "econ" && !econHdr) { econHdr = true; const es = r.items.filter((y) => y.g === "econ"), ea = Math.round(es.reduce((t, y) => t + y.score, 0) / es.length); const h = mkEl("div", "mkGrp", "📊 경제지표 (고용·물가·소비) · 평균 " + ea + "점"); c.appendChild(h); }
         const row = mkEl("div", "mkRow");
-        const top = mkEl("div", "mkTop"); top.appendChild(mkEl("span", null, x.name)); top.appendChild(mkEl("span", null, x.score + "점 (" + (x.score >= 60 ? "▲ 좋음" : x.score >= 40 ? "● 중립" : "❗ 나쁨") + ")")); row.appendChild(top);
+        const top = mkEl("div", "mkTop"); const nm = mkEl("span", null, x.name);
+        { const IMP = [["고용", 5], ["근원", 5], ["CPI", 5], ["실업률", 4], ["소매판매", 4], ["PPI", 3], ["실업수당", 3], ["소비자 심리", 3], ["산업생산", 2]], hit = x.g === "econ" ? IMP.find((q) => x.name.indexOf(q[0]) > -1) : null;   // 시장에 미치는 영향이 큰 지표일수록 별이 많아요
+          if (hit) { const st = mkEl("span", "mkStar", "★".repeat(hit[1]) + "☆".repeat(5 - hit[1])); st.title = "중요도 " + hit[1] + "/5"; nm.appendChild(document.createTextNode(" ")); nm.appendChild(st); } }
+        top.appendChild(nm); top.appendChild(mkEl("span", null, x.score + "점 (" + (x.score >= 60 ? "▲ 좋음" : x.score >= 40 ? "● 중립" : "❗ 나쁨") + ")")); row.appendChild(top);
         row.appendChild(mkEl("div", "mkVal", x.val));
         const bar = mkEl("div", "mkBar"); const fill = document.createElement("i"); fill.style.width = x.score + "%"; bar.appendChild(fill); bar.appendChild(document.createElement("u")); row.appendChild(bar);
         row.appendChild(mkEl("div", "mkTip", x.tip + " (" + x.good + ")"));
@@ -5590,7 +5598,30 @@
         c2.appendChild(mkEl("div", "mkP", "지난달 " + (p.prevYoy >= 0 ? "+" : "") + p.prevYoy + "% → 이번 " + (p.yoy >= 0 ? "+" : "") + p.yoy + "% (" + (p.yoy > p.prevYoy ? "▲ 올라가는 중" : p.yoy < p.prevYoy ? "▼ 내려가는 중" : "그대로") + ") · 한 달 새 " + (p.mom >= 0 ? "+" : "") + p.mom + "%" + (p.cpiYoy != null ? " · 소비자물가(CPI) " + (p.cpiYoy >= 0 ? "+" : "") + p.cpiYoy + "% (" + p.cpiMonth + ")" : "")));
         c2.appendChild(mkEl("div", "mkP", p.yoy > p.prevYoy ? "지금 해석: 물가 압력이 다시 커지는 중이라, 금리 인하 기대가 줄어 주식·채권에 부담이 될 수 있어요." : p.yoy < p.prevYoy ? "지금 해석: 물가 압력이 줄어드는 중이라, 금리 인하 기대에 도움이 되는 쪽이에요." : "지금 해석: 물가 흐름이 지난달과 비슷해요."));
         c2.appendChild(mkEl("div", "mkP", "PPI란? 기업이 물건을 만들어 팔 때의 가격(도매 물가)이에요. 보통 몇 달 뒤 소비자물가(CPI)로 넘어오기 때문에 물가의 '예고편'으로 봐요. 일반적으로 PPI가 예상보다 높게 나오면 → 금리를 못 내린다는 걱정 → 주식·채권 약세, 달러 강세. 예상보다 낮으면 그 반대예요. 매달 중순 밤(한국 시간 21:30~22:30)에 발표돼요."));
+        if (p.avg5 != null) {                                                                   // 평균 대비 어느 정도인지 + 과거 발표 뒤 시장 반응
+          const dv = Number((p.yoy - p.avg5).toFixed(1)), lvl = p.pct5 >= 80 ? "꽤 높은 편" : p.pct5 <= 20 ? "꽤 낮은 편" : "평균 근처";
+          const g = mkEl("div", "mkGrp", "📏 평균과 비교"); c2.appendChild(g);
+          c2.appendChild(mkEl("div", "mkP", "최근 5년 평균 " + (p.avg5 >= 0 ? "+" : "") + p.avg5 + "% · 지금은 평균보다 " + (dv >= 0 ? "+" : "") + dv + "%p (" + lvl + ", 5년 중 낮은 쪽에서 " + p.pct5 + "번째 백분위)"));
+          const g2 = mkEl("div", "mkGrp", "📆 PPI 발표 뒤 S&P500 (2010~2026, 과거 통계)"); c2.appendChild(g2);
+          [["평소 (전체 190번)", "하루 뒤 +0.18% · 한 달(20거래일) 뒤 평균 +0.92%, 내린 비율 33%"], ["발표가 뜨거울 때 (전년비 0.3%p↑, 50번)", "하루 뒤 내린 비율 52% · 한 달 뒤 평균 +0.38%"], ["식을 때 (0.3%p↓, 43번)", "하루 뒤 내린 비율 44% · 한 달 뒤 평균 +0.70%"], ["5년 평균보다 높을 때 (79번)", "한 달 뒤 평균 +0.20% (낮을 때 +1.43%)"]].forEach((q) => { const r = mkEl("div", "mkP"); r.appendChild(mkEl("b", null, q[0] + ": ")); r.appendChild(document.createTextNode(q[1])); c2.appendChild(r); });
+          c2.appendChild(mkEl("div", "mkVal", "표본이 적고(월 1번) 발표일은 다음 달 14일 즈음으로 잡은 대략적 계산이에요. 뜨거울 때 하루 내릴 확률이 조금 높고 한 달 수익이 낮은 정도라 강한 신호는 아니에요."));
+        }
         box.appendChild(c2);
+      }
+      if (r.dots && r.dots.rows && r.dots.rows.length) {                                       // 🎯 점도표: 연준 위원들의 연말 금리 전망 (중앙값·범위)
+        const dd = r.dots, c3 = mkEl("div", "mkCard"); c3.appendChild(mkEl("h4", null, "🎯 점도표 (연준 금리 전망)"));
+        const big3 = mkEl("div", "mkBig"); big3.appendChild(document.createTextNode((dd.now != null ? dd.now.toFixed(2) + "% " : "-")));  big3.appendChild(mkEl("small", null, "현재 기준금리 (" + dd.nowMonth + " 평균)")); c3.appendChild(big3);
+        const all = dd.rows.reduce((a, q) => a.concat([q.med, q.hi, q.lo].filter((v) => v != null)), dd.now != null ? [dd.now] : []), lo3 = Math.min.apply(null, all) - 0.3, hi3 = Math.max.apply(null, all) + 0.3, pos = (v) => ((v - lo3) / (hi3 - lo3) * 100).toFixed(1) + "%";
+        dd.rows.forEach((q) => {
+          const row = mkEl("div", "mkRow"), tp = mkEl("div", "mkTop"); tp.appendChild(mkEl("span", null, q.y + "년 말")); tp.appendChild(mkEl("span", null, q.med.toFixed(1) + "% " + (dd.now != null ? "(" + (q.med - dd.now >= 0 ? "+" : "") + (q.med - dd.now).toFixed(2) + "%p)" : ""))); row.appendChild(tp);
+          const tr = mkEl("div", "dotTrack"); if (q.lo != null && q.hi != null) { const rg = mkEl("i", "dotRng"); rg.style.left = pos(q.lo); rg.style.width = ((q.hi - q.lo) / (hi3 - lo3) * 100) + "%"; tr.appendChild(rg); }
+          const md = mkEl("b", "dotMed"); md.style.left = pos(q.med); tr.appendChild(md); if (dd.now != null) { const nw = mkEl("u", "dotNow"); nw.style.left = pos(dd.now); tr.appendChild(nw); } row.appendChild(tr);
+          if (q.lo != null && q.hi != null) row.appendChild(mkEl("div", "mkVal", "위원 전망 범위 " + q.lo.toFixed(1) + "% ~ " + q.hi.toFixed(1) + "%"));
+          c3.appendChild(row);
+        });
+        if (dd.lr != null) c3.appendChild(mkEl("div", "mkP", "장기(중립) 금리 전망 " + dd.lr.toFixed(1) + "% — 경기를 식히지도 달구지도 않는 금리 수준이에요."));
+        c3.appendChild(mkEl("div", "mkVal", "점도표는 연준 위원들이 '연말 금리를 몇 %로 보나'를 점으로 찍은 표예요(분기마다 발표). 여기선 중앙값(●)과 위원 전망 범위(띠)를 보여줘요. 세로선은 현재 금리. 현재보다 낮으면 금리 인하를 예상한다는 뜻이에요."));
+        box.appendChild(c3);
       }
     }
     // ===== 📉 나스닥·SPY 고점 대비 하락 — 과거 큰 하락(-15% 이상)과 비교 =====
