@@ -73,29 +73,33 @@ function notifyRecSubs(out, ais, bbs) {
       var tk = String(r[0]), key = String(r[1]); if (!tk || !RECSUB_KEYS[key]) return;
       var d = _dev(tk), L = cache[d] || (cache[d] = _recBoxLists(out, ais, bbs, hold[d] || {}, secs)), list = L[key] || [];
       if (!list.length) return;
-      var prev = _recPrevSet(r[2]);
+      var today = _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd"), prev = _recPrevSet(r[2], today);   // 최근 3일 안에 한 번이라도 보낸 종목은 다시 안 보냄 (목록에서 빠졌다 돌아와도 중복 X)
       var fresh = list.filter(function (x) { return !prev[x.s]; });
       if (!fresh.length) return;
       var c = cur[d] || {t: tk, paused: false};
       if (!c.paused) {
-        sendToToken(c.t, RECSUB_KEYS[key] + " · 새로 " + fresh.length + "개", list.map(function (x) { return (prev[x.s] ? "" : "🆕 ") + _recFmt(x); }).join("\n"));
+        sendToToken(c.t, RECSUB_KEYS[key] + " · 새로 " + fresh.length + "개", fresh.map(_recFmt).join("\n"));   // 새 종목만 (이미 알린 종목은 빼고)
         sent++;
       }
-      sh.getRange(i + 2, 3).setValue(JSON.stringify({d: _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd"), l: list.map(function (x) { return {s: x.s, p: x.p}; })}));
+      var hist = _recHist(r[2], today); fresh.forEach(function (x) { hist[x.s] = today; });
+      sh.getRange(i + 2, 3).setValue(JSON.stringify({d: today, l: fresh.map(function (x) { return {s: x.s, p: x.p}; }), h: hist}));
     } catch (e) {}
   });
   return sent;
 }
 
-// 저장해 둔 "지난번에 보낸 목록" 읽기 (예전 형식: 종목 배열 / 새 형식: {d: 날짜, l: [{s, p}]})
-function _recPrevSet(raw) {
-  var set = {};
+// 저장해 둔 "이미 보낸 종목" 읽기: 예전 형식(종목 배열) / {d, l:[{s,p}]} / {d, l, h:{종목: 날짜}} — 최근 3일 이내 기록만 유효
+function _recHist(raw, today) {
+  var h = {};
   try {
-    var v = JSON.parse(String(raw || "[]")), arr = Array.isArray(v) ? v : (v.l || []);
-    arr.forEach(function (x) { set[typeof x === "string" ? x : x.s] = 1; });
+    var v = JSON.parse(String(raw || "[]")), t0 = new Date(today + "T00:00:00+09:00").getTime();
+    var keep = function (sym, day) { if (!sym) return; var t = day ? new Date(day + "T00:00:00+09:00").getTime() : t0; if (t0 - t <= 3 * 86400000) h[sym] = day || today; };
+    if (Array.isArray(v)) v.forEach(function (x) { keep(typeof x === "string" ? x : x.s, today); });
+    else { (v.l || []).forEach(function (x) { keep(typeof x === "string" ? x : x.s, v.d); }); var hh = v.h || {}; for (var k in hh) keep(k, hh[k]); }
   } catch (e) {}
-  return set;
+  return h;
 }
+function _recPrevSet(raw, today) { var h = _recHist(raw, today), set = {}; for (var k in h) set[k] = 1; return set; }
 // 개장 직전(프리마켓) 한 번 더: 오늘 아침 추천 알림으로 보낸 종목이 프리마켓에서 어제 종가 대비 얼마나 움직였는지 알려줌
 function recPreGapAlert() {
   var sh = _recSubSheet(), last = sh.getLastRow(); if (last < 2) return 0;
