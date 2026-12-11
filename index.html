@@ -4631,7 +4631,8 @@
         const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
         const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n);
         const ma = c.c.map((_, i) => i < 19 ? null : c.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
-        const pv = c.c.concat(pk.map((q) => q[1])), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
+        const CV = c.c.map((v, i) => i <= c.k + W4 ? v : null);                                      // 판정 기간(4주)까지만 그림
+        const pv = CV.filter((v) => v != null).concat(pk.map((q) => q[1])), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
         const X = (i) => 4 + (W - 34) * i / (NX - 1), Y = (v) => 4 + (HP - 8) * (1 - (v - lo + pd) / (hi - lo + 2 * pd)), YR = (v) => HP + 4 + (HR - 8) * (1 - v / 100);
         const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + (HP + HR)); sv.style.cssText = "width:100%;height:auto;display:block";
         const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
@@ -4640,7 +4641,7 @@
         const line = (arr, f, col, w) => { const pts = []; arr.forEach((v, i) => { if (v != null) pts.push(X(i).toFixed(1) + "," + f(v).toFixed(1)); }); if (pts.length > 1) ad("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": w }); };
         const down = r4(c) && isDn(c);
         ad("line", { x1: X(c.k), x2: X(c.k), y1: 2, y2: HP + HR - 2, stroke: "#ffb74d", "stroke-opacity": 0.8, "stroke-dasharray": "3 3" });
-        line(c.c.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(c.c.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
+        line(CV.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(CV.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
         if (pk.length > 1) { ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); }
         pk.forEach((q) => { ad("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ff5252" }); });
         if (c.r && c.r.length) {                                                          // RSI 칸: 선 + 세 고점의 RSI 연결선
