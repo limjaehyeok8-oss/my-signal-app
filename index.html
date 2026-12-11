@@ -4624,7 +4624,7 @@
       const pkv = (c) => c.p && c.p[2] ? c.p[2][1] : 100;                                  // 3번째 고점 높이(신호일 종가=100 기준)
       const dn = (c) => c.dd == null ? null : Math.round(((100 + c.dd) / pkv(c) - 1) * 1000) / 10;   // 꼭대기→13주 안 최저 %
       const xn = (c) => c.dd == null ? null : Math.round(((100 + c.x) / pkv(c) - 1) * 1000) / 10;   // 꼭대기→13주 뒤 %
-      const isDn = (c) => xn(c) < 0;                                                  // 13주 뒤 가격이 3번째 고점보다 낮으면 내려감, 같거나 높으면 올라감(중간 흔들림은 무시)
+      const isDn = (c) => c.x < 0;                                                  // 13주 뒤 가격이 3번째 고점보다 낮으면 내려감, 같거나 높으면 올라감(중간 흔들림은 무시)
       const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && c.dd != null && isDn(c)) || (flt === "ok" && c.dd != null && !isDn(c)) || (flt === "live" && c.dd == null);
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
         const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
@@ -4663,7 +4663,7 @@
           const sm = mkEl("div", "triSum");
           [[pc(isDn) + "%", "📉 내려감"], [pc((c) => !isDn(c)) + "%", "📈 올라감"]].forEach(([v, l]) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("small", null, l)); sm.appendChild(d); });
           box.appendChild(sm);
-          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 13주 뒤 가격이 3번째 고점보다 낮으면 내려감(파랑), 높으면 올라감(분홍)"));
+          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 13주 뒤 종가가 3중이 뜬 날 종가보다 낮으면 내려감(파랑), 높으면 올라감(분홍)"));
         }
         const list = all.filter(pass).sort((a, b) => (a.dd == null) - (b.dd == null));                 // 결과 나온 사례를 먼저(최신순 유지)
         list.slice(0, shown).forEach((c) => {
@@ -4671,7 +4671,7 @@
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt");
           if (c.dd == null) ft.appendChild(mkEl("span", null, "⏳ 아직 13주 안 지남"));
-          else { const f2 = isDn(c), lo2 = dn(c), x2 = xn(c); const a2 = mkEl("b", null, f2 ? "📉 내려감" : "📈 올라감"); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (f2 ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "꼭대기 대비 최저 " + lo2 + "%")); ft.appendChild(mkEl("span", null, "13주 뒤 " + (x2 >= 0 ? "+" : "") + x2 + "%")); }
+          else { const f2 = isDn(c), lo2 = c.dd, x2 = c.x; const a2 = mkEl("b", null, f2 ? "📉 내려감" : "📈 올라감"); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (f2 ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "중간 최저 " + lo2 + "%")); ft.appendChild(mkEl("span", null, "13주 뒤 " + (x2 >= 0 ? "+" : "") + x2 + "%")); }
           cd.appendChild(ft); box.appendChild(cd);
         });
         if (!list.length) box.appendChild(mkEl("div", "alertHint", "해당하는 사례가 없어요"));
