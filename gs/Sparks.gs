@@ -105,7 +105,7 @@ function getSparksHM(token, symbols) {
   list = list.filter(function (x, i) { return list.indexOf(x) === i; }).slice(0, 24);
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
-  list.forEach(function (s) { var hit = cache.get("spkhm_" + s); if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} } miss.push(s); });
+  list.forEach(function (s) { var hit = cache.get("spkhm2_" + s); if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} } miss.push(s); });
   if (miss.length) {
     var resps = [];
     try { resps = _UFA(miss.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=10y&interval=1mo", muteHttpExceptions: true}; })); } catch (e) {}
@@ -116,7 +116,7 @@ function getSparksHM(token, symbols) {
         for (var k = 0; k < ts.length; k++) { if (q.close[k] == null || q.open[k] == null || q.high[k] == null || q.low[k] == null) continue; o.push(Number(q.open[k])); h.push(Number(q.high[k])); l.push(Number(q.low[k])); c.push(Number(q.close[k])); t.push(ts[k]); }
         _mergeLastPeriod(r.meta && r.meta.dataGranularity, t, o, h, l, c);
         if (c.length < 6) return;
-        var from = Math.max(0, c.length - 60), O = o.slice(from), Hh = h.slice(from), Ll = l.slice(from), C = c.slice(from);
+        var from = Math.max(0, c.length - 120), O = o.slice(from), Hh = h.slice(from), Ll = l.slice(from), C = c.slice(from);
         var ho = [], hh = [], hl = [], hc = [], rd = function (x) { return Number(x.toFixed(2)); };
         for (var z = 0; z < C.length; z++) {
           hc[z] = (O[z] + Hh[z] + Ll[z] + C[z]) / 4; ho[z] = z ? (ho[z - 1] + hc[z - 1]) / 2 : (O[z] + C[z]) / 2;
@@ -124,7 +124,7 @@ function getSparksHM(token, symbols) {
         }
         var v = {o: ho.map(rd), h: hh.map(rd), l: hl.map(rd), c: hc.map(rd), m: ho.map(function () { return null; })};
         map[s] = v;
-        try { cache.put("spkhm_" + s, JSON.stringify(v), 21600); } catch (e) {}
+        try { cache.put("spkhm2_" + s, JSON.stringify(v), 21600); } catch (e) {}
       } catch (e) {}
     });
   }
