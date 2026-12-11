@@ -30,6 +30,7 @@ def events(hi, lo, c, bull):
         return True
     def good(a, b):
         if not (4 <= b-a <= 52): return False
+        if (arr[a+1:b].min() < arr[b]) if bull else (arr[a+1:b].max() > arr[b]): return False      # 사이에 더 높은(낮은) 점이 끼면 제외
         if bull: return arr[b] < arr[a] and r[a] <= 40 and r[b] > r[a]+3
         return arr[b] > arr[a] and r[a] >= 60 and r[b] < r[a]-3
     for b in range(10, n-1):
