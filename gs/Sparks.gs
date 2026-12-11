@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk12_" + s);
+    var hit = cache.get("spk13_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -26,16 +26,12 @@ function getSparks(token, symbols) {
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
         try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
-        try {                                                                  // 1년6개월 보기용: 주봉 약 78개 + 10주선
-          var wb = {}, wo = [], wk;
-          for (var z = 0; z < dts.length; z++) { var dd = new Date(dts[z] + "T00:00:00Z"), mon = new Date(dd.getTime() - ((dd.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
-            if (!wb[mon]) { wb[mon] = {o: o[z], h: h[z], l: l[z], c: c[z]}; wo.push(mon); } else { wk = wb[mon]; wk.h = Math.max(wk.h, h[z]); wk.l = Math.min(wk.l, l[z]); wk.c = c[z]; } }
-          var W2 = {o: [], h: [], l: [], c: []}, allc = wo.map(function (mk) { return wb[mk].c; }), m40 = _sma(allc, 40).slice(-78);   // 200일선 ≈ 주봉 40주선
-          wo.slice(-78).forEach(function (mk) { var b = wb[mk]; W2.o.push(b.o); W2.h.push(b.h); W2.l.push(b.l); W2.c.push(b.c); });
-          W2.m = m40; v.w = W2;
+        try {                                                                  // 1년6개월 보기용: 종목 분석 저점봇 차트와 같은 모양 — 일봉 약 390개 + 200일선
+          var K2 = 390, m200 = _sma(c, 200);
+          v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk12_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk13_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
