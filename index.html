@@ -5064,13 +5064,13 @@
     function drawSpark(el, d, mark) {
       if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
-      const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
+      const n = d.c.length, hid = !el.clientWidth, W = Math.max(120, el.clientWidth || (el.closest && el.closest(".coinCard") ? 330 : 150)), H = 104, T = 6, B = 8;
       let lo = Math.min(...d.l), hi = Math.max(...d.h);
       if (d.m2) { const lastC = d.c[n - 1]; d.m2.forEach((v) => { if (v != null && v > lastC * 0.8 && v < lastC * 1.25) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }   // 200일선이 가까우면 그 선까지 보이게 범위를 넓힘
       const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
       const X = (i) => 3 + (W - 6) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), cw = Math.max(1.4, (W - 6) / n * 0.7);
       const cUp = cvar("--up"), cDn = cvar("--down"), ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.display = "block";
+      const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", hid ? "100%" : W); svg.setAttribute("height", H); svg.style.display = "block"; if (hid) { svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); }   // 숨겨진 탭(코인 등)에서 그리면 폭을 몰라 왼쪽에만 그려지던 문제: 칸 폭에 맞춰 늘림
       const add = (tag, at) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
       for (let i = 0; i < n; i++) {
         const col = d.c[i] >= d.o[i] ? cUp : cDn, x = X(i);
