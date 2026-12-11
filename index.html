@@ -4045,6 +4045,11 @@
       } catch (e) { if (!cached) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); } }
     }
     const cmImgMemo = {};
+    const cmDb = new Promise((ok) => { try { const q = indexedDB.open("sigImg", 1); q.onupgradeneeded = () => q.result.createObjectStore("i"); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+    const cmIdb = async (mode, id, val) => { const db = await cmDb; if (!db) return ""; return new Promise((ok) => { try { const st = db.transaction("i", mode === "r" ? "readonly" : "readwrite").objectStore("i"); const q = mode === "r" ? st.get(id) : st.put(val, id); q.onsuccess = () => ok(mode === "r" ? (q.result || "") : ""); q.onerror = () => ok(""); } catch (e) { ok(""); } }); };
+    function cmImgLoad(id) {                                                                   // 저장해 둔 사진이 있으면 바로, 없으면 서버에서 받아 저장
+      return cmImgMemo[id] || (cmImgMemo[id] = cmIdb("r", id).then((c) => c || api({ action: "getPostImage", token: myToken, id }).then((x) => { const src = (x && x.ok && x.image) || ""; if (src) cmIdb("w", id, src); return src; })));
+    }
     function postCard(p) {
       const c = mkEl("div", "cmCard");
       const head = mkEl("div", "cmHead");
@@ -4059,7 +4064,7 @@
       if (p.text) c.appendChild(mkEl("div", "cmText", p.text));
       if (p.hasImg && !p.image) {                              // 사진은 글이 뜬 뒤에 따로 불러옴
         const ph = document.createElement("img"); ph.className = "cmImg"; ph.style.minHeight = "180px"; c.appendChild(ph);
-        (cmImgMemo[p.id] || (cmImgMemo[p.id] = api({ action: "getPostImage", token: myToken, id: p.id }).then((x) => (x && x.ok && x.image) || ""))).then((src) => {
+        cmImgLoad(p.id).then((src) => {
           if (!src) { ph.remove(); return; }
           ph.style.minHeight = ""; ph.src = src; ph.onclick = () => window.open(src, "_blank");
         }).catch(() => { delete cmImgMemo[p.id]; ph.remove(); });
@@ -4956,7 +4961,7 @@
         if (!myToken) { if (++n > 20) clearInterval(iv); return; }
         clearInterval(iv);
         if (location.hash === "#comm") return;
-        try { const r = await api({ action: "getPosts", token: myToken, cat: "" }); if (r && r.ok) lsSet("sigPosts_all", r); } catch (e) {}
+        try { const r = await api({ action: "getPosts", token: myToken, cat: "" }); if (r && r.ok) { lsSet("sigPosts_all", r); r.posts.filter((p) => p.hasImg && !p.image).slice(0, 6).forEach((p) => { cmImgLoad(p.id).catch(() => { delete cmImgMemo[p.id]; }); }); } } catch (e) {}
       }, 500);
     })();
 
