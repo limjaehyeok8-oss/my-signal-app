@@ -2846,6 +2846,16 @@
       } catch (e) {}
       return null;
     }
+    function weeklyCd(d, sym) {                                                      // 주봉 AI 타점 차트용 데이터: 볼린저 주봉 데이터로 이동평균·RSI·MACD·스토캐스틱RSI를 앱에서 계산 (추세선·매수 마커는 없음)
+      const N = d.c.length, V = Math.min(90, N), s0 = N - V, ema = (a, p) => { const k = 2 / (p + 1), o = [a[0]]; for (let i = 1; i < a.length; i++) o.push(a[i] * k + o[i - 1] * (1 - k)); return o; };
+      const rsiW = (c, L) => { const r = new Array(c.length).fill(50); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const df = c[i] - c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0; if (i <= L) { g += up; l += dn; if (i < L) continue; g /= L; l /= L; } else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; } r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } return r; };
+      const r14 = rsiW(d.c, 14), r9 = rsiW(d.c, 9), e12 = ema(d.c, 12), e26 = ema(d.c, 26), ml = e12.map((v, i) => v - e26[i]), sg = ema(ml, 9), osc = ml.map((v, i) => v - sg[i]);
+      const st = r9.map((v, i) => { if (i < 14) return 50; const sl = r9.slice(i - 13, i + 1), mx = Math.max.apply(null, sl), mn = Math.min.apply(null, sl); return (v - mn) / (mx - mn + 1e-9) * 100; });
+      const ma = d.c.map((_, i) => i < 19 ? null : d.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
+      const cut = (a) => a.slice(s0), nul = () => new Array(V).fill(null);
+      const ds = d.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0"); });
+      return { t: sym, u: "주", d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: nul(), sell: nul(), hp: nul(), clv: nul(), lb: nul(), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
+    }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
         const n = d.c.length; if (!d.v || d.v.length !== n || !d.vr || n < 20) return null;
@@ -2896,7 +2906,7 @@
         if (ye < yt) { xe = x2 + (yt - y2) / sl; ye = yt; } else if (ye > yb) { xe = x2 + (yb - y2) / sl; ye = yb; } return [xe, ye]; };
       var BG = white ? '#ffffff' : '#131722';
       out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
-      out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + '일 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
+      out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + (cd.u || '일') + ' 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {
         var y0 = ys[pi][0], y1 = ys[pi][1], Yf = function (v) { return y1 - (v - lo) / (hi - lo) * (y1 - y0); };
@@ -3063,10 +3073,10 @@
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
             bbGet(symbol, "d").then((bd) => { const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
-              const bAi = mkEl("button", "on", "AI 타점 (일봉)"), bW = mkEl("button", "", "주봉 · 다이버"); tfb.appendChild(bAi); tfb.appendChild(bW);
+              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW);
               bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
               bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
-                bbGet(symbol, "w").then((wd) => { if (wd && wd.ok) { drawBbCandle(wbox, wd); wbox.dataset.ok = "1"; } else wbox.textContent = "차트를 불러오지 못했어요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
+                bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, symbol), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
               q.appendChild(tfb); q.appendChild(wbox); }
             q.appendChild(hold); imgDone = true;
             // (서버 이미지로 보기 버튼과 소요시간 안내는 뺌: 앱이 같은 데이터로 직접 그려서 필요 없음)
