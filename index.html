@@ -4651,7 +4651,7 @@
         });
         const ma = c.c.map((_, i) => i < 19 ? null : c.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
         const CV = c.c.map((v, i) => i <= c.k + W4 ? v : null);                                      // 판정 기간(4주)까지만 그림
-        const pv = CV.filter((v) => v != null).concat(pk.map((q) => q[1])), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
+        const pv = CV.filter((v) => v != null).concat(pk.map((q) => q[1]), [pkv(c)]), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
         const X = (i) => 4 + (W - 34) * i / (NX - 1), Y = (v) => 4 + (HP - 8) * (1 - (v - lo + pd) / (hi - lo + 2 * pd)), YR = (v) => HP + 4 + (HR - 8) * (1 - v / 100);
         const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + (HP + HR)); sv.style.cssText = "width:100%;height:auto;display:block";
         const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
@@ -4662,6 +4662,7 @@
         ad("line", { x1: X(c.k), x2: X(c.k), y1: 2, y2: HP + HR - 2, stroke: "#ffb74d", "stroke-opacity": 0.8, "stroke-dasharray": "3 3" });
         line(CV.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(CV.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
         if (pk.length > 1) { ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); }
+        { const yh = Y(pkv(c)); ad("line", { x1: X(c.k), x2: X(Math.min(n - 1, c.k + W4)) + 8, y1: yh, y2: yh, stroke: "#ffb74d", "stroke-width": 1.4, "stroke-dasharray": "4 3" }); ad("text", { x: X(Math.min(n - 1, c.k + W4)) + 10, y: yh + 3, "font-size": 8, fill: "#ffb74d" }, "고가"); }   // 판정 기준선 = 3번째 고점의 고가
         pk.forEach((q) => { ad("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ff5252" }); });
         if (c.r && c.r.length) {                                                          // RSI 칸: 선 + 세 고점의 RSI 연결선
           ad("line", { x1: 4, x2: W - 30, y1: YR(70), y2: YR(70), stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" }); ad("text", { x: W - 28, y: YR(70) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "70");
