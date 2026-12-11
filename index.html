@@ -2032,7 +2032,7 @@
       const hold = $("frHold");
       if (fh && fh.ok && fh.me && fh.me.length) {              // 친구 목록과 같은 경로로 내 종목도 받아서 그림
         holdFromFr = true;
-        try { paintHoldings({ ok: true, holdings: fh.me }, (sr0 && sr0.ok && sr0.map) ? sr0 : { ok: true, map: {} }, true); } catch (e) {}
+        try { paintHoldings({ ok: true, holdings: fh.me }, (sr0 && sr0.ok && sr0.map) ? sr0 : { ok: true, map: {} }, true); applySavedExt(); } catch (e) {}
         loadHoldingBadges(holdSeq);
       }
       hold.textContent = "";
@@ -3298,7 +3298,8 @@
         ]);
         if (r && r.ok) lsSet("sigHold", { r, sr });
         if (holdFromFr && !(r && r.ok && r.holdings && r.holdings.length)) return;     // 이미 그려놨으면 빈 응답으로 덮어쓰지 않음
-        if (paintedCache && r && r.ok && cached && holdSame(cached.r, r) && JSON.stringify(cached.sr) === JSON.stringify(sr)) {       // 구조가 같으면 다시 그리지 않고 가격 숫자만 바꿈 (깜빡임 방지)
+        const onScr = window._lastHold && box.querySelector(".frRow[data-xsym]") ? window._lastHold : null;         // 지금 화면에 그려진 것 (저장본이든 친구 캐시든)
+        if (onScr && r && r.ok && holdSame(onScr[0], r) && JSON.stringify(onScr[1] && onScr[1].map || {}) === JSON.stringify(sr && sr.map || {})) {       // 구조가 같으면 다시 그리지 않고 가격 숫자만 바꿈 (깜빡임 방지)
           box.querySelectorAll(".frRow[data-xsym]").forEach((row) => {
             const h = r.holdings.find((x) => x.symbol === row.dataset.xsym); if (!h) return;
             row.dataset.px = h.price; row.dataset.cur = h.price;
@@ -3315,7 +3316,7 @@
       }
     }
     function holdSame(a, b) {
-      const k = (r) => JSON.stringify((r.holdings || []).map((h) => { const o = Object.assign({}, h); delete o.price; delete o.pnl; return o; }));
+      const k = (r) => JSON.stringify((r.holdings || []).map((h) => [h.symbol, h.avgPrice, h.target, h.stop]));
       return a && b && k(a) === k(b);
     }
     function applySavedExt() {                                                                  // 저장해 둔 장외 가격을 바로 적용 (닫힌 가격 → 장외 가격으로 바뀌는 깜빡임 방지)
