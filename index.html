@@ -4967,10 +4967,12 @@
     let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
     const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
     function drawSpark(el, d, mark) {
-      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
-      let lo = Math.min(...d.l), hi = Math.max(...d.h); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+      let lo = Math.min(...d.l), hi = Math.max(...d.h);
+      if (d.m2) { const lastC = d.c[n - 1]; d.m2.forEach((v) => { if (v != null && v > lastC * 0.8 && v < lastC * 1.25) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }   // 200일선이 가까우면 그 선까지 보이게 범위를 넓힘
+      const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
       const X = (i) => 3 + (W - 6) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), cw = Math.max(1.4, (W - 6) / n * 0.7);
       const cUp = cvar("--up"), cDn = cvar("--down"), ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.display = "block";
@@ -4982,6 +4984,7 @@
       }
       const pts = d.m.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean);
       if (pts.length > 1) add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffa63c", "stroke-width": 1.3 });
+      if (d.m2) { const p2 = d.m2.map((v, i) => v == null || v < lo || v > hi ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); if (p2.length > 1) add("polyline", { points: p2.join(" "), fill: "none", stroke: "#c77dff", "stroke-width": 1.4 }); }   // 200일선 (보라)
       (d.bs || []).forEach(([i, t]) => {                                   // 과거 매수(▲)·매도(▼) 지점 (매도는 20일선 −3% 아래로 내려갈 때만 — 잔진동 무시)
         const x = X(i);
         if (t === 1) add("path", { d: "M" + x + " " + (Y(d.l[i]) + 2) + " l-4 7 h8 z", fill: "#00e676", stroke: "#fff", "stroke-width": 0.6 });

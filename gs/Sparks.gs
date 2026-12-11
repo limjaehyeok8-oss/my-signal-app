@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk13_" + s);
+    var hit = cache.get("spk14_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -23,6 +23,7 @@ function getSparks(token, symbols) {
         if (c.length < 30) return;
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
+        v.m2 = _sma(c, 200).slice(-K);                                              // 200일선 (3개월 보기에서도 같이 그림)
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
         try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
@@ -31,7 +32,7 @@ function getSparks(token, symbols) {
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk13_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk14_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
