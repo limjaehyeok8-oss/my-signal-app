@@ -2503,6 +2503,7 @@
       appendLimited(list, pickAi.filter(trOk).slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
     // 🏭 시장 흐름에서 강한 업종 → 그 안에서 200일선 위·잡주 아님·장기 횡보 아님인 주도주를 상승률 순으로
+    let secFilt = (function () { try { return localStorage.getItem("sigSecFilt") || ""; } catch (e) { return ""; } })();   // 거름망: "" 전체 / m6 6개월 오른 종목 / y1 1년 오른 종목
     async function renderSecLeaders() {
       const list = $("pickList"); list.textContent = ""; const sc = lsGet("sigSecLd"); if (!sc) skelFill(list, 3, 90);
       let r = null; if (sc) { r = sc; } else { try { r = await api({ action: "getSectorLeaders", token: myToken }); } catch (e) { r = null; } if (r && r.ok) lsSet("sigSecLd", r); }
@@ -2511,18 +2512,23 @@
       list.textContent = "";
       if (!r || !r.ok) { list.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
       list.appendChild(perChips(renderSecLeaders));
+      { const fr = mkEl("div", "perRow"); fr.appendChild(mkEl("span", "perLb", "🧹 거름망")); const sg = mkEl("div", "perSeg");
+        [["", "전체"], ["m6", "6개월 상승"], ["y1", "1년 상승"]].forEach(([k, n]) => { const bt = mkEl("button", k === secFilt ? "on" : "", n); bt.onclick = () => { secFilt = k; try { localStorage.setItem("sigSecFilt", k); } catch (e) {} renderSecLeaders(); }; sg.appendChild(bt); });
+        fr.appendChild(sg); list.appendChild(fr); }
       list.appendChild(mkEl("div", "alertHint", "시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 🎯 매수 타점은 ① 10일 고점에서 4~15% 눌렸다가 20일선 근처에서 양봉으로 반등(눌림 반등) ② 20일 고점을 거래량 1.5배로 돌파한 날이에요. 과거 성적으로 검증한 규칙은 아니라서 나눠서 사세요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (!r.secs.length) { list.appendChild(mkEl("div", "alertHint", "지금은 모든 기간에서 오르는 업종이 없어요")); return; }
       r.secs.forEach((s) => {
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px";
         const sg = (v) => (v >= 0 ? "+" : "") + v + "%"; hd.textContent = "🏭 " + s.n + " · 1주 " + sg(s.w1) + " · 1개월 " + sg(s.m1) + " · 3개월 " + sg(s.m3); list.appendChild(hd);
-        appendLimited(list, s.stocks.slice().sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || perSort(a, b)), false, "sec" + s.s, true, (x) => {
+        const stk = s.stocks.filter((x) => !secFilt || (x[secFilt] != null && x[secFilt] > 0));                // 거름망: 6개월·1년 전보다 오른 종목만
+        if (!stk.length) { list.appendChild(mkEl("div", "alertHint", "이 기준에 맞는 종목이 없어요")); return; }
+        appendLimited(list, stk.slice().sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || perSort(a, b)), false, "sec" + s.s, true, (x) => {
           const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
           const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
           head.appendChild(sym); if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
           if (x.tp) head.appendChild(mkEl("span", "pkBadge rr hi", "🎯 매수 타점 · " + x.tpn));
           if (x.d52 != null && x.d52 <= 3) head.appendChild(mkEl("span", "pkBadge rr hi", "신고가 근처"));
-          mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.n + " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%")); main.appendChild(mid);
+          mid.appendChild(head); const pk = secFilt === "y1" ? ["1년", x.y1] : secFilt === "m6" ? ["6개월", x.m6] : ["3개월", x.m3]; mid.appendChild(mkEl("div", "pkTag", x.n + " · " + pk[0] + " " + (pk[1] == null ? "-" : (pk[1] >= 0 ? "+" : "") + pk[1] + "%"))); main.appendChild(mid);
           const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
           rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
           const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
