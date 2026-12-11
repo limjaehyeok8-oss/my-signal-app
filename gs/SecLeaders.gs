@@ -3,12 +3,16 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v12");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v13");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
   var strong = sec.rows.filter(function (r) { return SECTOR_STOCKS[r.s] && r.s !== "SPY" && r.s !== "QQQ"; })
     .sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
+  ["ARKW", "WCLD"].forEach(function (k) {                                 // AI 활용 업종은 업종 강도 순위와 상관없이 항상 포함 (우상향 종목만 걸러서 보여줌)
+    if (strong.some(function (r) { return r.s === k; })) return;
+    var row = sec.rows.filter(function (r) { return r.s === k; })[0]; if (row) strong.push(row);
+  });
   if (!strong.length) return {ok: true, secs: [], at: sec.at};
   var jobs = [];
   strong.forEach(function (r) { SECTOR_STOCKS[r.s].split(" ").slice(0, 30).forEach(function (s) { jobs.push({sec: r.s, s: s}); }); });
@@ -43,7 +47,7 @@ function getSectorLeaders(token) {
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v12", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("secldr_v13", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
