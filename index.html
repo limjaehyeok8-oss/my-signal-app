@@ -4620,24 +4620,21 @@
       const box = $("triBox"), FL = [["all", "전체"], ["hot", "🔥 급등주"], ["fell", "크게 빠짐(-20%↓)"], ["ok", "안 빠짐"], ["live", "최근(결과 대기)"]];
       const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && c.dd != null && c.dd <= -20) || (flt === "ok" && c.dd != null && c.dd > -20) || (flt === "live" && c.dd == null);
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
-        const W = 320, HP = 120, HR = 56, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
+        const W = 320, HP = 96, HR = 0, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
         const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n);
         const ma = c.c.map((_, i) => i < 19 ? null : c.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
-        const pv = c.c.concat(pk.map((q) => q[1])).concat(ma.filter((v) => v != null)), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
+        const pv = c.c.concat(pk.map((q) => q[1])), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
         const X = (i) => 4 + (W - 34) * i / (NX - 1), Y = (v) => 4 + (HP - 8) * (1 - (v - lo + pd) / (hi - lo + 2 * pd)), YR = (v) => HP + 4 + (HR - 8) * (1 - v / 100);
         const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + (HP + HR)); sv.style.cssText = "width:100%;height:auto;display:block";
         const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
         const gr = { stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" };
         ad("line", Object.assign({ x1: 4, x2: W - 30, y1: Y(100), y2: Y(100) }, gr)); ad("text", { x: W - 28, y: Y(100) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "100");
-        [30, 70].forEach((v) => { ad("line", Object.assign({ x1: 4, x2: W - 30, y1: YR(v), y2: YR(v) }, gr)); ad("text", { x: W - 28, y: YR(v) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, v); });
         const line = (arr, f, col, w) => { const pts = []; arr.forEach((v, i) => { if (v != null) pts.push(X(i).toFixed(1) + "," + f(v).toFixed(1)); }); if (pts.length > 1) ad("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": w }); };
         const down = c.dd != null && c.dd <= -20;
         ad("line", { x1: X(c.k), x2: X(c.k), y1: 2, y2: HP + HR - 2, stroke: "#ffb74d", "stroke-opacity": 0.8, "stroke-dasharray": "3 3" });
-        line(ma, Y, "#f5a623", 1.1); line(c.c.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(c.c.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
-        line(c.r, YR, "#b388ff", 1.3);
-        if (pk.length > 1) { ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + YR(q[2]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); }
-        pk.forEach((q) => { ad("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ff5252" }); ad("circle", { cx: X(q[0]), cy: YR(q[2]), r: 2.6, fill: "#ff5252" }); });
-        ad("text", { x: 5, y: HP + 11, "font-size": 8, fill: "#b388ff" }, "RSI(14)");
+        line(c.c.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(c.c.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
+        if (pk.length > 1) { ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); }
+        pk.forEach((q) => { ad("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ff5252" }); });
         return sv;
       }
       function paint() {
@@ -4651,15 +4648,15 @@
           const sm = mkEl("div", "triSum");
           [[pc((c) => c.dd <= -20) + "%", "13주 안 -20%↓"], [pc((c) => c.x < 0) + "%", "13주 뒤 내려 있음"], [pc((c) => c.x >= 0) + "%", "13주 뒤 올라 있음"]].forEach(([v, l]) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("small", null, l)); sm.appendChild(d); });
           box.appendChild(sm);
-          box.appendChild(mkEl("div", "btNote", "결과가 나온 " + done.length + "건 기준 · 124종목 주봉, 최근 사례 위주. 주봉 종가선 · 주황 = 20주선 · 빨강 점 = 세 번의 고점 · 세로 점선 = 3중이 뜬 주. 이후 선이 파랑이면 13주 안에 -20% 이상 빠짐, 분홍이면 안 빠짐"));
+          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 파랑=이후 크게 빠짐 · 분홍=안 빠짐"));
         }
         const list = all.filter(pass).sort((a, b) => (a.dd == null) - (b.dd == null));                 // 결과 나온 사례를 먼저(최신순 유지)
         list.slice(0, shown).forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"); const nm = mkEl("b", null, c.s + (c.h ? " 🔥" : "")); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
-          hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d + " 3중 하락 다이버")); cd.appendChild(hd); cd.appendChild(chart(c));
+          hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt");
-          if (c.dd == null) ft.appendChild(mkEl("span", null, "⏳ 13주가 아직 안 지났어요"));
-          else { const a = mkEl("span", null, "13주 안 최저 " + c.dd + "%"); if (c.dd <= -20) a.style.color = "#4da3ff"; ft.appendChild(a); const b2 = mkEl("span", null, "13주 뒤 " + (c.x >= 0 ? "+" : "") + c.x + "%"); b2.style.color = c.x >= 0 ? "#ff7a85" : "#4da3ff"; ft.appendChild(b2); }
+          if (c.dd == null) ft.appendChild(mkEl("span", null, "⏳ 아직 13주 안 지남"));
+          else { const up2 = c.x >= 0, fell = c.dd <= -20; const a2 = mkEl("b", null, (fell ? "📉 크게 빠짐 " + c.dd + "%" : up2 ? "📈 올랐음 +" + c.x + "%" : c.x <= -10 ? "📉 내려감 " + c.x + "%" : "➖ 보합 " + c.x + "%")); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (fell ? "#4da3ff" : up2 ? "#ff7a85" : "inherit"); ft.appendChild(a2); if (fell) ft.appendChild(mkEl("span", null, "13주 뒤 " + (up2 ? "+" : "") + c.x + "%")); }
           cd.appendChild(ft); box.appendChild(cd);
         });
         if (!list.length) box.appendChild(mkEl("div", "alertHint", "해당하는 사례가 없어요"));
