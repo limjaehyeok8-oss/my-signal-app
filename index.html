@@ -167,6 +167,11 @@
     .anText .anMore .anBlock { font-size: 13px; color: var(--sub); }
     #btView select { padding: 10px; font-size: 15px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
     #btChips { display: flex; gap: 6px; align-items: center; } #btChips .btChipLb { font-size: 12px; color: var(--sub); width: 100%; margin-top: 4px; } #btChips button { padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+    .btGraph { margin: 4px 0 12px; } .btLegend { font-size: 12.5px; margin: 2px 0 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btBar { display: grid; grid-template-columns: 92px 1fr 46px 1fr 40px; gap: 5px; align-items: center; margin: 5px 0; font-size: 12px; }
+    .btBar .bLb { color: var(--sub); line-height: 1.2; } .btBar .bVl { text-align: right; font-weight: 700; } .btBar .bDv { color: var(--sub); font-weight: 600; }
+    .btBar .bTr { height: 9px; background: var(--card2); border-radius: 5px; } .btBar .bTr i { display: block; height: 100%; border-radius: 5px; } .btBar .bDd i { background: #8a94a6; opacity: .75; }
+    .btBarH { font-size: 11px; color: var(--sub); margin-top: 6px; }
     #btView .btGo { background: linear-gradient(90deg, #3ddc97, #5b8cff); color: #07210f; border: none; font-weight: bold; }
     .btNote { font-size: 12px; color: var(--sub); line-height: 1.6; }
     #btMsg { margin: 12px 0; color: var(--sub); font-size: 14px; }
@@ -402,7 +407,14 @@
     .mkTip { display: none; font-size: 12px; color: var(--sub); margin-top: 8px; line-height: 1.5; }
     .mkRow.open .mkTip { display: block; }
     .mkP { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 8px 0 0; }
-    .coinCard { background: var(--card); border-radius: 18px; padding: 14px 16px; margin: 0 0 10px; }
+    .coinCard { background: var(--card); border-radius: 22px; padding: 16px 16px 14px; margin: 0 0 12px; }
+    .coinCard .coinNm { display: flex; align-items: baseline; gap: 6px; min-width: 0; } .coinCard .coinNm b { font-size: 17px; } .coinSym { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+    .coinChg { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--card2); white-space: nowrap; } .coinChg.up { background: rgba(255,90,106,.15); } .coinChg.down { background: rgba(77,163,255,.15); }
+    .coinPxRow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 6px; } .coinPxRow .coinPx { margin: 0; font-size: 24px; } .coinUsd { font-size: 13px; color: var(--sub); } .coinEx { font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+    .coinChips { display: flex; gap: 8px; margin-top: 8px; } .cChip { flex: 1; background: var(--card2); border-radius: 12px; padding: 7px 10px; display: flex; flex-direction: column; gap: 1px; } .cChip small { font-size: 11px; color: var(--sub); } .cChip b { font-size: 14px; }
+    .coinCandle { display: flex; align-items: center; gap: 6px; margin-top: 8px; } .coinCandle small { font-size: 11px; color: var(--sub); margin-right: 2px; } .cTag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--card2); } .cTag.up { background: rgba(255,90,106,.14); } .cTag.down { background: rgba(77,163,255,.14); }
+    #coinList .coinCard .recSpark { height: 96px; background: rgba(127,127,127,.06); }
+    .coinCard { }
     .coinTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .coinTop b { font-size: 16px; }
     .coinPx { font-size: 22px; font-weight: 800; margin-top: 4px; }
@@ -4697,6 +4709,33 @@
       out.appendChild(head);
       const recSlot = mkEl("div"); out.appendChild(recSlot);           // 자동 추천을 맨 위에 보여줌
 
+      { const gb = mkEl("div", "btGraph"); out.appendChild(gb);                                // 📈 그래프: 추천 전략 vs 그냥 보유 · 전략별 수익/낙폭 막대
+        const cs = r.series.closes, n0 = cs.length, okS = r.strategies.filter((x) => x.n >= 5 && x.mdd >= -50 && x.trades.every((t, k, ar) => k === 0 || t.i >= ar[k - 1].o));
+        const pick = (okS.length ? okS : r.strategies.filter((x) => x.n > 0 && x.trades.every((t, k, ar) => k === 0 || t.i >= ar[k - 1].o))).reduce((a2, b2) => (a2 && a2.total >= b2.total ? a2 : b2), null);
+        if (pick && n0 > 10) {
+          const eq = new Array(n0).fill(100); let cur = 100, ti = 0, tr = pick.trades;
+          for (let k = 0; k < n0; k++) { if (k > 0) { const t = tr.find((q) => k > q.i && k <= q.o); if (t) cur *= cs[k] / cs[k - 1]; } eq[k] = cur; }
+          const bh = cs.map((v) => v / cs[0] * 100), all = eq.concat(bh), hi = Math.max.apply(null, all), lo = Math.min.apply(null, all);
+          const W = 340, H = 130, L = 34, R = 8, T = 10, B = 16, NS = "http://www.w3.org/2000/svg", X = (k) => L + (W - L - R) * k / (n0 - 1), lg = (v) => Math.log(v), Y = (v) => T + (H - T - B) * (1 - (lg(v) - lg(lo)) / ((lg(hi) - lg(lo)) || 1));
+          const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + H); sv.style.cssText = "width:100%;height:auto";
+          const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const kk in at) e.setAttribute(kk, at[kk]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
+          [lo, Math.sqrt(lo * hi), hi].forEach((v) => { ad("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "currentColor", "stroke-opacity": 0.12 }); ad("text", { x: L - 4, y: Y(v) + 3, "text-anchor": "end", "font-size": 9, fill: "currentColor", "fill-opacity": 0.6 }, Math.round(v)); });
+          const pl = (arr) => arr.map((v, k) => X(k).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+          ad("polyline", { points: pl(bh), fill: "none", stroke: "#8a94a6", "stroke-width": 1.6 }); ad("polyline", { points: pl(eq), fill: "none", stroke: "#3ddc97", "stroke-width": 2.2 });
+          gb.appendChild(mkEl("div", "btSecT", "📈 100만원이 어떻게 됐을까 (로그 눈금)"));
+          const lg2 = mkEl("div", "btLegend"); lg2.innerHTML = '<span style="color:#3ddc97">━ ' + pick.short + ' (' + pct(pick.total, 0) + ')</span> <span style="color:#8a94a6">━ 그냥 보유 (' + pct(r.bh.total, 0) + ')</span>'; gb.appendChild(lg2); gb.appendChild(sv);
+        }
+        const rows = r.strategies.filter((x) => x.n > 0).sort((a2, b2) => b2.total - a2.total).slice(0, 7);
+        if (rows.length) {
+          gb.appendChild(mkEl("div", "btSecT", "📊 전략별 수익 vs 최대 낙폭"));
+          const mx = Math.max.apply(null, rows.map((x) => Math.abs(x.total)).concat([Math.abs(r.bh.total), 1])), mm = Math.max.apply(null, rows.map((x) => Math.abs(x.mdd)).concat([Math.abs(r.bh.mdd), 1]));
+          const line = (lb, tot, md, col) => { const row = mkEl("div", "btBar"); row.appendChild(mkEl("span", "bLb", lb)); const t1 = mkEl("div", "bTr"), f1 = document.createElement("i"); f1.style.width = Math.max(2, Math.abs(tot) / mx * 100) + "%"; f1.style.background = tot >= 0 ? col : "#4da3ff"; t1.appendChild(f1); row.appendChild(t1); row.appendChild(mkEl("span", "bVl", pct(tot, 0)));
+            const t2 = mkEl("div", "bTr bDd"), f2 = document.createElement("i"); f2.style.width = Math.max(2, Math.abs(md) / mm * 100) + "%"; t2.appendChild(f2); row.appendChild(t2); row.appendChild(mkEl("span", "bVl bDv", pct(md, 0))); gb.appendChild(row); };
+          const hd = mkEl("div", "btBar btBarH"); ["", "총수익", "", "최대 낙폭", ""].forEach((t) => hd.appendChild(mkEl("span", null, t))); gb.appendChild(hd);
+          line("그냥 보유", r.bh.total, r.bh.mdd, "#8a94a6"); rows.forEach((x) => line(x.short, x.total, x.mdd, "#ff5a6a"));
+          gb.appendChild(mkEl("div", "btNote", "빨강 = 수익, 파랑 = 손실. 아래 회색 막대가 짧을수록 중간에 덜 빠진 전략이에요."));
+        }
+      }
       const best = r.strategies.reduce((a, b) => (b.total > a.total ? b : a), r.strategies[0]);
       const table = mkEl("table", "bt");
       const hr = document.createElement("tr");
@@ -5705,12 +5744,18 @@
       $("coinUpd").textContent = (r.ex ? r.ex + " 원화 " : "") + r.updated + " 기준 · 자동 새로고침";
       r.coins.forEach((x) => {
         const c = mkEl("div", "coinCard");
-        const top = mkEl("div", "coinTop"); top.appendChild(mkEl("b", null, x.name + " " + x.sym)); top.appendChild(mkEl("b", null, "하루 " + cPct(x.d1))); c.appendChild(top);
+        const ud = (v) => v == null ? "" : v >= 0 ? "up" : "down", sgn = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+        const top = mkEl("div", "coinTop"), nm = mkEl("div", "coinNm"); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(mkEl("span", "coinSym", x.sym)); top.appendChild(nm);
+        top.appendChild(mkEl("span", "coinChg " + ud(x.d1), (x.d1 >= 0 ? "▲ " : "▼ ") + sgn(x.d1).replace("+", "").replace("-", "") + " · 하루")); c.appendChild(top);
         const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4, usdTx = x.usd ? "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) : "";
-        c.appendChild(mkEl("div", "coinPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" + (x.ex ? "  ·  " + x.ex : "") + (usdTx ? "  ·  " + usdTx : "") : usdTx));
-        const sp = mkEl("div", "recSpark"); sp.style.marginTop = "8px"; sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
-        c.appendChild(mkEl("div", "coinSub", "7일 " + cPct(x.d7) + " · 30일 " + cPct(x.d30) + " · 고점 대비 " + x.fromHigh.toFixed(0) + "%"));
-        if (x.dayGreen != null) c.appendChild(mkEl("div", "coinSub", "평균 캔들: 일봉 " + (x.dayGreen ? "▲ 양봉" : "❗ 음봉") + " · 주봉 " + (x.weekGreen ? "▲ 양봉" : "❗ 음봉")));
+        const pxr = mkEl("div", "coinPxRow"); pxr.appendChild(mkEl("span", "coinPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" : usdTx));
+        if (x.krw && usdTx) pxr.appendChild(mkEl("span", "coinUsd", usdTx)); if (x.ex) pxr.appendChild(mkEl("span", "coinEx", x.ex)); c.appendChild(pxr);
+        const sp = mkEl("div", "recSpark"); sp.style.marginTop = "6px"; sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
+        const chips = mkEl("div", "coinChips");
+        [["7일", x.d7], ["30일", x.d30]].forEach((q) => { const ch = mkEl("span", "cChip"); ch.appendChild(mkEl("small", null, q[0])); ch.appendChild(mkEl("b", ud(q[1]), sgn(q[1]))); chips.appendChild(ch); });
+        { const ch = mkEl("span", "cChip"); ch.appendChild(mkEl("small", null, "고점 대비")); ch.appendChild(mkEl("b", "down", x.fromHigh.toFixed(0) + "%")); chips.appendChild(ch); }
+        c.appendChild(chips);
+        if (x.dayGreen != null) { const cd = mkEl("div", "coinCandle"); cd.appendChild(mkEl("small", null, "평균 캔들")); [["일봉", x.dayGreen], ["주봉", x.weekGreen]].forEach((q) => cd.appendChild(mkEl("span", "cTag " + (q[1] ? "up" : "down"), q[0] + " " + (q[1] ? "▲ 양봉" : "▼ 음봉")))); c.appendChild(cd); }
         box.appendChild(c);
       });
       box.appendChild(mkEl("div", "alertHint", "달러 시세(야후) 기준이고, 원화는 환율로 바꾼 값이라 국내 거래소 가격(김치 프리미엄)과는 조금 달라요."));
