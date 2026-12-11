@@ -77,6 +77,6 @@ for s in T:
         dd = round(float((np.min(lo[t+1:t+14])/c[t]-1)*100), 1) if t+13 < n else None
         r13 = round(float((c[t+13]/c[t]-1)*100), 1) if t+13 < n else None
         hot = bool(max(c[t-k2]/c[t-k2-52]-1 for k2 in range(0, 14)) >= 1.0)
-        cases.append({"s": s, "d": str(df.index[t].date()), "k": k, "c": seg, "r": rsi, "p": pk, "dd": dd, "x": r13, "h": int(hot)})
+        cases.append({"s": s, "d": str(df.index[t].date()), "k": k, "c": seg, "r": rsi, "p": pk, "dd": dd, "x": r13, "h": int(hot), "c0": round(float(c[t]), 2)})
 cases.sort(key=lambda x: x["d"], reverse=True)
 print(json.dumps({"n": len(cases), "cases": cases[:400]}, separators=(",", ":")))

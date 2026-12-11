@@ -4679,8 +4679,9 @@
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt");
           if (!r4(c)) ft.appendChild(mkEl("span", null, "⏳ 아직 4주 안 지남"));
-          else { const f2 = isDn(c), lo2 = r4(c).lo, x2 = r4(c).x; const a2 = mkEl("b", null, f2 ? "📉 내려감" : "📈 올라감"); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (f2 ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "중간 최저 " + lo2 + "%")); ft.appendChild(mkEl("span", null, "4주 뒤 " + (x2 >= 0 ? "+" : "") + x2 + "%")); }
-          cd.appendChild(ft); box.appendChild(cd);
+          else { const f2 = isDn(c), lo2 = r4(c).lo, x2 = r4(c).x; const a2 = mkEl("b", null, f2 ? "📉 내려감" : "📈 올라감"); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (f2 ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "중간 최저 " + lo2 + "%")); ft.appendChild(mkEl("span", null, "4주 뒤 " + (x2 >= 0 ? "+" : "") + x2 + "%"));
+            if (c.c0) { const pr = (v) => "$" + (v >= 100 ? v.toFixed(0) : v.toFixed(2)), pkp = c.c0 * pkv(c) / 100, p4 = c.c0 * (1 + x2 / 100); const pl = mkEl("div", "triFt"); pl.style.marginTop = "4px"; [["3중 뜬 날 종가", pr(c.c0)], ["3번째 고점 고가", pr(pkp)], ["4주 뒤 종가", pr(p4)]].forEach(([l, v]) => pl.appendChild(mkEl("span", null, l + " " + v))); ft._pl = pl; } }
+          cd.appendChild(ft); if (ft._pl) cd.appendChild(ft._pl); box.appendChild(cd);
         });
         if (!list.length) box.appendChild(mkEl("div", "alertHint", "해당하는 사례가 없어요"));
         if (list.length > shown) { const mb = mkEl("button", "linkBtn", "더 보기 (" + (list.length - shown) + "건 남음)"); mb.onclick = () => { shown += 12; paint(); }; box.appendChild(mb); }
