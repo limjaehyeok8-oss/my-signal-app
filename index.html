@@ -3288,7 +3288,8 @@
     async function loadHoldings() {
       const box = $("list");
       const cached = lsGet("sigHold");                       // 지난번 화면을 먼저 바로 보여주고, 서버 응답이 오면 갱신
-      if (cached && !box.childElementCount) { try { paintHoldings(cached.r, cached.sr, true); } catch (e) {} }
+      let paintedCache = false;
+      if (cached && !box.childElementCount) { try { paintHoldings(cached.r, cached.sr, true); paintedCache = true; applySavedExt(); } catch (e) {} }
       if (!box.childElementCount) { for (let i = 0; i < 3; i++) box.appendChild(mkEl("div", "skel")); }
       try {
         const [r, sr] = await Promise.all([
@@ -3297,12 +3298,30 @@
         ]);
         if (r && r.ok) lsSet("sigHold", { r, sr });
         if (holdFromFr && !(r && r.ok && r.holdings && r.holdings.length)) return;     // 이미 그려놨으면 빈 응답으로 덮어쓰지 않음
-        paintHoldings(r, sr, false);
+        if (paintedCache && r && r.ok && cached && holdSame(cached.r, r) && JSON.stringify(cached.sr) === JSON.stringify(sr)) {       // 구조가 같으면 다시 그리지 않고 가격 숫자만 바꿈 (깜빡임 방지)
+          box.querySelectorAll(".frRow[data-xsym]").forEach((row) => {
+            const h = r.holdings.find((x) => x.symbol === row.dataset.xsym); if (!h) return;
+            row.dataset.px = h.price; row.dataset.cur = h.price;
+            const sub = row.querySelector(".sub:not(.extLine)"), pnl = row.querySelector(".pnl");
+            if (sub) sub.textContent = (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price);
+            if (pnl) { pnl.textContent = h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"; pnl.className = "pnl " + (h.pnl == null ? "" : (h.pnl >= 0 ? "up" : "down")); }
+          });
+          window._lastHold = [r, sr, false]; applySavedExt(); updateSummary(); loadExt();
+        } else paintHoldings(r, sr, false);
       } catch (e) {
         if (holdFromFr) return;
         box.textContent = "";
         box.appendChild(mkEl("div", "alertHint", "내 종목을 불러오지 못했어요: " + (e && e.message ? e.message : e) + " (기기 " + String(myToken || "").slice(0, 4) + ")"));
       }
+    }
+    function holdSame(a, b) {
+      const k = (r) => JSON.stringify((r.holdings || []).map((h) => { const o = Object.assign({}, h); delete o.price; delete o.pnl; return o; }));
+      return a && b && k(a) === k(b);
+    }
+    function applySavedExt() {                                                                  // 저장해 둔 장외 가격을 바로 적용 (닫힌 가격 → 장외 가격으로 바뀌는 깜빡임 방지)
+      const px = lsGet("sigExt"); if (!px) return;
+      document.querySelectorAll("#list .frRow[data-xsym]").forEach((el) => { const x = px[el.dataset.xsym]; if (x) applyExtPnl(el, x); });
+      try { updateSummary(); } catch (e) {}
     }
     function paintHoldings(r, sr, fromCache) {
       const box = $("list");
@@ -4970,6 +4989,7 @@
         if (!syms.length) return;
         api({ action: "getExtPrices", token: myToken, symbols: syms }).then((r) => {
           if (!r || !r.ok) return;
+          lsSet("sigExt", r.px);
           document.querySelectorAll("[data-xsym]").forEach((el) => {
             const x = r.px[el.dataset.xsym];
             let line = el.dataset.xin ? el.querySelector(".extLine") : (el.nextElementSibling && el.nextElementSibling.classList.contains("extLine") ? el.nextElementSibling : null);
