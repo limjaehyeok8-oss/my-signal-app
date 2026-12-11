@@ -4627,7 +4627,7 @@
       const isDn = (c) => dn(c) <= TOPD;
       const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && c.dd != null && isDn(c)) || (flt === "ok" && c.dd != null && !isDn(c)) || (flt === "live" && c.dd == null);
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
-        const W = 320, HP = 96, HR = 0, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
+        const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
         const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n);
         const ma = c.c.map((_, i) => i < 19 ? null : c.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
         const pv = c.c.concat(pk.map((q) => q[1])), lo = Math.min.apply(null, pv), hi = Math.max.apply(null, pv), pd = (hi - lo) * 0.06 || 1;
@@ -4642,6 +4642,14 @@
         line(c.c.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(c.c.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
         if (pk.length > 1) { ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); }
         pk.forEach((q) => { ad("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ff5252" }); });
+        if (c.r && c.r.length) {                                                          // RSI 칸: 선 + 세 고점의 RSI 연결선
+          ad("line", { x1: 4, x2: W - 30, y1: YR(70), y2: YR(70), stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" }); ad("text", { x: W - 28, y: YR(70) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "70");
+          ad("line", { x1: 4, x2: W - 30, y1: YR(30), y2: YR(30), stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" }); ad("text", { x: W - 28, y: YR(30) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "30");
+          ad("text", { x: 4, y: HP + 11, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "RSI");
+          line(c.r, YR, "#a78bfa", 1.4);
+          if (pk.length > 1) ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + YR(q[2]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.4 });
+          pk.forEach((q) => ad("circle", { cx: X(q[0]), cy: YR(q[2]), r: 2.6, fill: "#ff5252" }));
+        }
         return sv;
       }
       function paint() {
