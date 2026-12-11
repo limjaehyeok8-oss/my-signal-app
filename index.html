@@ -4623,7 +4623,8 @@
       const TOPD = -10;                                                                     // 꼭대기(3번째 고점) 대비 13주 안 최저가가 이 값 이하면 "내려감"
       const pkv = (c) => c.p && c.p[2] ? c.p[2][1] : 100;                                  // 3번째 고점 높이(신호일 종가=100 기준)
       const W4 = 4;                                                                          // 몇 주 뒤로 볼지
-      const r4 = (c) => { if (c.k + W4 >= c.c.length) return null; const sl = c.c.slice(c.k + 1, c.k + W4 + 1); return { x: Math.round((c.c[c.k + W4] - 100) * 10) / 10, lo: Math.round((Math.min.apply(null, sl) - 100) * 10) / 10 }; };
+      const r4 = (c) => { if (c.k + W4 >= c.c.length) return null; const sl = c.c.slice(c.k + 1, c.k + W4 + 1); const t3 = [c.c[c.k + W4 - 1], c.c[c.k + W4], c.c[c.k + W4 + 1]].filter((v) => v != null).sort((p, q) => p - q), md = t3.length === 3 ? t3[1] : c.c[c.k + W4];   // 3·4·5주째 종가의 중간값(데이터 튀는 주 방지)
+ return { x: Math.round((md - 100) * 10) / 10, lo: Math.round((Math.min.apply(null, sl) - 100) * 10) / 10 }; };
       const isDn = (c) => { const r = r4(c); return r && r.x < 0; };                                                  // 4주 뒤 종가가 3중이 뜬 날 종가보다 낮으면 내려감
       const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && r4(c) && isDn(c)) || (flt === "ok" && r4(c) && !isDn(c)) || (flt === "live" && !r4(c));
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
