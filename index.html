@@ -1160,7 +1160,7 @@
     .pfMini:disabled { opacity: .6; }
     .miniBtn { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--txt); }
     .miniBtn:disabled { opacity: .6; }
-    .perRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 8px 0 10px; }
+    .perRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 6px; }
     .perLb { font-size: 13px; font-weight: 700; color: var(--sub); }
     .perSeg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card2); }
     .perSeg button { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 999px; color: var(--sub); transition: background .15s, color .15s; }
@@ -2392,10 +2392,11 @@
       const seg = mkEl("div", "perSeg");
       [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; seg.appendChild(b); });
       row.appendChild(seg);
-      row.appendChild(mkEl("span", "perLb", "📊 차트")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
+      const row2 = mkEl("div", "perRow"); row2.appendChild(mkEl("span", "perLb", "📊 차트 기간")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
       [["3m", "3개월"], ["18m", "1년6개월"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
-      row.appendChild(sg2);
-      return row;
+      row2.appendChild(sg2);
+      const wrap = mkEl("div"); wrap.appendChild(row); wrap.appendChild(row2);
+      return wrap;
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
     function pkChartify(c, sym) {
