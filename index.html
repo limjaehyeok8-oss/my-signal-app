@@ -4933,6 +4933,14 @@
     if (location.hash === "#bt") showBt();
     if (location.hash === "#pick") showPick();
     if (location.hash === "#comm") showComm();
+    (function prefetchComm() {                                                                // 앱 켜자마자 커뮤 글을 미리 받아 저장 → 탭 누르면 바로 뜸
+      let n = 0; const iv = setInterval(async () => {
+        if (!myToken) { if (++n > 20) clearInterval(iv); return; }
+        clearInterval(iv);
+        if (location.hash === "#comm") return;
+        try { const r = await api({ action: "getPosts", token: myToken, cat: "" }); if (r && r.ok) lsSet("sigPosts_all", r); } catch (e) {}
+      }, 500);
+    })();
 
 
 
