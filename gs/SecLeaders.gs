@@ -11,7 +11,7 @@ function getSectorLeaders(token) {
     .sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 4);
   if (!strong.length) return {ok: true, secs: [], at: sec.at};
   var jobs = [];
-  strong.forEach(function (r) { SECTOR_STOCKS[r.s].split(" ").slice(0, 14).forEach(function (s) { jobs.push({sec: r.s, s: s}); }); });
+  strong.forEach(function (r) { SECTOR_STOCKS[r.s].split(" ").slice(0, 20).forEach(function (s) { jobs.push({sec: r.s, s: s}); }); });
   var resps;
   try {
     resps = _UFA(jobs.map(function (j) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(j.s) + "?range=2y&interval=1d", muteHttpExceptions: true}; }));
