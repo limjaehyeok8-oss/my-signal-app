@@ -3319,7 +3319,7 @@
       return a && b && k(a) === k(b);
     }
     function applySavedExt() {                                                                  // 저장해 둔 장외 가격을 바로 적용 (닫힌 가격 → 장외 가격으로 바뀌는 깜빡임 방지)
-      const px = lsGet("sigExt"); if (!px) return;
+      const sx = lsGet("sigExt"); if (!sx || !sx.px || Date.now() - sx.t > 12 * 3600 * 1000) return; const px = sx.px;
       document.querySelectorAll("#list .frRow[data-xsym]").forEach((el) => { const x = px[el.dataset.xsym]; if (x) applyExtPnl(el, x); });
       try { updateSummary(); } catch (e) {}
     }
@@ -4993,7 +4993,7 @@
         if (!syms.length) return;
         api({ action: "getExtPrices", token: myToken, symbols: syms }).then((r) => {
           if (!r || !r.ok) return;
-          lsSet("sigExt", r.px);
+          lsSet("sigExt", { t: Date.now(), px: r.px });
           document.querySelectorAll("[data-xsym]").forEach((el) => {
             const x = r.px[el.dataset.xsym];
             let line = el.dataset.xin ? el.querySelector(".extLine") : (el.nextElementSibling && el.nextElementSibling.classList.contains("extLine") ? el.nextElementSibling : null);
