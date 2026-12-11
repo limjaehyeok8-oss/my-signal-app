@@ -4632,17 +4632,19 @@
     // ===== 3중 하락 다이버 과거 사례 (러너가 모아 둔 data/tri_cases.py.txt) =====
     (function () {
       let tri = null, flt = "all", shown = 12;
-      const box = $("triBox"), FL = [["all", "전체"], ["hot", "🔥 급등주"], ["fell", "📉 내려감"], ["ok", "📈 올라감"], ["live", "최근(결과 대기)"]];
+      const box = $("triBox"), FL = [["all", "전체"], ["hot", "🔥 급등주"], ["fell", "📉 내려감"], ["flat", "➖ 횡보"], ["ok", "📈 올라감"], ["live", "최근(결과 대기)"]];
       const TOPD = -10;                                                                     // 꼭대기(3번째 고점) 대비 13주 안 최저가가 이 값 이하면 "내려감"
       const pkv = (c) => c.p && c.p[2] ? c.c[snapPk(c, c.p[2])] : 100;                                  // 3번째 고점 높이(신호일 종가=100 기준)
       const W4 = 6;                                                                          // 몇 주 뒤로 볼지
       const r4 = (c) => { if (c.k + W4 >= c.c.length) return null; const sl = c.c.slice(c.k + 1, c.k + W4 + 1); const t3 = [c.c[c.k + W4 - 1], c.c[c.k + W4], c.c[c.k + W4 + 1]].filter((v) => v != null).sort((p, q) => p - q), md = t3.length === 3 ? t3[1] : c.c[c.k + W4];   // 3·4·5주째 종가의 중간값(데이터 튀는 주 방지)
  const pk0 = pkv(c); return { x: Math.round((md / pk0 - 1) * 1000) / 10, lo: Math.round((Math.min.apply(null, sl) / pk0 - 1) * 1000) / 10 }; };   // 기준 = 3번째 점(종가선 꼭대기)
-      const isDn = (c) => { const r = r4(c); return r && r.x < 0; };                                                  // 4주 뒤 종가가 3중이 뜬 날 종가보다 낮으면 내려감
+      const FLAT = 3;                                                                         // 3번째 점과 ±3% 이내면 횡보
+      const kind = (c) => { const r = r4(c); return !r ? null : r.x < -FLAT ? "dn" : r.x > FLAT ? "up" : "flat"; };
+      const isDn = (c) => kind(c) === "dn";                                                  // 4주 뒤 종가가 3중이 뜬 날 종가보다 낮으면 내려감
       const snapPk = (c, q) => { let bi = q[0]; for (let i = Math.max(0, q[0] - 3); i <= Math.min(c.k, q[0] + 3); i++) if (c.c[i] > c.c[bi]) bi = i; return bi; };
       const clean = (c) => { const ix = c.p.filter((q) => q[0] >= 0 && q[0] < c.c.length).map((q) => snapPk(c, q)); for (let j = 1; j < ix.length; j++) { if (ix[j] <= ix[j - 1]) return false; for (let i = ix[j - 1] + 1; i < ix[j]; i++) if (c.c[i] > c.c[ix[j]] + 1e-9) return false; } return true; };   // 종가선에서 고점 사이에 더 높은 곳이 있으면 제외
       const pass0 = (c) => clean(c) && pass1(c);
-      const pass1 = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && r4(c) && isDn(c)) || (flt === "ok" && r4(c) && !isDn(c)) || (flt === "live" && !r4(c));
+      const pass1 = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && kind(c) === "dn") || (flt === "flat" && kind(c) === "flat") || (flt === "ok" && kind(c) === "up") || (flt === "live" && !r4(c));
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
         const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
         const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n).map((q) => {                          // 점을 종가선의 실제 꼭대기에 맞춤(고가 기준 피크 ±3주 안에서 종가가 가장 높은 주)
@@ -4660,7 +4662,7 @@
         const line = (arr, f, col, w) => { const pts = []; arr.forEach((v, i) => { if (v != null) pts.push(X(i).toFixed(1) + "," + f(v).toFixed(1)); }); if (pts.length > 1) ad("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": w }); };
         const down = r4(c) && isDn(c);
         ad("line", { x1: X(c.k), x2: X(c.k), y1: 2, y2: HP + HR - 2, stroke: "#ffb74d", "stroke-opacity": 0.8, "stroke-dasharray": "3 3" });
-        line(CV.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(CV.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : "#ff7a85", 2);
+        line(CV.map((v, i) => i <= c.k ? v : null), Y, "#8a94a6", 1.7); line(CV.map((v, i) => i >= c.k ? v : null), Y, down ? "#4da3ff" : kind(c) === "flat" ? "#b0b8c8" : "#ff7a85", 2);
         if (pk.length > 1) { ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.6 }); }
         { const yh = Y(pkv(c)); ad("line", { x1: X(c.k), x2: X(Math.min(n - 1, c.k + W4)) + 8, y1: yh, y2: yh, stroke: "#ffb74d", "stroke-width": 1.4, "stroke-dasharray": "4 3" }); ad("text", { x: X(Math.min(n - 1, c.k + W4)) + 10, y: yh + 3, "font-size": 8, fill: "#ffb74d" }, "3번째 점"); }   // 판정 기준선 = 3번째 점 높이
         pk.forEach((q) => { ad("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ff5252" }); });
@@ -4683,9 +4685,9 @@
         if (done.length) {
           const pc = (f) => Math.round(100 * done.filter(f).length / done.length);
           const sm = mkEl("div", "triSum");
-          [[pc(isDn) + "%", "📉 내려감"], [pc((c) => !isDn(c)) + "%", "📈 올라감"]].forEach(([v, l]) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("small", null, l)); sm.appendChild(d); });
+          [[pc((c) => kind(c) === "dn") + "%", "📉 내려감"], [pc((c) => kind(c) === "flat") + "%", "➖ 횡보"], [pc((c) => kind(c) === "up") + "%", "📈 올라감"]].forEach(([v, l]) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("small", null, l)); sm.appendChild(d); });
           box.appendChild(sm);
-          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 6주 뒤 종가가 3번째 점보다 낮으면 내려감(파랑), 높으면 올라감(분홍)"));
+          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 6주 뒤 종가가 3번째 점 기준 ±3% 안이면 횡보(회색), 아래면 내려감(파랑), 위면 올라감(분홍)"));
         }
         const list = all.filter(pass0).sort((a, b) => (!r4(a)) - (!r4(b)));                 // 결과 나온 사례를 먼저(최신순 유지)
         list.slice(0, shown).forEach((c) => {
@@ -4693,7 +4695,7 @@
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt");
           if (!r4(c)) ft.appendChild(mkEl("span", null, "⏳ 아직 6주 안 지남"));
-          else { const f2 = isDn(c), lo2 = r4(c).lo, x2 = r4(c).x; const a2 = mkEl("b", null, f2 ? "📉 내려감" : "📈 올라감"); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (f2 ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "3번째 점 대비 중간 최저 " + lo2 + "%")); ft.appendChild(mkEl("span", null, "3번째 점 대비 6주 뒤 " + (x2 >= 0 ? "+" : "") + x2 + "%"));
+          else { const kd = kind(c), f2 = kd === "dn", lo2 = r4(c).lo, x2 = r4(c).x; const a2 = mkEl("b", null, kd === "dn" ? "📉 내려감" : kd === "flat" ? "➖ 횡보" : "📈 올라감"); a2.style.cssText = "font-size:15px;background:none;padding:0;color:" + (kd === "dn" ? "#4da3ff" : kd === "flat" ? "#b0b8c8" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "3번째 점 대비 중간 최저 " + lo2 + "%")); ft.appendChild(mkEl("span", null, "3번째 점 대비 6주 뒤 " + (x2 >= 0 ? "+" : "") + x2 + "%"));
             if (c.c0) { const pr = (v) => "$" + (v >= 100 ? v.toFixed(0) : v.toFixed(2)), pkp = c.c0 * pkv(c) / 100, p4 = c.c0 * (1 + x2 / 100) * pkv(c) / 100; const pl = mkEl("div", "triFt"); pl.style.marginTop = "4px"; [["3번째 점 종가", pr(pkp)], ["6주 뒤 종가", pr(p4)]].forEach(([l, v]) => pl.appendChild(mkEl("span", null, l + " " + v))); ft._pl = pl; } }
           cd.appendChild(ft); if (ft._pl) cd.appendChild(ft._pl); box.appendChild(cd);
         });
