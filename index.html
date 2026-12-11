@@ -1249,6 +1249,7 @@
     .fgSafeRow .fgSafeN { font-weight: 700; font-size: 13.5px; }
     .fgSafeRow small { color: var(--sub); font-size: 12px; line-height: 1.4; }
     .fgSafeNote { font-size: 11.5px; color: var(--sub); margin-top: 4px; }
+    .anDv{background:rgba(255,90,106,.18) !important;color:#ff7a85 !important}
 </style>
 </head>
 <body>
@@ -1758,7 +1759,8 @@
           for (let i = 1; i < n; i++) { po = (po + pc) / 2; pc = (d.o[i] + d.h[i] + d.l[i] + d.c[i]) / 4; }      // 하이킨아시: 시가=앞 봉 (시가+종가)/2, 종가=(시+고+저+종)/4
           if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉 - 매도"));
         }).catch(() => {});
-                { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
+                if (sym) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !symEl.isConnected) return; const dv = weeklyDiv(d); if (dv) symEl.appendChild(mkEl("span", "anHaM anDv", "📉 주봉 " + (dv.length >= 3 ? "삼중 " : "") + "하락 다이버")); }).catch(() => {});   // 주봉 하락 다이버 배지
+        { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
@@ -2802,6 +2804,21 @@
       }).catch(() => { if (anaSym === sym && anaTab === t) bb.textContent = "차트를 불러오지 못했어요"; });
     }
     const bbMemo = {};                                                              // 볼린저·하이킨아시 일/주/월봉 데이터 — 한 번 받으면 재사용 (분석 열리면 미리 받아둠)
+    function weeklyDiv(d) {                                                          // 주봉 하락 다이버: 가격 고점은 높아졌는데 주봉 RSI(14) 고점은 낮아진 피크 2개(3개면 삼중). 반환: 피크 번호 배열 또는 null
+      try {
+        const n = d.c.length, L = 14, r = new Array(n).fill(null); if (n < 30) return null;
+        let g = 0, l = 0;
+        for (let i = 1; i < n; i++) { const df = d.c[i] - d.c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0;
+          if (i <= L) { g += up; l += dn; if (i < L) continue; g /= L; l /= L; } else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; }
+          r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+        const pv = []; for (let i = 3; i < n - 1; i++) { if (r[i] == null) continue; let ok = true; for (let q = i - 3; q <= Math.min(n - 1, i + 3); q++) if (q !== i && d.h[q] > d.h[i]) { ok = false; break; } if (ok) pv.push(i); }
+        const good = (a, b) => b - a >= 4 && b - a <= 52 && d.h[b] > d.h[a] && r[a] != null && r[a] >= 60 && r[b] < r[a] - 3;
+        if (pv.length < 2) return null; const b = pv[pv.length - 1]; if (n - 1 - b > 8) return null;
+        for (let u = pv.length - 2; u >= 0; u--) { const a = pv[u]; if (b - a > 52) break;
+          if (good(a, b)) { const pts = [a, b]; for (let w = u - 1; w >= 0; w--) { if (a - pv[w] > 52) break; if (good(pv[w], a)) { pts.unshift(pv[w]); break; } } return pts; } }
+      } catch (e) {}
+      return null;
+    }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
         const n = d.c.length; if (!d.v || d.v.length !== n || !d.vr || n < 20) return null;
