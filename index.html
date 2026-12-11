@@ -517,7 +517,15 @@
     .noteCard { background: var(--card); border-radius: 18px; padding: 16px 18px; margin: 0 0 12px; }
     .noteDate { font-size: 12px; color: var(--sub); font-weight: 700; }
     .noteTitle { font-size: 17px; font-weight: 800; margin: 4px 0 8px; }
-    .noteUl { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: var(--txt); }
+    .noteUl { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.55; color: var(--txt); }
+    .noteUl li { padding: 9px 0; border-top: 1px solid var(--line); }
+    .noteUl li:first-child { border-top: 0; }
+    .noteSum { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .noteSum::-webkit-details-marker { display: none; }
+    .noteSum .noteTitle { margin: 0; flex: 1; }
+    .noteCnt { font-size: 12px; color: var(--sub); }
+    .noteSum::after { content: "▾"; color: var(--sub); }
+    .noteCard[open] .noteSum::after { content: "▴"; }
     #noteView h3 { margin: 4px 0 12px; font-size: 18px; }
 
     .tabWrap { position: relative; }
@@ -4114,6 +4122,15 @@
     // ================= 공지 탭 (업데이트 내역) =================
     // 새 소식은 배열 맨 위에 추가하세요. id가 바뀌면 탭에 빨간 점이 떠요.
     const NOTES = [
+      { id: "2026-12-11", date: "12월 11일", title: "차트·다이버·코인", items: [
+        "📊 AI 타점 차트: 일봉 ↔ 주봉 전환 (주봉도 RSI·MACD·스토캐스틱 같은 모양)",
+        "📉📈 하락·상승 다이버: 두 피크를 이은 선 + 삼중 표시 (일봉·주봉)",
+        "⚠️🚨🟢💎 주봉 다이버가 뜬 자리를 일봉 차트에 표시",
+        "🔎 전체 스캔·추천: 3개월 / 1년6개월 / 월봉 하이킨 차트 기간, 200일선",
+        "🤖 AI 활용 기업 업종 추가, 강한 업종 주도주 6개월·1년 거름망",
+        "🔔 추천 알림 중복 제거, 문구 간소화",
+        "🪙 코인: 누르면 주식과 같은 분석 화면으로 이동",
+        "⏱ 가격 자동 갱신 20초 → 1분 (요청량 절감)" ] },
       { id: "2026-11-17", date: "11월 17일", title: "업데이트", items: [
         "볼린저 일봉: 박스 기준 봉 뒤에 종가가 전 캔들 고점을 넘으면 ✓ 반전 확인 표시 (과거 검증상 승률은 그대로 — 확인용)",
         "볼린저 일봉: 차트에서 거래량이 삐죽 튀어나온 봉이 하단 아래에 있으면 '단기 매수구간' 박스 + 바닥에 거래량 막대 (아래끝 = 이 종목이 과거 하단 이탈 뒤 더 내려간 폭의 중앙값)",
@@ -4192,9 +4209,9 @@
       const box = $("noteList"); box.textContent = "";
       box.appendChild(mkEl("h3", "", "📢 업데이트 소식"));
       NOTES.forEach((n, i) => {
-        const c = mkEl("div", "noteCard");
-        c.appendChild(mkEl("div", "noteDate", n.date + (i === 0 ? "  · 최신" : "")));
-        c.appendChild(mkEl("div", "noteTitle", n.title));
+        const c = mkEl("details", "noteCard"); if (i < 2) c.open = true;
+        const sm = mkEl("summary", "noteSum"); sm.appendChild(mkEl("span", "noteDate", n.date + (i === 0 ? "  · 최신" : "")));
+        sm.appendChild(mkEl("b", "noteTitle", n.title)); sm.appendChild(mkEl("span", "noteCnt", n.items.length + "개")); c.appendChild(sm);
         const ul = mkEl("ul", "noteUl"); n.items.forEach((t) => ul.appendChild(mkEl("li", "", t))); c.appendChild(ul);
         box.appendChild(c);
       });
