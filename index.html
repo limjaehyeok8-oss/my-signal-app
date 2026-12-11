@@ -171,7 +171,7 @@
 .btGraph { margin: 4px 0 12px; } .btLegend { font-size: 12.5px; margin: 2px 0 4px; display: flex; gap: 12px; flex-wrap: wrap; }
     .btBar { display: grid; grid-template-columns: 92px 1fr 46px 1fr 40px; gap: 5px; align-items: center; margin: 5px 0; font-size: 12px; }
     .btBar .bLb { color: var(--sub); line-height: 1.2; } .btBar .bVl { text-align: right; font-weight: 700; } .btBar .bDv { color: var(--sub); font-weight: 600; }
-    .btBar .bTr { height: 9px; background: var(--card2); border-radius: 5px; } .btBar .bTr i { display: block; height: 100%; border-radius: 5px; } .btBar .bDd i { background: #8a94a6; opacity: .75; }
+    .btBar .bTr { height: 9px; background: var(--card2); border-radius: 5px; } .btBar .bTr i { display: block; height: 100%; border-radius: 5px; } .btBar .bDd i { background: #4da3ff; opacity: .8; }
     .btBarH { font-size: 11px; color: var(--sub); margin-top: 6px; }
     #btView .btGo { background: linear-gradient(90deg, #3ddc97, #5b8cff); color: #07210f; border: none; font-weight: bold; }
     .btNote { font-size: 12px; color: var(--sub); line-height: 1.6; }
@@ -4747,9 +4747,12 @@
           const W = 340, H = 130, L = 34, R = 8, T = 10, B = 16, NS = "http://www.w3.org/2000/svg", X = (k) => L + (W - L - R) * k / (n0 - 1), lg = (v) => Math.log(v), Y = (v) => T + (H - T - B) * (1 - (lg(v) - lg(lo)) / ((lg(hi) - lg(lo)) || 1));
           const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + H); sv.style.cssText = "width:100%;height:auto";
           const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const kk in at) e.setAttribute(kk, at[kk]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
-          [lo, Math.sqrt(lo * hi), hi].forEach((v) => { ad("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "currentColor", "stroke-opacity": 0.12 }); ad("text", { x: L - 4, y: Y(v) + 3, "text-anchor": "end", "font-size": 9, fill: "currentColor", "fill-opacity": 0.6 }, Math.round(v)); });
+          [lo, Math.sqrt(lo * hi), hi].forEach((v) => { ad("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "currentColor", "stroke-opacity": 0.12 }); ad("text", { x: L - 4, y: Y(v) + 3, "text-anchor": "end", "font-size": 9, fill: "currentColor", "fill-opacity": 0.6 }, Math.round(v) + "만"); });
           const pl = (arr) => arr.map((v, k) => X(k).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
           ad("polyline", { points: pl(bh), fill: "none", stroke: "#8a94a6", "stroke-width": 1.6 }); ad("polyline", { points: pl(eq), fill: "none", stroke: "#3ddc97", "stroke-width": 2.2 });
+          pick.trades.forEach((t) => { if (t.i >= 0 && t.i < n0) ad("circle", { cx: X(t.i), cy: Y(eq[t.i]), r: 2.2, fill: "#3ddc97", stroke: "#0b1220", "stroke-width": 0.6 }); if (t.o >= 0 && t.o < n0 && !t.open) ad("circle", { cx: X(t.o), cy: Y(eq[t.o]), r: 2.2, fill: t.ret >= 0 ? "#ff5a6a" : "#4da3ff", stroke: "#0b1220", "stroke-width": 0.6 }); });
+          { const ts = r.series.ts || []; let ly = null; for (let k = 0; k < n0 && ts.length === n0; k++) { const y = new Date(ts[k] * 1000).getFullYear(); if (y !== ly) { ly = y; if (k > 8 && k < n0 - 20) { ad("line", { x1: X(k), x2: X(k), y1: T, y2: H - B, stroke: "currentColor", "stroke-opacity": 0.07 }); ad("text", { x: X(k), y: H - 3, "text-anchor": "middle", "font-size": 9, fill: "currentColor", "fill-opacity": 0.6 }, "'" + String(y).slice(2)); } } } }
+          ad("text", { x: W - R, y: Y(eq[n0 - 1]) - 5, "text-anchor": "end", "font-size": 10, "font-weight": 700, fill: "#3ddc97" }, Math.round(eq[n0 - 1]) + "만"); ad("text", { x: W - R, y: Y(bh[n0 - 1]) + (bh[n0 - 1] > eq[n0 - 1] ? -5 : 12), "text-anchor": "end", "font-size": 10, fill: "#8a94a6" }, Math.round(bh[n0 - 1]) + "만");
           gb.appendChild(mkEl("div", "btSecT", "📈 100만원이 어떻게 됐을까 (로그 눈금)"));
           const lg2 = mkEl("div", "btLegend"); lg2.innerHTML = '<span style="color:#3ddc97">━ ' + pick.short + ' (' + pct(pick.total, 0) + ')</span> <span style="color:#8a94a6">━ 그냥 보유 (' + pct(r.bh.total, 0) + ')</span>'; gb.appendChild(lg2); gb.appendChild(sv);
         }
@@ -4781,13 +4784,12 @@
         tr.appendChild(mkEl("td", null, s.n ? pct(s.mdd, 0) : "-"));
         table.appendChild(tr);
       });
-      const cmpTitle = mkEl("div", "btSecT", "📊 전략 비교 · 수익 높은 순");
-      out.appendChild(cmpTitle);
-      out.appendChild(table);
+      const tbD = mkEl("details", "btAll"); tbD.appendChild(mkEl("summary", null, "📋 표로 보기 (거래수·승률)")); out.appendChild(tbD);
+      tbD.appendChild(table);
       if (sortedS.length > 5) {
         const more = mkEl("button", "linkBtn", "나머지 " + (sortedS.length - 5) + "개 전략도 보기");
         more.onclick = () => { const on = table.classList.toggle("btShowAll"); more.textContent = on ? "접기" : "나머지 " + (sortedS.length - 5) + "개 전략도 보기"; };
-        out.appendChild(more);
+        tbD.appendChild(more);
       }
       
 
