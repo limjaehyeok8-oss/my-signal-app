@@ -1160,7 +1160,7 @@
     .pfMini:disabled { opacity: .6; }
     .miniBtn { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--txt); }
     .miniBtn:disabled { opacity: .6; }
-    .perRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 10px; }
+    .perRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 8px 0 10px; }
     .perLb { font-size: 13px; font-weight: 700; color: var(--sub); }
     .perSeg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card2); }
     .perSeg button { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 999px; color: var(--sub); transition: background .15s, color .15s; }
@@ -2392,6 +2392,9 @@
       const seg = mkEl("div", "perSeg");
       [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; seg.appendChild(b); });
       row.appendChild(seg);
+      row.appendChild(mkEl("span", "perLb", "📊 차트")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
+      [["3m", "3개월"], ["18m", "1년6개월"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
+      row.appendChild(sg2);
       return row;
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
@@ -4946,7 +4949,10 @@
       }
       return out;
     }
-    function drawSpark(el, d, mark) {                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+    let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
+    const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
+    function drawSpark(el, d, mark) {
+      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
       let lo = Math.min(...d.l), hi = Math.max(...d.h); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
@@ -5054,9 +5060,9 @@
         if (!r || !r.ok) return; need.slice(i, i + 12).forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; sparkStore()[s] = { t: Date.now(), d: r.map[s] }; } }); sparkSave(); paintTrends(); }).catch(() => {});
     }
     function queueSpark(sym, el) {
-      if (sparkCache[sym]) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
+      if (sparkCache[sym] && sparkOk(sparkCache[sym])) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
       const st = sparkStore()[sym];
-      if (st && st.d) { try { drawSpark(el, st.d, el.dataset.mk); } catch (e) {} if (Date.now() - st.t < SPK_FRESH) { sparkCache[sym] = st.d; return; } }
+      if (st && st.d) { try { drawSpark(el, st.d, el.dataset.mk); } catch (e) {} if (Date.now() - st.t < SPK_FRESH && sparkOk(st.d)) { sparkCache[sym] = st.d; return; } }
       (sparkWait[sym] = sparkWait[sym] || []).push(el);
       clearTimeout(sparkTimer);
       sparkTimer = setTimeout(() => {

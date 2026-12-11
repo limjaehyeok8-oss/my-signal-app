@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk9_" + s);
+    var hit = cache.get("spk10_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -26,8 +26,15 @@ function getSparks(token, symbols) {
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
         try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
+        try {                                                                  // 1년6개월 보기용: 주봉 약 78개 + 10주선
+          var wb = {}, wo = [], wk;
+          for (var z = 0; z < dts.length; z++) { var dd = new Date(dts[z] + "T00:00:00Z"), mon = new Date(dd.getTime() - ((dd.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+            if (!wb[mon]) { wb[mon] = {o: o[z], h: h[z], l: l[z], c: c[z]}; wo.push(mon); } else { wk = wb[mon]; wk.h = Math.max(wk.h, h[z]); wk.l = Math.min(wk.l, l[z]); wk.c = c[z]; } }
+          var W2 = {o: [], h: [], l: [], c: []}; wo.slice(-78).forEach(function (mk) { var b = wb[mk]; W2.o.push(b.o); W2.h.push(b.h); W2.l.push(b.l); W2.c.push(b.c); });
+          W2.m = _sma(W2.c, 10); v.w = W2;
+        } catch (e) {}
         map[s] = v;
-        try { cache.put("spk9_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk10_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
