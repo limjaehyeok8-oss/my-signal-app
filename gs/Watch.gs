@@ -80,6 +80,7 @@ function _watchCurTokens() {
 function checkWatchTargets(force) {
   var now = new Date();
   var dow = Number(_FD(now, "America/New_York", "u")), hm = Number(_FD(now, "America/New_York", "HHmm"));
+  try { flushPushQueue(); } catch (e) { try { runLog("err", "밤사이 알림 발송 실패: " + e.message); } catch (e2) {} }   // 오전 7시 이후 쌓인 알림 보내기
   try { _ensureBbTrigger(); } catch (e) {}                                                // 볼린저 하단 알림은 15분 간격 전용 트리거
   try { if (typeof checkHoldAlerts === "function") checkHoldAlerts(); } catch (e) {}      // 보유 종목 목표가·손절가 (장외 시간 포함)
   try { if (typeof _ensureBotTrigger === "function") _ensureBotTrigger(); } catch (e) {}   // 시뮬봇 트리거 자동 설치·시작

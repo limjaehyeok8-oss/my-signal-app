@@ -195,6 +195,10 @@ var HOME_LINK = "https://limjaehyeok8-oss.github.io/my-signal-app/#home";
 
 // 알림을 켠 전체 구독자에게 발송 (병렬 + 만료 토큰 자동 삭제)
 function sendPush(title, body) {
+  if (_isQuiet()) { _pushQPut("*", title, body, ""); return {ok: true, msg: "조용한 시간(자정~오전 7시) → 7시에 보내요"}; }
+  return _sendPushNow(title, body);
+}
+function _sendPushNow(title, body) {
   var sheet = getSheet();
   var last = sheet.getLastRow();
   if (last < 2) return {ok: false, msg: "등록된 구독자 없음 (tokens 시트 확인)"};
@@ -247,6 +251,10 @@ function sendPush(title, body) {
 
 // 특정 기기 한 곳에만 발송
 function sendToToken(token, title, body, link) {
+  if (_isQuiet()) { _pushQPut(token, title, body, link || ""); return; }
+  _sendToTokenNow(token, title, body, link);
+}
+function _sendToTokenNow(token, title, body, link) {
   try { logAlert(token, title, body); } catch (e) {}
   var projectId = PropertiesService.getScriptProperties().getProperty("PROJECT_ID");
   var res = _UF("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send", {
@@ -817,3 +825,46 @@ function testHoldingsCheck() {
   Logger.log("점검 완료");
 }
 function testSearchKr() { Logger.log(_UF("https://ac.stock.naver.com/ac?q=" + encodeURIComponent("인버스") + "&target=stock", {muteHttpExceptions: true}).getContentText().slice(0, 800)); Logger.log(JSON.stringify(_searchNaver("인버스"))); }
+
+
+// ==========================================================
+// 조용한 시간: 한국 시간 자정~오전 7시에 생긴 알림은 "pushQ" 시트에 모아 두었다가 7시 이후 첫 확인(10분 간격)에 보냄
+// (많으면 한 통으로 묶음 · 12시간 넘게 묵은 건 버림)
+// ==========================================================
+var QUIET_END_H = 7;
+function _isQuiet() { return Number(_FD(new Date(), "Asia/Seoul", "H")) < QUIET_END_H; }
+function _pushQSheet() {
+  var ss = getSheet().getParent(), sh = ss.getSheetByName("pushQ");
+  if (!sh) { sh = ss.insertSheet("pushQ"); sh.appendRow(["time", "token", "title", "body", "link"]); }
+  return sh;
+}
+function _pushQPut(token, title, body, link) {
+  try { _pushQSheet().appendRow([new Date().getTime(), String(token), String(title || ""), String(body || ""), String(link || "")]); }
+  catch (e) { try { runLog("err", "pushQ 저장 실패: " + e.message); } catch (e2) {} }
+}
+function flushPushQueue() {
+  if (_isQuiet()) return "조용한 시간";
+  var sh = _pushQSheet(), last = sh.getLastRow();
+  if (last < 2) return "대기 알림 없음";
+  var rows = sh.getRange(2, 1, last - 1, 5).getValues();
+  sh.deleteRows(2, last - 1);                                            // 먼저 비워서 중복 발송 방지
+  var cut = new Date().getTime() - 12 * 3600 * 1000, groups = {}, order = [];
+  rows.forEach(function (r) {
+    if (Number(r[0]) < cut) return;
+    var k = String(r[1]); if (!groups[k]) { groups[k] = []; order.push(k); }
+    var dup = groups[k].some(function (x) { return x[0] === r[2] && x[1] === r[3]; });
+    if (!dup) groups[k].push([String(r[2]), String(r[3]), String(r[4] || "")]);
+  });
+  var n = 0;
+  order.forEach(function (k) {
+    var g = groups[k], title, body, link = "";
+    if (g.length <= 3) {
+      g.forEach(function (m) { try { if (k === "*") _sendPushNow(m[0], m[1]); else _sendToTokenNow(k, m[0], m[1], m[2] || undefined); n++; } catch (e) {} });
+    } else {
+      title = "🌙 밤사이 알림 " + g.length + "건";
+      body = g.slice(0, 8).map(function (m) { return "• " + m[0]; }).join("\n") + (g.length > 8 ? "\n…외 " + (g.length - 8) + "건 (앱의 알림 기록에서 볼 수 있어요)" : "");
+      try { if (k === "*") _sendPushNow(title, body); else _sendToTokenNow(k, title, body); n++; } catch (e) {}
+    }
+  });
+  return "밤사이 알림 " + n + "통 발송";
+}

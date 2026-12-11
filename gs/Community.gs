@@ -190,6 +190,7 @@ function notifyComm(token, id) {
   var body = (ticker ? "$" + ticker + " " : "") + (text ? text.replace(/\s+/g, " ").slice(0, 60) : "사진을 올렸어요");
   var tokens = _commTargets(token);
   if (!tokens.length) return {ok: true, sent: 0};
+  if (_isQuiet()) { tokens.forEach(function (t) { _pushQPut(t, title, body, COMM_LINK); }); return {ok: true, sent: 0, queued: tokens.length}; }   // 자정~7시는 7시에
   var url = "https://fcm.googleapis.com/v1/projects/" + PropertiesService.getScriptProperties().getProperty("PROJECT_ID") + "/messages:send";
   var auth = "Bearer " + getAccessToken();
   var res = _UFA(tokens.map(function (t) {
