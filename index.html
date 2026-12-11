@@ -4628,7 +4628,7 @@
         const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + (HP + HR)); sv.style.cssText = "width:100%;height:auto;display:block";
         const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
         const gr = { stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" };
-        ad("line", Object.assign({ x1: 4, x2: W - 30, y1: Y(100), y2: Y(100) }, gr)); ad("text", { x: W - 28, y: Y(100) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "신호 때 100");
+        ad("line", Object.assign({ x1: 4, x2: W - 30, y1: Y(100), y2: Y(100) }, gr)); ad("text", { x: W - 28, y: Y(100) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "100");
         [30, 70].forEach((v) => { ad("line", Object.assign({ x1: 4, x2: W - 30, y1: YR(v), y2: YR(v) }, gr)); ad("text", { x: W - 28, y: YR(v) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, v); });
         const line = (arr, f, col, w) => { const pts = []; arr.forEach((v, i) => { if (v != null) pts.push(X(i).toFixed(1) + "," + f(v).toFixed(1)); }); if (pts.length > 1) ad("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": w }); };
         const down = c.dd != null && c.dd <= -20;
@@ -4653,7 +4653,7 @@
           box.appendChild(sm);
           box.appendChild(mkEl("div", "btNote", "결과가 나온 " + done.length + "건 기준 · 124종목 주봉, 최근 사례 위주. 주봉 종가선 · 주황 = 20주선 · 빨강 점 = 세 번의 고점 · 세로 점선 = 3중이 뜬 주. 이후 선이 파랑이면 13주 안에 -20% 이상 빠짐, 분홍이면 안 빠짐"));
         }
-        const list = all.filter(pass);
+        const list = all.filter(pass).sort((a, b) => (a.dd == null) - (b.dd == null));                 // 결과 나온 사례를 먼저(최신순 유지)
         list.slice(0, shown).forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"); const nm = mkEl("b", null, c.s + (c.h ? " 🔥" : "")); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d + " 3중 하락 다이버")); cd.appendChild(hd); cd.appendChild(chart(c));
