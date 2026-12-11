@@ -5743,6 +5743,7 @@
       }).catch(() => { b.textContent = ""; b.appendChild(mkEl("div", "caNote", "바닥 구간 지표를 불러오지 못했어요.")); });
     }
     function openCoin(sym) {
+      if (/^[A-Z0-9]{1,6}$/.test(sym)) { $("coinQ").value = ""; $("coinSug").style.display = "none"; showPage("home"); symbolEl.value = sym + "-USD"; analyze(sym + "-USD"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }   // 코인 상세 카드 대신 주식과 같은 분석 화면으로
       coinSel = sym; $("coinQ").value = ""; $("coinSug").style.display = "none"; renderCoinFav();
       const box = $("coinDet"); box.textContent = ""; box.appendChild(mkEl("div", "alertHint", sym + " 불러오는 중…"));
       api({ action: "getCoinDetail", token: myToken, sym }).then((r) => { if (coinSel === sym) paintCoinDet(r, sym); }).catch(() => { if (coinSel === sym) paintCoinDet(null, sym); });
