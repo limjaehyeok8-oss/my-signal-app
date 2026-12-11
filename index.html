@@ -2341,6 +2341,24 @@
       if (d.c[last] < lw) add("circle", { cx: X(last), cy: Y(d.c[last]), r: 4, fill: "none", stroke: cLo, "stroke-width": 1.5 });
       { const a = (holdAl || {})[d.s]; if (a) [[a.t, "🎯 목표", "#3cb371"], [a.s, "🛑 손절", "#ff5a5f"]].forEach((q) => { if (!(q[0] > 0)) return; const y = Y(q[0]); add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: q[2], "stroke-width": 1.2, "stroke-dasharray": "5 3" }); add("text", { x: L + 3, y: y - 3, fill: q[2], "font-size": 9, "font-weight": "bold" }, q[1] + " $" + fmt(q[0])); }); }
       box.appendChild(svg);
+      if (d.kind === "w") {                                                         // 주봉 RSI 칸 + 다이버 연결선 + 상태 한 줄
+        try {
+          const r = new Array(n).fill(null); let g = 0, ls = 0;
+          for (let k = 1; k < n; k++) { const df = d.c[k] - d.c[k - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0; if (k <= 14) { g += up; ls += dn; if (k < 14) continue; g /= 14; ls /= 14; } else { g = (g * 13 + up) / 14; ls = (ls * 13 + dn) / 14; } r[k] = ls === 0 ? 100 : 100 - 100 / (1 + g / ls); }
+          const H2 = 96, T2 = 8, B2 = 8, Y2 = (v) => T2 + (H2 - T2 - B2) * (1 - v / 100), s2 = document.createElementNS(NS, "svg"); s2.setAttribute("viewBox", "0 0 " + W + " " + H2);
+          const ad = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; s2.appendChild(e); return e; };
+          if (cbw) ad("rect", { x: 0, y: 0, width: W, height: H2, fill: "#ffffff", rx: 8 });
+          [30, 50, 70].forEach((v) => { ad("line", { x1: L, x2: W - R, y1: Y2(v), y2: Y2(v), stroke: cLine, "stroke-width": 0.5, "stroke-dasharray": v === 50 ? "" : "3 3" }); ad("text", { x: W - R + 3, y: Y2(v) + 3, fill: cSub, "font-size": 9 }, v); });
+          ad("text", { x: L + 3, y: T2 + 8, fill: cSub, "font-size": 9 }, "주봉 RSI 14");
+          ad("polyline", { points: r.map((v, k) => v == null ? null : X(k).toFixed(1) + "," + Y2(v).toFixed(1)).filter(Boolean).join(" "), fill: "none", stroke: "#b388ff", "stroke-width": 1.4 });
+          const res = [];
+          [[weeklyDiv(d), false], [weeklyDiv(d, true), true]].forEach(([pt, bl]) => { if (!pt) return; const col = bl ? "#2ecc8f" : "#ff5a6a";
+            for (let q = 1; q < pt.length; q++) ad("line", { x1: X(pt[q - 1]), y1: Y2(r[pt[q - 1]]), x2: X(pt[q]), y2: Y2(r[pt[q]]), stroke: col, "stroke-width": 2 });
+            pt.forEach((k) => ad("circle", { cx: X(k), cy: Y2(r[k]), r: 3, fill: col })); res.push((pt.length >= 3 ? "삼중 " : "") + (bl ? "상승" : "하락") + " 다이버"); });
+          box.appendChild(s2);
+          const st = mkEl("div", "bbSum", res.length ? "📌 주봉 " + res.join(" · ") + " 감지 (RSI와 가격의 방향이 반대)" : "📌 주봉 다이버 없음 (최근 8주 안에 새로 생긴 다이버 기준)"); st.style.marginTop = "4px"; box.appendChild(st);
+        } catch (e) {}
+      }
       if (bx) { const nb = mkEl("div", "bbSum", "🟩 단기 매수 구간 $" + fmt(bx.bot) + " ~ $" + fmt(bx.top) + (bx.cf >= 0 ? " · 반전 확인 ✓" : "")); nb.style.cssText = "font-size:13px;margin-top:8px;font-weight:700"; box.appendChild(nb); }
     }
     function pickCard(x, showGroup, rank) {
