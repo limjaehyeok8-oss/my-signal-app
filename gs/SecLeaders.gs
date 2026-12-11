@@ -3,7 +3,7 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v16");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v17");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
@@ -24,8 +24,8 @@ function getSectorLeaders(token) {
   jobs.forEach(function (j, i) {
     try {
       if (resps[i].getResponseCode() !== 200) return;
-      var res = JSON.parse(resps[i].getContentText()).chart.result[0], q = res.indicators.quote[0], d = {closes: [], highs: [], lows: [], opens: [], volumes: []};
-      for (var k = 0; k < q.close.length; k++) if (q.close[k] != null && q.high[k] != null && q.low[k] != null && q.open[k] != null) { d.closes.push(q.close[k]); d.highs.push(q.high[k]); d.lows.push(q.low[k]); d.opens.push(q.open[k]); d.volumes.push(q.volume[k] || 0); }
+      var res = JSON.parse(resps[i].getContentText()).chart.result[0], q = res.indicators.quote[0], d = {closes: [], highs: [], lows: [], opens: [], volumes: [], ts: []}, tsa = res.timestamp || [];
+      for (var k = 0; k < q.close.length; k++) if (q.close[k] != null && q.high[k] != null && q.low[k] != null && q.open[k] != null) { d.closes.push(q.close[k]); d.highs.push(q.high[k]); d.lows.push(q.low[k]); d.opens.push(q.open[k]); d.volumes.push(q.volume[k] || 0); d.ts.push(tsa[k] || 0); }
       var n = d.closes.length; if (n < 210) return;
       var px = d.closes[n - 1]; if (px < 3) return;
       var sum = 0; for (var a = n - 200; a < n; a++) sum += d.closes[a];
@@ -40,7 +40,7 @@ function getSectorLeaders(token) {
       var trp = trendParts(d);                                             // 중기·장기 상승 + 단기 하락 아님만 (횡보·하락 종목 제외)
       if (!aiSec && !(trp[1] === "상승" && trp[2] === "상승" && trp[0] !== "하락")) return;
       var tp = _secTiming(d);
-      (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), m6: n > 127 ? r(126) : null, y1: n > 253 ? r(252) : null, tr: trp.join("|"), tp: tp ? tp[0] : '', tpn: tp ? tp[1] : '', jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
+      (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), hm: _haMonthBear(d), m6: n > 127 ? r(126) : null, y1: n > 253 ? r(252) : null, tr: trp.join("|"), tp: tp ? tp[0] : '', tpn: tp ? tp[1] : '', jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
     } catch (err) {}
   });
   var secs = strong.map(function (r) {
@@ -49,7 +49,7 @@ function getSectorLeaders(token) {
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v16", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("secldr_v17", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
@@ -70,4 +70,20 @@ function _secTiming(d) {
     if (px > h20 && v20 > 0 && d.volumes[n - 1] >= v20 * 1.5 && px > prev) return ['bo', '돌파'];
   } catch (e) {}
   return null;
+}
+
+// 하이킨아시 월봉이 음봉이면 1, 양봉이면 0 (일봉을 월로 묶어서 계산. 분석 화면의 월봉 표시와 같은 방식)
+function _haMonthBear(d) {
+  try {
+    var mk = [], m = {};
+    for (var i = 0; i < d.closes.length; i++) {
+      var key = new Date(d.ts[i] * 1000).toISOString().slice(0, 7);
+      if (!m[key]) { m[key] = {o: d.opens[i], h: d.highs[i], l: d.lows[i], c: d.closes[i]}; mk.push(key); }
+      else { var b = m[key]; b.h = Math.max(b.h, d.highs[i]); b.l = Math.min(b.l, d.lows[i]); b.c = d.closes[i]; }
+    }
+    if (mk.length < 3) return null;
+    var f = m[mk[0]], po = (f.o + f.c) / 2, pc = (f.o + f.h + f.l + f.c) / 4;
+    for (var j = 1; j < mk.length; j++) { var x = m[mk[j]]; po = (po + pc) / 2; pc = (x.o + x.h + x.l + x.c) / 4; }
+    return pc < po ? 1 : 0;
+  } catch (e) { return null; }
 }

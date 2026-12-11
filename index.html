@@ -2532,6 +2532,7 @@
           head.appendChild(sym); if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
           if (x.tp) head.appendChild(mkEl("span", "pkBadge rr hi", "🎯 매수 타점 · " + x.tpn));
           if (x.d52 != null && x.d52 <= 3) head.appendChild(mkEl("span", "pkBadge rr hi", "신고가 근처"));
+          if (x.hm === 1) head.appendChild(mkEl("span", "pkBadge side", "🕯️ 월봉 음봉"));            // 하이킨아시 월봉이 음봉이면 표시 (분석 화면과 같은 기준)
           mid.appendChild(head); const pk = secFilt === "y1" ? ["1년", x.y1] : secFilt === "m6" ? ["6개월", x.m6] : ["3개월", x.m3]; mid.appendChild(mkEl("div", "pkTag", x.n + " · " + pk[0] + " " + (pk[1] == null ? "-" : (pk[1] >= 0 ? "+" : "") + pk[1] + "%"))); main.appendChild(mid);
           const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
           rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
