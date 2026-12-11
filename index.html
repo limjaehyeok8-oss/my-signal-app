@@ -2840,6 +2840,10 @@
       var mkLine = function (arr, yf, col, w, dash) { return path(arr.map(function (v, i) { return v == null ? null : [X(i), yf(v)]; }), col, w, dash); };
       var tri = function (x, y, r, col, up, border) { var d = up ? 'M' + f(x) + ' ' + f(y - r) + ' L' + f(x + r) + ' ' + f(y + r * 0.8) + ' L' + f(x - r) + ' ' + f(y + r * 0.8) + 'Z' : 'M' + f(x) + ' ' + f(y + r) + ' L' + f(x + r) + ' ' + f(y - r * 0.8) + ' L' + f(x - r) + ' ' + f(y - r * 0.8) + 'Z'; return '<path d="' + d + '" fill="' + K(col) + '"' + (border ? ' stroke="' + K(border) + '" stroke-width="1.5"' : '') + '/>'; };
       var dia = function (x, y, r, col) { return '<path d="M' + f(x) + ' ' + f(y - r) + ' L' + f(x + r) + ' ' + f(y) + ' L' + f(x) + ' ' + f(y + r) + ' L' + f(x - r) + ' ' + f(y) + 'Z" fill="' + K(col) + '"/>'; };
+      var dv = null; try {                                                              // 하락 다이버: 가격은 고점을 높였는데 RSI 고점은 낮아진 두 피크 (최근 피크가 막 확정된 경우만)
+        var pv = []; for (var pi0 = 3; pi0 < n - 3; pi0++) { var isP = cd.rsi[pi0] != null; for (var q0 = pi0 - 3; q0 <= pi0 + 3 && isP; q0++) if (q0 !== pi0 && cd.h[q0] > cd.h[pi0]) isP = false; if (isP) pv.push(pi0); }
+        if (pv.length >= 2) { var b2 = pv[pv.length - 1]; if (n - 1 - b2 <= 14) for (var u0 = pv.length - 2; u0 >= 0; u0--) { var a2 = pv[u0]; if (b2 - a2 > 60) break; if (b2 - a2 >= 5 && cd.h[b2] > cd.h[a2] && cd.rsi[a2] != null && cd.rsi[a2] >= 60 && cd.rsi[b2] < cd.rsi[a2] - 3) { dv = {a: a2, b: b2}; break; } } }
+      } catch (e) {}
       var BG = white ? '#ffffff' : '#131722';
       out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
       out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + '일 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
@@ -2877,6 +2881,7 @@
         if (bb.cf >= 0 && bb.cf - off >= 0) out.push(txt(X(bb.cf - off), Math.min(ys[0][1] - 6, Yp(cd.l[bb.cf - off]) + 16), '✓', '#3cb371', 12, 'middle', ' font-weight="700"')); }
       if (!mine.length) { out.push(mkLine(cd.z1, Yp, '#00bcd4', 1.6)); out.push(mkLine(cd.z2, Yp, '#0091ea', 1.6, '4 3')); out.push(mkLine(cd.stop, Yp, '#d50000', 1.8, '3 3')); }   // 내 선이 있으면 시스템 매수구간·손절선은 숨겨서 덜 복잡하게
       mine.forEach(function (q) { var yy = Yp(q[0]); out.push(line(L, yy, L + pw, yy, q[2], 1, '4 4')); out.push(txt(L + 4, yy - 4, q[1] + ' ' + (q[0] >= 100 ? Math.round(q[0]) : q[0].toFixed(2)), q[2], 10)); });
+      if (dv) { out.push(line(X(dv.a), Yp(cd.h[dv.a]), X(dv.b), Yp(cd.h[dv.b]), '#ff5252', 1.8)); out.push(txt(X(dv.b), Math.max(ys[0][0] + 12, Yp(cd.h[dv.b]) - 10), '하락 다이버', '#ff5252', 11, 'middle', ' font-weight="700"')); }
       out.push('</g>');
       for (i = 0; i < n; i++) {
         var x2 = X(i);
@@ -2905,6 +2910,7 @@
         var cy = (ys[pi][0] + ys[pi][1]) / 2; out.push(txt(W - 8, cy, name, lineCol, 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f(cy) + ')"'));
       };
       osc(2, cd.rsi, 10, 90, [10, 30, 50, 70, 90], '#b388ff', '#8f78c8', 70, 30, 'RSI(9)');
+      if (dv) { var Yr = function (v) { return ys[2][1] - (v - 10) / 80 * (ys[2][1] - ys[2][0]); }; out.push(line(X(dv.a), Yr(cd.rsi[dv.a]), X(dv.b), Yr(cd.rsi[dv.b]), '#ff5252', 1.8)); }
       osc(3, cd.st, 0, 100, [0, 20, 40, 60, 80, 100], '#4dd0e1', '#4aa7b3', 80, 20, '스토캐스틱RSI');
       // ── 거래량 칸
       var vmax = Math.max.apply(null, cd.v) * 1.1 || 100, Yv = function (v) { return ys[4][1] - v / vmax * (ys[4][1] - ys[4][0]); };
