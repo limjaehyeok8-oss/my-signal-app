@@ -4648,7 +4648,7 @@
           ad("line", { x1: 4, x2: W - 30, y1: YR(70), y2: YR(70), stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" }); ad("text", { x: W - 28, y: YR(70) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "70");
           ad("line", { x1: 4, x2: W - 30, y1: YR(30), y2: YR(30), stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" }); ad("text", { x: W - 28, y: YR(30) + 3, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "30");
           ad("text", { x: 4, y: HP + 11, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "RSI");
-          line(c.r, YR, "#a78bfa", 1.4);
+          line(c.r.map((v, i) => i <= c.k + W4 ? v : null), YR, "#a78bfa", 1.4);
           if (pk.length > 1) ad("polyline", { points: pk.map((q) => X(q[0]).toFixed(1) + "," + YR(q[2]).toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.4 });
           pk.forEach((q) => ad("circle", { cx: X(q[0]), cy: YR(q[2]), r: 2.6, fill: "#ff5252" }));
         }
