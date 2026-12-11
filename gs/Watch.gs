@@ -414,7 +414,7 @@ function _oversoldStats(c, hs, gap, perYear, up) {      // up=true 면 과매수
 // ===== 업종별 강도: 업종 대표 ETF 의 1주·1달·3달 수익률 (30분 저장) =====
 var SECTOR_ETFS = [["SPY", "S&P500 (기준)"], ["QQQ", "나스닥100"], ["SMH", "반도체"], ["IGV", "소프트웨어"], ["XLK", "기술 전체"], ["XLC", "통신·미디어"],
   ["XLF", "금융"], ["KRE", "지역은행"], ["XLE", "에너지(석유)"], ["XLU", "전력·유틸리티"], ["URA", "원전·우라늄"], ["XLV", "헬스케어"], ["XBI", "바이오"],
-  ["XLI", "산업재"], ["ITA", "방산·항공"], ["XLY", "경기소비재"], ["XLP", "필수소비재"], ["XLB", "소재"], ["XLRE", "부동산"], ["GDX", "금광"], ["COPX", "구리 광산"], ["CPER", "구리"], ["TAN", "태양광"], ["IBIT", "비트코인"], ["ARKK", "혁신 성장주"], ["ARKW", "AI 플랫폼·광고"], ["AIQ", "AI 인프라·수혜"]];
+  ["XLI", "산업재"], ["ITA", "방산·항공"], ["XLY", "경기소비재"], ["XLP", "필수소비재"], ["XLB", "소재"], ["XLRE", "부동산"], ["GDX", "금광"], ["COPX", "구리 광산"], ["CPER", "구리"], ["TAN", "태양광"], ["IBIT", "비트코인"], ["ARKK", "혁신 성장주"], ["ARKW", "AI 플랫폼·광고"]];
 function getSectors(token) {
   if (!isRegistered(token)) return {ok: false};
   var cache = CacheService.getScriptCache(), hit = cache.get("sectors_v2");
@@ -453,7 +453,7 @@ var SECTOR_STOCKS = {
   XLI: "GE CAT HON DE UNP UPS ETN PH EMR FDX WM VRT", ITA: "LMT RTX NOC GD BA LHX HWM TDG AXON KTOS RKLB",
   XLY: "AMZN TSLA HD MCD NKE SBUX LOW BKNG TJX CMG ABNB UBER", XLP: "WMT COST PG KO PEP PM MO CL MDLZ TGT KR",
   XLB: "LIN SHW FCX NEM APD ECL NUE DOW ALB MP", XLRE: "PLD AMT EQIX WELL SPG O PSA DLR CCI", GDX: "NEM B AEM FNV WPM KGC AU GFI PAAS", COPX: "FCX SCCO TECK HBM",
-  TAN: "FSLR ENPH NXT RUN SEDG CSIQ JKS ARRY", IBIT: "COIN MSTR HOOD MARA RIOT CLSK IREN CIFR GLXY", ARKK: "TSLA COIN ROKU PLTR HOOD SHOP RBLX CRSP TEM", AIQ: "GOOGL MSFT AMZN ORCL AVGO VRT ANET CRWV NBIS DELL SMCI CLS COHR CIEN LITE APLD IREN CEG VST GEV ETN NVT CORZ", ARKW: "META APP SHOP RDDT RBLX U PLTR NFLX PINS DUOL TTD NET DDOG SNOW SPOT ZETA MNDY TWLO CRWV ROKU CRM NOW ADBE CRWD PATH GTLB"
+  TAN: "FSLR ENPH NXT RUN SEDG CSIQ JKS ARRY", IBIT: "COIN MSTR HOOD MARA RIOT CLSK IREN CIFR GLXY", ARKK: "TSLA COIN ROKU PLTR HOOD SHOP RBLX CRSP TEM", ARKW: "META APP SHOP RDDT RBLX U PLTR NFLX PINS DUOL TTD NET DDOG SNOW SPOT ZETA MNDY TWLO ROKU CRM NOW ADBE CRWD INTU AXON DASH"
 };
 function getSectorStocks(token, etf) {
   if (!isRegistered(token)) return {ok: false};
