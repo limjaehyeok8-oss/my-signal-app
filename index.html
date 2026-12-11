@@ -4626,7 +4626,10 @@
       const r4 = (c) => { if (c.k + W4 >= c.c.length) return null; const sl = c.c.slice(c.k + 1, c.k + W4 + 1); const t3 = [c.c[c.k + W4 - 1], c.c[c.k + W4], c.c[c.k + W4 + 1]].filter((v) => v != null).sort((p, q) => p - q), md = t3.length === 3 ? t3[1] : c.c[c.k + W4];   // 3·4·5주째 종가의 중간값(데이터 튀는 주 방지)
  return { x: Math.round((md - 100) * 10) / 10, lo: Math.round((Math.min.apply(null, sl) - 100) * 10) / 10 }; };
       const isDn = (c) => { const r = r4(c); return r && r.x < 0; };                                                  // 4주 뒤 종가가 3중이 뜬 날 종가보다 낮으면 내려감
-      const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && r4(c) && isDn(c)) || (flt === "ok" && r4(c) && !isDn(c)) || (flt === "live" && !r4(c));
+      const snapPk = (c, q) => { let bi = q[0]; for (let i = Math.max(0, q[0] - 3); i <= Math.min(c.k, q[0] + 3); i++) if (c.c[i] > c.c[bi]) bi = i; return bi; };
+      const clean = (c) => { const ix = c.p.filter((q) => q[0] >= 0 && q[0] < c.c.length).map((q) => snapPk(c, q)); for (let j = 1; j < ix.length; j++) { if (ix[j] <= ix[j - 1]) return false; for (let i = ix[j - 1] + 1; i < ix[j]; i++) if (c.c[i] > c.c[ix[j]] + 1e-9) return false; } return true; };   // 종가선에서 고점 사이에 더 높은 곳이 있으면 제외
+      const pass0 = (c) => clean(c) && pass1(c);
+      const pass1 = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && r4(c) && isDn(c)) || (flt === "ok" && r4(c) && !isDn(c)) || (flt === "live" && !r4(c));
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
         const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
         const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n).map((q) => {                          // 점을 종가선의 실제 꼭대기에 맞춤(고가 기준 피크 ±3주 안에서 종가가 가장 높은 주)
@@ -4659,7 +4662,7 @@
       }
       function paint() {
         box.textContent = "";
-        const all = tri.cases, done = all.filter((c) => r4(c) && pass(c));
+        const all = tri.cases, done = all.filter((c) => r4(c) && pass0(c));
         const bar = mkEl("div", "pkChips"); bar.style.cssText = "flex-wrap:wrap;margin:4px 0";
         FL.forEach(([k, l]) => { const b = mkEl("button", k === flt ? "on" : "", l); b.onclick = () => { flt = k; shown = 12; paint(); }; bar.appendChild(b); });
         box.appendChild(bar);
@@ -4670,7 +4673,7 @@
           box.appendChild(sm);
           box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 4주 뒤 종가가 3중이 뜬 날 종가보다 낮으면 내려감(파랑), 높으면 올라감(분홍)"));
         }
-        const list = all.filter(pass).sort((a, b) => (!r4(a)) - (!r4(b)));                 // 결과 나온 사례를 먼저(최신순 유지)
+        const list = all.filter(pass0).sort((a, b) => (!r4(a)) - (!r4(b)));                 // 결과 나온 사례를 먼저(최신순 유지)
         list.slice(0, shown).forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"); const nm = mkEl("b", null, c.s + (c.h ? " 🔥" : "")); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
