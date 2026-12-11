@@ -5698,12 +5698,26 @@
       let shown = false;
       const show = (t) => { if (shown || coinSel !== sym) return; shown = true; renderAnalysis(txt, t); };
       const fail = (m) => { if (shown || coinSel !== sym) return; txt.textContent = ""; txt.appendChild(mkEl("div", "alertHint", m || "이 코인은 분석 데이터를 찾지 못했어요.")); };
-      api({ action: "analyzeFast", token: myToken, ticker: tk }).then((r) => { if (r && r.ok) show(r.text); }).catch(() => {});
+      let cdDone = false;
+        const mountCd = (cdv) => {                                                                     // 주식 분석과 같은 AI 타점 차트(앱이 직접 그림): 일봉 ↔ 주봉 전환, 다이버 선
+          try {
+            const aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" };
+            const q = mkEl("div"), hold = mkEl("div"), wbox = mkEl("div", "bbChartBox"), tfb = mkEl("div", "pkChips tfBar"); wbox.style.display = "none";
+            hold.innerHTML = drawAiChartSvg(cdv, aiO);
+            const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW);
+            bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
+            bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
+              bbGet(tk, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, tk), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
+            q.appendChild(tfb); q.appendChild(wbox); q.appendChild(hold); card.insertBefore(q, img);
+            bbGet(tk, "d").then((bd) => { const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= cdv.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(cdv, aiO); } }).catch(() => {});
+          } catch (e) {}
+        };
+      api({ action: "analyzeFast", token: myToken, ticker: tk }).then((r) => { if (r && r.ok) { show(r.text); if (r.cd && !cdDone && coinSel === sym) { cdDone = true; mountCd(r.cd); } } }).catch(() => {});
       api({ action: "analyze", token: myToken, ticker: tk }).then((r) => {
         if (coinSel !== sym) return;
         if (!r || !r.ok) { fail(r && r.msg); return; }
         show(r.text);
-        if (r.image) { img.src = "data:image/png;base64," + r.image; img.style.display = "block"; }
+        if (r.image && !cdDone) { img.src = "data:image/png;base64," + r.image; img.style.display = "block"; }
       }).catch(() => fail());
     }
     // ₿ 바닥 구간 접근 지표 (200주선·Pi Cycle) — 참고용, 매수 신호 아님
