@@ -26,7 +26,7 @@ function setRecSub(token, key, on) {
   return {ok: true, on: !!on};
 }
 function _recFmt(x) {                                          // 종목 $가격 · 메모 (등락률·"오늘 매수 신호"는 제목에 한 번만 나오니 뺌)
-  var note = String(x.note || "").replace(/🟢?\s*오늘 매수 신호\s*·?\s*/g, "").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
+  var note = String(x.note || "").replace(/(?:🟢)?\s*오늘 매수 신호\s*·?\s*/g, "").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
   return x.s + " $" + x.p + (note ? " · " + note : "");
 }
 // 박스별 후보 8개 (앱 화면과 같은 기준: 주간 상승률 순)
