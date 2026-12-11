@@ -4620,11 +4620,11 @@
     (function () {
       let tri = null, flt = "all", shown = 12;
       const box = $("triBox"), FL = [["all", "전체"], ["hot", "🔥 급등주"], ["fell", "📉 내려감"], ["ok", "📈 올라감"], ["live", "최근(결과 대기)"]];
-      const TOPD = -15;                                                                     // 꼭대기(3번째 고점) 대비 13주 안 최저가가 이 값 이하면 "내려감"
+      const TOPD = -10;                                                                     // 꼭대기(3번째 고점) 대비 13주 안 최저가가 이 값 이하면 "내려감"
       const pkv = (c) => c.p && c.p[2] ? c.p[2][1] : 100;                                  // 3번째 고점 높이(신호일 종가=100 기준)
       const dn = (c) => c.dd == null ? null : Math.round(((100 + c.dd) / pkv(c) - 1) * 1000) / 10;   // 꼭대기→13주 안 최저 %
       const xn = (c) => c.dd == null ? null : Math.round(((100 + c.x) / pkv(c) - 1) * 1000) / 10;   // 꼭대기→13주 뒤 %
-      const isDn = (c) => dn(c) <= TOPD;
+      const isDn = (c) => dn(c) <= TOPD || xn(c) < 0;                                    // 중간에 -10%↓ 빠졌거나 13주 뒤 꼭대기보다 낮으면 내려감
       const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && c.dd != null && isDn(c)) || (flt === "ok" && c.dd != null && !isDn(c)) || (flt === "live" && c.dd == null);
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
         const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
@@ -4663,7 +4663,7 @@
           const sm = mkEl("div", "triSum");
           [[pc(isDn) + "%", "📉 내려감"], [pc((c) => !isDn(c)) + "%", "📈 올라감"]].forEach(([v, l]) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, v)); d.appendChild(mkEl("small", null, l)); sm.appendChild(d); });
           box.appendChild(sm);
-          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 내려감 = 3번째 고점보다 13주 안에 -15%↓ 찍음(파랑)"));
+          box.appendChild(mkEl("div", "btNote", done.length + "건 기준 · 점선=3중이 뜬 날 · 내려감 = 3번째 고점보다 13주 안에 -10%↓ 찍었거나 13주 뒤 더 낮음(파랑)"));
         }
         const list = all.filter(pass).sort((a, b) => (a.dd == null) - (b.dd == null));                 // 결과 나온 사례를 먼저(최신순 유지)
         list.slice(0, shown).forEach((c) => {
