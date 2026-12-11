@@ -3023,7 +3023,7 @@
         { var r1 = dv.pts[dv.pts.length - 2], r2 = dv.pts[dv.pts.length - 1], re = extLn(X(r1), Yr(cd.rsi[r1]), X(r2), Yr(cd.rsi[r2]), ys[2][0], ys[2][1]); out.push(line(X(r2), Yr(cd.rsi[r2]), re[0], re[1], '#ff5252', 1.3, '5 4')); } }
       if (dvb) { var Yb = function (v) { return ys[2][1] - (v - 10) / 80 * (ys[2][1] - ys[2][0]); }; for (var d3 = 0; d3 + 1 < dvb.pts.length; d3++) out.push(line(X(dvb.pts[d3]), Yb(cd.rsi[dvb.pts[d3]]), X(dvb.pts[d3 + 1]), Yb(cd.rsi[dvb.pts[d3 + 1]]), '#2ecc8f', 1.8));
         { var q1 = dvb.pts[dvb.pts.length - 2], q2 = dvb.pts[dvb.pts.length - 1], qe = extLn(X(q1), Yb(cd.rsi[q1]), X(q2), Yb(cd.rsi[q2]), ys[2][0], ys[2][1]); out.push(line(X(q2), Yb(cd.rsi[q2]), qe[0], qe[1], '#2ecc8f', 1.3, '5 4')); } }
-      osc(3, cd.st, 0, 100, [0, 20, 40, 60, 80, 100], '#4dd0e1', '#4aa7b3', 80, 20, '스토캐스틱RSI');
+      osc(3, cd.st, -8, 108, [0, 20, 50, 80, 100], '#4dd0e1', '#4aa7b3', 80, 20, '스토캐스틱RSI');
       // ── 거래량 칸
       var vmax = Math.max.apply(null, cd.v) * 1.1 || 100, Yv = function (v) { return ys[4][1] - v / vmax * (ys[4][1] - ys[4][0]); };
       for (i = 0; i < n; i++) out.push(rect(X(i) - bw / 2, Yv(cd.v[i]), bw, Math.max(0.6, ys[4][1] - Yv(cd.v[i])), cd.c[i] >= cd.o[i] ? 'rgba(38,166,154,0.6)' : 'rgba(239,83,80,0.6)'));
