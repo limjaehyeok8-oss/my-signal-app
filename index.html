@@ -3882,8 +3882,8 @@
 
     async function fgLoad() {
       fgBuildBar();
-      const fc = lsGet("sigFgCache");                                                           // 30분 안이면 저장본을 바로 보여주고 서버는 안 부름
-      if (fc && fc.r && Date.now() - fc.t < 30 * 60 * 1000) { fgData = fc.r; if (!fgData.stock && fgData.crypto) fgSetTab("crypto"); else fgRender(); return; }
+      const fc = lsGet("sigFgCache");                                                           // 하루 안이면 저장본을 바로 보여주고 서버는 안 부름
+      if (fc && fc.r && Date.now() - fc.t < 24 * 60 * 60 * 1000) { fgData = fc.r; if (!fgData.stock && fgData.crypto) fgSetTab("crypto"); else fgRender(); return; }
       if (fc && fc.r) { fgData = fc.r; fgRender(); }                                            // 오래됐어도 일단 보여주고 뒤에서 갱신
       else $("fgMsg").textContent = "불러오는 중...";
       try {
