@@ -4629,8 +4629,8 @@
       const pass = (c) => flt === "all" || (flt === "hot" && c.h) || (flt === "fell" && r4(c) && isDn(c)) || (flt === "ok" && r4(c) && !isDn(c)) || (flt === "live" && !r4(c));
       function chart(c) {                                                                 // 주봉 종가선 + 20주선 + 세 고점(가격·RSI) 연결선 + RSI 칸
         const W = 320, HP = 96, HR = 46, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 73;
-        const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n).map((q) => {                          // 점을 종가선의 실제 꼭대기에 맞춤(고가 기준 피크 ±2주 안에서 종가가 가장 높은 주)
-          let bi = q[0]; for (let i = Math.max(0, q[0] - 2); i <= Math.min(c.k, q[0] + 2); i++) if (c.c[i] > c.c[bi]) bi = i;
+        const pk = c.p.filter((q) => q[0] >= 0 && q[0] < n).map((q) => {                          // 점을 종가선의 실제 꼭대기에 맞춤(고가 기준 피크 ±3주 안에서 종가가 가장 높은 주)
+          let bi = q[0]; for (let i = Math.max(0, q[0] - 3); i <= Math.min(c.k, q[0] + 3); i++) if (c.c[i] > c.c[bi]) bi = i;
           return [bi, c.c[bi], c.r && c.r[bi] != null ? c.r[bi] : q[2]];
         });
         const ma = c.c.map((_, i) => i < 19 ? null : c.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
