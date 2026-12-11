@@ -3,7 +3,7 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v13");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v14");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
@@ -32,22 +32,23 @@ function getSectorLeaders(token) {
       if (_pickJunk(j.s, d)) return;                                       // 잡주(싼 주식·거래 적은 종목)만 제외
       // 차트가 우상향인 종목만 (떨어지다 막 튄 종목 제외): 20일선·50일선 위 + 20일선이 올라가는 중
       var sm20 = 0, sm50 = 0, sm20b = 0; for (var u = n - 20; u < n; u++) sm20 += d.closes[u]; for (var u2 = n - 50; u2 < n; u2++) sm50 += d.closes[u2]; for (var u3 = n - 25; u3 < n - 5; u3++) sm20b += d.closes[u3];
-      if (!(px > sm20 / 20 && px > sm50 / 50 && sm20 > sm20b)) return;
+      var aiSec = j.sec === "ARKW" || j.sec === "WCLD";                    // AI 활용 업종은 종목을 많이 보여주려고 우상향 조건을 풀고(잡주만 제외) 상승률 순으로 정렬
+      if (!aiSec && !(px > sm20 / 20 && px > sm50 / 50 && sm20 > sm20b)) return;
       var r = function (k2) { return Number(((px / d.closes[n - 1 - k2] - 1) * 100).toFixed(1)); }, hi = 0;
       for (var q2 = Math.max(0, n - 250); q2 < n; q2++) if (d.highs[q2] > hi) hi = d.highs[q2];
       var trp = trendParts(d);                                             // 중기·장기 상승 + 단기 하락 아님만 (횡보·하락 종목 제외)
-      if (!(trp[1] === "상승" && trp[2] === "상승" && trp[0] !== "하락")) return;
+      if (!aiSec && !(trp[1] === "상승" && trp[2] === "상승" && trp[0] !== "하락")) return;
       var tp = _secTiming(d);
       (bySec[j.sec] = bySec[j.sec] || []).push({s: j.s, n: String(res.meta.shortName || res.meta.longName || j.s).slice(0, 22), p: Number(px.toFixed(2)), ch: r(1), w1: r(5), m1: r(21), m3: r(63), tr: trp.join("|"), tp: tp ? tp[0] : '', tpn: tp ? tp[1] : '', jk: _pickJunk(j.s, d), d52: hi > 0 ? Math.round((1 - px / hi) * 100) : 0});
     } catch (err) {}
   });
   var secs = strong.map(function (r) {
     // 업종 강도(1개월) 상위 업종 안에서 1개월 수익률 높은 순
-    var st = (bySec[r.s] || []).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 8);
+    var st = (bySec[r.s] || []).sort(function (a, b) { return b.m1 - a.m1; }).slice(0, 40);
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v13", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("secldr_v14", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
