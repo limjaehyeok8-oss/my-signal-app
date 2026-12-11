@@ -3,7 +3,7 @@
 // 200일선 위 · 잡주 아님 · 장기 횡보/하락 아님 인 종목을 상승률 순으로 보여줘요.
 function getSectorLeaders(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v15");
+  var cache = CacheService.getScriptCache(), hit = cache.get("secldr_v16");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sec = getSectors(token);
   if (!sec || !sec.ok) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
@@ -33,6 +33,7 @@ function getSectorLeaders(token) {
       // 차트가 우상향인 종목만 (떨어지다 막 튄 종목 제외): 20일선·50일선 위 + 20일선이 올라가는 중
       var sm20 = 0, sm50 = 0, sm20b = 0; for (var u = n - 20; u < n; u++) sm20 += d.closes[u]; for (var u2 = n - 50; u2 < n; u2++) sm50 += d.closes[u2]; for (var u3 = n - 25; u3 < n - 5; u3++) sm20b += d.closes[u3];
       var aiSec = j.sec === "ARKW" || j.sec === "WCLD";                    // AI 활용 업종은 종목을 많이 보여주려고 우상향 조건을 풀고(잡주만 제외) 상승률 순으로 정렬
+      if (aiSec && px < sum / 200) return;                                  // AI 업종도 200일선 아래 종목은 제외 (업종보다 약한 종목)
       if (!aiSec && !(px > sm20 / 20 && px > sm50 / 50 && sm20 > sm20b)) return;
       var r = function (k2) { return Number(((px / d.closes[n - 1 - k2] - 1) * 100).toFixed(1)); }, hi = 0;
       for (var q2 = Math.max(0, n - 250); q2 < n; q2++) if (d.highs[q2] > hi) hi = d.highs[q2];
@@ -48,7 +49,7 @@ function getSectorLeaders(token) {
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v15", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("secldr_v16", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
