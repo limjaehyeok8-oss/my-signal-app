@@ -2314,10 +2314,11 @@
         }
       }
       let bx = null;
-      if (d.vr && d.dm != null) {                                                   // 거래량 터진 하단 이탈 구간(마지막 1곳) → 박스: 위=그 봉의 저가, 아래=이 종목의 과거 '하단 대비 추가 하락' 중앙값
+      const dmv = d.dm != null ? d.dm : (d.kind === "w" ? -0.12 : d.kind === "m" ? -0.2 : null);   // 과거 하단 이탈 표본이 적은 종목은 주봉 -12%·월봉 -20%를 기본 폭으로 씀
+      if (d.vr && dmv != null) {                                                   // 거래량 터진 하단 이탈 구간(마지막 1곳) → 박스: 위=그 봉의 저가, 아래=이 종목의 과거 '하단 대비 추가 하락' 중앙값
         let bi = -1; for (let i = Math.max(0, n - 40); i < n; i++) if (spike[i] && d.lo[i] > 0 && d.l[i] <= d.lo[i] && (bi < 0 || d.v[i] > d.v[bi])) bi = i;   // 최근 40봉 중 하단을 건드린(저가≤하단) 봉 가운데 거래량이 가장 큰 봉이 기준
         if (bi >= 0) {
-          const top = d.l[bi], bot = top * (1 + d.dm), x0 = X(bi) - bw, x1 = W - R;
+          const top = d.l[bi], bot = top * (1 + dmv), x0 = X(bi) - bw, x1 = W - R;
           add("rect", { x: x0, y: Y(top), width: x1 - x0, height: Math.max(2, Y(Math.max(bot, lo)) - Y(top)), fill: cbm ? "rgba(77,163,255,0.13)" : "rgba(80,200,120,0.13)", stroke: cbm ? "#4da3ff" : "#3cb371", "stroke-width": 1, "stroke-dasharray": "3 2", rx: 2 });
           let cf = -1; for (let j = bi + 1; j < n; j++) if (d.c[j] > d.h[j - 1]) { cf = j; break; }      // 반전 확인: 종가가 바로 전 캔들 고점을 넘은 첫 봉
           if (cf >= 0) add("text", { x: X(cf), y: Math.min(H - B - 14, Y(d.l[cf]) + 20), fill: cbm ? "#ffd43b" : "#3cb371", "font-size": 12, "font-weight": "bold", "text-anchor": "middle" }, "✓");
@@ -2792,12 +2793,12 @@
     const bbMemo = {};                                                              // 볼린저·하이킨아시 일/주/월봉 데이터 — 한 번 받으면 재사용 (분석 열리면 미리 받아둠)
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
-        const n = d.c.length; if (!d.v || d.v.length !== n || !d.vr || d.dm == null || n < 20) return null;
+        const n = d.c.length; if (!d.v || d.v.length !== n || !d.vr || n < 20) return null;
         const vs = d.v.slice().sort((a, b) => a - b), med = vs[Math.floor(n / 2)], p92 = vs[Math.floor(n * 0.85)];
         let bi = -1; for (let i = Math.max(0, n - 40); i < n; i++) { const sp = d.v[i] >= p92 && d.v[i] >= med * 1.4; if (sp && d.lo[i] > 0 && d.l[i] <= d.lo[i] && (bi < 0 || d.v[i] > d.v[bi])) bi = i; }
         if (bi < 0) return null;
         let cf = -1; for (let j = bi + 1; j < n; j++) if (d.c[j] > d.h[j - 1]) { cf = j; break; }
-        const top = d.l[bi]; return { n: n, bi: bi, cf: cf, top: top, bot: top * (1 + d.dm) };
+        const top = d.l[bi]; return { n: n, bi: bi, cf: cf, top: top, bot: top * (1 + (d.dm != null ? d.dm : -0.1)) };
       } catch (e) { return null; }
     }
     function bbGet(sym, kind) { const k = sym + "|" + kind; if (!bbMemo[k]) bbMemo[k] = api({ action: "getBbChart", token: myToken, symbol: sym, kind: kind }).then((d) => { if (!(d && d.ok)) delete bbMemo[k]; return d; }, (e) => { delete bbMemo[k]; throw e; }); return bbMemo[k]; }
