@@ -13,6 +13,7 @@ var PICK_GROUPS = {
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
   "🪙 금·채권·원자재": ["GLD","SLV","TLT","IEF","HYG","USO","UNG","GDX","GDXJ","SIL"],
   "₿ 크립토 관련": ["BITO","IBIT","FBTC","ETHA","COIN","MSTR","HOOD"],
+  "🎨 AI 활용 기업": ["META","APP","SHOP","RDDT","RBLX","U","PLTR","PINS","DUOL","TTD","SPOT","ZETA","ROKU","ADBE","AXON","FIG","WIX","FVRR","UPWK","SOUN","AI","TEM","SNAP","TTWO","GDDY","MTCH","PATH","RXRX","NET","DDOG","SNOW","CRWD","CRM","NOW","INTU","NFLX","TWLO","MNDY","DASH","HUBS","TEAM","WDAY","ZS","PANW","GTLB","UBER"],
   "🚀 성장주(대형 기술)": ["AAPL","MSFT","GOOGL","GOOG","AMZN","META","TSLA","NFLX","ORCL","CRM","ADBE","NOW","INTU","UBER","ABNB","BKNG","DASH","SHOP","SPOT","TTD","APP","AXON","RBLX","MELI","SE"],
   "🔌 반도체": ["NVDA","AVGO","AMD","INTC","QCOM","MU","TSM","ASML","ARM","TXN","AMAT","LRCX","KLAC","ADI","MRVL","NXPI","ON","MCHP","SNPS","CDNS","SMCI","WDC","STX","SNDK","MPWR","TER","SWKS","QRVO","GFS","COHR","LITE","CIEN","ANET"],
   "🤖 AI·소프트웨어·신기술": ["PANW","CRWD","FTNT","ZS","NET","DDOG","MDB","SNOW","PLTR","TEAM","WDAY","ADSK","DELL","HPQ","HPE","IBM","CSCO","ACN","SQ","XYZ","PYPL","LYFT","EXPE","U","DOCU","ZM","OKTA","TWLO","PATH","AI","SOUN","BBAI","IONQ","RGTI","QBTS","QUBT","RKLB","ASTS","LUNR","JOBY","ACHR","TEM"],
