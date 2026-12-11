@@ -2934,7 +2934,7 @@
       var Yp = grid(0, lo, hi, tk, '#787b86', function (v) { return st0 >= 1 ? Math.round(v) : v.toFixed(st0 >= 0.1 ? 1 : 2); });
       var clipId = 'cp' + Math.floor(Math.random() * 1e6);
       out.push('<clipPath id="' + clipId + '"><rect x="' + L + '" y="' + ys[0][0] + '" width="' + pw + '" height="' + (ys[0][1] - ys[0][0]) + '"/></clipPath><g clip-path="url(#' + clipId + ')">');
-      cd.tr.forEach(function (t) { if (t.a) { var col = { lr: '#ff5252', sr: '#ffb74d', ss: '#81c784', ls: '#26a69a' }[t.k]; out.push(mkLine(t.a, Yp, col, 1.1, '6 4')); } });
+      cd.tr.forEach(function (t) { if (t.a && t.k !== 'sr' && t.k !== 'ss') { var col = { lr: '#ff5252', sr: '#ffb74d', ss: '#81c784', ls: '#26a69a' }[t.k]; out.push(mkLine(t.a, Yp, col, 1.1, '6 4')); } });
       var bw = Math.max(1.6, slot * 0.5);
       for (i = 0; i < n; i++) {
         var up = cd.c[i] >= cd.o[i], col = cd.c[i] === cd.o[i] ? '#787b86' : up ? '#26a69a' : '#ef5350', x = X(i);
