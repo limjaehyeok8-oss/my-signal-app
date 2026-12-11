@@ -4967,7 +4967,7 @@
     let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
     const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
     function drawSpark(el, d, mark) {
-      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
       let lo = Math.min(...d.l), hi = Math.max(...d.h);
@@ -4984,6 +4984,12 @@
       }
       const pts = d.m.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean);
       if (pts.length > 1) add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffa63c", "stroke-width": 1.3 });
+      if (d.dv && d.dv.length >= 2 && d.dv.every((i) => i >= 0 && i < n)) {                                // 하락 다이버: 가격 고점끼리 잇는 선 + 오른쪽 연장 + 표시
+        const dp = d.dv.map((i) => [X(i), Y(d.h[i])]), e = dp[dp.length - 1], sp0 = dp[dp.length - 2];
+        add("polyline", { points: dp.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.8 });
+        const sl = (e[1] - sp0[1]) / (e[0] - sp0[0] || 1), xe = W - 3; if (xe > e[0]) add("line", { x1: e[0], y1: e[1], x2: xe, y2: Math.max(2, Math.min(H - 2, e[1] + sl * (xe - e[0]))), stroke: "#ff5252", "stroke-width": 1.2, "stroke-dasharray": "4 3" });
+        add("text", { x: Math.min(W - 30, Math.max(30, e[0])), y: Math.max(10, e[1] - 6), fill: "#ff5252", "font-size": 9.5, "font-weight": "700", "text-anchor": "middle" }).textContent = d.dv.length >= 3 ? "삼중 하락 다이버" : "하락 다이버";
+      }
       if (d.m2) { const p2 = d.m2.map((v, i) => v == null || v < lo || v > hi ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); if (p2.length > 1) add("polyline", { points: p2.join(" "), fill: "none", stroke: "#c77dff", "stroke-width": 1.4 }); }   // 200일선 (보라)
       (d.bs || []).forEach(([i, t]) => {                                   // 과거 매수(▲)·매도(▼) 지점 (매도는 20일선 −3% 아래로 내려갈 때만 — 잔진동 무시)
         const x = X(i);

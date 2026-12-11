@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk14_" + s);
+    var hit = cache.get("spk15_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -23,7 +23,8 @@ function getSparks(token, symbols) {
         if (c.length < 30) return;
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
-        v.m2 = _sma(c, 200).slice(-K);                                              // 200일선 (3개월 보기에서도 같이 그림)
+        v.m2 = _sma(c, 200).slice(-K);
+        try { var dvv = _sparkDiv(h, c, off); if (dvv) v.dv = dvv; } catch (e) {}                 // 하락 다이버 피크 번호 (화면 봉 기준)                                              // 200일선 (3개월 보기에서도 같이 그림)
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
         try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
@@ -32,7 +33,7 @@ function getSparks(token, symbols) {
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk14_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk15_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -128,4 +129,34 @@ function getSparksHM(token, symbols) {
     });
   }
   return {ok: true, map: map};
+}
+
+// RSI(9, 와일더 방식)
+function _rsiW(c, L) {
+  var out = [], g = 0, l = 0, i;
+  for (i = 0; i < c.length; i++) {
+    if (i === 0) { out.push(null); continue; }
+    var d = c[i] - c[i - 1], up = d > 0 ? d : 0, dn = d < 0 ? -d : 0;
+    if (i <= L) { g += up; l += dn; if (i < L) { out.push(null); continue; } g /= L; l /= L; }
+    else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; }
+    out.push(l === 0 ? 100 : 100 - 100 / (1 + g / l));
+  }
+  return out;
+}
+// 하락 다이버: 가격은 고점을 높였는데 RSI(9) 고점은 3 이상 낮아진 두 피크 (앞 피크 RSI 60 이상, 간격 5~60봉, 마지막 피크는 최근 14봉 안). 세 번 이어지면 3개 반환. 반환은 화면(최근 봉) 기준 번호
+function _sparkDiv(h, c, off) {
+  var n = c.length, r = _rsiW(c, 9), pv = [], i, q;
+  for (i = Math.max(3, off); i < n - 1; i++) {
+    if (r[i] == null) continue; var ok = true;
+    for (q = i - 3; q <= Math.min(n - 1, i + 3); q++) if (q !== i && h[q] > h[i]) { ok = false; break; }
+    if (ok) pv.push(i);
+  }
+  var good = function (a, b) { return b - a >= 5 && b - a <= 60 && h[b] > h[a] && r[a] != null && r[a] >= 60 && r[b] < r[a] - 3; };
+  if (pv.length < 2) return null;
+  var b = pv[pv.length - 1]; if (n - 1 - b > 14) return null;
+  for (var u = pv.length - 2; u >= 0; u--) {
+    var a = pv[u]; if (b - a > 60) break;
+    if (good(a, b)) { var pts = [a, b]; for (var w = u - 1; w >= 0; w--) { if (a - pv[w] > 60) break; if (good(pv[w], a)) { pts.unshift(pv[w]); break; } } return pts.map(function (x) { return x - off; }); }
+  }
+  return null;
 }
