@@ -2021,6 +2021,7 @@
             const sym = mkEl("span", "sym", x.symbol);
             sym.onclick = () => { symbolEl.value = x.symbol; analyze(x.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); };
             row.appendChild(sym);
+            { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.symbol; sym.appendChild(tm); needTrend(x.symbol); }   // 내 종목처럼 추세·과매수·다이버 표시
             row.appendChild(mkEl("span", "sub", (x.avgPrice != null ? "평단 " + fmt(x.avgPrice) + " · " : "") + "현재 " + fmt(x.price)));
             row.appendChild(mkEl("span", "pnl " + (x.pnl == null ? "" : (x.pnl >= 0 ? "up" : "down")), x.pnl != null ? (x.pnl >= 0 ? "+" : "") + x.pnl.toFixed(1) + "%" : "-"));
             card.appendChild(row);
