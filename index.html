@@ -10,6 +10,19 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="theme-color" content="#0f1419" id="metaTheme">
   <script>
+    // 새 버전 바로 적용: 켤 때마다 서버의 최신 index.html 을 캐시 없이 받아 보고, 지금 화면과 다르면 한 번만 새로 불러옴
+    (function () {
+      try {
+        if (location.protocol !== "https:" || /[?&]r=/.test(location.search) && sessionStorage.getItem("sigRl") === "1") { sessionStorage.removeItem("sigRl"); return; }
+        fetch(location.pathname + "?c=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((t) => {
+          let h = 0; for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0;
+          const old = localStorage.getItem("sigVer"); localStorage.setItem("sigVer", String(h));
+          if (old && old !== String(h)) { sessionStorage.setItem("sigRl", "1"); location.replace(location.pathname + "?r=" + h + location.hash); }
+        }).catch(() => {});
+      } catch (e) {}
+    })();
+  </script>
+  <script>
     (function () {
       try {
         var m = localStorage.getItem("sigTheme") || "dark";
