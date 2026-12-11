@@ -5085,11 +5085,27 @@
       for (let i = 15; i < c.length; i++) { const x = c[i] - c[i - 1]; g = (g * 13 + (x > 0 ? x : 0)) / 14; l = (l * 13 + (x < 0 ? -x : 0)) / 14; }
       return l === 0 ? 100 : 100 - 100 / (1 + g / l);
     }
+    function recentDiv(d) {                                                           // 최근(10봉 이내) 일봉 다이버: 하락=고점↑·RSI고점↓, 상승=저점↓·RSI저점↑ → "bear"/"bull"/null
+      try {
+        const w = d.w && d.w.c && d.w.c.length > 100 ? d.w : d, c = w.c, h = w.h, l = w.l, n = c.length; if (!h || !l || n < 40) return null;
+        const r = new Array(n).fill(null); let g = 0, ls = 0;
+        for (let i = 1; i < n; i++) { const df = c[i] - c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0;
+          if (i <= 14) { g += up; ls += dn; if (i < 14) continue; g /= 14; ls /= 14; } else { g = (g * 13 + up) / 14; ls = (ls * 13 + dn) / 14; }
+          r[i] = ls === 0 ? 100 : 100 - 100 / (1 + g / ls); }
+        const pk = (arr, hi) => { const o = []; for (let i = 3; i < n - 1; i++) { if (r[i] == null) continue; let ok = true; for (let q = i - 3; q <= Math.min(n - 1, i + 3); q++) if (q !== i && (hi ? arr[q] > arr[i] : arr[q] < arr[i])) { ok = false; break; } if (ok) o.push(i); } return o; };
+        const test = (arr, hi) => { const pv = pk(arr, hi); if (pv.length < 2) return false; const b = pv[pv.length - 1]; if (n - 1 - b > 10) return false;
+          for (let u = pv.length - 2; u >= 0; u--) { const a = pv[u]; if (b - a > 60) break; if (b - a < 5) continue;
+            if (hi ? (arr[b] > arr[a] && r[a] >= 60 && r[b] < r[a] - 3) : (arr[b] < arr[a] && r[a] <= 40 && r[b] > r[a] + 3)) return true; } return false; };
+        const bear = test(h, true), bull = test(l, false);
+        return bear && !bull ? "bear" : bull && !bear ? "bull" : null;
+      } catch (e) { return null; }
+    }
     function paintTrends() {
       const T = { up: ["📈", "추세 상승"], midup: ["📈", "중장기 상승·단기 횡보"], down: ["📉", "추세 하락"], pull: ["🔻", "상승 중 눌림"], bounce: ["🔼", "하락 중 반등"], side: ["➡️", "횡보"] };
       document.querySelectorAll(".trMark[data-tr]").forEach((el) => { const d = sparkCache[el.dataset.tr] || ((sparkStore()[el.dataset.tr] || {}).d); const t = d && trendOf(d); if (!t) return;
         const rsi = rsiOf(d.c), ob = rsi == null ? "" : rsi >= 70 ? " · 🔥과매수" : rsi <= 30 ? " · 🧊과매도" : "";            // RSI(14) 70↑ 과매수 · 30↓ 과매도
-        el.textContent = " " + T[t.k][0] + T[t.k][1] + ob; el.className = "trMark tr_" + t.k; el.title = t.tip; });
+        const dvg = recentDiv(d), dvt = dvg === "bear" ? " · 📉하락 다이버" : dvg === "bull" ? " · 📈상승 다이버" : "";
+        el.textContent = " " + T[t.k][0] + T[t.k][1] + ob + dvt; el.className = "trMark tr_" + t.k; el.title = t.tip; });
     }
     const trWait = {}; let trTimer = null;
     function needTrend(sym) { trWait[sym] = 1; clearTimeout(trTimer); trTimer = setTimeout(() => { const l = Object.keys(trWait); l.forEach((k) => delete trWait[k]); try { loadTrends(l); } catch (e) {} }, 60); }
