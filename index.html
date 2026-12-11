@@ -166,6 +166,7 @@
     #analysisText .anMore .anBlock, #anDetail .anMore .anBlock { font-size: 13px; color: var(--sub); }
     .anText .anMore .anBlock { font-size: 13px; color: var(--sub); }
     #btView select { padding: 10px; font-size: 15px; background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
+    #btChips { display: flex; gap: 6px; align-items: center; } #btChips .btChipLb { font-size: 12px; color: var(--sub); width: 100%; margin-top: 4px; } #btChips button { padding: 6px 12px; border-radius: 999px; font-size: 13px; }
     #btView .btGo { background: linear-gradient(90deg, #3ddc97, #5b8cff); color: #07210f; border: none; font-weight: bold; }
     .btNote { font-size: 12px; color: var(--sub); line-height: 1.6; }
     #btMsg { margin: 12px 0; color: var(--sub); font-size: 14px; }
@@ -1526,6 +1527,7 @@
       <button id="btRun" class="btGo">실행</button>
     </div>
     <p class="btNote">내 신호 로직을 과거 데이터에 그대로 돌려서 전략별 성과를 비교해요. 종가 체결을 가정했고 수수료·세금·슬리피지는 빼서, 실제보다 좋게 나올 수 있어요. 과거 성과는 미래를 보장하지 않아요.</p>
+    <div id="btChips" class="pkChips" style="margin:6px 0 10px;flex-wrap:wrap"></div>
     <div id="btMsg"></div>
     <div id="btOut"></div>
   </div>
@@ -4556,6 +4558,15 @@
       $("btView").style.display = "block";
       history.replaceState(null, "", "#bt");
       if (!$("btSymbol").value) $("btSymbol").value = ($("symbol").value || "").trim().toUpperCase();
+      paintBtChips();
+    }
+    function paintBtChips() {                                                         // 입력칸 아래: 내 보유·관심 종목 + 최근에 돌린 종목을 누르면 바로 실행
+      const box = $("btChips"); if (!box) return; box.textContent = "";
+      const seen = {}, add = (label, syms) => { const l = syms.filter((x) => x && !seen[x] && (seen[x] = 1)); if (!l.length) return; box.appendChild(mkEl("div", "btChipLb", label)); l.slice(0, 14).forEach((x) => { const b = mkEl("button", null, x); b.onclick = () => { $("btSymbol").value = x; $("btRun").onclick(); }; box.appendChild(b); }); };
+      let rec = []; try { rec = JSON.parse(localStorage.getItem("sigBtRecent") || "[]"); } catch (e) {}
+      const dom = (sel) => [...document.querySelectorAll(sel)].map((e) => e.dataset.xsym || e.dataset.sym || "");
+      add("🕘 최근", rec); add("💼 내 종목", dom("#list .frRow[data-xsym]")); add("👀 관심", dom("#wList [data-xsym]"));
+      if (!box.childElementCount) box.appendChild(mkEl("div", "alertHint", "홈에서 보유·관심 종목을 추가하면 여기서 한 번에 눌러 돌려볼 수 있어요"));
     }
     $("tabBt").onclick = showBt;
     // 다른 탭(리포트 포함)을 누르면 백테스트 화면 숨기기
@@ -4852,6 +4863,7 @@
       if (!sym) { $("btMsg").textContent = "티커를 입력하세요"; return; }
       if (!myToken) { $("btMsg").textContent = "먼저 '홈' 탭에서 '알림 받기'를 눌러 등록하세요"; return; }
       const seq = ++btSeq;
+      try { const rr = JSON.parse(localStorage.getItem("sigBtRecent") || "[]").filter((x) => x !== sym); rr.unshift(sym); localStorage.setItem("sigBtRecent", JSON.stringify(rr.slice(0, 8))); } catch (e) {}
       $("btOut").textContent = "";
       $("btMsg").textContent = sym + " 백테스트 계산 중... (10~30초 걸려요)";
       $("btRun").disabled = true;
