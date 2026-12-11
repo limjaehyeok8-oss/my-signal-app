@@ -41,6 +41,7 @@ function handleExtra(data) {
   if (data.action === "getSectors")    return getSectors(token);
   if (data.action === "getKrEtf")      return getKrEtf(token);
   if (data.action === "getSparks")     return getSparks(token, data.symbols);
+  if (data.action === "getSparksHM")   return getSparksHM(token, data.symbols);
   if (data.action === "getSectorStocks") return getSectorStocks(token, data.etf);
   if (data.action === "getSectorLeaders") return getSectorLeaders(token);
   if (data.action === "deleteAccount") return deleteAccount(token, data.confirm);

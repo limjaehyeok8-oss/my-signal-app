@@ -33,17 +33,6 @@ function getSparks(token, symbols) {
           var W2 = {o: [], h: [], l: [], c: []}; wo.slice(-78).forEach(function (mk) { var b = wb[mk]; W2.o.push(b.o); W2.h.push(b.h); W2.l.push(b.l); W2.c.push(b.c); });
           W2.m = _sma(W2.c, 10); v.w = W2;
         } catch (e) {}
-        try {                                                                  // 월봉 하이킨아시 보기용 (일봉을 월로 묶어서 계산, 약 24개월)
-          var mb = {}, mo = [], mm;
-          for (var y = 0; y < dts.length; y++) { var ky = dts[y].slice(0, 7);
-            if (!mb[ky]) { mb[ky] = {o: o[y], h: h[y], l: l[y], c: c[y]}; mo.push(ky); } else { mm = mb[ky]; mm.h = Math.max(mm.h, h[y]); mm.l = Math.min(mm.l, l[y]); mm.c = c[y]; } }
-          if (mo.length >= 4) {
-            var H2 = {o: [], h: [], l: [], c: [], m: []}, pO = 0, pC = 0;
-            mo.forEach(function (kk, ix) { var b = mb[kk], hc = (b.o + b.h + b.l + b.c) / 4, ho = ix === 0 ? (b.o + b.c) / 2 : (pO + pC) / 2;
-              H2.o.push(Number(ho.toFixed(2))); H2.c.push(Number(hc.toFixed(2))); H2.h.push(Number(Math.max(b.h, ho, hc).toFixed(2))); H2.l.push(Number(Math.min(b.l, ho, hc).toFixed(2))); H2.m.push(null); pO = ho; pC = hc; });
-            v.hm = H2;
-          }
-        } catch (e) {}
         map[s] = v;
         try { cache.put("spk11_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
@@ -107,4 +96,37 @@ function _sparkSignalsHA(o, h, l, c, off) {
     if (fl.buy[i]) out.push([gi - off, 1]); else if (fl.sell[i]) out.push([gi - off, 2]);
   }
   return out;
+}
+
+// 월봉 하이킨아시 미니 차트: 종목 분석의 월봉 하이킨아시와 같은 방식 (야후 월봉 10년 → 이번 달 봉 합치기 → 최근 60개월 → 하이킨아시). 종목별 6시간 저장
+function getSparksHM(token, symbols) {
+  if (!isRegistered(token)) return {ok: false};
+  var list = (symbols || []).map(function (x) { return String(x || "").trim().toUpperCase(); }).filter(function (x) { return /^[A-Z0-9.\-^=]{1,12}$/.test(x); });
+  list = list.filter(function (x, i) { return list.indexOf(x) === i; }).slice(0, 24);
+  if (!list.length) return {ok: true, map: {}};
+  var cache = CacheService.getScriptCache(), map = {}, miss = [];
+  list.forEach(function (s) { var hit = cache.get("spkhm_" + s); if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} } miss.push(s); });
+  if (miss.length) {
+    var resps = [];
+    try { resps = _UFA(miss.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=10y&interval=1mo", muteHttpExceptions: true}; })); } catch (e) {}
+    miss.forEach(function (s, i) {
+      try {
+        if (!resps[i] || resps[i].getResponseCode() !== 200) return;
+        var r = JSON.parse(resps[i].getContentText()).chart.result[0], q = r.indicators.quote[0], ts = r.timestamp || [], t = [], o = [], h = [], l = [], c = [];
+        for (var k = 0; k < ts.length; k++) { if (q.close[k] == null || q.open[k] == null || q.high[k] == null || q.low[k] == null) continue; o.push(Number(q.open[k])); h.push(Number(q.high[k])); l.push(Number(q.low[k])); c.push(Number(q.close[k])); t.push(ts[k]); }
+        _mergeLastPeriod(r.meta && r.meta.dataGranularity, t, o, h, l, c);
+        if (c.length < 6) return;
+        var from = Math.max(0, c.length - 60), O = o.slice(from), Hh = h.slice(from), Ll = l.slice(from), C = c.slice(from);
+        var ho = [], hh = [], hl = [], hc = [], rd = function (x) { return Number(x.toFixed(2)); };
+        for (var z = 0; z < C.length; z++) {
+          hc[z] = (O[z] + Hh[z] + Ll[z] + C[z]) / 4; ho[z] = z ? (ho[z - 1] + hc[z - 1]) / 2 : (O[z] + C[z]) / 2;
+          hh[z] = Math.max(Hh[z], ho[z], hc[z]); hl[z] = Math.min(Ll[z], ho[z], hc[z]);
+        }
+        var v = {o: ho.map(rd), h: hh.map(rd), l: hl.map(rd), c: hc.map(rd), m: ho.map(function () { return null; })};
+        map[s] = v;
+        try { cache.put("spkhm_" + s, JSON.stringify(v), 21600); } catch (e) {}
+      } catch (e) {}
+    });
+  }
+  return {ok: true, map: map};
 }

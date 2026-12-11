@@ -4952,10 +4952,9 @@
       return out;
     }
     let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
-    const sparkOk = (d) => !!d && (sparkRange === "18m" ? !!d.w : sparkRange === "hm" ? !!d.hm : true);
+    const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
     function drawSpark(el, d, mark) {
-      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null });
-      else if (sparkRange === "hm" && d && d.hm) d = Object.assign({}, d, d.hm, { bs: [], tp: [], wr: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, W = Math.max(120, el.clientWidth || 150), H = 104, T = 6, B = 8;
       let lo = Math.min(...d.l), hi = Math.max(...d.h); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
@@ -5062,7 +5061,20 @@
       for (let i = 0; i < need.length; i += 12) api({ action: "getSparks", token: myToken, symbols: need.slice(i, i + 12) }).then((r) => {
         if (!r || !r.ok) return; need.slice(i, i + 12).forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; sparkStore()[s] = { t: Date.now(), d: r.map[s] }; } }); sparkSave(); paintTrends(); }).catch(() => {});
     }
+    const hmCache = {}, hmWait = {}; let hmTimer = null;
+    function queueHm(sym, el) {                                                     // 월봉 하이킨아시 미니 차트 (종목 분석과 같은 방식으로 서버가 계산)
+      if (hmCache[sym]) { drawSpark(el, hmCache[sym], ""); return; }
+      (hmWait[sym] = hmWait[sym] || []).push(el); clearTimeout(hmTimer);
+      hmTimer = setTimeout(() => {
+        const syms = Object.keys(hmWait), take = {}; syms.forEach((x) => { take[x] = hmWait[x]; delete hmWait[x]; });
+        for (let i = 0; i < syms.length; i += 12) {
+          const part = syms.slice(i, i + 12);
+          api({ action: "getSparksHM", token: myToken, symbols: part }).then((r) => { if (!r || !r.ok) return; part.forEach((x) => { if (r.map[x]) { hmCache[x] = r.map[x]; (take[x] || []).forEach((e) => { if (e.isConnected) drawSpark(e, r.map[x], ""); }); } }); }).catch(() => {});
+        }
+      }, 30);
+    }
     function queueSpark(sym, el) {
+      if (sparkRange === "hm") { queueHm(sym, el); return; }
       if (sparkCache[sym] && sparkOk(sparkCache[sym])) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
       const st = sparkStore()[sym];
       if (st && st.d) { try { drawSpark(el, st.d, el.dataset.mk); } catch (e) {} if (Date.now() - st.t < SPK_FRESH && sparkOk(st.d)) { sparkCache[sym] = st.d; return; } }
