@@ -4728,7 +4728,7 @@
       head.appendChild(document.createElement("br"));
       head.appendChild(document.createTextNode(r.from + " ~ " + r.to));
       head.appendChild(document.createElement("br"));
-      head.appendChild(document.createTextNode("그냥 들고 있었다면(매수 후 보유): " + pct(r.bh.total, 0) + " · 최대 낙폭 " + pct(r.bh.mdd, 0)));
+      head.appendChild(document.createTextNode("보유만 했다면 " + pct(r.bh.total, 0) + " · 최대 낙폭 " + pct(r.bh.mdd, 0)));
       out.appendChild(head);
       const recSlot = mkEl("div"); out.appendChild(recSlot);           // 자동 추천을 맨 위에 보여줌
 
@@ -4756,7 +4756,7 @@
             const t2 = mkEl("div", "bTr bDd"), f2 = document.createElement("i"); f2.style.width = Math.max(2, Math.abs(md) / mm * 100) + "%"; t2.appendChild(f2); row.appendChild(t2); row.appendChild(mkEl("span", "bVl bDv", pct(md, 0))); gb.appendChild(row); };
           const hd = mkEl("div", "btBar btBarH"); ["", "총수익", "", "최대 낙폭", ""].forEach((t) => hd.appendChild(mkEl("span", null, t))); gb.appendChild(hd);
           line("그냥 보유", r.bh.total, r.bh.mdd, "#8a94a6"); rows.forEach((x) => line(x.short, x.total, x.mdd, "#ff5a6a"));
-          gb.appendChild(mkEl("div", "btNote", "빨강 = 수익, 파랑 = 손실. 아래 회색 막대가 짧을수록 중간에 덜 빠진 전략이에요."));
+          
         }
       }
       const best = r.strategies.reduce((a, b) => (b.total > a.total ? b : a), r.strategies[0]);
@@ -4784,7 +4784,7 @@
         more.onclick = () => { const on = table.classList.toggle("btShowAll"); more.textContent = on ? "접기" : "나머지 " + (sortedS.length - 5) + "개 전략도 보기"; };
         out.appendChild(more);
       }
-      out.appendChild(mkEl("div", "btNote", "초록 줄이 총수익이 가장 높은 전략이에요. 거래가 5회 미만이면 우연일 수 있어서 참고만 하세요."));
+      
 
       // 수익 최고 전략 자동 추천 + 적용
       const rec = mkEl("div", "btRec");
@@ -4793,24 +4793,23 @@
       if (cand.length) {
         const bst = cand.reduce((a, b) => (b.total > a.total ? b : a), cand[0]);
         const diff = bst.total - r.bh.total;
-        rec.appendChild(mkEl("div", null, "🏆 자동 추천 (거래 5회 이상, 최대 낙폭 -50% 이내 중 총수익 1위)"));
+        rec.appendChild(mkEl("div", null, "🏆 추천 전략"));
         const line = mkEl("div");
         line.appendChild(mkEl("b", null, bst.name));
-        line.appendChild(document.createTextNode(" — 총수익 " + pct(bst.total, 0) + ", 최대 낙폭 " + pct(bst.mdd, 0) + ", 거래 " + bst.n + "회"));
+        line.appendChild(document.createTextNode("  " + pct(bst.total, 0) + " · 낙폭 " + pct(bst.mdd, 0) + " · " + bst.n + "회"));
         rec.appendChild(line);
         rec.appendChild(mkEl("div", diff > 0 ? null : "warn", diff > 0
-          ? "그냥 들고 있었을 때보다 " + diff.toFixed(0) + "%p 높아요."
-          : "※ 그냥 들고 있었을 때(" + pct(r.bh.total, 0) + ")보다 낫지 않아요. 적용 전에 한 번 더 생각해 보세요."));
-        rec.appendChild(mkEl("div", "warn", "과거에 가장 잘 맞았던 걸 고른 거라, 앞으로도 그렇다는 보장은 없어요."));
+          ? "보유보다 +" + diff.toFixed(0) + "%p"
+          : "⚠️ 보유(" + pct(r.bh.total, 0) + ")보다 못해요"));
         const acts = mkEl("div", "acts");
-        const b1 = mkEl("button", null, "🏆 " + r.ticker + "에 추천 전략 적용");
+        const b1 = mkEl("button", null, "🏆 적용");
         b1.onclick = () => saveStrategy(r.ticker, bst.key, recMsg).then((ok) => { if (ok) loadHoldings(); });
-        const b2 = mkEl("button", null, "기본 알림으로 되돌리기");
+        const b2 = mkEl("button", null, "기본으로");
         b2.onclick = () => saveStrategy(r.ticker, "default", recMsg).then((ok) => { if (ok) loadHoldings(); });
         acts.appendChild(b1); acts.appendChild(b2);
         rec.appendChild(acts);
       } else {
-        rec.appendChild(mkEl("div", null, "🏆 자동 추천: 거래 5회 이상이면서 최대 낙폭 -50% 이내인 전략이 없어요. 아래 전략을 직접 골라 보세요."));
+        rec.appendChild(mkEl("div", null, "🏆 추천할 전략이 없어요"));
       }
       rec.appendChild(recMsg);
       recSlot.appendChild(rec);
