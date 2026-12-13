@@ -1534,6 +1534,8 @@
       <button data-f="rec" style="display:none">✅ 매수 추천</button>
       <button data-f="ai">🤖 AI 점수순</button>
       <button data-f="sec">🏭 강한 업종 주도주</button>
+      <button data-f="top">🏆 강세만</button>
+      <button data-f="kr">🇰🇷 한국 ETF</button>
     </div>
     <div class="pkChips" id="pickGroups"></div>
     <div id="pickList"></div>
@@ -2173,7 +2175,7 @@
     $("frBox").addEventListener("toggle", () => { if ($("frBox").open) loadFriends(); });
 
     // ===== 추천 탭: 오늘 신호 뜬 종목 =====
-    let pickGroupList = [], pickGroupOrder = {}, pickData = [], pickFilter = "today", pickGroup = "", pickBbs = null, pickAi = null, bbKind = "w", bbSort = "sc";
+    let krFilt = "", pickGroupList = [], pickGroupOrder = {}, pickData = [], pickFilter = "today", pickGroup = "", pickBbs = null, pickAi = null, bbKind = "w", bbSort = "sc";
     function renderGroups() {
       const box = $("pickGroups"); box.textContent = "";
       const cnt = {};
@@ -2635,7 +2637,9 @@
     }
     function paintKrRec() {
       const list = $("pickList"); list.textContent = ""; const r = krData; if (!r || !r.rows) return;
-      const rows = r.rows.slice().sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 조건 없이 전부 (1개월 상승률 순)
+      let rows = r.rows.slice().sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 기본은 조건 없이 전부 (1개월 상승률 순)
+      { const fr = mkEl("div", "perRow"), sg = mkEl("div", "perSeg"); [["", "전체"], ["top", "🏆 성적 좋은 것만"]].forEach(([k, n]) => { const bt = mkEl("button", k === krFilt ? "on" : "", n); bt.onclick = () => { krFilt = k; paintKrRec(); }; sg.appendChild(bt); }); fr.appendChild(sg); list.appendChild(fr); }
+      if (krFilt === "top") { rows = rows.filter((x) => x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && (x.v200 == null || x.v200 >= 0)).sort((a, b) => b.m3 - a.m3); list.appendChild(mkEl("div", "alertHint", "3개월·1년 모두 오르고 200일선 위에 있는 ETF만 3개월 상승률 순으로 보여줘요.")); if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 ETF가 없어요 (시장이 약할 때는 비어 있을 수 있어요)")); return; } }
       list.appendChild(mkEl("div", "alertHint", "한국 상장 ETF를 1개월 상승률 순으로 전부 보여줘요 (조건 거르기 없음). 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (!rows.length) return;
       appendLimited(list, rows, false, "krrec", true, (x) => {
@@ -2674,6 +2678,7 @@
       if (pickFilter === "buy") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("매수 신호") !== -1));
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
       if (pickFilter === "strong") items = items.filter((x) => x.sc >= 3);
+      if (pickFilter === "top") { items = items.filter((x) => !x.jk && trOk(x) && x.m1 != null && x.m1 > 0 && x.d52 <= 10).sort((a, b) => b.m1 - a.m1); list.appendChild(mkEl("div", "alertHint", "🏆 최근 1개월 오르고, 1년 고점에서 10% 안쪽이며, 중기·장기 추세가 상승인 종목만 모았어요 (잡주 제외). 신호가 최근에 뜬 종목 중에서 골라요.")); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 종목이 없어요")); }
       if (pickGroup) {
         const gi = items.filter((x) => x.g === pickGroup).sort(pickFilter === "rr" ? (a, b) => b.rr - a.rr : perSort);
         appendLimited(list, gi, false, "g:" + pickGroup + pickFilter);

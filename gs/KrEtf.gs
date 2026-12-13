@@ -4,6 +4,23 @@
 // 코드는 야후에서 실제로 가격이 나오는 것만 넣었어요. 추가/삭제는 아래 목록에서 하세요: [코드, 이름, 묶음]
 // ==========================================================
 var KR_ETFS = [
+  ["421320", "PLUS 우주항공", "우주·방산"],
+  ["478150", "TIME 글로벌우주테크&방산액티브", "우주·방산"],
+  ["440910", "WON 미국우주항공방산", "우주·방산"],
+  ["0131V0", "1Q 미국우주항공테크", "우주·방산"],
+  ["498270", "KIWOOM 미국양자컴퓨팅", "양자·원자력"],
+  ["434730", "HANARO 원자력iSelect", "양자·원자력"],
+  ["465580", "ACE 미국빅테크TOP7 Plus", "반도체·테크"],
+  ["426030", "TIME 미국나스닥100액티브", "나스닥100"],
+  ["426020", "TIME 미국S&P500액티브", "S&P500"],
+  ["379780", "RISE 미국S&P500", "S&P500"],
+  ["456600", "TIME 글로벌AI인공지능액티브", "AI·반도체"],
+  ["455850", "SOL AI반도체소부장", "AI·반도체"],
+  ["446770", "ACE 글로벌반도체TOP4 Plus", "AI·반도체"],
+  ["0167A0", "SOL AI반도체TOP2플러스", "AI·반도체"],
+  ["442580", "PLUS 글로벌HBM반도체", "AI·반도체"],
+  ["438080", "ACE 미국S&P500미국채혼합50액티브", "미국 혼합"],
+  ["0019K0", "TIME 미국나스닥100채권혼합50액티브", "미국 혼합"],
   ["133690", "TIGER 미국나스닥100", "나스닥100"], ["379810", "KODEX 미국나스닥100", "나스닥100"], ["367380", "ACE 미국나스닥100", "나스닥100"], ["368590", "RISE 미국나스닥100", "나스닥100"],
   ["441680", "TIGER 미국나스닥100커버드콜(합성)", "나스닥 커버드콜"], ["494300", "KODEX 미국나스닥100커버드콜", "나스닥 커버드콜"], ["486290", "TIGER 미국나스닥100타겟커버드콜", "나스닥 커버드콜"],
   ["360750", "TIGER 미국S&P500", "S&P500"], ["379800", "KODEX 미국S&P500", "S&P500"], ["360200", "ACE 미국S&P500", "S&P500"], ["433330", "SOL 미국S&P500", "S&P500"],
@@ -16,7 +33,7 @@ var KR_ETFS = [
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v1");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v2");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -44,6 +61,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v1", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v2", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
