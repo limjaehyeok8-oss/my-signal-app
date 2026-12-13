@@ -24,6 +24,20 @@ function swingExit(lows, closes, i0, k) {
   return {hit: -1, stop: stop};
 }
 
+// 1234 매수 + 하이킨아시 음봉 구간 저점 갱신 매도: 첫 손절선 = 1234의 첫 바닥(없으면 10봉 최저). 음봉 구간이 끝나 양봉이 뜨면 그 구간의 최저점이 손절선보다 높을 때 손절선을 올림. 종가가 손절선 아래면 매도.
+// 백테스트(tools/ha_low_exit_bt.py, 우량주 86개): 승률 42.5%·평균 +1.7%·평균 보유 23일 / 무작위 종목 35%·+1.4% (손실 큰 종목 있음)
+function haLowExit(o, h, l, c, i0) {
+  var g = botHaGreen(o, h, l, c), n = c.length, w = botW1234(g, l, i0), stop = Infinity, q;
+  if (w) stop = w.l1; else for (q = Math.max(0, i0 - 9); q <= i0; q++) if (l[q] < stop) stop = l[q];
+  var runmin = null;
+  for (var j = i0 + 1; j < n; j++) {
+    if (!g[j]) runmin = runmin == null ? l[j] : Math.min(runmin, l[j]);
+    else if (runmin != null) { if (runmin > stop) stop = runmin; runmin = null; }
+    if (c[j] < stop) return {hit: j, stop: stop};
+  }
+  return {hit: -1, stop: stop};
+}
+
 function _bfSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(BOTF_SHEET);
   if (!sh) { sh = ss.insertSheet(BOTF_SHEET); sh.getRange(1, 1, 1, 4).setValues([["token", "key", "src", "since"]]); }
@@ -121,7 +135,7 @@ function botFollowRun(out) {
         if (resps[j].getResponseCode() !== 200) return;
         var d = processYahooData(JSON.parse(resps[j].getContentText())), n = d.closes.length;
         var g = getSignalState(d, calculateHeikinAshi_GAS(d));
-        st[s] = {type: g ? g.type : null, p: d.closes[n - 1], lo: d.lows, cl: d.closes, ts: d.timestamps};
+        st[s] = {type: g ? g.type : null, p: d.closes[n - 1], op: d.opens, hi: d.highs, lo: d.lows, cl: d.closes, ts: d.timestamps};
       } catch (e) {}
     });
   }
@@ -136,7 +150,7 @@ function botFollowRun(out) {
         if (!st[s]) return;
         var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, i0 = st[s].ts.length - 1;
         for (var q = 0; q < st[s].ts.length; q++) if (st[s].ts[q] >= t0 - 43200) { i0 = q; break; }
-        var sw = swingExit(st[s].lo, st[s].cl, i0, 8);                                       // 새 저점을 깨면 정리 (고점 따라 올라가는 손절선)
+        var sw = haLowExit(st[s].op, st[s].hi, st[s].lo, st[s].cl, i0);                      // 하이킨아시 음봉 저점을 올려 가다 종가가 깨면 정리
         if (sw.hit < 0) return;
         var rm = removeHolding(b.t, s, true);
         if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 새 저점 이탈 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
@@ -146,10 +160,22 @@ function botFollowRun(out) {
   // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
   // 편입 조건(눌림목): 장기 추세 상승 + 일봉 RSI14 35 미만 (백테스트: 우량주 트레일링 -15%에서 승률 55.6%·평균 +6.3%, 하이킨아시 신호 편입은 승률 35%·평균 +1.5%)
   // (예전 조건: 오늘 매수 신호 + 단기·중기·장기 추세가 모두 상승 (백테스트: 중기·장기 상승 안에서도 단기 횡보 진입은 평균 -0.1%, 단기 상승은 +0.6%라 횡보는 거름))
-  var buys = (out && out.items || []).filter(function (x) {
-    var t = String(x.tr || "").split("|");
-    return !x.lt && !x.jk && (x.d52 || 0) <= 40 && t[2] === "상승" && x.r14 != null && x.r14 < 35;
-  }).sort(function (a, b) { return (a.r14 || 99) - (b.r14 || 99); });
+  // 편입 조건: 1234(W자) 4번 봉이 오늘 뜬 종목 (후보: 추천 목록 중 junk·52주 고점 40% 밖 제외, 상위 80개만 야후로 확인)
+  var cand = (out && out.items || []).filter(function (x) { return !x.lt && !x.jk && (x.d52 || 0) <= 40; })
+    .sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); }).slice(0, 80), buys = [];
+  for (var ci = 0; ci < cand.length; ci += 40) {
+    var cp = cand.slice(ci, ci + 40), cr;
+    try { cr = _UFA(cp.map(function (x) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(x.s) + "?range=1y&interval=1d", muteHttpExceptions: true}; })); } catch (e) { continue; }
+    cp.forEach(function (x, j) {
+      try {
+        if (cr[j].getResponseCode() !== 200) return;
+        var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
+        var w = botW1234(botHaGreen(dd.opens, dd.highs, dd.lows, dd.closes), dd.lows, nn - 1);
+        if (w) buys.push({s: x.s, p: x.p, risk: (dd.closes[nn - 1] / w.l1 - 1) * 100});
+      } catch (e) {}
+    });
+  }
+  buys.sort(function (a, b) { return a.risk - b.risk; });
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
@@ -158,7 +184,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 눌림목 매수 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 1234(W자) 매수 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
   });

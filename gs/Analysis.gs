@@ -744,26 +744,20 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
       getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen),
       rsi9.slice(-viewLen), stochRSI.slice(-viewLen), weeklyLowMarkers(dData, viewStartIdx, viewLen, ticker));
   } catch (e) { console.error("차트 데이터 실패: " + e.message); }
-  try {                                                   // 눌림목 매수 표시: 장기 상승(200일선 위·20일 전보다 우상향) + RSI14 < 35인 날 (연속이면 첫날만)
+  try {                                                   // 1234(W자) 매수 표시 + 하이킨아시 음봉 저점 갱신 매도 표시 (추천봇 규칙과 같음)
     if (cd) {
-      var _r14 = calculateWilderRSI(dData.closes, 14), _pb = [], _off = markerOffset * 1.6, _lastPb = -99;
-      for (var _k = len - viewLen; _k < len; _k++) {
-        var _m = 0, _m0 = 0, _q2;
-        if (_k >= 220) { for (_q2 = _k - 199; _q2 <= _k; _q2++) _m += dData.closes[_q2]; _m /= 200; for (_q2 = _k - 219; _q2 <= _k - 20; _q2++) _m0 += dData.closes[_q2]; _m0 /= 200; }
-        var _ok = _k >= 220 && dData.closes[_k] > _m && _m > _m0 && _r14[_k] != null && _r14[_k] < 35;
-        var _ix = _k - (len - viewLen);
-        if (_ok && _k - _lastPb > 5) { _pb.push(Number((chartLows[_ix] - _off).toFixed(2))); } else _pb.push(null);
-        if (_ok) _lastPb = _k;
+      var _g = botHaGreen(dData.opens, dData.highs, dData.lows, dData.closes), _off = markerOffset * 1.6, _pb = [], _pbs = [], _lastPb = -99, _s0 = len - viewLen;
+      for (var _z = 0; _z < viewLen; _z++) { _pb.push(null); _pbs.push(null); }
+      for (var _k = _s0; _k < len; _k++) {
+        if (_k - _lastPb > 8 && botW1234(_g, dData.lows, _k)) {
+          _lastPb = _k; _pb[_k - _s0] = Number((chartLows[_k - _s0] - _off).toFixed(2));
+          var _sw = haLowExit(dData.opens, dData.highs, dData.lows, dData.closes, _k), _wi = _sw.hit - _s0;
+          if (_sw.hit >= 0 && _wi >= 0 && _wi < viewLen) _pbs[_wi] = Number((chartHighs[_wi] + _off).toFixed(2));
+        }
       }
-      cd.pb = _pb;
-      var _pbs = []; for (var _z = 0; _z < viewLen; _z++) _pbs.push(null);                  // 매도 표시: 눌림목으로 산 뒤 새 저점을 이탈한 날 (봇 매도 규칙과 같음)
-      for (var _y = 0; _y < viewLen; _y++) if (_pb[_y] != null) {
-        var _sw = swingExit(dData.lows, dData.closes, len - viewLen + _y, 8), _wi = _sw.hit - (len - viewLen);
-        if (_sw.hit >= 0 && _wi >= 0 && _wi < viewLen) _pbs[_wi] = Number((chartHighs[_wi] + _off).toFixed(2));
-      }
-      cd.pbs = _pbs;
+      cd.pb = _pb; cd.pbs = _pbs;
     }
-  } catch (e) { console.error("눌림목 표시 실패: " + e.message); }
+  } catch (e) { console.error("1234 표시 실패: " + e.message); }
   if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev, cd: cd};
   var image = null;
   try {
