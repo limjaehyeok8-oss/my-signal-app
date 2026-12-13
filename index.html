@@ -6170,6 +6170,7 @@
         hb.appendChild(mkEl("b", null, (hot ? "🔥 과열 · " : warm ? "⚠️ 달아오르는 중 · " : "🌡 과열 아님 · ")));
         hb.appendChild(document.createTextNode((g != null ? "200일선 대비 " + (g >= 0 ? "+" : "") + g + "% (경고 +60%)" : "") + (g != null && wr != null ? " · " : "") + (wr != null ? "주봉 RSI " + wr + " (경고 80)" : "")));
         if (wr != null && ch.heat.bbg != null) { const dn0 = !!ch.heat.down, near = !dn0 && wr <= 30 && ch.heat.bbg <= 0, weak = !dn0 && !near && wr <= 40 && ch.heat.bbg <= 0; const lw = mkEl("div", "sub", (dn0 ? "🚫 장기 우하향 종목이라 저점 신호를 쓰지 않아요" : near ? "🍀 주봉 초저점 조건 충족!" : weak ? "🍀 약한 저점 (참고, 매매 안 함):" : "🍀 주봉 초저점까지: ") + (dn0 ? "" : ((near || weak) ? " " : "") + "주봉 RSI " + wr + " (30 이하 필요) · 볼린저 하단까지 " + (ch.heat.bbg > 0 ? "+" + ch.heat.bbg + "%" : "도달"))); lw.style.cssText = "margin-top:3px;font-size:11.5px" + ((near || weak) ? ";color:#2ecc71;font-weight:" + (near ? "700" : "500") : ""); hb.appendChild(lw); }
+        if (!ch.heat.down && ch.heat.lr && ch.heat.lr.length) hb.appendChild(lowBars(ch.heat.lr));
         if (ch.heat.tr != null && ch.heat.tr < 3 && ch.heat.yr < 15 && g != null && g < 0) { const dn = mkEl("div", "sub", "📉 장기 하락·횡보 추세 · 200일선이 6개월 전보다 " + (ch.heat.tr >= 0 ? "+" : "") + ch.heat.tr + "% · 1년 수익 " + (ch.heat.yr >= 0 ? "+" : "") + ch.heat.yr + "%\n이런 종목은 저점 신호가 떠도 계속 빠지는 경우가 많아요. 반등 신호만 보고 사지 말고 추세가 돌아서는지(200일선이 오르기 시작) 먼저 확인하세요."); dn.style.whiteSpace = "pre-line"; dn.style.color = "var(--down)"; hb.appendChild(dn); }
         if (hot) hb.appendChild(mkEl("div", "sub", "레버리지 ETF 12종 기준, 이 구간 뒤 60일 안에 −20% 이상 빠진 비율이 38~47%였어요 (평소 33%). 약한 경고라서 참고만 하세요."));
         const recent = (arr) => (arr || []).filter((e) => e.b >= ch.t[Math.max(0, n - 60)]);
@@ -6192,6 +6193,23 @@
       const tb = mkEl("div", "bpChips");
       chips.forEach((r) => { const c = mkEl("div", "bpChip"); c.appendChild(mkEl("small", null, r[0])); const v = mkEl("b", null, r[1]); if (r[2]) v.style.color = r[2]; c.appendChild(v); tb.appendChild(c); });
       box.appendChild(tb); return box;
+    }
+    // 🍀 과거 초저점이 뜬 뒤 13주 성적을 막대로 (위=오름, 아래=내림)
+    function lowBars(lr) {
+      const ok = lr.filter((e) => e[2] != null), w = mkEl("div"); w.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line,rgba(255,255,255,.08))";
+      if (!ok.length) return w;
+      const up = ok.filter((e) => e[2] > 0).length, avg = Math.round(ok.reduce((a, e) => a + e[2], 0) / ok.length);
+      const t = mkEl("div", null, "🍀 이 종목 과거 초저점 뒤 13주"); t.style.cssText = "font-weight:800;font-size:13px"; w.appendChild(t);
+      const sm = mkEl("div", null, ok.length + "번 중 " + up + "번 올랐어요 · 평균 " + (avg >= 0 ? "+" : "") + avg + "%"); sm.style.cssText = "font-size:12px;margin:2px 0 6px;color:" + (up * 2 >= ok.length ? "var(--up)" : "var(--down)") + ";font-weight:700"; w.appendChild(sm);
+      const mx = Math.max(10, ...ok.map((e) => Math.abs(e[2]))), H = 100, half = H / 2 - 12, row = mkEl("div"); row.style.cssText = "display:flex;gap:3px;height:" + H + "px;position:relative";
+      const base = mkEl("div"); base.style.cssText = "position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(150,160,180,.35)"; row.appendChild(base);
+      ok.forEach((e) => { const col = mkEl("div"); col.style.cssText = "flex:1;position:relative;min-width:0"; const v = e[2], h = Math.max(2, Math.round(Math.abs(v) / mx * half)), pos = v >= 0;
+        const bar = mkEl("div"); bar.style.cssText = "position:absolute;left:12%;right:12%;border-radius:3px;background:" + (pos ? "var(--up)" : "var(--down)") + ";height:" + h + "px;" + (pos ? "bottom:50%" : "top:50%"); col.appendChild(bar);
+        const lb = mkEl("div", null, (v >= 0 ? "+" : "") + v); lb.style.cssText = "position:absolute;left:-4px;right:-4px;text-align:center;font-size:9px;font-weight:700;" + (pos ? "bottom:calc(50% + " + (h + 1) + "px)" : "top:calc(50% + " + (h + 1) + "px)"); col.appendChild(lb); row.appendChild(col); });
+      w.appendChild(row);
+      const dl = mkEl("div"); dl.style.cssText = "display:flex;gap:3px;margin-top:2px"; ok.forEach((e) => { const d = mkEl("div", null, e[0].slice(2, 4) + "/" + e[0].slice(5, 7)); d.style.cssText = "flex:1;text-align:center;font-size:8.5px;color:var(--muted,#8a93a6);min-width:0"; dl.appendChild(d); }); w.appendChild(dl);
+      const nt = mkEl("div", null, "막대 = 그 주 종가에서 13주 뒤 % · 표본이 적어서 참고용이에요"); nt.style.cssText = "font-size:10.5px;color:var(--muted,#8a93a6);margin-top:4px"; w.appendChild(nt);
+      return w;
     }
     function botFold(title) { const d = mkEl("details", "botCard botFold"); d.appendChild(mkEl("summary", null, title)); return d; }
     function paintBot(r) {
