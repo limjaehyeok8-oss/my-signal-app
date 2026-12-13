@@ -89,8 +89,8 @@ function setBotFollow(token, key, on, src) {
 // 추천 계산이 끝난 뒤 호출. out = refreshPicks 결과
 function botFollowRun(out) {
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
-  var rows = sh.getRange(2, 1, last - 1, 3).getValues(), byTok = {};
-  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, cap: BOTF_MAX_BOT, syms: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else byTok[d].syms[String(r[1])] = String(r[2] || "own"); });
+  var rows = sh.getRange(2, 1, last - 1, 4).getValues(), byTok = {};
+  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); } });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
   if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
   var cur = _watchCurTokens(), acted = 0;
@@ -106,7 +106,7 @@ function botFollowRun(out) {
         if (resps[j].getResponseCode() !== 200) return;
         var d = processYahooData(JSON.parse(resps[j].getContentText())), n = d.closes.length;
         var g = getSignalState(d, calculateHeikinAshi_GAS(d));
-        st[s] = {type: g ? g.type : null, p: d.closes[n - 1]};
+        st[s] = {type: g ? g.type : null, p: d.closes[n - 1], hi: d.highs, ts: d.timestamps};
       } catch (e) {}
     });
   }
@@ -118,6 +118,14 @@ function botFollowRun(out) {
     Object.keys(b.syms).forEach(function (s) {
       try {
         if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); delete b.syms[s]; return; }     // 이미 직접 정리한 종목
+        if (b.syms[s] === "bot" && st[s]) {                                                  // 봇이 넣은 종목: 눌림목 편입 → 고점 대비 -15%에서 정리 (백테스트 우량주 승률 55.6%·평균 +6.3%)
+          var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, pk = 0;
+          for (var q = 0; q < st[s].hi.length; q++) if (st[s].ts[q] >= t0 - 86400 && st[s].hi[q] > pk) pk = st[s].hi[q];
+          if (!pk || st[s].p >= pk * 0.85) return;
+          var rm2 = removeHolding(b.t, s, true);
+          if (rm2 && rm2.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 고점 대비 -15% 이탈 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
+          return;
+        }
         if (!st[s] || st[s].type !== "sell") return;
         var rm = removeHolding(b.t, s, true);
         if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 매도 신호 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
@@ -125,14 +133,12 @@ function botFollowRun(out) {
     });
   });
   // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
-  // 편입 조건: 오늘 매수 신호 + 단기·중기·장기 추세가 모두 상승 (백테스트: 중기·장기 상승 안에서도 단기 횡보 진입은 평균 -0.1%, 단기 상승은 +0.6%라 횡보는 거름)
+  // 편입 조건(눌림목): 장기 추세 상승 + 일봉 RSI14 35 미만 (백테스트: 우량주 트레일링 -15%에서 승률 55.6%·평균 +6.3%, 하이킨아시 신호 편입은 승률 35%·평균 +1.5%)
+  // (예전 조건: 오늘 매수 신호 + 단기·중기·장기 추세가 모두 상승 (백테스트: 중기·장기 상승 안에서도 단기 횡보 진입은 평균 -0.1%, 단기 상승은 +0.6%라 횡보는 거름))
   var buys = (out && out.items || []).filter(function (x) {
     var t = String(x.tr || "").split("|");
-    return !x.lt && !x.jk && (x.d52 || 0) <= 30 && t[1] === "상승" && t[2] === "상승" && t[0] === "상승" && (x.tag || []).some(function (t2) { return t2.indexOf("🟢 매수 신호 오늘") === 0; });
-  }).sort(function (a, b) {
-    var sa = String(a.tr || "").split("|")[0] === "상승" ? 1 : 0, sb = String(b.tr || "").split("|")[0] === "상승" ? 1 : 0;
-    return (sb - sa) || (b.sc || 0) - (a.sc || 0) || (b.rr || 0) - (a.rr || 0);
-  });
+    return !x.lt && !x.jk && (x.d52 || 0) <= 40 && t[2] === "상승" && x.r14 != null && x.r14 < 35;
+  }).sort(function (a, b) { return (a.r14 || 99) - (b.r14 || 99); });
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
@@ -141,7 +147,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 매수 신호 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 눌림목 매수 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
   });
