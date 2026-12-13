@@ -744,6 +744,20 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
       getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen),
       rsi9.slice(-viewLen), stochRSI.slice(-viewLen), weeklyLowMarkers(dData, viewStartIdx, viewLen, ticker));
   } catch (e) { console.error("차트 데이터 실패: " + e.message); }
+  try {                                                   // 눌림목 매수 표시: 장기 상승(200일선 위·20일 전보다 우상향) + RSI14 < 35인 날 (연속이면 첫날만)
+    if (cd) {
+      var _r14 = calculateWilderRSI(dData.closes, 14), _pb = [], _off = markerOffset * 1.6, _lastPb = -99;
+      for (var _k = len - viewLen; _k < len; _k++) {
+        var _m = 0, _m0 = 0, _q2;
+        if (_k >= 220) { for (_q2 = _k - 199; _q2 <= _k; _q2++) _m += dData.closes[_q2]; _m /= 200; for (_q2 = _k - 219; _q2 <= _k - 20; _q2++) _m0 += dData.closes[_q2]; _m0 /= 200; }
+        var _ok = _k >= 220 && dData.closes[_k] > _m && _m > _m0 && _r14[_k] != null && _r14[_k] < 35;
+        var _ix = _k - (len - viewLen);
+        if (_ok && _k - _lastPb > 5) { _pb.push(Number((chartLows[_ix] - _off).toFixed(2))); } else _pb.push(null);
+        if (_ok) _lastPb = _k;
+      }
+      cd.pb = _pb;
+    }
+  } catch (e) { console.error("눌림목 표시 실패: " + e.message); }
   if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev, cd: cd};
   var image = null;
   try {

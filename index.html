@@ -3058,6 +3058,7 @@
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
         if (cd.buy[i] != null) out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true));
         if (cd.sell[i] != null) out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252'));
+        if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
         if (cd.hp[i] != null) out.push('<rect x="' + f(x2 - 6) + '" y="' + f(Yp(cd.hp[i]) - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>');
       }
       // ── MACD 칸
@@ -5041,6 +5042,7 @@
     // ================= 용어·이모지 설명 =================
     const GLOSSARY = [
       ["📌 이모지 뜻 (알림·분석 화면)", [
+        ["🔵 눌림목 매수 (눌)", "장기 추세가 상승(200일선 위·우상향)인데 RSI14가 35 아래로 눌린 날이에요. 추천봇이 이 날 매수해요. 매도는 편입 후 고점 대비 -15% 아래로 내려갈 때예요."],
         ["🟢 추가 매수 타점", "평균 캔들(하이킨아시)이 하락→상승으로 바뀌고, 주가가 20일 평균선 위에 있을 때 뜨는 매수 신호예요."],
         ["🔴 일반 매도 타점", "평균 캔들이 상승→하락으로 바뀌고, 주가가 20일 평균선 아래로 내려왔을 때 뜨는 매도 신호예요."],
         ["☘️ 저점매수", "많이 떨어져서 과매도 상태였다가 처음으로 반등 쪽으로 돌아설 때 뜨는 신호예요."],
