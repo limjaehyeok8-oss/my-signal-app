@@ -2944,7 +2944,7 @@
       const lo0 = Math.min.apply(null, d.l.slice(s0)), hi0 = Math.max.apply(null, d.h.slice(s0)), off = (hi0 - lo0) * 0.05 || d.c[N - 1] * 0.02;
       const cut = (a) => a.slice(s0), nul = () => new Array(V).fill(null);
       const ds = d.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0"); });
-      return { t: sym, u: "주", d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: nul(), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 1 ? v - off * 1.6 : null), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
+      return { t: sym, u: "주", d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: nul(), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
