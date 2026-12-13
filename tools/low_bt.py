@@ -46,7 +46,7 @@ for i in range(0, len(T), 40):
                 r = (c[k+4]/e-1, c[k+13]/e-1, c[k+26]/e-1, l[k+1:k+27].min()/e-1)
                 R["아무 주(기준)"].append(r)
                 if lv[k] == 2 and k - lastlow > 2:                         # 새 에피소드의 첫 주
-                    up = ma40[k] > ma40[k-26] if not np.isnan(ma40[k]) and k >= 66 else None
+                    up = bool(ma40[k] > ma40[k-26]) if not np.isnan(ma40[k]) and k >= 66 else None
                     if k - lastlow > 26: epi = 0                            # 26주 넘게 조용했으면 새 하락장
                     epi += 1
                     R["초저점(RSI≤30+볼린저 하단)"].append(r)
