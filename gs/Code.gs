@@ -290,7 +290,7 @@ function searchSymbols(token, query) {
   if (!query) return {ok: true, results: []};
 
   var cache = CacheService.getScriptCache();
-  var key = "search_" + encodeURIComponent(query.toLowerCase()).slice(0, 200);
+  var key = "search2_" + encodeURIComponent(query.toLowerCase()).slice(0, 200);
   var cached = cache.get(key);
   if (cached) return JSON.parse(cached);
 
