@@ -50,7 +50,7 @@ R = {e: [] for e in EX}; H = {e: [] for e in EX}
 def wk_green(d):
     w = d.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
     gg = pd.Series(ha_green(w.Open.values, w.High.values, w.Low.values, w.Close.values), index=w.index)
-    return gg.reindex(d.index, method="bfill").ffill().fillna(True).values
+    return gg.reindex(d.index, method="ffill").fillna(True).values
 for t in LIST:
     try:
         d = load(t)
