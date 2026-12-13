@@ -3261,6 +3261,15 @@
 
     // ================= 보유 종목 =================
     let holdSeq = 0;
+    // 봇 매수/매도 상태를 눈에 띄는 알약 모양으로 (매수=초록, 매도=주황, 저점매수=연두, 방금 바뀐 것은 🔔 + 진하게)
+    function paintBadge(el, t) {
+      el.textContent = t || ""; el.style.cssText = "";
+      if (!t || /신호 없음|확인 못함/.test(t)) return;
+      const buy = /매수 유지/.test(t), sell = /매도 유지/.test(t), clv = /저점매수/.test(t), fresh = /오늘|\b1일째/.test(t);
+      const col = sell ? "255,159,67" : "46,204,113";
+      el.style.cssText = "display:inline-block;margin-top:6px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(" + col + (fresh ? ",.28" : ",.14") + ");color:rgb(" + col + ");border:1px solid rgba(" + col + (fresh ? ",.9" : ",.35") + ")";
+      if (fresh && (buy || sell)) el.textContent = "🔔 " + (buy ? "매수 전환 · " : "매도 전환 · ") + t.replace(/^\S+\s*(매수|매도) 유지\s*/, "");
+    }
     async function loadHoldingBadges(seq) {
       try {
         const sr = await api({ action: "holdingStates", token: myToken });
@@ -3268,8 +3277,8 @@
         const m = (sr && sr.ok && sr.map) || {};
         const flat = {}; Object.keys(m).forEach((k) => { if (m[k] && m[k].b) flat[k] = m[k].b; });
         if (Object.keys(flat).length) lsSet("sigBadges", flat);
-        document.querySelectorAll("#list [data-sym]").forEach((el) => { el.textContent = (m[el.dataset.sym] && m[el.dataset.sym].b) || ""; });
-      } catch (e) { document.querySelectorAll("#list [data-sym]").forEach((el) => { el.textContent = ""; }); }
+        document.querySelectorAll("#list [data-sym]").forEach((el) => paintBadge(el, (m[el.dataset.sym] && m[el.dataset.sym].b) || ""));
+      } catch (e) { document.querySelectorAll("#list [data-sym]").forEach((el) => paintBadge(el, "")); }
     }
     const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -3491,7 +3500,7 @@
       box.appendChild(card);
       try { loadTrends(hs.map((h) => h.symbol)); } catch (e) {}
       const cb = lsGet("sigBadges");
-      if (cb) document.querySelectorAll("#list [data-sym]").forEach((el) => { if (cb[el.dataset.sym]) el.textContent = cb[el.dataset.sym]; });
+      if (cb) document.querySelectorAll("#list [data-sym]").forEach((el) => { if (cb[el.dataset.sym]) paintBadge(el, cb[el.dataset.sym]); });
       if (!fromCache) loadHoldingBadges(hsSeq);
       updateSummary(); applyHoldAl(); loadHoldAl(); applyBb(); loadBb();
       loadExt();
