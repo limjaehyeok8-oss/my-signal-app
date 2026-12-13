@@ -1641,9 +1641,27 @@
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "";
     let botSet = null, botRec = false, botLoaded = false, botCap = 5;
-    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; botCap = r.cap || 5; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
+    let botLog = [];
+    // 봇이 한 일(정리·편입)을 앱 켜자마자 카드로 보여주고, X를 누르면 사라져요 (닫은 것은 이 폰에 기억)
+    function paintBfLog() {
+      const box = $("bfLog"); if (!box) return; box.textContent = "";
+      let seen = lsGet("sigBfSeen") || [];
+      (botLog || []).filter((e) => seen.indexOf(e.id) === -1).slice().reverse().forEach((e) => {
+        const sell = e.k === "sell", col = sell ? "255,159,67" : "46,204,113";
+        const c = mkEl("div"); c.style.cssText = "display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:14px;background:rgba(" + col + ",.14);border:1px solid rgba(" + col + ",.4)";
+        const tx = mkEl("div"); tx.style.cssText = "flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.4";
+        tx.appendChild(document.createTextNode((sell ? "🔴 봇이 정리했어요 · " : "🟢 봇이 추가했어요 · ") + e.s));
+        const sm = mkEl("small", null, e.d + " " + (sell ? "매도 신호 → 보유에서 뺐어요" : "매수 신호 → 보유에 넣었어요") + (e.p ? " · " + pf(e.s, e.p) : "")); sm.style.cssText = "display:block;font-weight:500;font-size:11.5px;color:var(--sub);margin-top:1px"; tx.appendChild(sm);
+        c.appendChild(tx);
+        const x = mkEl("button", null, "✕"); x.style.cssText = "background:none;border:0;color:var(--sub);font-size:18px;padding:4px 8px;cursor:pointer";
+        x.onclick = () => { seen = (lsGet("sigBfSeen") || []).concat([e.id]).slice(-60); lsSet("sigBfSeen", seen); paintBfLog(); };
+        c.appendChild(x); box.appendChild(c);
+      });
+    }
+    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
+      try { paintBfLog(); } catch (e) {}
       document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });
       document.querySelectorAll(".botBtn").forEach((x) => { if (x._paint) x._paint(); });
       document.querySelectorAll(".botMark[data-s]").forEach((el) => { const v = botSet && botSet[el.dataset.s]; el.style.display = v ? "" : "none"; el.title = v === "bot" ? "봇이 추천에서 편입 · 매도 신호 뜨면 자동 정리" : "봇 따라가기 중"; });
@@ -3388,7 +3406,7 @@
       meNm.appendChild(document.createTextNode("나"));
       meNm.appendChild(mkEl("span", "frOn" + (paused ? " off" : ""), paused ? "○ 알림 꺼짐" : "● 알림 켜짐"));
       card.appendChild(meNm);
-      { const bn = mkEl("div", "botBanner"); bn.id = "botBanner"; bn.style.display = "none"; bn.appendChild(mkEl("span", "botDot")); const bd = mkEl("div"); bd.appendChild(mkEl("span", "bb", "")); bd.appendChild(mkEl("small", null, "")); bn.appendChild(bd); card.appendChild(bn); }
+      { const bn = mkEl("div", "botBanner"); bn.id = "botBanner"; bn.style.display = "none"; bn.appendChild(mkEl("span", "botDot")); const bd = mkEl("div"); bd.appendChild(mkEl("span", "bb", "")); bd.appendChild(mkEl("small", null, "")); bn.appendChild(bd); card.appendChild(bn); const bl = mkEl("div"); bl.id = "bfLog"; card.appendChild(bl); }
       let botHdr = false;
       hs.forEach((h) => {
         const wrap = mkEl("div");

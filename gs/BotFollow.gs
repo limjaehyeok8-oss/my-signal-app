@@ -43,6 +43,26 @@ function setBotCap(token, n) {
   } finally { lock.releaseLock(); }
   return {ok: true, cap: n};
 }
+// 봇이 한 일(정리·편입) 기록: 앱을 켜면 "오늘 봇이 정리했어요" 카드로 보여줘요
+function _bfLog(token, kind, sym, px) {
+  try {
+    var ss = getSheet().getParent(), sh = ss.getSheetByName("BotFollowLog");
+    if (!sh) { sh = ss.insertSheet("BotFollowLog"); sh.getRange(1, 1, 1, 5).setValues([["token", "ts", "kind", "sym", "px"]]); }
+    sh.appendRow([token, Date.now(), kind, sym, Number(px) || 0]);
+  } catch (e) {}
+}
+function _bfLogOf(token) {
+  var out = [];
+  try {
+    var sh = getSheet().getParent().getSheetByName("BotFollowLog"); if (!sh) return out;
+    var last = sh.getLastRow(); if (last < 2) return out;
+    var me = _dev(token), cut = Date.now() - 3 * 86400000;
+    sh.getRange(Math.max(2, last - 200), 1, last - Math.max(2, last - 200) + 1, 5).getValues().forEach(function (r) {
+      if (r[0] && _dev(r[0]) === me && Number(r[1]) >= cut) out.push({id: String(r[1]) + r[3] + r[2], k: String(r[2]), s: String(r[3]), p: Number(r[4]), d: _FD(new Date(Number(r[1])), "Asia/Seoul", "M/d")});
+    });
+  } catch (e) {}
+  return out.slice(-8);
+}
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
   var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, rec = false, cap = BOTF_MAX_BOT;
@@ -50,7 +70,7 @@ function getBotFollow(token) {
     if (!r[0] || _dev(r[0]) !== me) return;
     if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else syms[String(r[1])] = String(r[2] || "own");
   });
-  return {ok: true, rec: rec, syms: syms, cap: cap};
+  return {ok: true, rec: rec, syms: syms, cap: cap, log: _bfLogOf(token)};
 }
 function setBotFollow(token, key, on, src) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
@@ -100,7 +120,7 @@ function botFollowRun(out) {
         if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); delete b.syms[s]; return; }     // 이미 직접 정리한 종목
         if (!st[s] || st[s].type !== "sell") return;
         var rm = removeHolding(b.t, s, true);
-        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; say(d, "🔴 " + s + " 매도 신호 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
+        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 매도 신호 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
       } catch (e) {}
     });
   });
@@ -121,7 +141,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; say(d, "🟢 " + s + " 매수 신호 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 매수 신호 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
   });
