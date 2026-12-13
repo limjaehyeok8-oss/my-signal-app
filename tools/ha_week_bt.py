@@ -15,7 +15,7 @@ def ha(o, h, l, c):
 G = ["아무 주(기준)", "음봉→양봉 전환", "전환 + 종가가 40주선 위", "전환 + 40주선 아래", "전환 + 월봉 양봉", "전환 + 월봉 음봉", "양봉 유지 중(전환 아님)", "음봉 중"]
 R = {g: [] for g in G}; TR = []
 def mono(x):
-    m = x.resample("M").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
+    m = x.resample("ME").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
     ho, hc = ha(m.Open.values, m.High.values, m.Low.values, m.Close.values)
     return pd.Series(hc > ho, index=m.index)
 for i in range(0, len(T), 40):
