@@ -9,6 +9,21 @@ var BOTF_CAP = "*CAP*";    // 사용자가 정한 봇 편입 종목 수 상한 (
 var BOTF_MAX_NEW = 2;       // 하루에 새로 넣는 추천 종목 수 상한
 var BOTF_MAX_BOT = 5;       // 봇이 넣어 둔 종목 총 상한
 
+
+// 다우 이론식 매도: 산 뒤 새로 생긴 스윙 저점(앞뒤 k봉보다 낮은 저점, k봉 뒤에 확정)을 손절선으로 올려 가다가 종가가 그 선 아래로 내려가면 매도.
+// 백테스트(tools/swing_exit_bt.py, k=8, 우량주 86개): 승률 41.7%·평균 +5.8%·평균 보유 64일 (예전 하이킨아시 음봉 2연속: 승률 38%·평균 +0.2%). 이길 때 크게 먹는 방식이라 3번 중 2번은 져요.
+// i0 = 산 날의 인덱스. 반환 {hit: 처음 이탈한 인덱스 또는 -1, stop: 지금 손절선}
+function swingExit(lows, closes, i0, k) {
+  var n = closes.length, stop = Infinity, q;
+  for (q = Math.max(0, i0 - 9); q <= i0; q++) if (lows[q] < stop) stop = lows[q];      // 처음 손절선 = 산 날까지 10봉 최저
+  for (var j = i0 + 1; j < n; j++) {
+    var p = j - k;
+    if (p > i0 && p - k >= 0) { var mn = Infinity; for (q = p - k; q <= p + k; q++) if (lows[q] < mn) mn = lows[q]; if (lows[p] === mn && lows[p] > stop) stop = lows[p]; }
+    if (closes[j] < stop) return {hit: j, stop: stop};
+  }
+  return {hit: -1, stop: stop};
+}
+
 function _bfSheet() {
   var ss = getSheet().getParent(), sh = ss.getSheetByName(BOTF_SHEET);
   if (!sh) { sh = ss.insertSheet(BOTF_SHEET); sh.getRange(1, 1, 1, 4).setValues([["token", "key", "src", "since"]]); }
@@ -106,7 +121,7 @@ function botFollowRun(out) {
         if (resps[j].getResponseCode() !== 200) return;
         var d = processYahooData(JSON.parse(resps[j].getContentText())), n = d.closes.length;
         var g = getSignalState(d, calculateHeikinAshi_GAS(d));
-        st[s] = {type: g ? g.type : null, p: d.closes[n - 1], hi: d.highs, ts: d.timestamps};
+        st[s] = {type: g ? g.type : null, p: d.closes[n - 1], lo: d.lows, cl: d.closes, ts: d.timestamps};
       } catch (e) {}
     });
   }
@@ -118,17 +133,13 @@ function botFollowRun(out) {
     Object.keys(b.syms).forEach(function (s) {
       try {
         if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); delete b.syms[s]; return; }     // 이미 직접 정리한 종목
-        if (b.syms[s] === "bot" && st[s]) {                                                  // 봇이 넣은 종목: 눌림목 편입 → 고점 대비 -15%에서 정리 (백테스트 우량주 승률 55.6%·평균 +6.3%)
-          var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, pk = 0;
-          for (var q = 0; q < st[s].hi.length; q++) if (st[s].ts[q] >= t0 - 86400 && st[s].hi[q] > pk) pk = st[s].hi[q];
-          if (!pk || st[s].p >= pk * 0.85) return;
-          var rm2 = removeHolding(b.t, s, true);
-          if (rm2 && rm2.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 고점 대비 -15% 이탈 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
-          return;
-        }
-        if (!st[s] || st[s].type !== "sell") return;
+        if (!st[s]) return;
+        var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, i0 = st[s].ts.length - 1;
+        for (var q = 0; q < st[s].ts.length; q++) if (st[s].ts[q] >= t0 - 43200) { i0 = q; break; }
+        var sw = swingExit(st[s].lo, st[s].cl, i0, 8);                                       // 새 저점을 깨면 정리 (고점 따라 올라가는 손절선)
+        if (sw.hit < 0) return;
         var rm = removeHolding(b.t, s, true);
-        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 매도 신호 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
+        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 새 저점 이탈 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
       } catch (e) {}
     });
   });

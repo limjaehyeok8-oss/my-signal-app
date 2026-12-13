@@ -756,6 +756,12 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
         if (_ok) _lastPb = _k;
       }
       cd.pb = _pb;
+      var _pbs = []; for (var _z = 0; _z < viewLen; _z++) _pbs.push(null);                  // 매도 표시: 눌림목으로 산 뒤 새 저점을 이탈한 날 (봇 매도 규칙과 같음)
+      for (var _y = 0; _y < viewLen; _y++) if (_pb[_y] != null) {
+        var _sw = swingExit(dData.lows, dData.closes, len - viewLen + _y, 8), _wi = _sw.hit - (len - viewLen);
+        if (_sw.hit >= 0 && _wi >= 0 && _wi < viewLen) _pbs[_wi] = Number((chartHighs[_wi] + _off).toFixed(2));
+      }
+      cd.pbs = _pbs;
     }
   } catch (e) { console.error("눌림목 표시 실패: " + e.message); }
   if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev, cd: cd};
