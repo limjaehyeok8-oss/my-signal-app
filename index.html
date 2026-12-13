@@ -1720,7 +1720,7 @@
     }
 
     function fmt(n) { return n == null ? "-" : Number(n).toFixed(2); }
-    function normSym(s) { s = String(s || "").trim().toUpperCase(); return /^[0-9][0-9A-Z]{5}$/.test(s) ? s + ".KS" : s; }   // 6자리 코드만 치면 한국(.KS)으로
+    function normSym(s) { s = String(s || "").trim().toUpperCase(); var CN = {"비트코인": "BTC-USD", "이더리움": "ETH-USD", "솔라나": "SOL-USD", "리플": "XRP-USD", "도지코인": "DOGE-USD"}; if (CN[s]) return CN[s]; return /^[0-9][0-9A-Z]{5}$/.test(s) ? s + ".KS" : s; }   // 6자리 코드만 치면 한국(.KS)으로
     function isKr(s) { return /\.(KS|KQ)$/i.test(s || ""); }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 

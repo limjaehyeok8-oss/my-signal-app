@@ -298,6 +298,8 @@ function searchSymbols(token, query) {
   var mkt = "";                                                  // "국장 삼성전자" · "미장 엔비디아"처럼 앞에 시장 말을 붙여도 찾게 (말은 빼고 검색)
   var mm = /^(국장|한국|국내|코스피|코스닥|미장|미국)\s+|\s+(국장|한국|국내|코스피|코스닥|미장|미국)$/.exec(query);
   if (mm) { var w = mm[1] || mm[2]; mkt = /미장|미국/.test(w) ? "US" : "KR"; query = query.replace(mm[0], " ").trim(); }
+  var coinLocal = _searchCoinLocal(query);                        // 코인: 비트코인·이더리움·BTC 등을 이름/약자로 바로 찾음
+  if (coinLocal.length) { var outC = {ok: true, results: coinLocal}; cache.put(key, JSON.stringify(outC), 3600); return outC; }
   var etfLocal = _searchKrEtfLocal(query);                         // 한국 ETF: 앱에 들어 있는 ETF 목록(KODEX·TIGER 등)에서 이름·코드로 먼저 찾음
   if (/[가-힣]/.test(query) || etfLocal.length) {
     try {
@@ -324,6 +326,18 @@ function searchSymbols(token, query) {
 
   var out = {ok: true, results: quotes};
   cache.put(key, JSON.stringify(out), 3600);
+  return out;
+}
+
+var _COINS = [["BTC", "비트코인"], ["ETH", "이더리움"], ["SOL", "솔라나"], ["XRP", "리플"], ["DOGE", "도지코인"], ["ADA", "에이다"], ["AVAX", "아발란체"], ["LINK", "체인링크"], ["DOT", "폴카닷"], ["BNB", "바이낸스코인"], ["TRX", "트론"], ["SHIB", "시바이누"], ["LTC", "라이트코인"]];
+function _searchCoinLocal(query) {
+  var q = String(query || "").toLowerCase().replace(/\s+/g, "").replace(/-usd$/, "").replace(/(코인|usd)$/, "");
+  var out = [];
+  if (!q || q === "코" || q.length < 2 && !/[가-힣]/.test(q)) return out;
+  _COINS.forEach(function (c) {
+    var t = c[0].toLowerCase();
+    if (c[1].indexOf(q) !== -1 || t === q || (q.length >= 3 && t.indexOf(q) === 0)) out.push({symbol: c[0] + "-USD", name: c[1] + " (" + c[0] + ")", exchange: "코인", type: "CRYPTOCURRENCY"});
+  });
   return out;
 }
 
