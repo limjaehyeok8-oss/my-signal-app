@@ -2932,15 +2932,18 @@
       } catch (e) {}
       return null;
     }
-    function weeklyCd(d, sym) {                                                      // 주봉 AI 타점 차트용 데이터: 볼린저 주봉 데이터로 이동평균·RSI·MACD·스토캐스틱RSI를 앱에서 계산 (추세선·매수 마커는 없음)
+    function weeklyCd(d, sym) {                                                      // 주봉 AI 타점 차트용 데이터: 볼린저 주봉 데이터로 이동평균·RSI·MACD·스토캐스틱RSI를 앱에서 계산 (추세선은 없고, 매수·매도 마커는 주봉 하이킨아시+40주선 기준)
       const N = d.c.length, V = Math.min(90, N), s0 = N - V, ema = (a, p) => { const k = 2 / (p + 1), o = [a[0]]; for (let i = 1; i < a.length; i++) o.push(a[i] * k + o[i - 1] * (1 - k)); return o; };
       const rsiW = (c, L) => { const r = new Array(c.length).fill(50); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const df = c[i] - c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0; if (i <= L) { g += up; l += dn; if (i < L) continue; g /= L; l /= L; } else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; } r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } return r; };
       const r14 = rsiW(d.c, 14), r9 = rsiW(d.c, 9), e12 = ema(d.c, 12), e26 = ema(d.c, 26), ml = e12.map((v, i) => v - e26[i]), sg = ema(ml, 9), osc = ml.map((v, i) => v - sg[i]);
       const st = r9.map((v, i) => { if (i < 14) return 50; const sl = r9.slice(i - 13, i + 1), mx = Math.max.apply(null, sl), mn = Math.min.apply(null, sl); return (v - mn) / (mx - mn + 1e-9) * 100; });
-      const ma = d.c.map((_, i) => i < 19 ? null : d.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20);
+      const ma = d.c.map((_, i) => i < 39 ? null : d.c.slice(i - 39, i + 1).reduce((a, b) => a + b, 0) / 40);               // 주봉은 40주선(≈200일선) 기준
+      const hc = d.c.map((_, i) => (d.o[i] + d.h[i] + d.l[i] + d.c[i]) / 4), ho = []; d.c.forEach((_, i) => ho.push(i === 0 ? (d.o[0] + d.c[0]) / 2 : (ho[i - 1] + hc[i - 1]) / 2));
+      const fb = [], fs = []; { let hold = false; for (let i = 0; i < N; i++) { const g = hc[i] > ho[i], pg = i > 0 && hc[i - 1] > ho[i - 1], m = ma[i], be = m != null && i > 0 && g && !pg && d.c[i] > m, se = m != null && i > 0 && !g && pg && d.c[i] < m; const b = !hold && be, s2 = hold && se; if (b) hold = true; else if (s2) hold = false; fb.push(b); fs.push(s2); } }     // 주봉 하이킨아시 음→양 전환 + 40주선 위 = 매수, 양→음 전환 + 40주선 아래 = 매도 (보유 중일 때만 매도)
+      const lo0 = Math.min.apply(null, d.l.slice(s0)), hi0 = Math.max.apply(null, d.h.slice(s0)), off = (hi0 - lo0) * 0.05 || d.c[N - 1] * 0.02;
       const cut = (a) => a.slice(s0), nul = () => new Array(V).fill(null);
       const ds = d.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0"); });
-      return { t: sym, u: "주", d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: nul(), sell: nul(), hp: nul(), clv: nul(), lb: nul(), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
+      return { t: sym, u: "주", d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: nul(), clv: nul(), lb: nul(), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
