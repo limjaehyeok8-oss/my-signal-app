@@ -3051,7 +3051,8 @@
       for (i = 0; i < n; i++) {
         var x2 = X(i);
         if (cd.lb[i] != null) out.push(tri(x2, Yp(cd.lb[i]), 8, '#00c853', true, '#ffffff'));
-        if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
+        // (약한 저점 빈 동그라미는 의미 없다고 해서 뺌)
+        //         if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
         if (cd.buy[i] != null) out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true));
         if (cd.sell[i] != null) out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252'));
