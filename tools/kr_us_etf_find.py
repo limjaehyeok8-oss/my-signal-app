@@ -10,7 +10,7 @@ for q in K:
     try:
         r = requests.get("https://ac.stock.naver.com/ac", params={"q": q, "target": "stock"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=15).json()
         for it in r.get("items", []):
-            if isinstance(it, dict) and str(it.get("nationCode")) == "KOR" and re.match(r"^[0-9][0-9A-Z]{5}$", str(it.get("code"))) and "ETF" in str(it.get("typeCode", "")) + str(it.get("typeName", "")):
+            if isinstance(it, dict) and str(it.get("nationCode")) == "KOR" and re.match(r"^[0-9][0-9A-Z]{5}$", str(it.get("code"))) and re.match(r"^(TIGER|KODEX|ACE|SOL|RISE|PLUS|HANARO|KIWOOM|TIME|WON|1Q|KOSEF|ARIRANG|파워|마이티|히어로)", str(it.get("name"))):
                 found[it["code"]] = it["name"]
     except Exception as e: print("검색 오류", q, repr(e))
 print("후보", len(found))
