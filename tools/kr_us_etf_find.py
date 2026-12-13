@@ -3,6 +3,9 @@ import requests, yfinance as yf, numpy as np, re, warnings
 warnings.filterwarnings("ignore")
 K = ["미국", "나스닥", "S&P500", "빅테크", "반도체", "AI", "테슬라", "엔비디아", "필라델피아", "우주", "원자력", "로봇", "배당", "리츠", "비트코인", "금융", "헬스케어", "소프트웨어", "팔란티어", "구글", "애플", "마이크로소프트", "아마존", "브로드컴", "양자", "전력", "인프라", "방산", "다우존스", "러셀", "TOP10", "TOP7", "레버리지", "커버드콜", "액티브", "TIGER", "KODEX", "ACE", "SOL", "RISE", "PLUS", "HANARO", "KIWOOM", "TIME", "WON", "1Q"]
 found = {}
+try:
+    _r = requests.get("https://ac.stock.naver.com/ac", params={"q": "TIGER 미국", "target": "stock"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=15); print("샘플", _r.status_code, _r.text[:600])
+except Exception as e: print("샘플 오류", repr(e))
 for q in K:
     try:
         r = requests.get("https://ac.stock.naver.com/ac", params={"q": q, "target": "stock"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=15).json()
