@@ -1720,6 +1720,7 @@
     }
 
     function fmt(n) { return n == null ? "-" : Number(n).toFixed(2); }
+    function normSym(s) { s = String(s || "").trim().toUpperCase(); return /^[0-9][0-9A-Z]{5}$/.test(s) ? s + ".KS" : s; }   // 6자리 코드만 치면 한국(.KS)으로
     function isKr(s) { return /\.(KS|KQ)$/i.test(s || ""); }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
@@ -3056,7 +3057,7 @@
     }
     
     async function analyze(symbol) {
-      symbol = String(symbol || "").trim().toUpperCase();
+      symbol = normSym(symbol);
       if (!symbol) return log("종목을 입력하거나 검색해서 선택하세요");
       const seq = ++analyzeSeq;
       const nth = ++anaCount;
@@ -3756,7 +3757,7 @@
     }
 
     $("add").onclick = async () => {
-      const symbol = symbolEl.value.trim();
+      const symbol = normSym(symbolEl.value);
       const avg = $("avg").value;
       if (!symbol) return log("종목을 검색하거나 티커를 입력하세요");
       hideResults();
