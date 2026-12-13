@@ -25,6 +25,11 @@ var KR_ETFS = [
   ["276990", "KODEX 글로벌로봇(합성)", "피지컬AI·로봇"],
   ["0186L0", "KoAct 미국로봇피지컬AI액티브", "피지컬AI·로봇"],
   ["0226G0", "WON 피지컬AI TOP2플러스액티브", "피지컬AI·로봇"],
+  ["371450", "TIGER 글로벌클라우드컴퓨팅INDXX", "AI·소프트웨어"],
+  ["412770", "TIGER 글로벌AI플랫폼액티브", "AI·소프트웨어"],
+  ["0047R0", "RISE 팔란티어고정테크100", "AI·소프트웨어"],
+  ["0093D0", "KoAct 팔란티어밸류체인액티브", "AI·소프트웨어"],
+  ["0067Y0", "TIGER 차이나AI소프트웨어", "AI·소프트웨어"],
   ["0236J0", "마이티 미국피지컬AI액티브", "피지컬AI·로봇"],
   ["418670", "TIGER 글로벌AI사이버보안", "보안·사이버"],
   ["0207G0", "SOL 우주항공밸류체인", "우주·방산"],
@@ -123,7 +128,7 @@ var KR_ETFS = [
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v5");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v6");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -151,6 +156,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v5", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v6", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
