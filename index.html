@@ -4625,7 +4625,14 @@
       history.replaceState(null, "", location.pathname + location.search);
       levWant = m[1].toUpperCase(); symbolEl.value = levWant; analyze(levWant); window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    window.addEventListener("hashchange", openLevFromHash); setTimeout(openLevFromHash, 600);
+    function openAiwFromHash() {                                    // 주봉 AI 타점 알림: 분석 → AI 타점 차트 → 주봉 탭
+      const m = /^#aiw=([A-Za-z0-9.\-]{1,12})$/.exec(location.hash); if (!m) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      const sy = m[1].toUpperCase(); symbolEl.value = sy; analyze(sy); window.scrollTo({ top: 0, behavior: "smooth" });
+      let n = 0; const iv = setInterval(() => { n++; const q = $("chartQuick"); const bs = q ? [...q.querySelectorAll(".tfBar button")] : []; const w = bs.find((b) => b.textContent.trim() === "주봉");
+        if (w && anaSym === sy) { clearInterval(iv); w.click(); } else if (n > 80) clearInterval(iv); }, 500);
+    }
+    window.addEventListener("hashchange", () => { openLevFromHash(); openAiwFromHash(); }); setTimeout(openAiwFromHash, 600); setTimeout(openLevFromHash, 600);
     if (location.hash === "#heat") showHeat();
 
 

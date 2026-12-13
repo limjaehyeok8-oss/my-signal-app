@@ -635,6 +635,16 @@ function getSymbolAlerts(symbol) {
     var _tz = "America/New_York", _ld = _FD(new Date(dData.timestamps[len - 1] * 1000), _tz, "yyyy-MM-dd");
     if (_FD(new Date(dData.timestamps[len - 1] * 1000), _tz, "u") === "5" && len >= 230) {
       var _dd = {o: dData.opens, h: dData.highs, l: dData.lows, c: dData.closes, dates: dData.timestamps.map(function (t) { return _FD(new Date(t * 1000), _tz, "yyyy-MM-dd"); })};
+      try {                                                          // 주봉 AI 타점: 주봉 하이킨아시 전환 + 40주선 (금요일 마감)
+        var _wh = botWeeklyHa(_dd.dates, _dd.o, _dd.h, _dd.l, _dd.c, true), _wn = _wh.green.length;
+        if (_wn >= 42) {
+          var _wc = _wh.end.map(function (ix) { return _dd.c[ix]; }), _m40 = 0;
+          for (var _q = _wn - 40; _q < _wn; _q++) _m40 += _wc[_q];
+          _m40 /= 40;
+          if (_wh.green[_wn - 1] && !_wh.green[_wn - 2] && _wc[_wn - 1] > _m40) alerts.push("🟢 장기 매수 신호: 주봉 AI 타점 (주봉 하이킨아시 양봉 전환 + 40주선 위)");
+          if (!_wh.green[_wn - 1] && _wh.green[_wn - 2] && _wc[_wn - 1] < _m40) alerts.push("🔴 장기 매도 신호: 주봉 AI 타점 (주봉 하이킨아시 음봉 전환 + 40주선 아래)");
+        }
+      } catch (e2) {}
       var _ht = _botHeat(_dd, symbol);
       if (_ht && _ht.lows && _ht.lows.length && _ht.lows[_ht.lows.length - 1] === _ld) alerts.push("🍀 장기 매수 신호: 주봉 초저점 (주봉 RSI 30 이하 + 볼린저 하단 이탈)");
     }
