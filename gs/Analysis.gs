@@ -449,7 +449,11 @@ function trendParts(dData) {
   } catch (e) { return [null, null, null]; }
 }
 // 📍 현재 종목 상황: 단기(20일선)·중기(50일선)·장기(200일선) 추세 + 고점/200일선 대비 위치
-function trendView(dData) {
+function _pfx(sym, v) {                                                              // 한국 종목(.KS/.KQ)은 ₩·소수점 없이, 미국은 $
+  if (v == null || isNaN(v)) return "-";
+  return /\.(KS|KQ)$/i.test(String(sym || "")) ? "₩" + Math.round(Number(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "$" + Number(v).toFixed(2);
+}
+function trendView(dData, ticker) {
   try {
     var c = dData.closes, n = c.length;
     if (n < 60) return "";
@@ -480,7 +484,7 @@ function trendView(dData) {
         var s1 = mn(10), s2 = Infinity, ds = [60, 120, 252];
         for (var z = 0; z < ds.length; z++) { var v2 = mn(ds[z]); if (v2 < s1 * 0.99) { s2 = v2; break; } }
         var pc = function (v) { var r = (v / px - 1) * 100; return (r >= 0 ? "+" : "") + r.toFixed(1) + "%"; };
-        out += "\n🛑 손절선 $" + s1.toFixed(2) + " (" + pc(s1) + ")" + (s2 < Infinity ? "|장기 손절선 $" + s2.toFixed(2) + " (" + pc(s2) + ")" : "|장기 손절선 없음 (1년 신저가 구간)");
+        out += "\n🛑 손절선 " + _pfx(ticker, s1) + " (" + pc(s1) + ")" + (s2 < Infinity ? "|장기 손절선 " + _pfx(ticker, s2) + " (" + pc(s2) + ")" : "|장기 손절선 없음 (1년 신저가 구간)");
       }
     } catch (e2) {}
     return out + "\n\n";
@@ -646,11 +650,11 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var weekly = getWeeklyTrendScore(cp, haWeekly, currRsiW, longStopPrice, isHighpointSell);
 
   // ---------- 텍스트 ----------
-  var res = "🏛️ [" + ticker + " ]\n현재가: " + cp.toFixed(2) + "$\n";
+  var res = "🏛️ [" + ticker + " ]\n현재가: " + _pfx(ticker, cp) + "\n";
   if (entryZone1 || entryZone2) {
     res += "📍 진입 후보 자리 (참고용, 매수 신호 아님)\n";
-    if (entryZone1) res += "  1차: " + entryZone1.toFixed(2) + "$ (20일선/단기지지 근접)\n";
-    if (entryZone2) res += "  2차: " + entryZone2.toFixed(2) + "$ (장기지지 근접, 더 깊은 조정 시)\n";
+    if (entryZone1) res += "  1차: " + _pfx(ticker, entryZone1) + " (20일선/단기지지 근접)\n";
+    if (entryZone2) res += "  2차: " + _pfx(ticker, entryZone2) + " (장기지지 근접, 더 깊은 조정 시)\n";
   }
   res += "\n";
   if (isHighpointSell) res += "🌋 [장기 고점 매도 신호] 주봉 과열(RSI 70+/볼린저 상단) 이후 일봉 하이킨아시 반전 확정 - 이익 실현/위험 관리 고려\n\n";
@@ -668,13 +672,13 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var sSupG = isGenuineSupport(sPivotsL), lSupG = isGenuineSupport(lPivotsL);
 
   res += "\n📍 [트렌드 라인]\n";
-  if (lResPrice) res += (lResG ? "장기저항: " : "장기채널상단(참고): ") + lResPrice.toFixed(2) + "$ (" + ((cp > lResPrice || ch > lResPrice) ? "🚀 돌파" : "🎯 대기") + ")\n";
-  else if (lPivotsH.length === 1) res += "장기수평저항: " + lPivotsH[0].val.toFixed(2) + "$\n";
-  if (sResPrice) res += (sResG ? "단기저항: " : "단기채널상단(참고): ") + sResPrice.toFixed(2) + "$ (" + ((cp > sResPrice || ch > sResPrice) ? "🔥 돌파" : "🔍 확인") + ")\n";
-  if (sSupPrice) res += (sSupG ? "단기지지: " : "단기채널하단(참고): ") + sSupPrice.toFixed(2) + "$ (" + ((cp < sSupPrice || cl < sSupPrice) ? "🚨 이탈" : "✅ 유지") + ")\n";
-  else if (sPivotsL.length === 1) res += "단기수평지지: " + sPivotsL[0].val.toFixed(2) + "$\n";
-  if (lSupPrice) res += (lSupG ? "장기지지: " : "장기채널하단(참고): ") + lSupPrice.toFixed(2) + "$ (" + ((cp < lSupPrice || cl < lSupPrice) ? "📉 이탈" : "🛡️ 강력") + ")\n";
-  else if (lPivotsL.length === 1) res += "장기수평지지: " + lPivotsL[0].val.toFixed(2) + "$\n";
+  if (lResPrice) res += (lResG ? "장기저항: " : "장기채널상단(참고): ") + _pfx(ticker, lResPrice) + " (" + ((cp > lResPrice || ch > lResPrice) ? "🚀 돌파" : "🎯 대기") + ")\n";
+  else if (lPivotsH.length === 1) res += "장기수평저항: " + _pfx(ticker, lPivotsH[0].val) + "\n";
+  if (sResPrice) res += (sResG ? "단기저항: " : "단기채널상단(참고): ") + _pfx(ticker, sResPrice) + " (" + ((cp > sResPrice || ch > sResPrice) ? "🔥 돌파" : "🔍 확인") + ")\n";
+  if (sSupPrice) res += (sSupG ? "단기지지: " : "단기채널하단(참고): ") + _pfx(ticker, sSupPrice) + " (" + ((cp < sSupPrice || cl < sSupPrice) ? "🚨 이탈" : "✅ 유지") + ")\n";
+  else if (sPivotsL.length === 1) res += "단기수평지지: " + _pfx(ticker, sPivotsL[0].val) + "\n";
+  if (lSupPrice) res += (lSupG ? "장기지지: " : "장기채널하단(참고): ") + _pfx(ticker, lSupPrice) + " (" + ((cp < lSupPrice || cl < lSupPrice) ? "📉 이탈" : "🛡️ 강력") + ")\n";
+  else if (lPivotsL.length === 1) res += "장기수평지지: " + _pfx(ticker, lPivotsL[0].val) + "\n";
 
   res += "\n📊 [하이킨 아시 추세]\n";
   var ds = countConsecutiveHA(haDaily), ws = countConsecutiveHA(haWeekly);
@@ -696,7 +700,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   if (sigState) res += "\n🤖 [봇 상태] " + sigState.text + "\n";   // ④ 사용
   res += levBotView(dData, ticker);
   res += rsiHistView(wData);
-  res += "\n" + trendView(dData);
+  res += "\n" + trendView(dData, ticker);
   res += sigCtx.text;
   
   // 포트폴리오 표용 요약

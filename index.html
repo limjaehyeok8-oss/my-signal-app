@@ -1720,6 +1720,8 @@
     }
 
     function fmt(n) { return n == null ? "-" : Number(n).toFixed(2); }
+    function isKr(s) { return /\.(KS|KQ)$/i.test(s || ""); }
+    function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
     let fgLoaded = false;
@@ -1842,7 +1844,7 @@
         const all = blk2.join("\n\n"), out = [], nm = (x) => x.replace(/\s*\([+\-]\d+\)\s*$/, "").replace(/\s*[-–]\s.*$/, "").replace(/\(([^)]*)\)/g, "").replace(/\s+/g, " ").trim();
         const grab = (re) => { const m = re.exec(all); return m ? m[1] : ""; };
         const lines = (t) => t.split("\n").map((x) => x.replace(/^\s*•\s*/, "").trim()).filter(Boolean);
-        const tl = []; [["장기저항", "저항(장기)"], ["단기저항", "저항(단기)"], ["단기지지", "지지(단기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([\\d.,]+)\\$\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) tl.push(k[1] + " $" + m[1] + " " + m[2]); });
+        const tl = []; [["장기저항", "저항(장기)"], ["단기저항", "저항(단기)"], ["단기지지", "지지(단기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([$₩][\\d.,]+)\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) tl.push(k[1] + " " + m[1] + " " + m[2]); });
         if (tl.length) out.push("📍 " + tl.join(" · "));
         const hist = []; all.split("\n").forEach((x) => { const m = /(초고점|초저점)\([^)]*\)\s*(\d+)번\s*→\s*4주 뒤 평균\s*([+\-]?\d+)%.*?13주 뒤 평균\s*([+\-]?\d+)%/.exec(x); if (m) hist.push((m[1] === "초고점" ? "🔥" : "🍀") + m[1] + " " + m[2] + "번 → 4주 " + m[3] + "% · 13주 " + m[4] + "%"); });
         if (hist.length) out.push("📊 과거 주봉: " + hist.join(" / "));
@@ -2320,11 +2322,11 @@
       box.textContent = "";
       const n = d.c.length, last = n - 1, W = 360, H = 220, L = 6, R = 44, T = 12, B = 20, NS = "http://www.w3.org/2000/svg";
       const lw = d.lo[last], gp = d.gap;
-      const sum = mkEl("div", "bbSum"); sum.appendChild(document.createTextNode((d.kind === "w" ? "주봉" : d.kind === "m" ? "월봉" : "일봉") + " 하단 $" + fmt(lw) + " · 현재 $" + fmt(d.c[last]) + " · 괴리율 "));
+      const sum = mkEl("div", "bbSum"); sum.appendChild(document.createTextNode((d.kind === "w" ? "주봉" : d.kind === "m" ? "월봉" : "일봉") + " 하단 " + pf(d.s, lw) + " · 현재 " + pf(d.s, d.c[last]) + " · 괴리율 "));
       const gb = document.createElement("b"); gb.textContent = (gp != null ? (gp >= 0 ? "+" : "") + gp.toFixed(1) + "%" : "-"); sum.appendChild(gb);
       if (lw != null && d.c[last] > 0) {                                           // 하단에 아직 안 닿았으면: 얼마나 더 내려가야 닿는지(%)
         const rem = (1 - lw / d.c[last]) * 100;
-        if (rem > 0) { const rb = mkEl("div", null, "📏 하단까지 " + rem.toFixed(1) + "% 더 내려가면 닿아요 (하단 $" + fmt(lw) + ")"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
+        if (rem > 0) { const rb = mkEl("div", null, "📏 하단까지 " + rem.toFixed(1) + "% 더 내려가면 닿아요 (하단 " + pf(d.s, lw) + ")"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
         else { const rb = mkEl("div", null, "📏 하단 아래로 " + Math.abs(rem).toFixed(1) + "% 내려와 있어요"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
       }
       box.appendChild(sum);
@@ -2411,7 +2413,7 @@
           const st = mkEl("div", "bbSum", res.length ? "📌 주봉 " + res.join(" · ") + " 감지 (RSI와 가격의 방향이 반대)" : "📌 주봉 다이버 없음 (최근 8주 안에 새로 생긴 다이버 기준)"); st.style.marginTop = "4px"; box.appendChild(st);
         } catch (e) {}
       }
-      if (bx) { const nb = mkEl("div", "bbSum", "🟩 단기 매수 구간 $" + fmt(bx.bot) + " ~ $" + fmt(bx.top) + (bx.cf >= 0 ? " · 반전 확인 ✓" : "")); nb.style.cssText = "font-size:13px;margin-top:8px;font-weight:700"; box.appendChild(nb); }
+      if (bx) { const nb = mkEl("div", "bbSum", "🟩 단기 매수 구간 " + pf(d.s, bx.bot) + " ~ " + pf(d.s, bx.top) + (bx.cf >= 0 ? " · 반전 확인 ✓" : "")); nb.style.cssText = "font-size:13px;margin-top:8px;font-weight:700"; box.appendChild(nb); }
     }
     function pickCard(x, showGroup, rank) {
       const c = mkEl("div", "pkCard pkRow");
@@ -5103,10 +5105,10 @@
             const x = r.px[el.dataset.xsym];
             let line = el.dataset.xin ? el.querySelector(".extLine") : (el.nextElementSibling && el.nextElementSibling.classList.contains("extLine") ? el.nextElementSibling : null);
             applyExtPnl(el, x || null);
-            if (x && el.dataset.xin) { const bb = el.querySelector("b"); if (bb) { bb.textContent = el.dataset.xsym + "  $" + fmt(x.px); if (x.sess !== "정규장") { const tg = mkEl("span", "extTag", " 🌙" + x.sess + (x.chg != null ? " " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%" : "")); tg.style.cssText = "font-size:11px;font-weight:500;color:var(--sub)"; bb.appendChild(tg); } } if (line) line.remove(); return; }
+            if (x && el.dataset.xin) { const bb = el.querySelector("b"); if (bb) { bb.textContent = el.dataset.xsym + "  " + pf(el.dataset.xsym, x.px); if (x.sess !== "정규장") { const tg = mkEl("span", "extTag", " 🌙" + x.sess + (x.chg != null ? " " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%" : "")); tg.style.cssText = "font-size:11px;font-weight:500;color:var(--sub)"; bb.appendChild(tg); } } if (line) line.remove(); return; }
             if (el.classList.contains("frRow") || !x || x.sess === "정규장") { if (line) line.remove(); return; }
             if (!line) { line = mkEl(el.dataset.xin ? "span" : "div", el.dataset.xin ? "sub extLine" : "alertHint extLine"); if (el.dataset.xin) el.appendChild(line); else el.insertAdjacentElement("afterend", line); }
-            line.textContent = "🌙 " + x.sess + " $" + fmt(x.px) + (x.chg != null ? " (종가 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%)" : "") + " · " + x.at;
+            line.textContent = "🌙 " + x.sess + " " + pf(el.dataset.xsym, x.px) + (x.chg != null ? " (종가 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%)" : "") + " · " + x.at;
           });
           updateSummary();
         }).catch(() => {});
@@ -5201,8 +5203,8 @@
       document.querySelectorAll("#list [data-ha]").forEach((el) => {
         const a = holdAl[el.dataset.ha]; el.textContent = "";
         if (!a || (!a.t && !a.s)) { el.style.display = "none"; return; }
-        if (a.t) el.appendChild(mkEl("span", "haChip" + (a.tf ? " done" : ""), "🎯 $" + fmt(a.t) + (a.tf ? " 도달" : "")));
-        if (a.s) el.appendChild(mkEl("span", "haChip stop" + (a.sf ? " done" : ""), "🛑 $" + fmt(a.s) + (a.sf ? " 도달" : "")));
+        if (a.t) el.appendChild(mkEl("span", "haChip" + (a.tf ? " done" : ""), "🎯 " + pf(el.dataset.ha, a.t) + (a.tf ? " 도달" : "")));
+        if (a.s) el.appendChild(mkEl("span", "haChip stop" + (a.sf ? " done" : ""), "🛑 " + pf(el.dataset.ha, a.s) + (a.sf ? " 도달" : "")));
         el.style.display = "flex";
       });
       document.querySelectorAll("#list [data-hat]").forEach((i) => { const a = holdAl[i.dataset.hat]; if (document.activeElement !== i) i.value = a && a.t ? a.t : ""; });
@@ -5484,7 +5486,7 @@
         const sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
-        const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+        const b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
         if (isBuyRec(x)) b.appendChild(mkEl("span", "pkBadge rr hi", BUYREC)); { const q = dipQ(x); if (q) b.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); } if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK)); m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : ""))); if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
@@ -5523,7 +5525,7 @@
       wrap.appendChild(mkEl("h3", null, "🌟 이건 어떤가요?"));
       const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
       sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-      const m = mkEl("div", "rm"), b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+      const m = mkEl("div", "rm"), b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
       if (isBuyRec(x)) b.appendChild(mkEl("span", "pkBadge rr hi", BUYREC)); { const q = dipQ(x); if (q) b.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
       m.appendChild(b); m.appendChild(mkEl("div", null, (x.tag || []).join(" · ") + " · 점수 " + x.sc + (x.rr != null ? " · 손익비 " + x.rr : "")));
       if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
@@ -5588,7 +5590,7 @@
         const sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
-        const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+        const b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK));
         if (x.tp) b.appendChild(mkEl("span", "pkBadge rr hi", "🎯 타점 · " + x.tpn));
         m.appendChild(b); m.appendChild(mkEl("div", null, x.sec + " · 1달 +" + x.m1.toFixed(1) + "% (업종 +" + x.secM1 + "%)"));
@@ -5632,7 +5634,7 @@
         const sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
-        const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", "down", c.nm + " " + c.gap.toFixed(1) + "%"));
+        const b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", "down", c.nm + " " + c.gap.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK));
         { const q = dipQ(x, true); if (q && !x.jk && x.d52 != null) b.appendChild(mkEl("span", "pkBadge " + q[1], q[0])); }
         m.appendChild(b);
@@ -5665,7 +5667,7 @@
         const sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         const m = mkEl("div", "rm");
-        const b = mkEl("b", null, "$" + fmt(x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+        const b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
         if (x.jk) b.appendChild(mkEl("span", "pkBadge side", JK)); m.appendChild(b); m.appendChild(mkEl("div", null, "AI " + (x.ai >= 0 ? "+" : "") + x.ai + "점" + (x.wk >= 2 ? " · 주봉 " + x.wk + "주 연속 양봉" : "") + (x.vr >= 1.5 ? " · 거래량 " + x.vr + "배" : ""))); if (x.w1 != null) { const pv = perVal(x); m.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => {
@@ -5715,8 +5717,8 @@
       }
       r.items.forEach((x) => {
         const it = mkEl("div", "wItem"), l = mkEl("div");
-        l.appendChild(mkEl("b", null, x.s + (x.px != null ? "  $" + fmt(x.px) : "")));
-        if (x.target) l.appendChild(mkEl("span", "sub", x.fired ? "🎯 목표가 $" + x.target + " 도달 (알림 보냄)" : "🎯 목표 $" + x.target + (x.dir === "down" ? " 이하" : " 이상") + (x.gap != null ? " · 앞으로 " + (x.gap >= 0 ? "+" : "") + x.gap + "%" : "")));
+        l.appendChild(mkEl("b", null, x.s + (x.px != null ? "  " + pf(x.s, x.px) : "")));
+        if (x.target) l.appendChild(mkEl("span", "sub", x.fired ? "🎯 목표가 " + pf(x.s, x.target) + " 도달 (알림 보냄)" : "🎯 목표 " + pf(x.s, x.target) + (x.dir === "down" ? " 이하" : " 이상") + (x.gap != null ? " · 앞으로 " + (x.gap >= 0 ? "+" : "") + x.gap + "%" : "")));
         else l.appendChild(mkEl("span", "sub", "목표가 없음 · 신호만 알림"));
         if (x.badge) l.appendChild(mkEl("span", "sub", x.badge));
         l.dataset.xsym = x.s; l.dataset.xin = "1";
@@ -6129,8 +6131,8 @@
           lastLab = i; });
       }
       if (ch.line) { const pts = idx.map((i, j) => ch.line[i] == null ? null : X(j).toFixed(1) + "," + Y(ch.line[i]).toFixed(1)).filter(Boolean); if (pts.length > 1) svg.add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 1.6 }); }
-      if (p) { const y = Y(p.avg); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#4da3ff", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); svg.add("text", { x: L + 2, y: y - 3, fill: "#4da3ff", "font-size": 9 }, "평단 $" + p.avg.toFixed(2)); }
-      if (ch.flat) { const y = Y(ch.flat); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#ffb020", "stroke-width": 1.2, "stroke-dasharray": "2 3" }); svg.add("text", { x: L + 2, y: y + 10, fill: "#ffb020", "font-size": 9 }, "손절 $" + ch.flat.toFixed(2)); }
+      if (p) { const y = Y(p.avg); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#4da3ff", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); svg.add("text", { x: L + 2, y: y - 3, fill: "#4da3ff", "font-size": 9 }, "평단 " + pf(b.s, p.avg)); }
+      if (ch.flat) { const y = Y(ch.flat); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#ffb020", "stroke-width": 1.2, "stroke-dasharray": "2 3" }); svg.add("text", { x: L + 2, y: y + 10, fill: "#ffb020", "font-size": 9 }, "손절 " + pf(b.s, ch.flat)); }
       ch.marks.forEach((mk) => { const i = ch.t.indexOf(mk.d); if (i < k0) return; const x = X(i - k0), buy = mk.t === "buy", col = buy ? "#2ecc71" : "#ff5d73";
         const y = buy ? Y(ch.l[i]) + 5 : Y(ch.h[i]) - 5;
         svg.add("path", { d: buy ? "M" + x + " " + (y - 1) + " l-4 7 h8 z" : "M" + x + " " + (y + 1) + " l-4 -7 h8 z", fill: col });
@@ -6139,7 +6141,7 @@
       const sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cc = (v) => (v >= 0 ? cUp : cDn);
       const head = mkEl("div", "bpHd");
       const hl = mkEl("div", "bpHdL"); hl.appendChild(mkEl("b", "bpSym", ch.s));
-      const subTxt = p ? (b.noQty ? "내 평단 $" + p.avg.toFixed(2) : (p.low ? "🍀초저점 · " : "") + shr(p.q) + " 보유 · 평가 " + won(p.q * p.px * fx)) : "미보유";
+      const subTxt = p ? (b.noQty ? "내 평단 " + pf(b.s, p.avg) : (p.low ? "🍀초저점 · " : "") + shr(p.q) + " 보유 · 평가 " + won(p.q * p.px * fx)) : "미보유";
       hl.appendChild(mkEl("div", "bpSub", subTxt + (ch.line ? " · 주황 " + ch.lineLabel.replace(/\(.*\)/, "") : ""))); head.appendChild(hl);
       if (p) { const up = p.pnl >= 0, col = up ? cUp : cDn, pl = p.q * (p.px - p.avg) * fx, hr = mkEl("div", "bpHdR");
         const pill = mkEl("span", "bpPill", (up ? "▲ " : "▼ ") + Math.abs(p.pnl).toFixed(1) + "%"); pill.style.background = col; hr.appendChild(pill);
@@ -6174,11 +6176,11 @@
       }
       const chips = [];
       if (p) {
-        chips.push(["평단 → 현재", "$" + p.avg.toFixed(2) + " → $" + last.toFixed(2)]);
+        chips.push(["평단 → 현재", pf(b.s, p.avg) + " → " + pf(b.s, last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
         else if (ch.flat) chips.push(["손절선 대비", sg((last / ch.flat - 1) * 100), cc(last - ch.flat)]);
       } else {
-        chips.push(["현재가", "$" + last.toFixed(2)]);
+        chips.push(["현재가", pf(b.s, last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
       }
       const tb = mkEl("div", "bpChips");
@@ -6232,7 +6234,7 @@
         const lg = mkEl("div", "botLog");
         b.log.slice(0, 8).forEach((x) => { const r = mkEl("div", "botLogRow"), pc = (/([+\-]\d+(?:\.\d+)?%)\s*$/.exec(x.why || "") || [])[1];
           r.appendChild(mkEl("span", "bl d", String(x.d || "").slice(5))); r.appendChild(mkEl("span", "bpTag " + (x.t === "buy" ? "buy" : "sell"), x.t === "buy" ? "매수" : "매도"));
-          r.appendChild(mkEl("b", "bl s", x.s)); r.appendChild(mkEl("span", "bl p", (x.px != null ? "$" + fmt(x.px) : "") + (pc ? " · " + pc : ""))); lg.appendChild(r); });
+          r.appendChild(mkEl("b", "bl s", x.s)); r.appendChild(mkEl("span", "bl p", (x.px != null ? pf(x.s, x.px) : "") + (pc ? " · " + pc : ""))); lg.appendChild(r); });
         body.appendChild(lg);
       }
 
