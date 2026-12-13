@@ -473,6 +473,12 @@ function trendView(dData, ticker) {
     else if (l === "상승" && s === "하락") head = "🔻 상승 중 눌림";
     else if (l === "하락" && s === "상승") head = "🔼 하락 중 반등";
     else head = "➡️ 횡보";
+    try {                                                                          // 이평선만 보면 위아래로 출렁여도 '상승'으로 나와서: 60일 효율비(순이동÷총이동)가 0.2 미만이면 방향 없는 횡보로 표시
+      if (n >= 62 && head.indexOf("추세 상승") !== -1) {
+        var _tot = 0; for (var _e = n - 60; _e < n; _e++) _tot += Math.abs(c[_e] - c[_e - 1]);
+        if (_tot > 0 && Math.abs(c[n - 1] - c[n - 61]) / _tot < 0.2) head = "➡️ 횡보 (이평선은 위, 방향 없이 출렁임)";
+      }
+    } catch (e) {}
     var hi = Math.max.apply(null, c.slice(Math.max(0, n - 252)));
     var fromHi = (px / hi - 1) * 100;
     var out = "📍 [현재 종목 상황] " + head + "\n단기 " + s + " · 중기 " + m + " · 장기 " + (l || "-");
