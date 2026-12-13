@@ -298,10 +298,13 @@ function searchSymbols(token, query) {
   var mkt = "";                                                  // "국장 삼성전자" · "미장 엔비디아"처럼 앞에 시장 말을 붙여도 찾게 (말은 빼고 검색)
   var mm = /^(국장|한국|국내|코스피|코스닥|미장|미국)\s+|\s+(국장|한국|국내|코스피|코스닥|미장|미국)$/.exec(query);
   if (mm) { var w = mm[1] || mm[2]; mkt = /미장|미국/.test(w) ? "US" : "KR"; query = query.replace(mm[0], " ").trim(); }
-  if (/[가-힣]/.test(query)) {
+  var etfLocal = _searchKrEtfLocal(query);                         // 한국 ETF: 앱에 들어 있는 ETF 목록(KODEX·TIGER 등)에서 이름·코드로 먼저 찾음
+  if (/[가-힣]/.test(query) || etfLocal.length) {
     try {
       var kr = _searchNaver(query);
+      if (etfLocal.length) { var seen = {}; etfLocal.forEach(function (x) { seen[x.symbol] = 1; }); kr = etfLocal.concat(kr.filter(function (x) { return !seen[x.symbol]; })).slice(0, 10); }
       if (mkt) { var kk = kr.filter(function (x) { return mkt === "KR" ? /\.(KS|KQ)$/.test(x.symbol) : !/\.(KS|KQ)$/.test(x.symbol); }); if (kk.length) kr = kk; }
+      if (!kr.length && etfLocal.length) kr = etfLocal;
       if (kr.length) { var outK = {ok: true, results: kr}; cache.put(key, JSON.stringify(outK), 3600); return outK; }
     } catch (e) {}
   }
@@ -324,6 +327,19 @@ function searchSymbols(token, query) {
   return out;
 }
 
+function _searchKrEtfLocal(query) {
+  var q = String(query || "").toLowerCase().replace(/\s+/g, "").replace(/^타이거/, "tiger").replace(/^코덱스/, "kodex").replace(/^에이스/, "ace").replace(/^라이즈/, "rise").replace(/^솔(?=[^가-힣]|미국|국|코)/, "sol"), out = [];   // 한글 브랜드명도 통하게
+  if (!q) return out;
+  try {
+    (typeof KR_ETFS !== "undefined" ? KR_ETFS : []).forEach(function (e) {
+      var nm = String(e[1]).toLowerCase().replace(/\s+/g, "");
+      if (out.length < 8 && (nm.indexOf(q) !== -1 || String(e[0]).indexOf(q) === 0)) out.push({symbol: e[0] + ".KS", name: e[1], exchange: "한국 ETF", type: "ETF"});
+    });
+  } catch (e) {}
+  if (!out.length && /^[0-9][0-9A-Za-z]{5}$/.test(String(query).trim())) out.push({symbol: String(query).trim().toUpperCase() + ".KS", name: "코드 " + String(query).trim().toUpperCase(), exchange: "한국(코드로 찾음)", type: "ETF"});   // 6자리 코드를 직접 치면 그대로 분석
+  return out;
+}
+
 function _searchNaver(query) {
   var r = _UF("https://ac.stock.naver.com/ac?q=" + encodeURIComponent(query) + "&target=stock",
     {headers: {"User-Agent": "Mozilla/5.0"}, muteHttpExceptions: true});
@@ -333,9 +349,8 @@ function _searchNaver(query) {
     if (!it || typeof it !== "object" || Array.isArray(it)) return;
     var code = String(it.code || "").toUpperCase(), type = String(it.typeCode || "").toUpperCase(), nation = String(it.nationCode || "").toUpperCase(), sym = "";
     if (nation === "KOR" || /^[0-9][0-9A-Z]{5}$/.test(code)) {
-      if (type.indexOf("KOSDAQ") !== -1) sym = code + ".KQ";
-      else if (type.indexOf("KOSPI") !== -1 || type === "") sym = code + ".KS";
-      else return;                                                  // 코넥스 등은 야후에 없어서 뺌
+      if (type.indexOf("KONEX") !== -1) return;                     // 코넥스는 야후에 없어서 뺌
+      sym = type.indexOf("KOSDAQ") !== -1 ? code + ".KQ" : code + ".KS";   // ETF·ETN 등 나머지는 코스피 시장(.KS)으로
     } else if (nation === "USA" && /^[A-Z.\-]{1,6}$/.test(code)) sym = code;
     else return;
     if (out.length < 8) out.push({symbol: sym, name: String(it.name || ""), exchange: String(it.typeName || it.typeCode || ""), type: "EQUITY"});
