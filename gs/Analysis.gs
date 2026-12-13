@@ -440,12 +440,19 @@ function _trPW(d, w) {
   } catch (e) {}
   return t.join("|");
 }
+function _trChoppy(c) {                                     // 60일 효율비(순이동÷총이동) 0.2 미만 = 방향 없는 횡보
+  var n = c.length; if (n < 62) return false;
+  var tot = 0; for (var e = n - 60; e < n; e++) tot += Math.abs(c[e] - c[e - 1]);
+  return tot > 0 && Math.abs(c[n - 1] - c[n - 61]) / tot < 0.2;
+}
 function trendParts(dData) {
   try {
     var c = dData.closes, n = c.length; if (n < 60) return [null, null, null];
     var avg = function (e, L) { var t = 0; for (var i = e - L + 1; i <= e; i++) t += c[i]; return t / L; }, px = c[n - 1];
     var st = function (L, k, thr) { if (n < L + k) return null; var m = avg(n - 1, L), mo = avg(n - 1 - k, L), sl = (m / mo - 1) * 100; return px > m && sl > thr ? "상승" : (px < m && sl < -thr ? "하락" : "횡보"); };
-    return [st(20, 10, 1), st(50, 20, 1.5), st(200, 60, 2)];
+    var r = [st(20, 10, 1), st(50, 20, 1.5), st(200, 60, 2)];
+    if (r[0] === "상승" && r[1] === "상승" && _trChoppy(c)) r[0] = "횡보";           // 이평선 위·우상향이어도 60일간 방향 없이 출렁였으면 횡보
+    return r;
   } catch (e) { return [null, null, null]; }
 }
 // 📍 현재 종목 상황: 단기(20일선)·중기(50일선)·장기(200일선) 추세 + 고점/200일선 대비 위치
@@ -465,6 +472,7 @@ function trendView(dData, ticker) {
       return px > m && sl > thr ? "상승" : (px < m && sl < -thr ? "하락" : "횡보");
     };
     var s = st(20, 10, 1), m = st(50, 20, 1.5), l = st(200, 60, 2);
+    var choppy = s === "상승" && m === "상승" && _trChoppy(c); if (choppy) s = "횡보";
     var arr = [s, m, l].filter(function (x) { return x; });
     if (arr.length < 2) return "";
     var head;
@@ -472,7 +480,7 @@ function trendView(dData, ticker) {
     else if (s === "하락" && m === "하락" && (l === "하락" || l == null)) head = "📉 추세 하락";
     else if (l === "상승" && s === "하락") head = "🔻 상승 중 눌림";
     else if (l === "하락" && s === "상승") head = "🔼 하락 중 반등";
-    else head = "➡️ 횡보";
+    else head = choppy ? "➡️ 횡보 (이평선은 위, 방향 없이 출렁임)" : "➡️ 횡보";
     try {                                                                          // 이평선만 보면 위아래로 출렁여도 '상승'으로 나와서: 60일 효율비(순이동÷총이동)가 0.2 미만이면 방향 없는 횡보로 표시
       if (n >= 62 && head.indexOf("추세 상승") !== -1) {
         var _tot = 0; for (var _e = n - 60; _e < n; _e++) _tot += Math.abs(c[_e] - c[_e - 1]);
@@ -750,20 +758,22 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
       getCloverMarkersInView(dData, haDaily, viewStartIdx, viewLen),
       rsi9.slice(-viewLen), stochRSI.slice(-viewLen), weeklyLowMarkers(dData, viewStartIdx, viewLen, ticker));
   } catch (e) { console.error("차트 데이터 실패: " + e.message); }
-  try {                                                   // 1234(W자) 매수 표시 + 하이킨아시 음봉 저점 갱신 매도 표시 (추천봇 규칙과 같음)
+  try {                                                   // 20선 기울기 매수·매도 표시 (추천봇 규칙과 같음): 상승추세 종목에서 20선이 5일 전보다 1% 넘게 오르면 매수(눌), 20선이 내려가기 시작하면 매도(매). 횡보는 안 뜸
     if (cd) {
-      var _g = botHaGreen(dData.opens, dData.highs, dData.lows, dData.closes), _off = markerOffset * 1.6, _pb = [], _pbs = [], _lastPb = -99, _s0 = len - viewLen;
+      var _off = markerOffset * 1.6, _pb = [], _pbs = [], _s0 = len - viewLen, _pos = false;
       for (var _z = 0; _z < viewLen; _z++) { _pb.push(null); _pbs.push(null); }
-      for (var _k = _s0; _k < len; _k++) {
-        if (_k - _lastPb > 8 && botW1234(_g, dData.lows, _k)) {
-          _lastPb = _k; _pb[_k - _s0] = Number((chartLows[_k - _s0] - _off).toFixed(2));
-          var _sw = haLowExit(dData.opens, dData.highs, dData.lows, dData.closes, _k), _wi = _sw.hit - _s0;
-          if (_sw.hit >= 0 && _wi >= 0 && _wi < viewLen) _pbs[_wi] = Number((chartHighs[_wi] + _off).toFixed(2));
+      for (var _k = Math.max(_s0 - 60, 225); _k < len; _k++) {
+        var _ix = _k - _s0;
+        if (!_pos) {
+          if (slopeBuyNow(dData.closes, _k)) { _pos = true; if (_ix >= 0) _pb[_ix] = Number((chartLows[_ix] - _off).toFixed(2)); }
+        } else {
+          var _sl = sma20Slope(dData.closes, _k);
+          if (_sl != null && _sl < 0) { _pos = false; if (_ix >= 0) _pbs[_ix] = Number((chartHighs[_ix] + _off).toFixed(2)); }
         }
       }
       cd.pb = _pb; cd.pbs = _pbs;
     }
-  } catch (e) { console.error("1234 표시 실패: " + e.message); }
+  } catch (e) { console.error("20선 기울기 표시 실패: " + e.message); }
   if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev, cd: cd};
   var image = null;
   try {

@@ -24,18 +24,28 @@ function swingExit(lows, closes, i0, k) {
   return {hit: -1, stop: stop};
 }
 
-// 1234 매수 + 하이킨아시 음봉 구간 저점 갱신 매도: 첫 손절선 = 1234의 첫 바닥(없으면 10봉 최저). 음봉 구간이 끝나 양봉이 뜨면 그 구간의 최저점이 손절선보다 높을 때 손절선을 올림. 종가가 손절선 아래면 매도.
-// 백테스트(tools/ha_low_exit_bt.py, 우량주 86개): 승률 42.5%·평균 +1.7%·평균 보유 23일 / 무작위 종목 35%·+1.4% (손실 큰 종목 있음)
-function haLowExit(o, h, l, c, i0) {
-  var g = botHaGreen(o, h, l, c), n = c.length, w = botW1234(g, l, i0), stop = Infinity, q;
-  if (w) stop = w.l1; else for (q = Math.max(0, i0 - 9); q <= i0; q++) if (l[q] < stop) stop = l[q];
-  var runmin = null;
-  for (var j = i0 + 1; j < n; j++) {
-    if (!g[j]) runmin = runmin == null ? l[j] : Math.min(runmin, l[j]);
-    else if (runmin != null) { if (runmin > stop) stop = runmin; runmin = null; }
-    if (c[j] < stop) return {hit: j, stop: stop};
-  }
-  return {hit: -1, stop: stop};
+// 20선 기울기 방식: 20일선이 5일 전보다 1% 이상 올라서는 첫 날 = 매수(단, 200일선 위 + 200일선이 20일 전보다 우상향인 종목만), 20일선이 5일 전보다 내려가면 = 매도. 20선이 평평한 횡보는 기울기가 안 서서 매수가 안 떠요.
+// 백테스트(tools/all_up_bt.py, 상승추세 종목만): 우량주 승률 44.6%·평균 +2.3%·보유 34일 / 무작위 상장 종목 37.4%·+0.8% (예전 1234+HA저점갱신: 42.8%·+1.2% / 무작위 35%·-0.6%)
+function sma20Slope(c, i) {
+  if (i < 25) return null;
+  var a = 0, b = 0, q;
+  for (q = i - 19; q <= i; q++) a += c[q];
+  for (q = i - 24; q <= i - 5; q++) b += c[q];
+  return (a / b - 1) * 100;
+}
+function slopeBuyNow(c, i) {
+  if (i < 225) return false;
+  var s1 = sma20Slope(c, i), s0 = sma20Slope(c, i - 1);
+  if (s1 == null || s0 == null || s1 < 1 || s0 >= 1) return false;
+  var m = 0, m0 = 0, q;
+  for (q = i - 199; q <= i; q++) m += c[q];
+  for (q = i - 219; q <= i - 20; q++) m0 += c[q];
+  return c[i] > m / 200 && m / 200 > m0 / 200;
+}
+// i0 = 산 날 인덱스. 반환 {hit: 20선 기울기가 처음 마이너스가 된 인덱스 또는 -1}
+function slopeExit(c, i0) {
+  for (var j = i0 + 1; j < c.length; j++) { var sl = sma20Slope(c, j); if (sl != null && sl < 0) return {hit: j}; }
+  return {hit: -1};
 }
 
 function _bfSheet() {
@@ -150,7 +160,7 @@ function botFollowRun(out) {
         if (!st[s]) return;
         var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, i0 = st[s].ts.length - 1;
         for (var q = 0; q < st[s].ts.length; q++) if (st[s].ts[q] >= t0 - 43200) { i0 = q; break; }
-        var sw = haLowExit(st[s].op, st[s].hi, st[s].lo, st[s].cl, i0);                      // 하이킨아시 음봉 저점을 올려 가다 종가가 깨면 정리
+        var sw = slopeExit(st[s].cl, i0);                                                      // 20선 기울기가 마이너스가 되면 정리
         if (sw.hit < 0) return;
         var rm = removeHolding(b.t, s, true);
         if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 새 저점 이탈 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
@@ -160,7 +170,7 @@ function botFollowRun(out) {
   // 3) 추천 자동 편입: 오늘 매수 신호가 뜬 종목
   // 편입 조건(눌림목): 장기 추세 상승 + 일봉 RSI14 35 미만 (백테스트: 우량주 트레일링 -15%에서 승률 55.6%·평균 +6.3%, 하이킨아시 신호 편입은 승률 35%·평균 +1.5%)
   // (예전 조건: 오늘 매수 신호 + 단기·중기·장기 추세가 모두 상승 (백테스트: 중기·장기 상승 안에서도 단기 횡보 진입은 평균 -0.1%, 단기 상승은 +0.6%라 횡보는 거름))
-  // 편입 조건: 1234(W자) 4번 봉이 오늘 뜬 종목 (후보: 추천 목록 중 junk·52주 고점 40% 밖 제외, 상위 80개만 야후로 확인)
+  // 편입 조건: 상승추세 종목에서 20선 기울기가 오늘 처음 +1%를 넘은 종목 (후보: 추천 목록 중 junk·52주 고점 40% 밖 제외, 상위 80개만 야후로 확인)
   var cand = (out && out.items || []).filter(function (x) { return !x.lt && !x.jk && (x.d52 || 0) <= 40; })
     .sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); }).slice(0, 80), buys = [];
   for (var ci = 0; ci < cand.length; ci += 40) {
@@ -170,8 +180,7 @@ function botFollowRun(out) {
       try {
         if (cr[j].getResponseCode() !== 200) return;
         var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
-        var w = botW1234(botHaGreen(dd.opens, dd.highs, dd.lows, dd.closes), dd.lows, nn - 1);
-        if (w) buys.push({s: x.s, p: x.p, risk: (dd.closes[nn - 1] / w.l1 - 1) * 100});
+        if (slopeBuyNow(dd.closes, nn - 1)) buys.push({s: x.s, p: x.p, risk: 0});
       } catch (e) {}
     });
   }
@@ -184,7 +193,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 1234(W자) 매수 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 20선 상승 전환 매수 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
   });
