@@ -46,7 +46,7 @@ def load(t):
     d.columns = [x[0] if isinstance(x, tuple) else x for x in d.columns]
     return d[["Open", "High", "Low", "Close"]].dropna()
 def stm(c, L, k, thr):
-    m = pd.Series(c).rolling(L).mean().values; out = np.full(len(c), "")
+    m = pd.Series(c).rolling(L).mean().values; out = np.full(len(c), "", dtype=object)
     for i in range(L + k, len(c)):
         sl = (m[i] / m[i-k] - 1) * 100
         out[i] = "상승" if c[i] > m[i] and sl > thr else ("하락" if c[i] < m[i] and sl < -thr else "횡보")
