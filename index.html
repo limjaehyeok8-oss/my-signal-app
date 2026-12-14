@@ -2682,14 +2682,14 @@
     const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임"];
     function renderNextSectors() {
       const list = $("pickList"); list.textContent = "";
-      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보를 전부 보여줘요. 위쪽일수록 좋은 순이에요: ① 200일선 위+우상향 ② AI 점수 ③ 20선 기울기. 상승추세가 아닌 종목은 흐리게 표시했어요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보를 전부 보여줘요. 섹터마다 최근 3개월 상승률이 높은 순으로 8개씩이에요. 200일선 위+우상향이 아닌 종목은 흐리게 표시했어요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       const sg = (v) => (v == null ? "-" : (v >= 0 ? "+" : "") + v + "%");
       NEXT_SECS.forEach((g) => {
-        const all = pickNext.filter((x) => x.g === g).sort((a, b) => (b.up - a.up) || ((b.ai == null ? -99 : b.ai) - (a.ai == null ? -99 : a.ai)) || ((b.sl == null ? -99 : b.sl) - (a.sl == null ? -99 : a.sl)));
+        const all = pickNext.filter((x) => x.g === g).sort((a, b) => (b.m3 == null ? -999 : b.m3) - (a.m3 == null ? -999 : a.m3));
         const nup = all.filter((x) => x.up).length;
-        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · " + all.length + "개 중 상승추세 " + nup + "개"; list.appendChild(hd);
-        all.forEach((x) => {
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 3개월 상승률 높은 순 " + Math.min(8, all.length) + "개 (전체 " + all.length + "개 중 상승추세 " + nup + "개)"; list.appendChild(hd);
+        all.slice(0, 8).forEach((x) => {
           const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
           if (!x.up) c.style.opacity = ".55";
           const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
