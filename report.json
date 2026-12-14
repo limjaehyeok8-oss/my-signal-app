@@ -1,20 +1,20 @@
 {
-  "updated": "2026-12-12T08:34:21+09:00",
+  "updated": "2026-12-14T19:09:14+09:00",
   "sentiment": {
     "score": 24,
     "rating": "extreme fear",
     "label": "😱 극공포"
   },
   "fearStats": {
-    "streak": 43,
+    "streak": 44,
     "results": {
       "20": {
-        "mean": 0.0215,
+        "mean": 0.023,
         "win": 0.6667,
         "n": 9
       },
       "60": {
-        "mean": 0.0373,
+        "mean": 0.0361,
         "win": 0.6667,
         "n": 9
       }
@@ -29,14 +29,14 @@
         "win": 0.7665
       }
     },
-    "text": "과거 공포 43일째 도달 9회: 20일 후 +2.2%(승률 67%) · 60일 후 +3.7%(승률 67%)\n전체 평균 20일 +1.1% / 60일 +3.4% → 평균보다 좋았던 구간"
+    "text": "과거 공포 44일째 도달 9회: 20일 후 +2.3%(승률 67%) · 60일 후 +3.6%(승률 67%)\n전체 평균 20일 +1.1% / 60일 +3.4% → 평균보다 좋았던 구간"
   },
   "macro": {
     "lines": [
       "10년물 금리 4.88% (-5bp) · ⚠️ 위험 구간",
-      "VIX 23.2 · ⚠️ 변동성 확대",
-      "WTI $76.95 (-6.06%) · 정상",
-      "금 $3,753 (+0.20%) / 달러인덱스 105.49 (-0.17%)",
+      "VIX 22.9 · ⚠️ 변동성 확대",
+      "WTI $78.33 (+1.46%) · 정상",
+      "금 $3,711 (-0.87%) / 달러인덱스 105.71 (+0.19%)",
       "종합: 일부 경계 신호 (2개)"
     ],
     "score": 2
@@ -64,14 +64,10 @@
     }
   ],
   "value": {
-    "total": 40,
+    "total": 22,
     "items": [
       {
         "symbol": "SMCI",
-        "star": true
-      },
-      {
-        "symbol": "TPL",
         "star": true
       },
       {
@@ -79,25 +75,40 @@
         "star": false
       },
       {
-        "symbol": "SYF",
-        "star": false
-      },
-      {
-        "symbol": "APTV",
+        "symbol": "ADBE",
         "star": true
       },
       {
-        "symbol": "FSLR",
+        "symbol": "WDC",
         "star": true
       },
       {
-        "symbol": "MPC",
+        "symbol": "NVDA",
+        "star": true
+      },
+      {
+        "symbol": "STX",
+        "star": true
+      },
+      {
+        "symbol": "BAC",
         "star": false
       }
     ]
   },
   "insider": [],
-  "weeklyHA": null,
+  "weeklyHA": {
+    "items": [
+      "미국채20년(TLT)",
+      "미국채3배(TMF)",
+      "넷플릭스(NFLX)",
+      "쇼피파이(SHOP)",
+      "시놉시스(SNPS)",
+      "애브비(ABBV)",
+      "몬스터베버리지(MNST)"
+    ],
+    "failed": 2
+  },
   "earnings": [],
   "earnCal": [
     {
