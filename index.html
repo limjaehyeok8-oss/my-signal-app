@@ -1540,6 +1540,7 @@
       <button data-f="sec">🏭 강한 업종 주도주</button>
       <button data-f="top">🏆 강세만</button>
       <button data-f="kr">🇰🇷 한국 ETF</button>
+      <button data-f="next">🌟 내년 유망 섹터</button>
     </div>
     <div class="pkChips" id="pickGroups"></div>
     <div id="pickList"></div>
@@ -2677,12 +2678,25 @@
         main.appendChild(rt); c.appendChild(main); c.onclick = () => goAnalyze(x.s); return c;
       });
     }
+    // 🌟 내년 유망 섹터: 소프트웨어·로봇·보안·게임 후보 종목 중 추천 탭과 같은 거름망(잡주 아님·중기/장기 상승추세·장기저점 후보 아님)을 통과한 종목만 섹터별로
+    const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임"];
+    function renderNextSectors() {
+      const list = $("pickList"); list.textContent = "";
+      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보 종목을 전부 훑은 뒤, 잡주가 아니고 중기·장기 추세가 상승인 종목만 섹터별로 모았어요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      NEXT_SECS.forEach((g) => {
+        const all = pickData.filter((x) => x.g === g), ok = all.filter((x) => !x.lt && !x.jk && trOk(x)).sort(perSort);
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 후보 " + all.length + "개 중 " + ok.length + "개 통과"; list.appendChild(hd);
+        if (!ok.length) { list.appendChild(mkEl("div", "alertHint", "지금은 조건을 통과한 종목이 없어요")); return; }
+        appendLimited(list, ok, false, "next" + g);
+      });
+    }
     function renderPicks() {
       { const rb = document.querySelector('#pickChips [data-f="rec"]'), has = (pickData || []).some(isBuyRec);   // 조건을 만족한 종목이 있을 때만 필터 표시
         if (rb) { rb.style.display = has ? "" : "none"; if (!has && pickFilter === "rec") { pickFilter = "today"; document.querySelectorAll("#pickChips button").forEach((x) => x.classList.toggle("on", x.dataset.f === "today")); } } }
       const isBb = pickFilter === "bb" || pickFilter === "ai" || pickFilter === "sec" || pickFilter === "kr";
       if (isBb) $("pickGroups").style.setProperty("display", "none", "important"); else $("pickGroups").style.removeProperty("display");   // .pkGrpBox 가 display:block !important 라서 같이 눌러줌
       $("rrTop").style.display = isBb ? "none" : "";
+      if (pickFilter === "next") { $("pickGroups").style.setProperty("display", "none", "important"); $("rrTop").style.display = "none"; renderNextSectors(); return; }
       if (pickFilter === "ai") { renderAiList(); return; }
       if (pickFilter === "sec") { renderSecLeaders(); return; }
       if (pickFilter === "kr") { renderKrRec(); return; }
