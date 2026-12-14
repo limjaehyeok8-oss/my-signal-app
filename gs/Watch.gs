@@ -292,7 +292,7 @@ function getFund(token, symbol) {
   if (!isRegistered(token)) return {ok: false};
   var s = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(s)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var cache = CacheService.getScriptCache(), ck = "fund5_" + s, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "fund6_" + s, hit = cache.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var q;
   try { q = _yhQuote([s]); } catch (e) { return {ok: false, msg: "가치 지표 오류: " + e.message}; }
@@ -305,7 +305,9 @@ function getFund(token, symbol) {
   try { sh = _yhShort(s); } catch (e) {}
   var fv = null;
   try { fv = _finraShortVol(s); } catch (e) {}
-  var out = {ok: true, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sig: _shortSig(sh, fv, x.regularMarketChangePercent), sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
+  var hold = null;
+  if (x.quoteType === "ETF") { try { hold = _yhHoldings(s); } catch (e) {} }
+  var out = {ok: true, hold: hold, etf: x.quoteType === "ETF" ? 1 : 0, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sig: _shortSig(sh, fv, x.regularMarketChangePercent), sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
              mcap: n(x.marketCap, 0), div: n(x.trailingAnnualDividendYield != null ? x.trailingAnnualDividendYield * 100 : null, 1)};
   try { cache.put(ck, JSON.stringify(out), 3600); } catch (e) {}
   return out;
@@ -338,6 +340,19 @@ function _yhShort(s) {
   if (spf == null && sh == null) return null;
   return {sp: spf != null ? Number((spf * 100).toFixed(1)) : null, sr: sr != null ? Number(sr.toFixed(1)) : null,
           ch: (sh != null && pr) ? Number(((sh / pr - 1) * 100).toFixed(0)) : null, dt: dt ? _FD(new Date(dt * 1000), "UTC", "MM/dd") : null};
+}
+// ETF 구성종목 상위 4개 (비중 큰 순, 야후 topHoldings). 한국 상장 ETF는 야후에 구성종목 자료가 없어서 null
+function _yhHoldings(s) {
+  var a = _yhAuth(false); if (!a) return null;
+  var r = _UF("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(s) + "?modules=topHoldings&crumb=" + encodeURIComponent(a.crumb),
+    {muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
+  if (r.getResponseCode() !== 200) return null;
+  var res = JSON.parse(r.getContentText()).quoteSummary.result, h = res && res[0] && res[0].topHoldings ? res[0].topHoldings.holdings : null;
+  if (!h || !h.length) return null;
+  var out = [];
+  h.forEach(function (x) { var p = x.holdingPercent && typeof x.holdingPercent.raw === "number" ? x.holdingPercent.raw : null; if (p != null) out.push({s: String(x.symbol || ""), n: String(x.holdingName || ""), p: Number((p * 100).toFixed(1))}); });
+  out.sort(function (a, b) { return b.p - a.p; });
+  return out.slice(0, 4);
 }
 function _yhSector(s) {
   var a = _yhAuth(false); if (!a) return null;
