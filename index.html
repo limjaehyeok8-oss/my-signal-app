@@ -1640,7 +1640,7 @@
       appId: "1:224309937152:web:0e79104fb7aea5b86dc4e5"
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
-    let recData = null, recBbs = null, recAi = null, recUpd = "";
+    let recData = null, recBbs = null, recAi = null, recUpd = "", recNext = [];
     let botSet = null, botRec = false, botLoaded = false, botCap = 5;
     let botLog = [];
     // 봇이 한 일(정리·편입)을 앱 켜자마자 카드로 보여주고, X를 누르면 사라져요 (닫은 것은 이 폰에 기억)
@@ -5555,6 +5555,7 @@
       const list = cand.filter(isToday).slice(0, 6).concat(cand.filter((x) => !isToday(x)).slice(0, 6)).sort(perSort).slice(0, 10);   // 오늘 신호 6개 + 며칠 전 신호 6개를 섞어서 (며칠 전 것도 밀리지 않게)   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintAiRec(box, have);
       paintSecRec(box, have);
+      try { paintNextHome(box, have); } catch (e) {}
       if (!list.length) {
         const cut = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && !trOk(x)).length;
         const nb = mkEl("div", "recBox"); nb.appendChild(mkEl("h3", null, "💡 추천 종목 0"));
@@ -5648,6 +5649,28 @@
       };
       if (r) draw(r);
       try { const x = await api({ action: "getKrEtf", token: myToken }); if (x && x.ok) { krData = x; lsSet("sigKr", x); draw(x); } } catch (e) {}
+    }
+    // 🌟 내년 유망 섹터 (홈): 소프트웨어·로봇·보안·게임 후보 중 상승률(주간·월간) 높은 8개
+    function paintNextHome(box, have) {
+      box.querySelectorAll(":scope > .recBox.nextRec").forEach((e) => e.remove());
+      const list = (recNext || []).filter((x) => !have[String(x.s).toUpperCase()]).sort(perSort).slice(0, 8); if (!list.length) return;
+      const wrap = mkEl("div", "recBox nextRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
+      const h3 = mkEl("h3", null, "🌟 내년 유망 섹터 " + list.length); h3.style.margin = "0";
+      const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+      more.onclick = () => { showPick(); pickFilter = "next"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "next")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
+      wrap.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보 중 최근 " + (recPer === "m" ? "한 달" : "일주일") + " 많이 오른 순이에요. 추천이 아니라 참고용이에요."));
+      list.forEach((x) => {
+        const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
+        sy.onclick = () => goAnalyze(x.s);
+        const m = mkEl("div", "rm"), b = mkEl("b", null, "$" + x.p + " "); const pv = perVal(x); b.appendChild(mkEl("span", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
+        if (!x.up) b.appendChild(mkEl("span", "pkBadge side", x.a200 ? "우상향 아님" : "200일선 아래"));
+        m.appendChild(b); m.appendChild(mkEl("div", null, x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%")));
+        const bt = mkEl("button", null, "👀 관심");
+        bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const rr = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (rr && rr.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "실패"; bt.disabled = false; } } catch (e) { bt.textContent = "실패"; bt.disabled = false; } };
+        recGridAdd(wrap, row, sy, m, bt, x.s);
+      });
+      box.appendChild(wrap);
     }
     // 🏭 강한 업종 주도주 (시장 흐름 → 오르는 업종 안에서 200일선 위·잡주 아님인 종목)
     async function paintSecRec(box, have) {
@@ -5775,10 +5798,10 @@
     function loadTodayRec() {
       if (!myToken) return;
       const cp = lsGet("sigPicks");                                          // 지난번 추천은 폰에 저장해 둔 걸 바로 그리고, 새 걸 받으면 바꿔 그림 (서버가 느려도 빈 화면 없음)
-      if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} }, 0); }
+      if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recNext = cp.next || recNext; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} }, 0); }
       else skelFill($("todayRec"), 1, 120);
       const fetchPicks = (n) => api({ action: "getPicks", token: myToken }).then((r) => {
-        if (r && r.ok) { recData = r.items || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], bbs: r.bbs || null, ai: r.ai || [] }); return; }
+        if (r && r.ok) { recData = r.items || []; recNext = r.next || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], next: r.next || [], bbs: r.bbs || null, ai: r.ai || [] }); return; }
         throw new Error((r && r.msg) || "fail");
       }).catch(() => {                                                         // 구글 서버가 처음엔 느리거나 실패할 수 있어서 두 번까지 다시 시도하고, 그래도 안 되면 안내 + 다시 불러오기 버튼
         if (recData) return;
