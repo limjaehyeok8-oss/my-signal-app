@@ -8,6 +8,11 @@
 // 후보 종목은 아래 PICK_UNIVERSE 에서 추가/삭제하세요. (등록된 사람들의 보유 종목도 함께 훑어요)
 // ==========================================================
 var PICK_GROUPS = {
+  // 내년 유망 섹터 (2026-12 추가): 20선 기울기 방식(상승추세 종목만) 백테스트에서 평균·누적 수익이 플러스였던 종목만 (tools/sector_bt.py, 약 5년). 반도체는 따로 있어서 뺌
+  "💻 소프트웨어·클라우드": ["ORCL","GOOGL","SNOW","SOUN","INOD"],
+  "🤖 로봇·자동화": ["ISRG","ROK","VPG","AEVA"],
+  "🔒 보안": ["S","RPD"],
+  "🎮 게임": ["APP","RBLX","U"],
   "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","UVXY","SVXY"],
   "📊 지수·배당 ETF": ["SPY","QQQ","DIA","IWM","VTI","VOO","VUG","VTV","SCHD","JEPI","JEPQ","QYLD","MTUM","QUAL","SPLG","EEM","EFA","KWEB","FXI"],
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
