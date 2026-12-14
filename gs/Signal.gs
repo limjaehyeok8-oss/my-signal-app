@@ -34,24 +34,12 @@ function _stateText(headline, days, dateMd, sigPrice, cp, notes) {
 //  비교 스크립트: tools/compare_signals.py)
 function haSignalFlags(dData, haDaily) {
   var c = dData.closes, n = c.length, buyEv = [], sellEv = [], buy = [], sell = [], sum = 0, holding = false;
-  // 주봉 하이킨아시가 음봉 2주 이상 이어지는 중에는 일봉 양봉이 2개 이상 이어져야 매수 (첫 양봉만으로는 표기 안 함)
-  var redWk = null;
-  try {
-    var ts = dData.timestamps;
-    if (ts && ts.length === n) {
-      var dts = ts.map(function (t) { return _FD(new Date(t * 1000), "UTC", "yyyy-MM-dd"); });
-      var wk = botWeeklyHa(dts, dData.opens, dData.highs, dData.lows, c, true), wIdx = [], q = 0;
-      for (var k0 = 0; k0 < n; k0++) { while (q < wk.end.length - 1 && wk.end[q] < k0) q++; wIdx.push(q); }
-      redWk = wIdx.map(function (w) { return w >= 2 && !wk.green[w - 1] && !wk.green[w - 2]; });
-    }
-  } catch (e) { redWk = null; }
   for (var k = 0; k < n; k++) {
     sum += c[k]; if (k >= 20) sum -= c[k - 20];
     var ma = k >= 19 ? sum / 20 : null;
     var g = haDaily.closes[k] > haDaily.opens[k];
     var pg = k > 0 ? haDaily.closes[k - 1] > haDaily.opens[k - 1] : false;
-    var needTwo = redWk && redWk[k], ppg = k > 1 ? haDaily.closes[k - 2] > haDaily.opens[k - 2] : false;
-    var be = ma !== null && k > 0 && g && (needTwo ? (pg && !ppg) : !pg) && c[k] > ma, se = ma !== null && k > 0 && !g && pg && c[k] < ma;
+    var be = ma !== null && k > 0 && g && !pg && c[k] > ma, se = ma !== null && k > 0 && !g && pg && c[k] < ma;
     buyEv.push(be); sellEv.push(se);
     var b = !holding && be, s2 = holding && se;
     if (b) holding = true; else if (s2) holding = false;

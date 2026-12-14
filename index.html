@@ -2972,10 +2972,12 @@
       const lowLv = d.c.map((_, i) => { if (i < 20) return 0; const w = d.c.slice(i - 19, i + 1), mu = w.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / 19); if (d.l[i] > mu - 2 * sd) return 0; return r14[i] <= 30 ? 2 : r14[i] <= 40 ? 1 : 0; });     // 🍀 주봉 초저점(2): RSI14≤30 + 저가가 볼린저 하단 이하 / 약한 저점(1): RSI 30~40
       const hiLv = d.c.map((_, i) => { if (i < 20) return 0; const w = d.c.slice(i - 19, i + 1), mu = w.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / 19); return d.h[i] >= mu + 2 * sd && r14[i] >= 80 ? 1 : 0; });
       { let i = 0; while (i < N) { if (!hiLv[i]) { i++; continue; } let e = i, k = i, bi = i; while (k < N && k - e <= 4) { if (hiLv[k]) { e = k; if (d.h[k] >= d.h[bi]) bi = k; } k++; } for (let q = i; q <= e; q++) hiLv[q] = 0; hiLv[bi] = 1; i = e + 1; } }     // 과열이 이어진 한 덩어리(5주 이내로 끊기면 같은 덩어리)에서 고가가 가장 높은 주 1개만 표시
+      const bbS = (f) => d.c.map((_, i) => { if (i < 19) return null; const w = d.c.slice(i - 19, i + 1), mu = w.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / 20); return f(mu, sd); });       // 볼린저밴드 20주·2표준편차
+      const bbU = bbS((m, sd) => m + 2 * sd), bbL = bbS((m, sd) => m - 2 * sd), bbM = bbS((m) => m);
       const lo0 = Math.min.apply(null, d.l.slice(s0)), hi0 = Math.max.apply(null, d.h.slice(s0)), off = (hi0 - lo0) * 0.05 || d.c[N - 1] * 0.02;
       const cut = (a) => a.slice(s0), nul = () => new Array(V).fill(null);
       const ds = d.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0"); });
-      return { t: sym, u: "주", d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: d.h.slice(s0).map((v, i) => hiLv[s0 + i] ? v + off * 1.6 : null), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
+      return { t: sym, u: "주", bu: cut(bbU), bl: cut(bbL), bm: cut(bbM), d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: d.h.slice(s0).map((v, i) => hiLv[s0 + i] ? v + off * 1.6 : null), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
@@ -3057,6 +3059,7 @@
       var clipId = 'cp' + Math.floor(Math.random() * 1e6);
       out.push('<clipPath id="' + clipId + '"><rect x="' + L + '" y="' + ys[0][0] + '" width="' + pw + '" height="' + (ys[0][1] - ys[0][0]) + '"/></clipPath><g clip-path="url(#' + clipId + ')">');
       cd.tr.forEach(function (t) { if (t.a && t.k !== 'sr' && t.k !== 'ss') { var col = { lr: '#ff5252', sr: '#ffb74d', ss: '#81c784', ls: '#26a69a' }[t.k]; out.push(mkLine(t.a, Yp, col, 1.1, '6 4')); } });
+      if (cd.bu) { out.push(mkLine(cd.bu, Yp, K('rgba(120,160,255,0.38)'), 1, '3 3')); out.push(mkLine(cd.bl, Yp, K('rgba(120,160,255,0.38)'), 1, '3 3')); out.push(mkLine(cd.bm, Yp, K('rgba(120,160,255,0.22)'), 1)); }   // 주봉: 볼린저밴드 (연하게)
       var bw = Math.max(1.6, slot * 0.5);
       for (i = 0; i < n; i++) {
         var up = cd.c[i] >= cd.o[i], col = cd.c[i] === cd.o[i] ? '#787b86' : up ? '#26a69a' : '#ef5350', x = X(i);
