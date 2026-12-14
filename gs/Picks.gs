@@ -12,7 +12,7 @@ var PICK_GROUPS = {
   "💻 소프트웨어·클라우드": ["ORCL","CRM","ADBE","GOOGL","AMZN","SNOW","DDOG","MDB","PATH","QLYS","FIVN","DOCN","TDC","BB","CXM","SOUN","INOD"],
   "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR"],
   "🔒 보안": ["CHKP","S","VRNS","GEN","TENB","RPD","OSPN"],
-  "🎮 게임": ["APP","TTWO","RBLX","U","PLTK","MYPS","SONY"],
+  "🎮 게임": ["APP","EA","TTWO","RBLX","U","PLTK","SKLZ","MYPS","SONY"],
   "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","UVXY","SVXY"],
   "📊 지수·배당 ETF": ["SPY","QQQ","DIA","IWM","VTI","VOO","VUG","VTV","SCHD","JEPI","JEPQ","QYLD","MTUM","QUAL","SPLG","EEM","EFA","KWEB","FXI"],
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
