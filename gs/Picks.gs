@@ -10,9 +10,9 @@
 var PICK_GROUPS = {
   // 🌟 내년 유망 섹터 탭용 (2026-12): 후보를 전부 넣고, 추천 탭의 걸러내는 방식(상승추세·잡주 아님 등)을 앱에서 그대로 적용. 반도체(NVDA·TER)와 CYBR은 뺌
   "💻 소프트웨어·클라우드": ["ORCL","CRM","ADBE","GOOGL","AMZN","SNOW","DDOG","MDB","PATH","QLYS","FIVN","DOCN","TDC","BB","CXM","SOUN","INOD"],
-  "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR"],
+  "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR","EMR","TER","CGNX","KE","SSII","BOSC","MCRP","KSCP","EXYN","NAUT"],
   "🔒 보안": ["CHKP","S","VRNS","GEN","TENB","RPD","OSPN","CSCO","MSI","PANW","FTNT","REZI","CRWD","BCO","ADT","ALLE","ZS","FFIV","OKTA","NET","VYX","OSIS","VRSN","RBRK","SAIL","ALRM","YOU","NTCT","NTSK"],
-  "🎮 게임": ["APP","EA","TTWO","RBLX","U","PLTK","SKLZ","MYPS","SONY"],
+  "🎮 게임": ["APP","EA","TTWO","RBLX","U","PLTK","SKLZ","MYPS","SONY","AEXE","DDI","FBGL","GRVY","GDEV","INSE","GMGI","MSGM","SNAL","PLTK","DARK","LOT"],
   "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","UVXY","SVXY"],
   "📊 지수·배당 ETF": ["SPY","QQQ","DIA","IWM","VTI","VOO","VUG","VTV","SCHD","JEPI","JEPQ","QYLD","MTUM","QUAL","SPLG","EEM","EFA","KWEB","FXI"],
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
