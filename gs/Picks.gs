@@ -241,7 +241,7 @@ function refreshPicks() {
   var props = PropertiesService.getScriptProperties();
   props.setProperty("PICKS_RUN_AT", String(t0));                // 계산 중 표시
   var universe = pickUniverse();
-  var items = [], highs = [], bbs = [], ais = [], scanned = 0, CH = 40;
+  var items = [], highs = [], bbs = [], ais = [], nexts = [], scanned = 0, CH = 40;
   for (var i = 0; i < universe.length; i += CH) {
     if (Date.now() - t0 > 4.6 * 60 * 1000) break;               // 6분 제한 전에 멈춤 (뒤에 이탈 종목 추가 계산 시간을 남김)
     var chunk = universe.slice(i, i + CH);
@@ -260,6 +260,16 @@ function refreshPicks() {
         var d = processYahooData(JSON.parse(a.getContentText()));
         var w = processYahooData(JSON.parse(b.getContentText()));
         scanned++;
+        if (PICK_NEXT_SECS[PICK_GROUP_OF[s]]) try {                  // 🌟 내년 유망 섹터 후보: 점수·횡보 거름 없이 전부 간단 지표로 기록 (앱에서 정렬만)
+          var nl = d.closes.length, nc = d.closes, ms = function (L, e) { var t = 0; for (var q = e - L + 1; q <= e; q++) t += nc[q]; return t / L; };
+          var nm200 = nl >= 220 ? ms(200, nl - 1) : null, nm200o = nl >= 220 ? ms(200, nl - 21) : null, nsl = nl >= 25 ? (ms(20, nl - 1) / ms(20, nl - 6) - 1) * 100 : null;
+          var nhi = 0; for (var qh = Math.max(0, nl - 250); qh < nl; qh++) if (d.highs[qh] > nhi) nhi = d.highs[qh];
+          var nai = null; try { if (nl >= 120 && w.closes.length >= 20) nai = _aiScoreQuick(d, w, calculateHeikinAshi_GAS(d), calculateHeikinAshi_GAS(w)).score; } catch (e2) {}
+          nexts.push({s: s, g: PICK_GROUP_OF[s], p: Number(nc[nl - 1].toFixed(2)), ch: Number(((nc[nl - 1] / nc[nl - 2] - 1) * 100).toFixed(1)),
+            m1: nl > 22 ? Number(((nc[nl - 1] / nc[nl - 22] - 1) * 100).toFixed(0)) : null, m3: nl > 64 ? Number(((nc[nl - 1] / nc[nl - 64] - 1) * 100).toFixed(0)) : null, y1: nl > 250 ? Number(((nc[nl - 1] / nc[nl - 251] - 1) * 100).toFixed(0)) : null,
+            d52: nhi > 0 ? Math.round((1 - nc[nl - 1] / nhi) * 100) : null, up: nm200 != null && nc[nl - 1] > nm200 && nm200 > nm200o ? 1 : 0, a200: nm200 != null && nc[nl - 1] > nm200 ? 1 : 0, sl: nsl != null ? Number(nsl.toFixed(1)) : null,
+            ai: nai, jk: _pickJunk(s, d), tr: _trPW(d, w)});
+        } catch (e) {}
         try {                                              // 52주 신고가: 1년 최고가를 최근 5거래일 안에 찍은 종목
           var hl = d.highs.length;
           if (hl >= 200 && d.closes[hl - 1] >= 3) {
@@ -290,7 +300,7 @@ function refreshPicks() {
   }
   var _trRank = function (x) { var t = String(x.tr || "").split("|"); return (t[1] === "상승" && t[2] === "상승" && t[0] !== "하락") ? (t[0] === "상승" ? 2 : 1) : 0; };   // 추세 좋은 종목이 분야별 15개 컷에서 안 밀리게 먼저
   items.sort(function (x, y) { return _trRank(y) - _trRank(x) || y.sc - x.sc || y.ch - x.ch; });
-  var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150)};
+  var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150), next: nexts};
   var sh = getPicksSheet();
   sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
   try {                                                    // 볼린저 이탈: 일봉 이탈 종목은 5년 일봉으로 '이탈 뒤 성적'도 계산 (주봉은 위에서 이미 계산)
@@ -363,7 +373,7 @@ function getPicks(token, force) {
       refreshing = true; note = '계산을 시작했어요. 몇 분 걸려요';
     } else if (force) note = '방금(' + _FD(new Date(done), 'Asia/Seoul', 'HH:mm') + ') 계산해서 1시간 안에는 다시 못 해요 (구글 하루 호출 한도 때문)';
   } catch (e) { /* 트리거를 못 만들어도 기존 결과는 보여줌 */ }
-  return {ok: true, note: note, updated: upd, scanned: o.scanned || 0, total: o.total || 0, items: o.items || [], highs: o.highs || null, bbs: bbs, ai: ai, refreshing: refreshing, groups: Object.keys(PICK_GROUPS)};
+  return {ok: true, note: note, updated: upd, scanned: o.scanned || 0, total: o.total || 0, items: o.items || [], next: o.next || null, highs: o.highs || null, bbs: bbs, ai: ai, refreshing: refreshing, groups: Object.keys(PICK_GROUPS)};
 }
 
 // 한 번짜리 트리거가 부르는 함수: 계산하고 자기 트리거를 지움

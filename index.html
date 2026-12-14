@@ -2198,7 +2198,7 @@
     $("frBox").addEventListener("toggle", () => { if ($("frBox").open) loadFriends(); });
 
     // ===== 추천 탭: 오늘 신호 뜬 종목 =====
-    let krFilt = "", krRecGrp = "", pickGroupList = [], pickGroupOrder = {}, pickData = [], pickFilter = "today", pickGroup = "", pickBbs = null, pickAi = null, bbKind = "w", bbSort = "sc";
+    let pickNext = [], krFilt = "", krRecGrp = "", pickGroupList = [], pickGroupOrder = {}, pickData = [], pickFilter = "today", pickGroup = "", pickBbs = null, pickAi = null, bbKind = "w", bbSort = "sc";
     function renderGroups() {
       const box = $("pickGroups"); box.textContent = "";
       const cnt = {};
@@ -2682,12 +2682,26 @@
     const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임"];
     function renderNextSectors() {
       const list = $("pickList"); list.textContent = "";
-      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보 종목을 전부 훑은 뒤, 잡주가 아니고 중기·장기 추세가 상승인 종목만 섹터별로 모았어요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보를 전부 보여줘요. 위쪽일수록 좋은 순이에요: ① 200일선 위+우상향 ② AI 점수 ③ 20선 기울기. 상승추세가 아닌 종목은 흐리게 표시했어요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
+      const sg = (v) => (v == null ? "-" : (v >= 0 ? "+" : "") + v + "%");
       NEXT_SECS.forEach((g) => {
-        const all = pickData.filter((x) => x.g === g), ok = all.filter((x) => !x.lt && !x.jk && trOk(x)).sort(perSort);
-        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 후보 " + all.length + "개 중 " + ok.length + "개 통과"; list.appendChild(hd);
-        if (!ok.length) { list.appendChild(mkEl("div", "alertHint", "지금은 조건을 통과한 종목이 없어요")); return; }
-        appendLimited(list, ok, false, "next" + g);
+        const all = pickNext.filter((x) => x.g === g).sort((a, b) => (b.up - a.up) || ((b.ai == null ? -99 : b.ai) - (a.ai == null ? -99 : a.ai)) || ((b.sl == null ? -99 : b.sl) - (a.sl == null ? -99 : a.sl)));
+        const nup = all.filter((x) => x.up).length;
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · " + all.length + "개 중 상승추세 " + nup + "개"; list.appendChild(hd);
+        all.forEach((x) => {
+          const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
+          if (!x.up) c.style.opacity = ".55";
+          const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          head.appendChild(sym);
+          head.appendChild(mkEl("span", "pkBadge " + (x.up ? "rr hi" : "side"), x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")));
+          if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
+          mid.appendChild(head);
+          mid.appendChild(mkEl("div", "pkTag", "1개월 " + sg(x.m1) + " · 3개월 " + sg(x.m3) + " · 1년 " + sg(x.y1) + (x.d52 != null ? " · 고점 대비 -" + x.d52 + "%" : "") + (x.ai != null ? " · AI " + x.ai + "점" : "") + (x.sl != null ? " · 20선 " + sg(x.sl) : "")));
+          const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
+          rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+          main.appendChild(mid); main.appendChild(rt); c.appendChild(main); list.appendChild(c);
+        });
       });
     }
     function renderPicks() {
@@ -2748,7 +2762,7 @@
         let updTxt = "";
         if (r.updated) { let t = String(r.updated); if (/GMT|T\d\d:/.test(t)) { const dt = new Date(t); if (!isNaN(dt)) { const z = (n) => String(n).padStart(2, "0"); t = z(dt.getMonth() + 1) + "/" + z(dt.getDate()) + " " + z(dt.getHours()) + ":" + z(dt.getMinutes()); } } updTxt = t + " 기준 · 카드를 누르면 이유가 펼쳐져요"; }
         $("pickUpd").textContent = updTxt;
-        pickData = r.items || [];
+        pickData = r.items || []; pickNext = r.next || [];
         pickBbs = r.bbs || null; pickAi = (r.ai || []).filter((x) => x.w20) ;
         if (r.groups) pickGroupList = r.groups;
         renderGroups();
