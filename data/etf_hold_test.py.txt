@@ -1,0 +1,11 @@
+SOXX OK [['AMD', 'Advanced Micro Devices Inc', 0.0889152], ['AVGO', 'Broadcom Inc', 0.0856753], ['MU', 'Micron Technology Inc', 0.070461705], ['NVDA', 'NVIDIA Corp', 0.0676025]]
+QQQ OK [['AAPL', 'Apple Inc', 0.0880378], ['NVDA', 'NVIDIA Corp', 0.062649205], ['MSFT', 'Microsoft Corp', 0.061648402], ['AMZN', 'Amazon.com Inc', 0.0475579]]
+ARKK OK [['TSLA', 'Tesla Inc', 0.1318714], ['SPCX', 'Space Exploration Technologies Corp Class A', 0.0917024], ['TEM', 'Tempus AI Inc Class A common stock', 0.0518267], ['TWST', 'Twist Bioscience Corp', 0.0350791]]
+BOTZ OK [['ISRG', 'Intuitive Surgical Inc', 0.1035575], ['6861.T', 'Keyence Corp', 0.086783], ['6954.T', 'Fanuc Corp', 0.085422], ['ABBN.SW', 'ABB Ltd', 0.0756372]]
+0148J0.KS ERR YFDataException('0148J0.KS: No Fund data found.')
+0038A0.KS ERR YFDataException('0038A0.KS: No Fund data found.')
+418670.KS ERR YFDataException('418670.KS: No Fund data found.')
+481180.KS ERR YFDataException('481180.KS: No Fund data found.')
+445290.KS ERR YFDataException('445290.KS: No Fund data found.')
+069500.KS ERR YFDataException('069500.KS: No Fund data found.')
+TIGER ERR HTTPError('HTTP Error 404: ')
