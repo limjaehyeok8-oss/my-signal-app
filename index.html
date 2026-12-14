@@ -2682,25 +2682,17 @@
     const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임"];
     function renderNextSectors() {
       const list = $("pickList"); list.textContent = "";
-      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보를 전부 보여줘요. 섹터마다 최근 3개월 상승률이 높은 순으로 8개씩이에요. 200일선 위+우상향이 아닌 종목은 흐리게 표시했어요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보를 전부 보여줘요. 섹터마다 상승률(주간·월간) 높은 순으로 8개씩이고, 200일선 위+우상향이 아닌 종목은 흐리게 나와요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
-      const sg = (v) => (v == null ? "-" : (v >= 0 ? "+" : "") + v + "%");
+      list.appendChild(perChips(renderNextSectors));
       NEXT_SECS.forEach((g) => {
-        const all = pickNext.filter((x) => x.g === g).sort((a, b) => (b.m3 == null ? -999 : b.m3) - (a.m3 == null ? -999 : a.m3));
-        const nup = all.filter((x) => x.up).length;
-        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 3개월 상승률 높은 순 " + Math.min(8, all.length) + "개 (전체 " + all.length + "개 중 상승추세 " + nup + "개)"; list.appendChild(hd);
-        all.slice(0, 8).forEach((x) => {
-          const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
-          if (!x.up) c.style.opacity = ".55";
-          const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
-          head.appendChild(sym);
-          head.appendChild(mkEl("span", "pkBadge " + (x.up ? "rr hi" : "side"), x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")));
-          if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
-          mid.appendChild(head);
-          mid.appendChild(mkEl("div", "pkTag", "1개월 " + sg(x.m1) + " · 3개월 " + sg(x.m3) + " · 1년 " + sg(x.y1) + (x.d52 != null ? " · 고점 대비 -" + x.d52 + "%" : "") + (x.ai != null ? " · AI " + x.ai + "점" : "") + (x.sl != null ? " · 20선 " + sg(x.sl) : "")));
-          const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
-          rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
-          main.appendChild(mid); main.appendChild(rt); c.appendChild(main); list.appendChild(c);
+        const all = pickNext.filter((x) => x.g === g).sort(perSort), nup = all.filter((x) => x.up).length;
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · " + Math.min(8, all.length) + "개 (전체 " + all.length + "개 중 상승추세 " + nup + "개)"; list.appendChild(hd);
+        appendLimited(list, all.slice(0, 8), false, "next" + g, false, (x, sg, rank) => {
+          const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
+          if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "");
+          if (!x.up) c.style.opacity = ".6";
+          return c;
         });
       });
     }

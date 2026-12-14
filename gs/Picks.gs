@@ -264,11 +264,11 @@ function refreshPicks() {
           var nl = d.closes.length, nc = d.closes, ms = function (L, e) { var t = 0; for (var q = e - L + 1; q <= e; q++) t += nc[q]; return t / L; };
           var nm200 = nl >= 220 ? ms(200, nl - 1) : null, nm200o = nl >= 220 ? ms(200, nl - 21) : null, nsl = nl >= 25 ? (ms(20, nl - 1) / ms(20, nl - 6) - 1) * 100 : null;
           var nhi = 0; for (var qh = Math.max(0, nl - 250); qh < nl; qh++) if (d.highs[qh] > nhi) nhi = d.highs[qh];
-          var nai = null; try { if (nl >= 120 && w.closes.length >= 20) nai = _aiScoreQuick(d, w, calculateHeikinAshi_GAS(d), calculateHeikinAshi_GAS(w)).score; } catch (e2) {}
+          var naq = null; try { if (nl >= 120 && w.closes.length >= 20) naq = _aiScoreQuick(d, w, calculateHeikinAshi_GAS(d), calculateHeikinAshi_GAS(w)); } catch (e2) {}
           nexts.push({s: s, g: PICK_GROUP_OF[s], p: Number(nc[nl - 1].toFixed(2)), ch: Number(((nc[nl - 1] / nc[nl - 2] - 1) * 100).toFixed(1)),
             m1: nl > 22 ? Number(((nc[nl - 1] / nc[nl - 22] - 1) * 100).toFixed(0)) : null, m3: nl > 64 ? Number(((nc[nl - 1] / nc[nl - 64] - 1) * 100).toFixed(0)) : null, y1: nl > 250 ? Number(((nc[nl - 1] / nc[nl - 251] - 1) * 100).toFixed(0)) : null,
             d52: nhi > 0 ? Math.round((1 - nc[nl - 1] / nhi) * 100) : null, up: nm200 != null && nc[nl - 1] > nm200 && nm200 > nm200o ? 1 : 0, a200: nm200 != null && nc[nl - 1] > nm200 ? 1 : 0, sl: nsl != null ? Number(nsl.toFixed(1)) : null,
-            ai: nai, jk: _pickJunk(s, d), tr: _trPW(d, w)});
+            ai: naq ? naq.score : 0, wk: naq ? naq.wk : 0, vr: naq ? Number(naq.vr.toFixed(1)) : 0, w1: nl > 6 ? Number(((nc[nl - 1] / nc[nl - 6] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(s, d), tr: _trPW(d, w)});
         } catch (e) {}
         try {                                              // 52주 신고가: 1년 최고가를 최근 5거래일 안에 찍은 종목
           var hl = d.highs.length;
