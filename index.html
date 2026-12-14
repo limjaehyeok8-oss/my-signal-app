@@ -2684,13 +2684,13 @@
     const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임"];
     function renderNextSectors() {
       const list = $("pickList"); list.textContent = "";
-      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 후보를 전부 보여줘요. 섹터마다 상승률(주간·월간) 높은 순으로 8개씩이고, 200일선 위+우상향이 아닌 종목은 흐리게 나와요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 중 상승추세(200일선 위+우상향)인 종목만 전부 보여줘요. 상승률 높은 순이에요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       list.appendChild(perChips(renderNextSectors));
       NEXT_SECS.forEach((g) => {
-        const all = pickNext.filter((x) => x.g === g).sort(perSort), nup = all.filter((x) => x.up).length;
-        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · " + Math.min(8, all.length) + "개 (전체 " + all.length + "개 중 상승추세 " + nup + "개)"; list.appendChild(hd);
-        appendLimited(list, all.slice(0, 8), false, "next" + g, false, (x, sg, rank) => {
+        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up).sort(perSort), nup = all.length;
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중)"; list.appendChild(hd);
+        appendLimited(list, all, false, "secnext" + g, false, (x, sg, rank) => {
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
           if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "");
           if (!x.up) c.style.opacity = ".6";
