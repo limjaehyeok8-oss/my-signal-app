@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-14T19:09:14+09:00",
+  "updated": "2026-12-16T01:11:04+09:00",
   "sentiment": {
-    "score": 24,
+    "score": 22,
     "rating": "extreme fear",
     "label": "😱 극공포"
   },
@@ -33,41 +33,45 @@
   },
   "macro": {
     "lines": [
-      "10년물 금리 4.88% (-5bp) · ⚠️ 위험 구간",
-      "VIX 22.9 · ⚠️ 변동성 확대",
-      "WTI $78.33 (+1.46%) · 정상",
-      "금 $3,711 (-0.87%) / 달러인덱스 105.71 (+0.19%)",
-      "종합: 일부 경계 신호 (2개)"
+      "10년물 금리 4.86% (+0bp) · ⚠️ 위험 구간",
+      "VIX 25.3 · ⚠️ 변동성 확대",
+      "WTI $76.33 (-1.54%) · 정상",
+      "금 $3,720 (+0.82%) / 달러인덱스 105.91 (-0.01%)",
+      "🚨 종합: 위험자산 비우호적 (경계 3개)"
     ],
-    "score": 2
+    "score": 3
   },
   "strong": [
     {
       "symbol": "LLY",
-      "text": "LLY  3개월 +20.9%"
+      "text": "LLY  3개월 +18.9%"
     },
     {
       "symbol": "PG",
-      "text": "PG  3개월 +19.2%"
+      "text": "PG  3개월 +18.3%"
     },
     {
       "symbol": "COST",
-      "text": "COST  3개월 +17.5%"
+      "text": "COST  3개월 +17.7%"
     },
     {
-      "symbol": "MA",
-      "text": "MA  3개월 +15.3%"
+      "symbol": "MCD",
+      "text": "MCD  3개월 +15.5%"
     },
     {
-      "symbol": "V",
-      "text": "V  3개월 +14.6%"
+      "symbol": "CME",
+      "text": "CME  3개월 +14.9%"
     }
   ],
   "value": {
-    "total": 22,
+    "total": 46,
     "items": [
       {
         "symbol": "SMCI",
+        "star": true
+      },
+      {
+        "symbol": "TPL",
         "star": true
       },
       {
@@ -75,49 +79,27 @@
         "star": false
       },
       {
-        "symbol": "ADBE",
+        "symbol": "SYF",
+        "star": false
+      },
+      {
+        "symbol": "APTV",
         "star": true
       },
       {
-        "symbol": "WDC",
+        "symbol": "FSLR",
         "star": true
       },
       {
-        "symbol": "NVDA",
-        "star": true
-      },
-      {
-        "symbol": "STX",
-        "star": true
-      },
-      {
-        "symbol": "BAC",
+        "symbol": "VLO",
         "star": false
       }
     ]
   },
   "insider": [],
-  "weeklyHA": {
-    "items": [
-      "미국채20년(TLT)",
-      "미국채3배(TMF)",
-      "넷플릭스(NFLX)",
-      "쇼피파이(SHOP)",
-      "시놉시스(SNPS)",
-      "애브비(ABBV)",
-      "몬스터베버리지(MNST)"
-    ],
-    "failed": 2
-  },
+  "weeklyHA": null,
   "earnings": [],
   "earnCal": [
-    {
-      "d": "2026-12-14",
-      "s": "ORCL",
-      "n": "오라클",
-      "g": "소프트웨어",
-      "t": ""
-    },
     {
       "d": "2026-12-17",
       "s": "MU",
