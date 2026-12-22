@@ -1390,6 +1390,9 @@
       .pkSlider .pkPage.pkGridPg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
       .pkCard.pkChart .recSpark { height: auto !important; aspect-ratio: 4 / 3; }
     }
+    .ssGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0; } .ssCard { background: var(--card2, rgba(127,127,127,.08)); border-radius: 14px; padding: 8px 8px 6px; cursor: pointer; min-width: 0; }
+    .ssTop { display: flex; align-items: baseline; gap: 6px; } .ssTop .secVal { margin-left: auto; } .ssNm { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ssCard .recSpark { height: 90px; }
+    @media (min-width: 1000px) { .ssGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; } }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -4645,14 +4648,16 @@
       const d = secStocks[etf];
       if (!d) { for (let i = 0; i < 3; i++) { const sk = mkEl("div", "skel"); sk.style.height = "34px"; host.appendChild(sk); } return; }
       if (!d.ok) { host.appendChild(mkEl("div", "alertHint", d.msg || "불러오지 못했어요.")); return; }
+      const grid = mkEl("div", "ssGrid");                                                  // 열자마자 종목마다 미니 차트(캔들+20일선)를 바로 보여줌
       d.rows.slice().sort((a, b) => b[secPeriod] - a[secPeriod]).forEach((x, i) => {
-        const v = x[secPeriod], row = mkEl("div", "ssRow");
-        row.appendChild(mkEl("span", "secNo", String(i + 1)));
-        const m = mkEl("div", "ssMid"); m.appendChild(mkEl("b", null, x.s)); m.appendChild(mkEl("span", "sub", x.n)); row.appendChild(m);
-        row.appendChild(mkEl("b", "secVal " + (v >= 0 ? "up" : "down"), (v >= 0 ? "+" : "") + v.toFixed(1) + "%"));
-        row.onclick = (e) => { e.stopPropagation(); goAnalyze(x.s); };
-        host.appendChild(row);
+        const v = x[secPeriod], c = mkEl("div", "ssCard");
+        const top = mkEl("div", "ssTop"); top.appendChild(mkEl("span", "secNo", String(i + 1))); top.appendChild(mkEl("b", null, x.s)); top.appendChild(mkEl("b", "secVal " + (v >= 0 ? "up" : "down"), (v >= 0 ? "+" : "") + v.toFixed(1) + "%")); c.appendChild(top);
+        c.appendChild(mkEl("div", "sub ssNm", x.n));
+        const sp = mkEl("div", "recSpark"); sp.style.cssText = "width:100%;margin-top:4px;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.08)"; c.appendChild(sp); queueSpark(x.s, sp);
+        c.onclick = (e) => { e.stopPropagation(); goAnalyze(x.s); };
+        grid.appendChild(c);
       });
+      host.appendChild(grid);
       const etfBtn = mkEl("button", "ssEtf", "📈 " + etf + " (업종 ETF) 분석 보기"); etfBtn.onclick = (e) => { e.stopPropagation(); goAnalyze(etf); }; host.appendChild(etfBtn);
     }
     var fgBackBtn = null;
