@@ -3322,7 +3322,7 @@
           api({ action: "getFund", token: myToken, symbol }).then((f) => { if (seq === analyzeSeq) paintFund($("anFund"), f); }).catch(() => {}).finally(() => setTimeout(done, 0));
           setTimeout(() => { heavyBusy = false; }, 45000);                         // 혹시 끝났다는 신호가 없어도 45초 뒤엔 풀어줌
         };
-        setTimeout(() => go(0), 3000);
+        setTimeout(() => go(0), 200);
       };
       let imgStarted = false;
       const runFull = async () => {
