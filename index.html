@@ -2674,11 +2674,13 @@
     const KR_NEXT_G = "🌟 유망 ETF", KR_NEXT = {"0038A0": 1, "0035T0": 1, "0148J0": 1, "445290": 1, "0177X0": 1, "418670": 1, "481180": 1, "0041D0": 1, "0102A0": 1, "0050E0": 1};   // 소프트웨어·로봇·보안 유망 ETF
     function paintKrRec() {
       const list = $("pickList"); list.textContent = ""; const r = krData; if (!r || !r.rows) return;
-      let rows = r.rows.filter((x) => x.v200 == null || x.v200 >= 0).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 200일선 아래는 숨김, 나머지는 1개월 상승률 순
+      const BOND_G = "🛡️ 채권·안전자산";
+      let rows = r.rows.filter((x) => x.g !== BOND_G && (x.v200 == null || x.v200 >= 0)).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 200일선 아래는 숨김, 나머지는 1개월 상승률 순
       { const fr = mkEl("div", "perRow"), sg = mkEl("div", "perSeg"); [["", "전체"], ["top", "🏆 성적 좋은 것만"]].forEach(([k, n]) => { const bt = mkEl("button", k === krFilt ? "on" : "", n); bt.onclick = () => { krFilt = k; paintKrRec(); }; sg.appendChild(bt); }); fr.appendChild(sg); list.appendChild(fr); }
       { const gs = [KR_NEXT_G]; r.rows.forEach((x) => { if (gs.indexOf(x.g) === -1) gs.push(x.g); }); const gr = mkEl("div", "pkChips"); gr.style.margin = "4px 0 8px";
         [["", "전체 분야"]].concat(gs.map((g) => [g, g])).forEach(([k, n]) => { const bt = mkEl("button", k === krRecGrp ? "on" : "", n); bt.onclick = () => { krRecGrp = k; paintKrRec(); }; gr.appendChild(bt); }); list.appendChild(gr); }
       if (krRecGrp === KR_NEXT_G) rows = rows.filter((x) => KR_NEXT[String(x.s).replace(/\.KS$/, "")]);   // 유망 ETF: 1개월 상승률 순 (위에서 이미 정렬됨)
+      else if (krRecGrp === BOND_G) rows = r.rows.filter((x) => x.g === BOND_G);   // 채권·안전자산: 안전한 순서(머니마켓→단기채→회사채→국채→장기채) 그대로, 200일선 상관없이 전부
       else if (krRecGrp) rows = rows.filter((x) => x.g === krRecGrp);
       if (krFilt === "top") { rows = rows.filter((x) => x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && (x.v200 == null || x.v200 >= 0)).sort((a, b) => b.m3 - a.m3); list.appendChild(mkEl("div", "alertHint", "3개월·1년 모두 오르고 200일선 위에 있는 ETF만 3개월 상승률 순으로 보여줘요.")); if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 ETF가 없어요 (시장이 약할 때는 비어 있을 수 있어요)")); return; } }
       list.appendChild(mkEl("div", "alertHint", "200일선 아래에 있는 한국 상장 ETF는 빼고, 나머지를 1개월 상승률 순으로 보여줘요. 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
@@ -2688,6 +2690,7 @@
         const sym = mkEl("span", "sym", x.n); sym.onclick = (e) => { e.stopPropagation(); goAnalyze(x.s); };
         head.appendChild(sym); if (x.v200 != null && x.v200 < 0) head.appendChild(mkEl("span", "pkBadge side", "200일선 아래")); if (x.dd >= -3) head.appendChild(mkEl("span", "pkBadge rr hi", "고점 근처"));
         if (x.dy >= 8) head.appendChild(mkEl("span", "pkBadge side", "분배율 " + x.dy.toFixed(0) + "%"));
+        if (x.g === BOND_G) head.appendChild(mkEl("span", "pkBadge " + (x.dd <= -10 ? "side" : "rr hi"), x.dd <= -10 ? "고점 대비 " + x.dd + "% · 금리 변동 큼" : x.dd >= -2 ? "가격 안정" : "고점 대비 " + x.dd + "%"));
         mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%") + " · 1년 " + (x.y1 == null ? "-" : (x.y1 >= 0 ? "+" : "") + x.y1 + "%") + " · 200일선 " + (x.v200 == null ? "-" : (x.v200 >= 0 ? "+" : "") + x.v200 + "%"))); main.appendChild(mid);
         const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", x.p.toLocaleString() + "원")); rt.appendChild(mkEl("div", x.m1 >= 0 ? "up" : "down", "1개월 " + (x.m1 == null ? "-" : (x.m1 >= 0 ? "+" : "") + x.m1 + "%")));
         main.appendChild(rt); c.appendChild(main); c.onclick = () => goAnalyze(x.s); return c;
