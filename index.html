@@ -1753,6 +1753,7 @@
     let fgLoaded = false;
     function showPage(name) {
       const isFg = name === "fg";
+      if (typeof fgBackBtn !== "undefined" && fgBackBtn) fgBackBtn.style.display = "none";
       $("homeView").style.display = isFg ? "none" : "block";
       $("fgView").style.display = isFg ? "block" : "none";
       $("tabHome").className = isFg ? "" : "on";
@@ -1764,6 +1765,7 @@
       if (isFg && !fgLoaded) { fgLoaded = true; fgLoad(); }
       if (isFg) loadMarket();
     }
+    ["tabHome", "tabFg", "tabBt", "tabPick", "tabHeat"].forEach((id) => { const e = $(id); if (e) e.addEventListener("click", () => { if (fgBackBtn) fgBackBtn.style.display = "none"; }); });
     $("tabHome").onclick = () => showPage("home");
     $("tabFg").onclick = () => showPage("fg");
 
@@ -4482,7 +4484,16 @@
       });
       const etfBtn = mkEl("button", "ssEtf", "📈 " + etf + " (업종 ETF) 분석 보기"); etfBtn.onclick = (e) => { e.stopPropagation(); goAnalyze(etf); }; host.appendChild(etfBtn);
     }
-    const goAnalyze = (sym) => { showPage("home"); symbolEl.value = sym; analyze(sym); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    var fgBackBtn = null;
+    const goAnalyze = (sym) => {
+      const fromFg = $("fgView").style.display !== "none", y = window.scrollY;
+      showPage("home"); symbolEl.value = sym; analyze(sym); window.scrollTo({ top: 0, behavior: "smooth" });
+      if (fromFg) {                                                                // 시장 흐름에서 눌러 온 경우: 원래 자리로 한 번에 돌아가는 버튼
+        if (!fgBackBtn) { fgBackBtn = mkEl("button", "fgBack", "← 시장 흐름으로"); fgBackBtn.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;padding:12px 20px;border-radius:999px;border:0;font-weight:800;font-size:15px;background:#3b82f6;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.4)"; document.body.appendChild(fgBackBtn); }
+        fgBackBtn.style.display = "block";
+        fgBackBtn.onclick = () => { fgBackBtn.style.display = "none"; showPage("fg"); setTimeout(() => window.scrollTo({ top: y }), 60); };
+      }
+    };
     function paintSectors() {
       const box = $("flowSec"); box.textContent = "";
       const head = mkEl("div", "heatHead"); head.appendChild(mkEl("h3", null, "💪 업종별 강도"));
