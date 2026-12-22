@@ -10,30 +10,30 @@ function _qScore(ts) {
   var d = {}; ts.forEach(function (it) { var s = _qSeries(it); d[s.k] = s.v; });
   var rev = d.OperatingRevenue || [], gp = d.GrossProfit || [], oi = d.OperatingIncome || [], fcf = d.FreeCashFlow || [], debt = d.TotalDebt || [], cash = d.CashCashEquivalentsAndShortTermInvestments || [],
       dc = d.CurrentDeferredRevenue || [], dn = d.NonCurrentDeferredRevenue || [], sbc = d.StockBasedCompensation || [];
-  var pts = 0, mx = 0, notes = [], last = function (a) { return a.length ? a[a.length - 1] : null; }, sum4 = function (a) { return a.length >= 4 ? a.slice(-4).reduce(function (s, x) { return s + x; }, 0) : null; };
-  var add = function (p, m) { pts += p; mx += m; };
+  var pts = 0, mx = 0, notes = [], chips = [], last = function (a) { return a.length ? a[a.length - 1] : null; }, sum4 = function (a) { return a.length >= 4 ? a.slice(-4).reduce(function (s, x) { return s + x; }, 0) : null; };
+  var add = function (p, m) { pts += p; mx += m; }, chip = function (t, tone) { notes.push(t); chips.push([t, tone]); };
   var r1 = last(rev), r0 = rev.length >= 5 ? rev[rev.length - 5] : null, rt = sum4(rev);
-  if (r1 && r0 && r0 > 0) { var g = (r1 / r0 - 1) * 100; add(g >= 30 ? 25 : g >= 20 ? 20 : g >= 10 ? 10 : g >= 0 ? 3 : 0, 25); notes.push("매출 " + (g >= 0 ? "+" : "") + g.toFixed(0) + "%"); }
-  if (r1 && gp.length) { var gm = last(gp) / r1 * 100; add(gm >= 70 ? 15 : gm >= 60 ? 12 : gm >= 50 ? 8 : gm >= 30 ? 4 : 0, 15); notes.push("총이익률 " + gm.toFixed(0) + "%"); }
+  if (r1 && r0 && r0 > 0) { var g = (r1 / r0 - 1) * 100; add(g >= 30 ? 25 : g >= 20 ? 20 : g >= 10 ? 10 : g >= 0 ? 3 : 0, 25); chip("매출 " + (g >= 0 ? "+" : "") + g.toFixed(0) + "%", g >= 20 ? "g" : g >= 0 ? "m" : "b"); }
+  if (r1 && gp.length) { var gm = last(gp) / r1 * 100; add(gm >= 70 ? 15 : gm >= 60 ? 12 : gm >= 50 ? 8 : gm >= 30 ? 4 : 0, 15); chip("총이익률 " + gm.toFixed(0) + "%", gm >= 60 ? "g" : gm >= 40 ? "m" : "b"); }
   if (r1 && oi.length) {
     var om = last(oi) / r1 * 100, om0 = (rev.length >= 5 && oi.length >= 5 && rev[rev.length - 5] > 0) ? oi[oi.length - 5] / rev[rev.length - 5] * 100 : null, imp = om0 != null && om > om0 + 2;
     add(om >= 15 ? 15 : om >= 0 ? 12 : (om >= -20 && imp) ? 8 : imp ? 4 : 0, 15);
-    notes.push(om >= 0 ? "영업이익률 " + om.toFixed(0) + "%" : "영업적자 " + om.toFixed(0) + "%" + (imp ? "(개선중)" : ""));
+    chip(om >= 0 ? "영업이익률 " + om.toFixed(0) + "%" : "영업적자 " + om.toFixed(0) + "%" + (imp ? "·개선" : ""), om >= 0 ? "g" : imp ? "m" : "b");
   }
   var f4 = sum4(fcf);
-  if (f4 != null && rt) { var fm = f4 / rt * 100; add(fm >= 20 ? 15 : fm >= 10 ? 12 : fm >= 0 ? 8 : 0, 15); notes.push("현금흐름 " + (fm >= 0 ? "+" : "") + fm.toFixed(0) + "%"); }
+  if (f4 != null && rt) { var fm = f4 / rt * 100; add(fm >= 20 ? 15 : fm >= 10 ? 12 : fm >= 0 ? 8 : 0, 15); chip("현금흐름 " + (fm >= 0 ? "+" : "") + fm.toFixed(0) + "%", fm >= 10 ? "g" : fm >= 0 ? "m" : "b"); }
   if (last(debt) != null && last(cash) != null) {
     var db = last(debt), ca = last(cash), net = ca >= db;
-    add(net ? 15 : db <= ca * 2 ? 8 : db <= ca * 4 ? 4 : 0, 15); notes.push(net ? "순현금" : "금융부채가 현금의 " + (db / Math.max(ca, 1)).toFixed(1) + "배");
+    add(net ? 15 : db <= ca * 2 ? 8 : db <= ca * 4 ? 4 : 0, 15); chip(net ? "순현금" : "부채 " + (db / Math.max(ca, 1)).toFixed(1) + "배", net ? "g" : db <= ca * 2 ? "m" : "b");
   }
   if (dc.length >= 5 && dn.length >= 5) {
     var dn1 = last(dc) + last(dn), dn0 = dc[dc.length - 5] + dn[dn.length - 5];
-    if (dn0 > 0) { var dg = (dn1 / dn0 - 1) * 100; add(dg >= 15 ? 10 : dg >= 0 ? 6 : 0, 10); notes.push("선수금 " + (dg >= 0 ? "+" : "") + dg.toFixed(0) + "%"); }
+    if (dn0 > 0) { var dg = (dn1 / dn0 - 1) * 100; add(dg >= 15 ? 10 : dg >= 0 ? 6 : 0, 10); chip("선수금 " + (dg >= 0 ? "+" : "") + dg.toFixed(0) + "%", dg >= 15 ? "g" : dg >= 0 ? "m" : "b"); }
   }
   var s4 = sum4(sbc);
   if (s4 != null && rt) { var sr = s4 / rt * 100; add(sr <= 10 ? 5 : sr <= 20 ? 3 : 0, 5); }
   if (mx < 45) return null;                                        // 자료가 너무 적으면 점수 안 줌
-  return {q: Math.round(pts / mx * 100), qn: notes.join(" · ")};
+  return {q: Math.round(pts / mx * 100), qn: notes.join(" · "), qc: chips};
 }
 // next 목록 중 상승추세인 종목에 q, qn 채우기 (최대 maxN개, 시간 남을 때만)
 function _qualityFill(nexts, t0, maxN) {
@@ -69,7 +69,7 @@ function testQuality() { var xs = [{s: "NTSK", up: 1, m3: 1}, {s: "SAIL", up: 1,
 
 // 종목 하나의 실적 체력 점수 (종목분석 화면용, 10일 저장). 재무 자료가 없는 종목(ETF·일부 해외 상장)은 null
 function qualityOne(sym) {
-  var cache = CacheService.getScriptCache(), ck = "qual1_" + sym, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "qual2_" + sym, hit = cache.get(ck);
   if (hit) { try { var o = JSON.parse(hit); return o.q == null ? null : o; } catch (e) {} }
   var a = _yhAuth(false); if (!a) return null;
   var now = Math.floor(Date.now() / 1000);
