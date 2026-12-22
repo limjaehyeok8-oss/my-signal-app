@@ -3655,7 +3655,7 @@
             const h = r.holdings.find((x) => x.symbol === row.dataset.xsym); if (!h) return;
             row.dataset.px = h.price; row.dataset.cur = h.price;
             const sub = row.querySelector(".sub:not(.extLine)"), pnl = row.querySelector(".pnl");
-            if (sub) sub.textContent = (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price);
+            if (sub) { sub.textContent = (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price); const tg2 = secTagOf(h.symbol); if (tg2) sub.appendChild(mkEl("span", "secTag", tg2)); }
             if (pnl) { pnl.textContent = h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"; pnl.className = "pnl " + (h.pnl == null ? "" : (h.pnl >= 0 ? "up" : "down")); }
           });
           window._lastHold = [r, sr, false]; applySavedExt(); updateSummary(); loadExt();
