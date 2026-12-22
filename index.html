@@ -1303,6 +1303,9 @@
     .fgSafeRow small { color: var(--sub); font-size: 12px; line-height: 1.4; }
     .fgSafeNote { font-size: 11.5px; color: var(--sub); margin-top: 4px; }
     .anDv{background:rgba(255,90,106,.18) !important;color:#ff7a85 !important}
+.alertHint.fold{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative;padding-right:18px}
+.alertHint.fold::after{content:"ⓘ";position:absolute;right:2px;top:0;opacity:.6}
+.alertHint.fold.open{-webkit-line-clamp:unset;display:block}
 </style>
 </head>
 <body>
@@ -1769,6 +1772,13 @@
     $("tabHome").onclick = () => showPage("home");
     $("tabFg").onclick = () => showPage("fg");
 
+    // 긴 안내 문장은 한 줄만 보이게 접어 두고, 누르면 펼침 (화면이 글로 가득 차지 않게)
+    try {
+      const foldHints = (root) => { (root.querySelectorAll ? root.querySelectorAll(".alertHint:not(.fold)") : []).forEach((e) => {
+        if (e.dataset.nofold || e.textContent.length < 60 || e.children.length) return;
+        e.classList.add("fold"); e.onclick = () => e.classList.toggle("open"); }); };
+      new MutationObserver((ms) => { ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.classList && n.classList.contains("alertHint")) foldHints({ querySelectorAll: () => [n] }); else foldHints(n); } })); }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
     // ================= 알림 켜기/끄기 =================
     function renderToggle() {
       if (!myToken) { toggleBtn.textContent = "알림 받기"; return; }
