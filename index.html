@@ -1568,7 +1568,9 @@
     <div class="setRow"><h4>등락 색상</h4>
       <div class="setOpts" id="udOpts"><button data-v="kr">🇰🇷 상승 빨강 · 하락 파랑</button><button data-v="us">🇺🇸 상승 초록 · 하락 빨강</button><button data-v="cb">👁 색약 모드 · 상승 노랑 · 하락 파랑</button></div>
     </div>
-    <div class="setRow"><h4>👥 서버 등록 사용자</h4><div id="userStats" class="alertHint" style="margin:4px 0 0">설정을 열면 불러와요</div></div>
+    <div class="setRow"><h4>👥 서버 등록 사용자</h4><div id="userStats" class="alertHint" style="margin:4px 0 0">설정을 열면 불러와요</div>
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="admPw" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="off" style="flex:1;min-width:0"><button id="admGo" type="button">사용자 관리</button></div>
+      <div id="admList" style="margin-top:8px"></div></div>
     <div class="setRow"><h4>차트 배경</h4>
       <div class="setOpts" id="chartBgOpts"><button data-v="dark">⬛ 검정</button><button data-v="white">⬜ 하양</button></div>
     </div>
@@ -6578,6 +6580,18 @@
       applyTheme(b.dataset.m);
     });
     try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (curTheme() === "auto") applyTheme("auto"); }); } catch (e) {}
+
+    { const admPaint = async () => { const box = $("admList"), pw = $("admPw").value; box.textContent = "불러오는 중…";
+        try { const r = await api({ action: "adminListUsers", token: myToken, pw }); box.textContent = "";
+          if (!r || !r.ok) { box.textContent = (r && r.msg) || "불러오지 못했어요 (서버 업데이트 필요)"; return; }
+          r.users.forEach((u) => { const row = mkEl("div", "alertHint"); row.style.cssText = "display:flex;align-items:center;gap:8px;margin:4px 0;padding:8px 10px;background:var(--card2);border-radius:10px";
+            const tx = mkEl("span", null, (u.me ? "⭐ 나 · " : "") + u.name + " · " + (u.since || "?") + " 가입" + (u.on ? " · 알림 켬" : " · 알림 끔")); tx.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            row.appendChild(tx);
+            if (!u.me) { const b = mkEl("button", null, "삭제"); b.type = "button"; b.onclick = async () => { if (!confirm(u.name + " 사용자를 서버에서 지울까요? (알림·친구 연결·봇 설정이 같이 지워지고 되돌릴 수 없어요)")) return;
+                b.disabled = true; try { const d = await api({ action: "adminRemoveUser", token: myToken, pw, dev: u.dev }); if (d && d.ok) { row.remove(); } else { b.disabled = false; alert((d && d.msg) || "실패했어요"); } } catch (e) { b.disabled = false; alert("실패했어요"); } }; row.appendChild(b); }
+            box.appendChild(row); });
+        } catch (e) { box.textContent = "불러오지 못했어요"; } };
+      $("admGo").onclick = admPaint; }
     $("setBtn").onclick = () => { applyTheme(curTheme()); $("setView").style.display = "block"; history.pushState({ set: 1 }, ""); (async () => { const el = $("userStats"); if (!el || !myToken) return; try { const r = await api({ action: "getUserStats", token: myToken }); el.textContent = r && r.ok ? "등록 " + r.users + "명 · 알림 켠 사람 " + r.alertsOn + "명" : "불러오지 못했어요 (서버 업데이트 필요)"; } catch (e) { el.textContent = "불러오지 못했어요"; } })(); };
     $("setBack").onclick = () => { $("setView").style.display = "none"; try { if (history.state && history.state.set) history.back(); } catch (e) {} };
     window.addEventListener("popstate", closeBot);

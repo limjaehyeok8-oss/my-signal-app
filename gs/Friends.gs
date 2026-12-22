@@ -327,3 +327,46 @@ function getUserStats(token) {
   });
   return {ok: true, users: Object.keys(all).length, alertsOn: Object.keys(on).length};
 }
+
+// ── 서버 등록 사용자 관리 (설정 화면에서 비밀번호 입력 후) ──
+var ADMIN_PW = "1234";
+function adminListUsers(token, pw) {
+  if (!isRegistered(token)) return {ok: false, msg: "등록되지 않았어요"};
+  if (String(pw) !== ADMIN_PW) return {ok: false, msg: "비밀번호가 달라요"};
+  var sh = getSheet(), last = sh.getLastRow(), m = {}, names = _devNames();
+  if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+    if (!r[0]) return;
+    var d = _dev(r[0]);
+    if (!m[d]) m[d] = {dev: d, n: 0, on: false, since: ""};
+    m[d].n++;
+    if (String(r[2]).toLowerCase() !== "true" && r[2] !== true) m[d].on = true;
+    var c = r[1] ? Utilities.formatDate(new Date(r[1]), "Asia/Seoul", "yyyy-MM-dd") : "";
+    if (c && (!m[d].since || c < m[d].since)) m[d].since = c;
+  });
+  var me = _dev(token);
+  var out = Object.keys(m).map(function (d) {
+    var x = m[d]; x.name = names[d] ? _devLabel(names[d]) : "이름 없음"; x.me = d === me; return x;
+  });
+  out.sort(function (a, b) { return a.since < b.since ? 1 : -1; });
+  return {ok: true, users: out};
+}
+function adminRemoveUser(token, pw, dev) {
+  if (!isRegistered(token)) return {ok: false, msg: "등록되지 않았어요"};
+  if (String(pw) !== ADMIN_PW) return {ok: false, msg: "비밀번호가 달라요"};
+  dev = String(dev || "");
+  if (!dev) return {ok: false, msg: "대상이 없어요"};
+  if (dev === _dev(token)) return {ok: false, msg: "내 기기는 지울 수 없어요"};
+  var cnt = 0;
+  var delRows = function (sh, cols) {
+    var last = sh.getLastRow(); if (last < 2) return;
+    var w = Math.max.apply(null, cols), v = sh.getRange(2, 1, last - 1, w).getValues();
+    for (var i = v.length - 1; i >= 0; i--) {
+      if (cols.some(function (c) { return _dev(v[i][c - 1]) === dev; })) { sh.deleteRow(i + 2); cnt++; }
+    }
+  };
+  delRows(getSheet(), [1]);
+  delRows(getProfilesSheet(), [1]);
+  delRows(getLinksSheet(), [1, 2]);
+  try { delRows(_bfSheet(), [1]); } catch (e) {}
+  return {ok: true, removed: cnt};
+}

@@ -24,6 +24,8 @@ function handleExtra(data) {
   if (data.action === "setHidden")     return setHidden(token, data.symbol, data.hidden === true);
   if (data.action === "friendHoldings") return friendHoldings(token);
   if (data.action === "getUserStats")  return getUserStats(token);
+  if (data.action === "adminListUsers") return adminListUsers(token, data.pw);
+  if (data.action === "adminRemoveUser") return adminRemoveUser(token, data.pw, data.dev);
   if (data.action === "getPicks")      return getPicks(token, data.force === true);
   if (data.action === "verifyPicks")   return verifyPicks(token, data.symbols);
   if (data.action === "getBotFollow")  return getBotFollow(token);
