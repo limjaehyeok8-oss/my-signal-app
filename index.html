@@ -1819,7 +1819,7 @@
     function showPage(name) {
       const isFg = name === "fg";
       if (typeof fgBackBtn !== "undefined" && fgBackBtn) fgBackBtn.style.display = "none";
-      $("homeView").style.display = isFg ? "none" : "block";
+      $("homeView").style.display = isFg ? "none" : "";
       $("fgView").style.display = isFg ? "block" : "none";
       $("tabHome").className = isFg ? "" : "on";
       $("tabFg").className = isFg ? "on" : "";
