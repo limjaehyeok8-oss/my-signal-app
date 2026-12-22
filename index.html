@@ -1409,7 +1409,7 @@
     .alChips { display: flex; flex-wrap: wrap; gap: 6px; } .alChip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border-radius: 99px; background: rgba(127,127,127,.16); font-size: 13px; }
     .alChip i { font-style: normal; font-size: 11.5px; color: var(--sub); } .alChip em { font-style: normal; font-size: 11.5px; font-weight: 800; } .alChip em.m { color: #ff6b81; } .alChip em.p { color: #3ddc97; }
     .alWhy { margin-top: 6px; font-size: 11.5px; color: var(--sub); line-height: 1.4; }
-    .secTag { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: rgba(77,163,255,.16); color: #7db4ff; vertical-align: 1px; white-space: nowrap; }
+    .sub[data-tag]::after { content: attr(data-tag); display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: rgba(77,163,255,.16); color: #7db4ff; vertical-align: 1px; white-space: nowrap; }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -3655,7 +3655,7 @@
             const h = r.holdings.find((x) => x.symbol === row.dataset.xsym); if (!h) return;
             row.dataset.px = h.price; row.dataset.cur = h.price;
             const sub = row.querySelector(".sub:not(.extLine)"), pnl = row.querySelector(".pnl");
-            if (sub) { sub.textContent = (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price); const tg2 = secTagOf(h.symbol); if (tg2) sub.appendChild(mkEl("span", "secTag", tg2)); }
+            if (sub) { sub.textContent = (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price); }
             if (pnl) { pnl.textContent = h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"; pnl.className = "pnl " + (h.pnl == null ? "" : (h.pnl >= 0 ? "up" : "down")); }
           });
           window._lastHold = [r, sr, false]; applySavedExt(); updateSummary(); loadExt();
@@ -3710,7 +3710,7 @@
         const sym = mkEl("span", "sym", h.symbol);
         sym.onclick = (e) => { e.stopPropagation(); symbolEl.value = h.symbol; analyze(h.symbol); };
         row.appendChild(sym);
-        { const sb = mkEl("span", "sub", (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price)); const tg = secTagOf(h.symbol); if (tg) sb.appendChild(mkEl("span", "secTag", tg)); row.appendChild(sb); }
+        { const sb = mkEl("span", "sub", (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price)); const tg = secTagOf(h.symbol); if (tg) sb.dataset.tag = tg; row.appendChild(sb); }
         row.appendChild(mkEl("span", "pnl " + (h.pnl == null ? "" : (h.pnl >= 0 ? "up" : "down")),
           h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"));
         row.style.cursor = "pointer";
