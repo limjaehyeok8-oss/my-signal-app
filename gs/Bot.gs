@@ -499,12 +499,12 @@ function _botHeat(d, sym) {
   for (i = 16; i < m - 2; i++) { if (isMax(wk, i)) piv.push(i); if (rs[i] >= 70 && isMax(rs, i)) rp.push(i); }
   for (i = 1; i < piv.length; i++) { var p1 = piv[i - 1], p2 = piv[i]; if (p2 - p1 >= 3 && p2 - p1 <= 30 && wk[p2] > wk[p1] && rs[p2] < rs[p1] - 3 && rs[p1] >= 65) div.push({a: wd[p1], b: wd[p2]}); }
   for (i = 2; i < rp.length; i++) { var x = rp[i - 2], y = rp[i - 1], z = rp[i]; if (z - x <= 60 && rs[x] > rs[y] && rs[y] > rs[z]) lh.push({a: wd[x], b: wd[z]}); }
-  var lowsig = [], midsig = [], topsig = [], weaktop = [], lowIx = [], topIx = [];                                                    // 과거 주봉 초저점(RSI<=30 & 저가<=볼린저 하단) 주 (끝난 주만)
+  var lowsig = [], midsig = [], topsig = [], weaktop = [], lowIx = [], topIx = [], topSg = [];                                                    // 과거 주봉 초저점(RSI<=30 & 저가<=볼린저 하단) 주 (끝난 주만)
   for (i = 20; i < m - 1; i++) {
     if (rs[i] == null) continue;
     if (rs[i] >= 70) {                                                // 고점 쪽: RSI>=70 & 주봉 고가 >= 볼린저 상단
       var w3 = wk.slice(i - 19, i + 1), mu3 = 0, v3 = 0; w3.forEach(function (x) { mu3 += x; }); mu3 /= 20; w3.forEach(function (x) { v3 += (x - mu3) * (x - mu3); });
-      if (whi[i] >= mu3 + 2 * Math.sqrt(v3 / 19)) { if (rs[i] >= 80) { topsig.push(wd[i]); topIx.push(i); } else weaktop.push(wd[i]); }
+      if (whi[i] >= mu3 + 2 * Math.sqrt(v3 / 19)) { if (rs[i] >= 80) { topsig.push(wd[i]); topIx.push(i); topSg.push(i >= 8 && wk[i] / wk[i - 8] > 1.25 ? 1 : 0); } else weaktop.push(wd[i]); }
       continue;
     }
     if (rs[i] > 40) continue;
@@ -522,7 +522,7 @@ function _botHeat(d, sym) {
   if (!supp) lowIx.forEach(function (i) { if (i - lrLast > 2) lr.push([wd[i], i + 4 < m ? Math.round((wk[i + 4] / wk[i] - 1) * 100) : null, i + 13 < m ? Math.round((wk[i + 13] / wk[i] - 1) * 100) : null]); lrLast = i; });
   var topn = [], tcnt = 0, tlast = -99;                                                  // 초고점 몇 번째인지: 5주 안에 이어지면 한 덩어리, 52주 넘게 조용했으면 새로 셈
   topIx.forEach(function (ix) { if (ix - tlast > 5) { if (ix - tlast > 52) tcnt = 0; tcnt++; } tlast = ix; topn.push(tcnt); });
-  return {down: supp ? 1 : 0, tr: trend, yr: yr1, gap: sma ? Number(((c[n - 1] / sma - 1) * 100).toFixed(1)) : null, wrsi: rsi == null ? null : Number(rsi.toFixed(0)), bbg: bbg, lows: lowsig.slice(-12), lr: lr.slice(-12), mids: midsig.slice(-20), tops: topsig.slice(-12), topn: topn.slice(-12), wtops: weaktop.slice(-20), div: div.slice(-3), lh: lh.slice(-2)};
+  return {down: supp ? 1 : 0, tr: trend, yr: yr1, gap: sma ? Number(((c[n - 1] / sma - 1) * 100).toFixed(1)) : null, wrsi: rsi == null ? null : Number(rsi.toFixed(0)), bbg: bbg, lows: lowsig.slice(-12), lr: lr.slice(-12), mids: midsig.slice(-20), tops: topsig.slice(-12), topn: topn.slice(-12), tops8: topSg.slice(-12), wtops: weaktop.slice(-20), div: div.slice(-3), lh: lh.slice(-2)};
 }
 function _r2(x) { return x == null ? null : Number(Number(x).toFixed(2)); }
 
