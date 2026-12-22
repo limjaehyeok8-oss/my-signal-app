@@ -38,9 +38,14 @@ jobs:
         run: |
           [ -n "$CLASPRC_JSON" ] || { echo "::error::Secret CLASPRC_JSON 이 없어요"; exit 1; }
           [ -n "$SCRIPT_ID" ] || { echo "::error::Variable GAS_SCRIPT_ID 가 없어요"; exit 1; }
+      - name: npm 캐시 (clasp 설치 단축)
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: clasp-2.4.2
       - name: clasp 준비
         run: |
-          npm install -g @google/clasp@2.4.2
+          npm install -g @google/clasp@2.4.2 --prefer-offline --no-audit --no-fund
           printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
           mkdir -p gs
           printf '{"scriptId":"%s","rootDir":".","fileExtension":"gs"}' "$SCRIPT_ID" > gs/.clasp.json
