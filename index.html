@@ -1316,6 +1316,8 @@
       #frHold .frDots, #frHold .frSwipeHint { display: none !important; }
       .botView > * { max-width: 760px; }
       #botBody svg { max-width: 580px; margin-left: auto; margin-right: auto; }   /* 시뮬봇 차트: PC에서 글씨가 같이 커지지 않게 */
+      #analysis #anOvs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; align-items: start; }   /* 일봉·주봉 과매수 통계: 위아래 대신 나란히 */
+      #anOvs .ovSec + .ovSec { margin-top: 0; padding-top: 0; border-top: none; }
       #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick { width: 100%; box-sizing: border-box; max-width: 580px; margin-left: auto !important; margin-right: auto !important; }   /* 종목 분석 차트: PC에서 너무 커지지 않게 (640px) */
       #analysis #chartImg { width: 100%; height: auto; max-height: 88vh; max-width: 580px; object-fit: contain; }   /* 한 화면에 차트 전체가 보이게 */
       #analysis #chartTabs { max-width: 580px; margin-left: auto; margin-right: auto; width: 100%; }
