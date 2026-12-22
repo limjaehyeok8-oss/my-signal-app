@@ -4982,7 +4982,7 @@
     // ===== 🔥 초고점 과거 사례 (러너가 모아 둔 data/top_cases.py.txt) =====
     (function () {
       let dat = null, flt = "all", shown = 12;
-      const box = $("topBox"), FL = [["all", "전체"], ["n1", "1번째"], ["n2", "2번째"], ["n3", "3번째 이상"], ["fell", "📉 -20%↓"], ["held", "버팀"], ["live", "최근(결과 대기)"]];
+      const box = $("topBox"), FL = [["all", "전체"], ["n1", "1번째"], ["n2", "2번째"], ["n3", "3번째 이상"], ["fell", "📉 중간에 -20%↓"], ["held", "덜 빠짐"], ["live", "최근(결과 대기)"]];
       const done = (c) => c.dd != null && c.w >= 26;
       const big = (c) => done(c) && c.dd <= -20;
       const pass = (c) => flt === "all" || (flt === "n1" && c.n === 1) || (flt === "n2" && c.n === 2) || (flt === "n3" && c.n >= 3) || (flt === "fell" && big(c)) || (flt === "held" && done(c) && !big(c)) || (flt === "live" && !done(c));
@@ -5013,7 +5013,7 @@
           const f = (fn) => Math.round(ok.filter(fn).length * 100 / ok.length), row = mkEl("div"); row.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0";
           [["26주 안 -20%↓", f((c) => c.dd <= -20) + "%"], ["26주 안 -30%↓", f((c) => c.dd <= -30) + "%"], ["26주 뒤 오른 비율", Math.round(ok.filter((c) => c.r26 != null && c.r26 > 0).length * 100 / Math.max(1, ok.filter((c) => c.r26 != null).length)) + "%"]].forEach(([l, v]) => { const d = mkEl("div"); d.style.cssText = "background:var(--card2);border-radius:12px;padding:10px;text-align:center"; const b = mkEl("b", null, v); b.style.cssText = "display:block;font-size:20px"; d.appendChild(b); const sm = mkEl("small", null, l); sm.style.color = "var(--sub)"; d.appendChild(sm); row.appendChild(d); });
           box.appendChild(row);
-          box.appendChild(mkEl("div", "btNote", ok.length + "건 기준 · 점선=초고점이 뜬 주(신호 주 종가=100) · 26주 안 최저가가 신호 다음 주 시가보다 -20% 이하면 큰 하락(파랑), 아니면 버팀(분홍) · 참고용 과거 기록이에요"));
+          box.appendChild(mkEl("div", "btNote", ok.length + "건 기준 · 점선=초고점이 뜬 주(신호 주 종가=100) · 26주 안에 한 번이라도 신호 다음 주 시가보다 -20% 이하로 빠지면 파랑, 아니면 분홍 (끝에 올랐어도 중간에 빠졌으면 파랑이에요) · 참고용 과거 기록이에요"));
         }
         const list = all.filter(pass).sort((a, b) => (!done(a)) - (!done(b)));
         list.slice(0, shown).forEach((c) => {
@@ -5021,7 +5021,7 @@
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt");
           if (!done(c)) ft.appendChild(mkEl("span", null, "⏳ " + c.w + "주 지남 (26주 전)"));
-          else { const a2 = mkEl("b", null, big(c) ? "📉 큰 하락" : "➖ 버팀"); a2.style.cssText = "font-size:13px;background:none;padding:0;color:" + (big(c) ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "26주 안 최저 " + c.dd + "%")); if (c.r26 != null) ft.appendChild(mkEl("span", null, "26주 뒤 " + (c.r26 >= 0 ? "+" : "") + c.r26 + "%")); }
+          else { const a2 = mkEl("b", null, big(c) ? "📉 중간에 -20%↓" : "➖ 덜 빠짐"); a2.style.cssText = "font-size:13px;background:none;padding:0;color:" + (big(c) ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "중간 최저 " + c.dd + "%")); if (c.r26 != null) ft.appendChild(mkEl("span", null, "끝은 " + (c.r26 >= 0 ? "+" : "") + c.r26 + "%")); }
           cd.appendChild(ft); box.appendChild(cd);
         });
         if (!list.length) box.appendChild(mkEl("div", "alertHint", "해당하는 사례가 없어요"));
