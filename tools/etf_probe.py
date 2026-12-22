@@ -1,18 +1,15 @@
-import urllib.request
+import urllib.request,re,json
 H={"User-Agent":"Mozilla/5.0","Referer":"https://m.stock.naver.com/"}
 def g(u):
-    try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=20); b=r.read()
-        for enc in ("utf-8","euc-kr"):
-            try: return r.status,b.decode(enc)
-            except Exception: pass
-        return r.status,b.decode("utf-8","ignore")
-    except Exception as e: return "ERR",str(e)[:150]
-for c in ["0038A0","418670"]:
-    for u in ["https://api.stock.naver.com/etf/%s/analysis"%c,
-              "https://api.stock.naver.com/etf/%s/basic"%c,
-              "https://m.stock.naver.com/api/etf/%s/analysis"%c,
-              "https://m.stock.naver.com/api/stock/%s/etfAnalysis"%c,
-              "https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=%s"%c,
-              "https://finance.naver.com/item/main.naver?code=%s"%c]:
-        s,t=g(u); print("==",u,s,len(t)); print(t[:500].replace("\n"," "))
+    r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=20); b=r.read()
+    try: return b.decode("utf-8")
+    except Exception: return b.decode("euc-kr","ignore")
+t=g("https://m.stock.naver.com/api/stock/0038A0/etfAnalysis")
+d=json.loads(t); print(list(d.keys()))
+for k,v in d.items():
+    if k!="etfSummary": print(k, str(v)[:400])
+w=g("https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=0038A0")
+print(set(re.findall(r"[\w/\.]*(?:Json|json|ashx|aspx)[\w/\.\?=&]*",w)))
+for u in ["https://navercomp.wisereport.co.kr/v2/ETF/Json/ETF_Portfolio.aspx?cmp_cd=0038A0","https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=0038A0&cn=&menu=PDF"]:
+    try: x=g(u); print("==",u,len(x)); print(x[:600])
+    except Exception as e: print("ERR",u,e)
