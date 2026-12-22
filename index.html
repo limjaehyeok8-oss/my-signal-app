@@ -2806,6 +2806,12 @@
           sg.appendChild(bd);                                                    // 마지막 신호 칸 안, '2일 전' 바로 옆에 작게
         }
       }
+      { const ob = box.parentNode && box.parentNode.querySelector(".anBiz"); if (ob) ob.remove(); }
+      if (f && f.ok && f.biz && box.parentNode) {                                  // 어떤 회사인지 한 줄 설명
+        const bz = mkEl("div", "anBiz"); bz.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12));font-size:13px;line-height:1.5";
+        bz.appendChild(mkEl("div", "alertHint", "🏢 어떤 회사?")); bz.appendChild(document.createTextNode(f.biz));
+        box.parentNode.insertBefore(bz, box);
+      }
       { const oh = box.parentNode && box.parentNode.querySelector(".anHold"); if (oh) oh.remove(); }
       if (f && f.ok && f.hold && f.hold.length && box.parentNode) {                // ETF: 구성종목 비중 큰 4개
         const hw = mkEl("div", "anHold"); hw.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12))";
