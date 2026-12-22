@@ -1397,6 +1397,13 @@
     #pcSec h3 { margin: 0 0 4px; font-size: 17px; } #pcSec .heatSeg { margin: 6px 0 10px; }
     #pcSec .secRow { cursor: pointer; } #pcSec .ssGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #pcSec .ssCard .recSpark { height: 90px; }
     @media (min-width: 1280px) { #pcSec { margin: 0 0 14px; } #pcSec .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; } }
+    .alDay { font-size: 12.5px; font-weight: 800; color: var(--sub); margin: 16px 2px 8px; }
+    .alCard { background: var(--card); border-radius: 18px; padding: 14px 14px 12px; margin: 0 0 10px; border-left: 4px solid var(--ac, #3182f6); }
+    .alHd { display: flex; gap: 10px; align-items: center; } .alIc { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex: none; }
+    .alTx { min-width: 0; flex: 1; } .alTi { display: block; font-size: 15px; line-height: 1.35; } .alMt { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 11.5px; color: var(--sub); } .alTg { font-weight: 800; padding: 1px 8px; border-radius: 99px; }
+    .alBd { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .alLn { font-size: 13px; line-height: 1.5; padding: 6px 10px; border-radius: 10px; background: var(--card2, rgba(127,127,127,.08)); word-break: keep-all; overflow-wrap: anywhere; }
+    .alLn.up { background: rgba(61,220,151,.12); } .alLn.dn { background: rgba(255,93,115,.13); } .alLn.nt { background: none; padding: 0 2px; font-size: 12px; color: var(--sub); }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -2169,10 +2176,25 @@
       });
       const rows = alAll.filter((a) => alTag === "전체" || (a.tag || "기타") === alTag);
       if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "이 태그의 알림은 아직 없어요")); return; }
+      const ICO = { 고저점: "🌡️", 봇: "🤖", 볼린저: "📉", 목표손절: "🎯", 신호: "🔔", 기타: "📬" }, COL = { 고저점: "#ff9f43", 봇: "#a78bfa", 볼린저: "#4da3ff", 목표손절: "#ff5d73", 신호: "#3ddc97", 기타: "#8a94a6" };
+      const now = new Date(), dayKey = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), tk = dayKey(now), yk = dayKey(new Date(now.getTime() - 86400000));
+      const pad = (n) => String(n).padStart(2, "0");
+      const when = (t) => { const d = new Date(t); if (isNaN(d)) return { key: "기타", day: "", tm: String(t || "") };
+        const k = dayKey(d), diff = (now - d) / 60000, tm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+        return { key: String(k), day: k === tk ? "오늘" : k === yk ? "어제" : (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + "일월화수목금토"[d.getDay()] + "요일", tm: diff < 1 ? "방금" : diff < 60 ? Math.floor(diff) + "분 전" : diff < 360 ? Math.floor(diff / 60) + "시간 전" : tm }; };
+      let lastKey = "";
       rows.forEach((a) => {
-        const d = mkEl("div", "alItem"), t = mkEl("div", "alT", a.t);
-        t.appendChild(mkEl("span", "alTag", AL_NM[a.tag] || "기타"));
-        d.appendChild(t); d.appendChild(mkEl("div", "alH", a.title)); d.appendChild(mkEl("div", "alB", a.body));
+        const w = when(a.t), tag = a.tag && ICO[a.tag] ? a.tag : "기타", col = COL[tag];
+        if (w.key !== lastKey) { lastKey = w.key; const dh = mkEl("div", "alDay", w.day); list.appendChild(dh); }
+        const d = mkEl("div", "alCard"); d.style.setProperty("--ac", col);
+        const hd = mkEl("div", "alHd"), ic = mkEl("span", "alIc", ICO[tag]); ic.style.background = col + "26";
+        const tx = mkEl("div", "alTx"); tx.appendChild(mkEl("b", "alTi", a.title)); const mt = mkEl("div", "alMt"); const tgp = mkEl("span", "alTg", AL_NM[tag] || "기타"); tgp.style.color = col; tgp.style.background = col + "22"; mt.appendChild(tgp); mt.appendChild(mkEl("span", null, w.tm)); tx.appendChild(mt);
+        hd.appendChild(ic); hd.appendChild(tx); d.appendChild(hd);
+        const bd = mkEl("div", "alBd");
+        String(a.body || "").split("\n").map((x) => x.trim()).filter(Boolean).forEach((ln) => {
+          const up = /^(🟢|▲)/.test(ln), dn = /^(🔴|▼)/.test(ln), nt = /^(※|\()/.test(ln);
+          bd.appendChild(mkEl("div", "alLn" + (up ? " up" : dn ? " dn" : nt ? " nt" : ""), ln)); });
+        if (bd.childNodes.length) d.appendChild(bd);
         list.appendChild(d);
       });
     }
