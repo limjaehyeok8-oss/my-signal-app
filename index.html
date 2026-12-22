@@ -3237,6 +3237,12 @@
         if (wp.bull) { out.push(txt(X(bi), Math.min(ys[0][1] - 14, Yp(cd.l[bi]) + 18), wp.n >= 3 ? '💎' : '🟢', '#2ecc8f', 15, 'middle')); out.push(txt(X(bi), Math.min(ys[0][1] - 3, Yp(cd.l[bi]) + 30), wp.n >= 3 ? '주봉 삼중상승' : '주봉 상승', '#2ecc8f', 8, 'middle', ' font-weight="700"')); return; }
         out.push(txt(X(bi), Math.max(ys[0][0] + 12, Yp(cd.h[bi]) - 6), wp.n >= 3 ? '🚨' : '⚠️', '#ff5252', 15, 'middle'));
         out.push(txt(X(bi), Math.max(ys[0][0] + 24, Yp(cd.h[bi]) + 6), wp.n >= 3 ? '주봉 삼중' : '주봉 하락', '#ff7a85', 8, 'middle', ' font-weight="700"')); });
+      if (o && o.wtop) o.wtop.forEach(function (wp) {                                    // 🔥 주봉 초고점이 뜬 주의 고가 = 같은 가격의 일봉에 표시 (연속 2번째 이상이면 급등/완만 문구)
+        var bi = -1, bd = 1e9; for (var wi = 0; wi < n; wi++) { var dd = Math.abs(cd.h[wi] - wp.h); if (dd < bd) { bd = dd; bi = wi; } }
+        if (bi < 0 || bd > Math.max(0.02, wp.h * 0.0006)) return;
+        var ty = Math.max(ys[0][0] + 26, Yp(cd.h[bi]) - 22), rt = X(bi) > L + pw * 0.6, hc3 = wp.n >= 2 ? (wp.s ? '#ff2d4d' : '#ff9f1a') : '#ff5252';
+        out.push(txt(X(bi), ty, wp.n >= 2 ? '🔥🔥' : '🔥', hc3, 14, 'middle'));
+        out.push(txt(rt ? X(bi) + 8 : X(bi), ty - 15, wp.n >= 2 ? (wp.s ? '급등 · -20%하락 70%' : '-20%하락 25%') : '초고점', hc3, 9, rt ? 'end' : 'middle', ' font-weight="700"')); });
       if (dv) { var dl = dv.pts, dEnd = dl[dl.length - 1]; for (var d1 = 0; d1 + 1 < dl.length; d1++) out.push(line(X(dl[d1]), Yp(cd.h[dl[d1]]), X(dl[d1 + 1]), Yp(cd.h[dl[d1 + 1]]), '#ff5252', 1.8)); { var e1 = dl[dl.length - 2], ee = extLn(X(e1), Yp(cd.h[e1]), X(dEnd), Yp(cd.h[dEnd]), ys[0][0], ys[0][1]); out.push(line(X(dEnd), Yp(cd.h[dEnd]), ee[0], ee[1], '#ff5252', 1.3, '5 4')); } out.push(txt(Math.min(X(dEnd), L + pw - 48), Math.max(ys[0][0] + 12, Yp(cd.h[dEnd]) - 10), dl.length >= 3 ? '삼중 하락 다이버' : '하락 다이버', '#ff5252', 11, 'middle', ' font-weight="700"')); }
       if (dvb) { var bl = dvb.pts, bEnd = bl[bl.length - 1]; for (var d4 = 0; d4 + 1 < bl.length; d4++) out.push(line(X(bl[d4]), Yp(cd.l[bl[d4]]), X(bl[d4 + 1]), Yp(cd.l[bl[d4 + 1]]), '#2ecc8f', 1.8)); { var be1 = bl[bl.length - 2], bee = extLn(X(be1), Yp(cd.l[be1]), X(bEnd), Yp(cd.l[bEnd]), ys[0][0], ys[0][1]); out.push(line(X(bEnd), Yp(cd.l[bEnd]), bee[0], bee[1], '#2ecc8f', 1.3, '5 4')); } out.push(txt(Math.min(X(bEnd), L + pw - 48), Math.min(ys[0][1] - 4, Yp(cd.l[bEnd]) + 16), bl.length >= 3 ? '삼중 상승 다이버' : '상승 다이버', '#2ecc8f', 11, 'middle', ' font-weight="700"')); }
       out.push('</g>');
@@ -3384,7 +3390,7 @@
               bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
                 bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, symbol), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
               q.appendChild(tfb); q.appendChild(wbox); }
-            bbGet(symbol, "w").then((wd) => { if (!wd || !wd.ok || !hold.isConnected || hold.style.display === "none") return; const pts = weeklyDiv(wd), pb = weeklyDiv(wd, true); if (!pts && !pb) return; aiO.wdiv = (pts ? pts.map((k) => ({ h: wd.h[k], n: pts.length })) : []).concat(pb ? pb.map((k) => ({ h: wd.l[k], n: pb.length, bull: 1 })) : []); hold.innerHTML = drawAiChartSvg(r.cd, aiO); }).catch(() => {});   // 주봉 다이버 피크를 일봉 차트에 위험 표시
+            bbGet(symbol, "w").then((wd) => { if (!wd || !wd.ok || !hold.isConnected || hold.style.display === "none") return; const pts = weeklyDiv(wd), pb = weeklyDiv(wd, true); try { if (wd.c.length >= 40) { const wc = weeklyCd(wd, symbol); aiO.wtop = []; wc.hp.forEach((v, i) => { if (v != null) aiO.wtop.push({ h: wc.h[i], n: wc.hpn[i], s: wc.hps[i] }); }); } } catch (e) {} if (!pts && !pb && !(aiO.wtop && aiO.wtop.length)) return; aiO.wdiv = (pts ? pts.map((k) => ({ h: wd.h[k], n: pts.length })) : []).concat(pb ? pb.map((k) => ({ h: wd.l[k], n: pb.length, bull: 1 })) : []); hold.innerHTML = drawAiChartSvg(r.cd, aiO); }).catch(() => {});   // 주봉 다이버 피크를 일봉 차트에 위험 표시
             q.appendChild(hold); imgDone = true;
             // (서버 이미지로 보기 버튼과 소요시간 안내는 뺌: 앱이 같은 데이터로 직접 그려서 필요 없음)
             loadExtras(); return;
