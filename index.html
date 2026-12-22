@@ -1339,6 +1339,8 @@
       .frSlider:not(.pkSlider) .frCard { flex: 0 0 100%; }
       #frHold .frDots { display: flex !important; } #frHold .frSwipeHint { display: block !important; }
       #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartTabs { max-width: 760px; }
+      #analysis #analysisText { order: 0; }   /* 오른쪽 패널: 이름·요약 → 차트 → 통계·실적 순서로 (차트를 위쪽에) */
+      #analysis #chartTabs, #analysis #chartSub, #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartWait { order: 1; }
     }
 </style>
   <script>
