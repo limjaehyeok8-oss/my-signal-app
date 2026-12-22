@@ -1343,6 +1343,17 @@
       #analysis #analysisText { order: 0; }   /* 오른쪽 패널: 이름·요약 → 차트 → 통계·실적 순서로 (차트를 위쪽에) */
       #analysis #chartTabs, #analysis #chartSub, #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartWait { order: 1; }
     }
+    /* 🖱 PC(마우스): "옆으로 밀어서 더 보기" 대신 한 번에 다 펼쳐서 보여줌 */
+    @media (min-width: 1000px) and (pointer: fine) {
+      .recGrid { grid-auto-flow: row !important; grid-template-rows: none !important; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; grid-auto-columns: auto !important; overflow: visible !important; }
+      #todayRec .recGrid { grid-auto-columns: auto !important; }
+      .recHint, .frDots, .frSwipeHint { display: none !important; }
+      #frHold .frDots, #frHold .frSwipeHint { display: none !important; }
+      .pkSlider { display: block !important; overflow: visible !important; margin: 0 !important; }
+      .pkSlider .pkPage { flex: none !important; width: auto !important; margin-bottom: 10px; }
+      .frSlider:not(.pkSlider) { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 12px; overflow: visible !important; margin: 8px 0 0 !important; padding: 0 !important; }
+      .frSlider:not(.pkSlider) .frCard { flex: none !important; }
+    }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
