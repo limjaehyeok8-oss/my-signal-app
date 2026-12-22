@@ -338,7 +338,7 @@ function refreshPicks() {
             var aq = _aiScoreQuick(d, w, calculateHeikinAshi_GAS(d), calculateHeikinAshi_GAS(w));
             var aSt = null; try { aSt = getSignalState(d, calculateHeikinAshi_GAS(d)); } catch (e) {}
             var aBt = (aSt && (aSt.type === "buy" || aSt.type === "clover") && aSt.days === 0) ? 1 : 0;      // 오늘 매수(또는 저점매수) 신호가 떴는지
-            if (aq && aq.score >= 3 && !_pickJunkFalling(s, d) && !_pickFlat(d, w)) ais.push({s: s, g: PICK_GROUP_OF[s] || "🧑 내 보유·기타", p: Number(d.closes[al - 1].toFixed(2)), ch: Number(((d.closes[al - 1] / d.closes[al - 2] - 1) * 100).toFixed(1)), w1: al > 6 ? Number(((d.closes[al - 1] / d.closes[al - 6] - 1) * 100).toFixed(1)) : null, m1: al > 22 ? Number(((d.closes[al - 1] / d.closes[al - 22] - 1) * 100).toFixed(1)) : null, ai: aq.score, wk: aq.wk, vr: Number(aq.vr.toFixed(1)), w20: 1, bt: aBt, jk: _pickJunk(s, d), tr: _trPW(d, w)});
+            if (aq && aq.score >= 3 && !_pickJunkFalling(s, d) && !_pickFlat(d, w)) ais.push({s: s, g: PICK_GROUP_OF[s] || "🧑 내 보유·기타", p: Number(d.closes[al - 1].toFixed(2)), ch: Number(((d.closes[al - 1] / d.closes[al - 2] - 1) * 100).toFixed(1)), w1: al > 6 ? Number(((d.closes[al - 1] / d.closes[al - 6] - 1) * 100).toFixed(1)) : null, m1: al > 22 ? Number(((d.closes[al - 1] / d.closes[al - 22] - 1) * 100).toFixed(1)) : null, ai: aq.score, wk: aq.wk, vr: Number(aq.vr.toFixed(1)), w20: 1, bt: aBt, jk: _pickJunk(s, d), tr: _trPW(d, w), d52: (function () { var hh = 0, k0 = Math.max(0, al - 252); for (var q = k0; q < al; q++) if (d.closes[q] > hh) hh = d.closes[q]; return hh > 0 ? Math.round((1 - d.closes[al - 1] / hh) * 100) : null; })()});
           }
         } catch (e) {}
         var r = pickOne(s, d, w);
