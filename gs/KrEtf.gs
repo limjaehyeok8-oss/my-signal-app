@@ -157,22 +157,21 @@ var KR_ETFS = [
   ["453850", "ACE 미국30년국채액티브(H)", "채권·금"], ["304660", "KODEX 미국채울트라30년선물(H)", "채권·금"], ["411060", "ACE KRX금현물", "채권·금"]
 ];
 
-// 탭에는 한국 종목이 섞인 ETF만 빼요. 미국·중국·해외 지수 ETF와 채권·금은 그대로 보여줘요.
-var KR_ETF_FOREIGN_OK = {"418670": 1, "371450": 1, "276990": 1, "473640": 1};   // 이름에 미국이 없어도 해외 기업만 담은 것: 글로벌AI사이버보안, 글로벌클라우드컴퓨팅INDXX, 글로벌로봇(합성), 글로벌금채굴기업
+// 한국 주식이 들어 있는 ETF는 탭에서 뺐어요. 네이버 국가별 비중·상위 구성종목으로 확인한 목록이에요(2026-12-22).
+// 뺀 이유: 한국 테마(현대차·로봇·반도체·원자력 등), 구성종목에 삼성전자·SK하이닉스·안랩 등이 섞인 글로벌 ETF, 한국 주식 여부를 확인 못 한 합성(스왑) 글로벌 ETF
+var KR_ETF_HAS_KOREAN = {"0148J0": 1, "0190C0": 1, "0204D0": 1, "0177X0": 1, "0035T0": 1, "157490": 1, "0155N0": 1, "0241R0": 1, "0105D0": 1, "471040": 1, "0185L0": 1, "0226G0": 1, "0093D0": 1, "445290": 1, "0207G0": 1, "469070": 1, "0101N0": 1, "487240": 1, "471990": 1, "471760": 1, "469150": 1, "395160": 1, "0093A0": 1, "0098F0": 1, "433500": 1, "421320": 1, "478150": 1, "455850": 1, "0167A0": 1, "442580": 1, "446770": 1, "442320": 1, "434730": 1, "472150": 1, "498410": 1, "069500": 1, "229200": 1, "091160": 1, "305720": 1, "473490": 1, "456600": 1, "466950": 1, "483340": 1, "483320": 1, "0190Y0": 1, "418670": 1, "412770": 1, "490590": 1, "371450": 1, "276990": 1};
 function _krEtfUsOnly() {
   var seen = {};
   return KR_ETFS.filter(function (e) {
-    if (seen[e[0]]) return false;
-    var nm = String(e[1]);
-    var ok = nm.indexOf("미국") !== -1 || nm.indexOf("차이나") !== -1 || e[2] === "🛡️ 채권·안전자산" || e[2] === "채권·금" || KR_ETF_FOREIGN_OK[e[0]];
-    if (ok) seen[e[0]] = 1;
-    return ok;
+    if (seen[e[0]] || KR_ETF_HAS_KOREAN[e[0]]) return false;
+    seen[e[0]] = 1;
+    return true;
   });
 }
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v10");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v11");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -201,6 +200,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v10", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v11", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
