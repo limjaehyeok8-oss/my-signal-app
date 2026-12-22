@@ -1409,6 +1409,7 @@
     .alChips { display: flex; flex-wrap: wrap; gap: 6px; } .alChip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border-radius: 99px; background: rgba(127,127,127,.16); font-size: 13px; }
     .alChip i { font-style: normal; font-size: 11.5px; color: var(--sub); } .alChip em { font-style: normal; font-size: 11.5px; font-weight: 800; } .alChip em.m { color: #ff6b81; } .alChip em.p { color: #3ddc97; }
     .alWhy { margin-top: 6px; font-size: 11.5px; color: var(--sub); line-height: 1.4; }
+    .secTag { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: rgba(77,163,255,.16); color: #7db4ff; vertical-align: 1px; white-space: nowrap; }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -2171,6 +2172,32 @@
         paintAlerts();
       } catch (e) { none(); }
     }
+    // 종목 → 업종 꼬리표 (내 보유 목록용, 서버 호출 없음)
+    const SEC_TAG = (() => { const m = {}, D = {
+      "🔒보안": "CRWD PANW FTNT ZS S CHKP TENB RPD VRNS CYBR OKTA NET RBRK QLYS GEN MSI CSCO FFIV AXON",
+      "🔌반도체": "NVDA AVGO AMD INTC QCOM MU TSM ASML ARM TXN AMAT LRCX KLAC ADI MRVL NXPI ON MCHP SMCI WDC STX SNDK MPWR TER SWKS QRVO COHR LITE CIEN ANET ALAB CRDO RMBS AEHR ACLS ONTO CAMT FORM SOXX SMH SOXL",
+      "💻SW·클라우드": "MSFT ORCL CRM ADBE NOW INTU WDAY SNOW DDOG MDB TEAM PLTR HUBS TWLO MNDY GTLB DOCN FIVN PATH ZETA DOCU ZM AI SOUN IGV",
+      "🛒이커머스": "AMZN SHOP MELI SE BABA PDD JD CVNA W EBAY ETSY",
+      "📢광고·SNS": "META GOOGL GOOG PINS SNAP RDDT TTD APP MTCH",
+      "🎮게임·엔터": "EA TTWO RBLX U NFLX DIS SPOT ROKU WBD",
+      "🧬바이오": "VRTX REGN MRNA GILD CRSP BEAM NTLA BNTX ALNY EXEL INCY NTRA TWST RXRX TEM ARKG XBI IBB",
+      "💊제약·헬스": "LLY UNH JNJ ABBV MRK PFE TMO ABT ISRG AMGN BSX NVO BMY DHR MDT SYK CVS HUM CI ELV CNC HCA IQV IDXX DXCM EW HIMS GMED TMDX",
+      "🏦금융": "JPM BAC WFC GS MS C BLK SCHW AXP BRK-B COF SPGI MCO CME ICE TFC USB PNC KRE XLF IBKR",
+      "💳결제·핀테크": "V MA PYPL SQ XYZ AFRM SOFI UPST NU FIS GPN FI TOST DAVE",
+      "₿크립토": "COIN MSTR HOOD MARA RIOT CLSK IREN CIFR WULF CORZ HUT BTBT GLXY IBIT BITO",
+      "🛢️에너지": "XOM CVX COP EOG OXY SLB HAL MPC VLO PSX DVN XLE XOP OIH",
+      "⚡전력·원전": "NEE VST CEG SO DUK NRG TLN AEP D EXC GEV CCJ UEC LEU OKLO SMR NNE BWXT UUUU BE VRT ETN",
+      "☀️신재생·배터리": "FSLR ENPH SEDG RUN NXT PLUG QS EOSE ENVX FLNC ALB LIT TAN ICLN",
+      "🚀우주·방산": "LMT RTX NOC GD BA LHX HWM TDG KTOS RKLB ASTS LUNR AVAV RCAT ONDS PL RDW SATS ITA",
+      "🏭산업재": "GE CAT HON DE UNP UPS EMR FDX WM PH ITW MMM ROK CMI PCAR URI",
+      "🚗자동차·EV": "TSLA F GM RIVN LCID NIO XPEV LI MBLY",
+      "🍔소비·리테일": "WMT COST PG KO PEP PM MO CL MDLZ TGT KR HD LOW MCD NKE SBUX TJX CMG LULU DECK ELF CELH ONON KMB GIS KDP MNST",
+      "✈️여행": "BKNG ABNB UBER LYFT RCL CCL NCLH DAL UAL AAL LUV MAR HLT EXPE DASH",
+      "📡통신": "T VZ TMUS CMCSA CHTR",
+      "🏗️소재·금속": "LIN SHW FCX NEM APD ECL NUE DOW MP SCCO TECK GDX COPX GLD AEM B",
+      "🏠부동산": "PLD AMT EQIX WELL SPG O PSA DLR CCI VNQ XLRE",
+      "🤖로봇": "SYM SERV PDYN ISRG TER" }; Object.keys(D).forEach((k) => D[k].split(" ").forEach((x) => { if (!m[x]) m[x] = k; })); return m; })();
+    const secTagOf = (sym) => SEC_TAG[String(sym || "").toUpperCase()] || "";
     function paintAlerts() {
       const list = $("alertList"), tg = $("alertTags"); tg.textContent = list.textContent = "";
       const cnt = {}; alAll.forEach((a) => { cnt[a.tag || "기타"] = (cnt[a.tag || "기타"] || 0) + 1; });
@@ -3683,7 +3710,7 @@
         const sym = mkEl("span", "sym", h.symbol);
         sym.onclick = (e) => { e.stopPropagation(); symbolEl.value = h.symbol; analyze(h.symbol); };
         row.appendChild(sym);
-        row.appendChild(mkEl("span", "sub", (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price)));
+        { const sb = mkEl("span", "sub", (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price)); const tg = secTagOf(h.symbol); if (tg) sb.appendChild(mkEl("span", "secTag", tg)); row.appendChild(sb); }
         row.appendChild(mkEl("span", "pnl " + (h.pnl == null ? "" : (h.pnl >= 0 ? "up" : "down")),
           h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"));
         row.style.cursor = "pointer";
