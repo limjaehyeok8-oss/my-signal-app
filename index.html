@@ -1325,6 +1325,21 @@
       #todayRec .recGrid { grid-auto-columns: calc(25% - 8px); }   /* 홈 추천 카드: 한 줄 4칸 */
       #todayRec .recCard .recSpark { height: auto !important; aspect-ratio: 4 / 3; }   /* 카드 전체가 네모에 가깝게 */
     }
+    /* 💻 PC 넓은 화면(1280px↑): 토스 PC처럼 좌우 2분할 — 왼쪽 목록, 오른쪽 선택한 종목 분석 */
+    #pcHint { display: none; }
+    @media (min-width: 1280px) {
+      #homeView { display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 22px; align-items: start; width: min(1500px, calc(100vw - 56px)); position: relative; left: 50%; transform: translateX(-50%); }
+      #homeView > :not(#analysis):not(#pcHint) { grid-column: 1; min-width: 0; }
+      #homeView > #analysis, #homeView > #pcHint { grid-column: 2; grid-row: 1 / span 30; }
+      #homeView > #analysis { position: sticky !important; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; margin-top: 0 !important; }
+      #pcHint { display: flex; position: sticky; top: 10px; align-items: center; justify-content: center; min-height: 320px; border: 1px dashed var(--line); border-radius: 22px; color: var(--sub); font-size: 15px; font-weight: 700; }
+      #homeView:has(#analysis[style*="block"]) #pcHint { display: none; }
+      #todayRec .recGrid { grid-auto-columns: calc(50% - 5px); }
+      .frSlider:not(.pkSlider) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 4px -16px 0; padding: 0 16px 4px; }
+      .frSlider:not(.pkSlider) .frCard { flex: 0 0 100%; }
+      #frHold .frDots { display: flex !important; } #frHold .frSwipeHint { display: block !important; }
+      #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartTabs { max-width: 760px; }
+    }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -1373,6 +1388,7 @@
       <button id="needRegBtn" style="width:100%;background:#3182f6;color:#fff;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:15px">알림 받기로 시작하기</button>
     </div>
 
+    <div id="pcHint">← 종목을 누르거나 검색하면 여기에 분석이 열려요</div>
     <div id="holdingsBox" style="display:none">
       <div id="pgNav"><button class="on">내 종목</button><button>관심</button><button>추천</button><button>친구</button></div>
       <div id="pgSlider">
@@ -6563,5 +6579,18 @@
   </script>
 
   <script src="report.js"></script>
+  <script>
+    // 💻 넓은 화면(1280px↑)에서는 분석 창을 오른쪽 칸으로 옮기고, 좁아지면 원래 자리로 되돌림
+    (function () {
+      try {
+        const mq = window.matchMedia("(min-width:1280px)"), ph = document.createComment("analysis-home");
+        const place = () => { const a = document.getElementById("analysis"), hv = document.getElementById("homeView"); if (!a || !hv) return;
+          if (mq.matches) { if (a.parentNode !== hv) { a.parentNode.insertBefore(ph, a); hv.appendChild(a); } }
+          else if (ph.parentNode && a.parentNode === hv) { ph.parentNode.insertBefore(a, ph); ph.parentNode.removeChild(ph); } };
+        window.addEventListener("DOMContentLoaded", place); window.addEventListener("load", place);
+        if (mq.addEventListener) mq.addEventListener("change", place);
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
