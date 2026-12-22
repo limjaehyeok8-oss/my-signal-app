@@ -184,11 +184,11 @@ function botFollowRun(out) {
       try {
         if (cr[j].getResponseCode() !== 200) return;
         var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
-        if (slopeBuyNow(dd.closes, nn - 1)) buys.push({s: x.s, p: x.p, risk: 0});
+        if (slopeBuyNow(dd.closes, nn - 1)) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
       } catch (e) {}
     });
   }
-  buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || (a.risk - b.risk); });   // 내년 유망 섹터 종목을 먼저 매수
+  buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || ((b.m1 || 0) - (a.m1 || 0)); });   // 같은 그룹 안에서는 최근 1달 많이 오른 종목부터   // 내년 유망 섹터 종목을 먼저 매수
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
