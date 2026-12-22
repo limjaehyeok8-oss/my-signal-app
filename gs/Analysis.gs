@@ -654,7 +654,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var entryZone1 = nearCands.length ? Math.max.apply(null, nearCands) : null;
   var entryZone2 = (lSupPrice && lSupPrice < cp && (!entryZone1 || lSupPrice < entryZone1)) ? lSupPrice : null;
 
-  var isHighpointSell = checkHighpointSellSignal(wData, haDaily);
+  var isHighpointSell = false;   // 백테스트(128종목·3,470번)에서 평소와 차이 없어 점수·알림에서 뺌
   var isDailyBullForVol = haDaily.closes[hLenD - 1] > haDaily.opens[hLenD - 1];
   var volMA20 = calculateMA(dData.volumes.slice(0, len - 1), 20);
   var volRatio = volMA20 > 0 ? dData.volumes[len - 1] / volMA20 : 0;
