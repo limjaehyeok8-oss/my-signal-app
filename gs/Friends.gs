@@ -297,17 +297,19 @@ function friendHoldings(token) {
     symSet[sym] = true;
   });
   var prices = Object.keys(symSet).length ? _cachedPrices(Object.keys(symSet)) : {};
+  var botBy = {};                                                  // 봇이 편입한 종목 표시용 (BotFollowMe 시트의 src="bot")
+  try { var bs = _bfSheet(), bl = bs.getLastRow(); if (bl >= 2) bs.getRange(2, 1, bl - 1, 3).getValues().forEach(function (r) { if (r[0] && String(r[2]) === "bot") { var d = _dev(r[0]); if (d === meDev || isF[d]) (botBy[d] = botBy[d] || {})[String(r[1]).toUpperCase()] = true; } }); } catch (e) {}
   var dn = _devNames(), pm = _devPausedMap(), out = [], me = [];
   if (byDev[meDev]) me = Object.keys(byDev[meDev]).map(function (sym) {
     var avg = byDev[meDev][sym], price = prices[sym];
-    return {symbol: sym, price: price == null ? null : price, avgPrice: avg, pnl: (avg && price) ? (price / avg - 1) * 100 : null};
+    return {symbol: sym, price: price == null ? null : price, avgPrice: avg, pnl: (avg && price) ? (price / avg - 1) * 100 : null, bot: !!(botBy[meDev] && botBy[meDev][sym.toUpperCase()])};
   });
   devs.forEach(function (d) {
     if (!byDev[d] || !dn[d]) return;                              // 보여줄 종목이 없는 사람은 뺌
     var list = Object.keys(byDev[d]).map(function (sym) {
       var avg = byDev[d][sym], price = prices[sym];
       var pnl = (avg && price) ? (price / avg - 1) * 100 : null;
-      return {symbol: sym, price: price == null ? null : price, avgPrice: avg, pnl: pnl};
+      return {symbol: sym, price: price == null ? null : price, avgPrice: avg, pnl: pnl, bot: !!(botBy[d] && botBy[d][sym.toUpperCase()])};
     });
     out.push({code: dn[d].code, name: _devLabel(dn[d]), showAvg: true, on: pm[d] !== true, holdings: list});
   });
