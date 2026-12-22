@@ -2843,7 +2843,9 @@
         const bar = mkEl("div"); bar.style.cssText = "height:5px;border-radius:3px;background:rgba(127,127,127,.25);margin:6px 0"; const fl = mkEl("i"); fl.style.cssText = "display:block;height:100%;border-radius:3px;width:" + f.q + "%;background:" + (f.q >= 70 ? "#22c55e" : f.q >= 40 ? "#eab308" : "#f97316"); bar.appendChild(fl); qb.appendChild(bar);
         const row = mkEl("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:5px";
         f.qc.forEach(([t, k]) => { const c = mkEl("span", null, t); c.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" + (k === "g" ? "rgba(34,197,94,.22);color:#4ade80" : k === "m" ? "rgba(127,127,127,.25)" : "rgba(249,115,22,.22);color:#fb923c"); row.appendChild(c); });
-        qb.appendChild(row); box.parentNode.insertBefore(qb, box.nextSibling);
+        qb.appendChild(row);
+        if (f.qw && f.qw.length) { const wy = mkEl("div"); wy.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--sub)"; const wt = mkEl("b", null, "❓ 적자가 난 이유"); wt.style.cssText = "display:block;color:var(--txt);font-size:13px;margin-bottom:2px"; wy.appendChild(wt); f.qw.forEach((t) => wy.appendChild(mkEl("div", null, "· " + t))); qb.appendChild(wy); }
+        box.parentNode.insertBefore(qb, box.nextSibling);
       }
       if (f && f.ok && f.biz) {                                                    // 어떤 회사인지: 위쪽 "이 종목은 뭐 하는 곳?" 파란 막대 박스 안에 한 줄 더 (두 줄만 보이고 누르면 펼침)
         let tries = 0;

@@ -11,7 +11,7 @@ function _qScore(ts) {
   var rev = d.OperatingRevenue || [], gp = d.GrossProfit || [], oi = d.OperatingIncome || [], fcf = d.FreeCashFlow || [], debt = d.TotalDebt || [], cash = d.CashCashEquivalentsAndShortTermInvestments || [],
       dc = d.CurrentDeferredRevenue || [], dn = d.NonCurrentDeferredRevenue || [], sbc = d.StockBasedCompensation || [];
   var pts = 0, mx = 0, notes = [], chips = [], last = function (a) { return a.length ? a[a.length - 1] : null; }, sum4 = function (a) { return a.length >= 4 ? a.slice(-4).reduce(function (s, x) { return s + x; }, 0) : null; };
-  var add = function (p, m) { pts += p; mx += m; }, chip = function (t, tone) { notes.push(t); chips.push([t, tone]); };
+  var why = [], add = function (p, m) { pts += p; mx += m; }, chip = function (t, tone) { notes.push(t); chips.push([t, tone]); };
   var r1 = last(rev), r0 = rev.length >= 5 ? rev[rev.length - 5] : null, rt = sum4(rev);
   if (r1 && r0 && r0 > 0) { var g = (r1 / r0 - 1) * 100; add(g >= 30 ? 25 : g >= 20 ? 20 : g >= 10 ? 10 : g >= 0 ? 3 : 0, 25); chip("매출 " + (g >= 0 ? "+" : "") + g.toFixed(0) + "%", g >= 20 ? "g" : g >= 0 ? "m" : "b"); }
   if (r1 && gp.length) { var gm = last(gp) / r1 * 100; add(gm >= 70 ? 15 : gm >= 60 ? 12 : gm >= 50 ? 8 : gm >= 30 ? 4 : 0, 15); chip("총이익률 " + gm.toFixed(0) + "%", gm >= 60 ? "g" : gm >= 40 ? "m" : "b"); }
@@ -19,6 +19,12 @@ function _qScore(ts) {
     var om = last(oi) / r1 * 100, om0 = (rev.length >= 5 && oi.length >= 5 && rev[rev.length - 5] > 0) ? oi[oi.length - 5] / rev[rev.length - 5] * 100 : null, imp = om0 != null && om > om0 + 2;
     add(om >= 15 ? 15 : om >= 0 ? 12 : (om >= -20 && imp) ? 8 : imp ? 4 : 0, 15);
     chip(om >= 0 ? "영업이익률 " + om.toFixed(0) + "%" : "영업적자 " + om.toFixed(0) + "%" + (imp ? "·개선" : ""), om >= 0 ? "g" : imp ? "m" : "b");
+    if (om < 0 && gp.length) {                                        // 적자 이유: 비용이 매출의 몇 %인지, 주식보상을 빼면 어떤지
+      var gm2 = last(gp) / r1 * 100, ox = gm2 - om;
+      why.push("영업비용(마케팅·개발·관리비)이 매출의 " + ox.toFixed(0) + "% — 총이익 " + gm2.toFixed(0) + "%로는 못 덮어서 적자");
+      if (sbc.length) { var sq = last(sbc) / r1 * 100, ex = om + sq; if (sq > 0) { why.push("그중 주식 보상이 매출의 " + sq.toFixed(0) + "% (현금이 나가는 게 아니라 장부 비용)"); chip("주식보상 빼면 " + (ex >= 0 ? "+" : "") + ex.toFixed(0) + "%", ex >= 0 ? "g" : ex > om / 2 ? "m" : "b"); } }
+      if (imp) why.push("1년 전보다 적자 폭은 줄어드는 중");
+    }
   }
   var f4 = sum4(fcf);
   if (f4 != null && rt) { var fm = f4 / rt * 100; add(fm >= 20 ? 15 : fm >= 10 ? 12 : fm >= 0 ? 8 : 0, 15); chip("현금흐름 " + (fm >= 0 ? "+" : "") + fm.toFixed(0) + "%", fm >= 10 ? "g" : fm >= 0 ? "m" : "b"); }
@@ -33,7 +39,7 @@ function _qScore(ts) {
   var s4 = sum4(sbc);
   if (s4 != null && rt) { var sr = s4 / rt * 100; add(sr <= 10 ? 5 : sr <= 20 ? 3 : 0, 5); }
   if (mx < 45) return null;                                        // 자료가 너무 적으면 점수 안 줌
-  return {q: Math.round(pts / mx * 100), qn: notes.join(" · "), qc: chips};
+  return {q: Math.round(pts / mx * 100), qn: notes.join(" · "), qc: chips, qw: why};
 }
 // next 목록 중 상승추세인 종목에 q, qn 채우기 (최대 maxN개, 시간 남을 때만)
 function _qualityFill(nexts, t0, maxN) {
@@ -69,7 +75,7 @@ function testQuality() { var xs = [{s: "NTSK", up: 1, m3: 1}, {s: "SAIL", up: 1,
 
 // 종목 하나의 실적 체력 점수 (종목분석 화면용, 10일 저장). 재무 자료가 없는 종목(ETF·일부 해외 상장)은 null
 function qualityOne(sym) {
-  var cache = CacheService.getScriptCache(), ck = "qual2_" + sym, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "qual3_" + sym, hit = cache.get(ck);
   if (hit) { try { var o = JSON.parse(hit); return o.q == null ? null : o; } catch (e) {} }
   var a = _yhAuth(false); if (!a) return null;
   var now = Math.floor(Date.now() / 1000);
