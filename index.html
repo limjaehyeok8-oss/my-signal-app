@@ -1393,12 +1393,10 @@
     .ssGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0; } .ssCard { background: var(--card2, rgba(127,127,127,.08)); border-radius: 14px; padding: 8px 8px 6px; cursor: pointer; min-width: 0; }
     .ssTop { display: flex; align-items: baseline; gap: 6px; } .ssTop .secVal { margin-left: auto; } .ssNm { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ssCard .recSpark { height: 90px; }
     @media (min-width: 1000px) { .ssGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; } }
-    #pcSec { display: none; }
-    @media (min-width: 1280px) {
-      #pcSec { display: block; background: var(--card); border-radius: 26px; padding: 20px 16px 14px; margin: 0 0 14px; min-width: 0; }
-      #pcSec h3 { margin: 0 0 4px; font-size: 17px; } #pcSec .heatSeg { margin: 6px 0 10px; }
-      #pcSec .secRow { cursor: pointer; } #pcSec .ssGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #pcSec .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; }
-    }
+    #pcSec { display: block; background: var(--card); border-radius: 26px; padding: 20px 16px 14px; margin: 0 -10px 14px; min-width: 0; }
+    #pcSec h3 { margin: 0 0 4px; font-size: 17px; } #pcSec .heatSeg { margin: 6px 0 10px; }
+    #pcSec .secRow { cursor: pointer; } #pcSec .ssGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #pcSec .ssCard .recSpark { height: 90px; }
+    @media (min-width: 1280px) { #pcSec { margin: 0 0 14px; } #pcSec .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; } }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -6789,14 +6787,14 @@
           });
         };
         const init = () => {
-          const hv = document.getElementById("homeView"); if (!hv || !mq.matches) return;
+          const hv = document.getElementById("homeView"); if (!hv) return;
           if (!box) { box = document.createElement("div"); box.id = "pcSec"; hv.appendChild(box); }
           if (!secData) { try { const c = lsGet("sigSec"); if (c && c.rows) secData = c; } catch (e) {} }
           paint();
           if (!myToken) { if (tries++ < 20) setTimeout(init, 1000); return; }
           if (!box._ld) { box._ld = 1; api({ action: "getSectors", token: myToken }).then((r) => { if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paint(); } }).catch(() => {}); }
         };
-        window.addEventListener("load", () => setTimeout(init, 800)); if (mq.addEventListener) mq.addEventListener("change", init);
+        window.addEventListener("load", () => setTimeout(init, 800));
       } catch (e) {}
     })();
   </script>
