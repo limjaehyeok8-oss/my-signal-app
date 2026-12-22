@@ -13,6 +13,7 @@ var PICK_GROUPS = {
   "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR","EMR","TER","CGNX","KE","SSII","BOSC","MCRP","KSCP","EXYN","NAUT"],
   "🔒 보안": ["CHKP","S","VRNS","GEN","TENB","RPD","OSPN","CSCO","MSI","PANW","FTNT","REZI","CRWD","BCO","ADT","ALLE","ZS","FFIV","OKTA","NET","VYX","OSIS","VRSN","RBRK","SAIL","ALRM","YOU","NTCT","NTSK"],
   "🎮 게임": ["APP","EA","TTWO","RBLX","U","PLTK","SKLZ","MYPS","SONY","AEXE","DDI","FBGL","GRVY","GDEV","INSE","GMGI","MSGM","SNAL","PLTK","DARK","LOT"],
+  "🎨 AI 창작·광고 플랫폼": ["META","PLTR","SHOP","RDDT","PINS","ZETA","TEM","DUOL","RXRX","SNAP","MTCH","TTD","SPOT","AXON","APP","RBLX","U","TTWO"],
   "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","UVXY","SVXY"],
   "📊 지수·배당 ETF": ["SPY","QQQ","DIA","IWM","VTI","VOO","VUG","VTV","SCHD","JEPI","JEPQ","QYLD","MTUM","QUAL","SPLG","EEM","EFA","KWEB","FXI"],
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
@@ -30,7 +31,7 @@ var PICK_GROUPS = {
   "🏢 S&P500 대형주(기타)": ["ADP","AMT","APD","AON","AZO","BDX","BIIB","BK","CB","CI","CL","CMI","CNC","CSGP","CTAS","D","DG","DLTR","DXCM","ECL","EL","ELV","EMR","EQIX","ETN","EW","EXC","FIS","GIS","GPN","HCA","HLT","HUM","IDXX","IQV","IR","ITW","KDP","KHC","KMB","KMI","LIN","MAR","MCK","MDLZ","MET","MMC","MMM","MNST","MSCI","NSC","ORLY","OTIS","PAYX","PCAR","PGR","PH","PLD","PRU","PSA","PSX","ROST","SHW","SPG","SRE","STZ","SYY","TJX","TRV","TT","WELL","WM","WMB","YUM","ZTS","ALL","AIG","AEP","AJG","APH","CARR","CDW","CHTR","CPRT","CTSH","DHI","EA","EBAY","EXR","FAST","GLW","GWW","HSY","HWM","KR","LEN","LHX","LVS","MGM","NDAQ","NUE","ODFL","OKE","PCG","PEG","PHM","PWR","RSG","STT","TDG","TEL","TSCO","TTWO","URI","VMC","MLM","WAB","WBD","XEL","ZBH","DOW","LYB","CF","MOS","ADM","CAG","HRL","TSN","MKC","CLX","CHD","ULTA","BBY","DRI","ROK","DOV","FTV","HUBB","JCI","SNA","SWK","TXT","VRSK","WAT","MTD","A","PODD","ALGN","RMD","STE","COO","HOLX","BAX","GEHC","LH","DGX","MOH","VTRS","FICO","VEEV","HUBS","TYL","ROP","GDDY","ENTG","PAYC","PTC","FSLR","CPAY","TPL","DKNG","LYV","WSM","RL","TPR","DPZ","ARES","KKR","BX","APO","TROW","NTRS","CBOE","MKTX","RJF","FITB","HBAN","RF","KEY","CFG","MTB","ZION"],
   "🌍 해외·채권·스타일 ETF": ["EWJ","EWY","EWZ","EWT","INDA","VWO","VEA","VXUS","BND","AGG","LQD","SHY","TIP","SCHG","SCHX","IJR","IJH","MDY","RSP","VGT","VHT","VFH","VDE","VIS","VAW","VCR","VDC","VPU","VOX","SPYG","SPYV","IWF","IWD","DGRO","VIG","NOBL","SPHD","USMV","COWZ","ARKX","ARKQ","BKLN","EMB","MUB","IBND","PFF","DBC","DBA","CPER","PPLT","PALL","UUP","FXE","FXY"]
 };
-var PICK_NEXT_SECS = {"💻 소프트웨어·클라우드": 1, "🤖 로봇·자동화": 1, "🔒 보안": 1, "🎮 게임": 1};
+var PICK_NEXT_SECS = {"💻 소프트웨어·클라우드": 1, "🤖 로봇·자동화": 1, "🔒 보안": 1, "🎮 게임": 1, "🎨 AI 창작·광고 플랫폼": 1};
 var PICK_UNIVERSE = [], PICK_GROUP_OF = {};
 Object.keys(PICK_GROUPS).forEach(function (g) {
   PICK_GROUPS[g].forEach(function (s) { if (!PICK_GROUP_OF[s]) { PICK_GROUP_OF[s] = g; PICK_UNIVERSE.push(s); } });
