@@ -2702,13 +2702,15 @@
       {                                                                                // 🏅 매수 순위: 상승추세 + 실적 체력 점수 높은 순 (실적 자료가 있는 종목만)
         const rk = pickNext.filter((x) => x.up && x.q != null).sort((a, b) => (b.q - a.q) || ((b.m3 || 0) - (a.m3 || 0))).slice(0, 15);
         const bx = mkEl("div", "anHold"); bx.style.cssText = "margin:8px 0 14px;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12))";
-        bx.appendChild(mkEl("div", "alertHint", "🏅 매수 순위 — 상승추세 종목 중 실적 체력 점수 높은 순 (점수는 매출 성장·이익률·현금흐름·금융부채·선수금 증가를 100점으로 환산, 참고용)"));
+        bx.appendChild(mkEl("div", "alertHint", "🏅 매수 순위 · 실적 점수순"));
         if (!rk.length) bx.appendChild(mkEl("div", "alertHint", "아직 실적 점수가 계산된 종목이 없어요. 🔄 새로고침 뒤에 채워져요"));
         rk.forEach((x, i) => {
-          const row = mkEl("div"); row.style.cssText = "margin-top:8px;cursor:pointer"; row.onclick = () => goAnalyze(x.s);
+          const row = mkEl("div"); row.style.cssText = "margin-top:7px;cursor:pointer"; row.onclick = () => goAnalyze(x.s);
           const hd = mkEl("div"); hd.style.cssText = "display:flex;justify-content:space-between;gap:8px;font-size:15px";
-          hd.appendChild(mkEl("b", null, (i + 1) + ". " + x.s + "  " + x.g.replace(/^\S+\s/, ""))); hd.appendChild(mkEl("b", x.q >= 70 ? "up" : "", x.q + "점"));
-          row.appendChild(hd); const sub = mkEl("div", "alertHint", (x.qn || "") + (x.m1 != null ? " · 1달 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%" : "")); sub.style.fontSize = "12px"; row.appendChild(sub); bx.appendChild(row);
+          hd.appendChild(mkEl("b", null, (i + 1) + ". " + x.s)); hd.appendChild(mkEl("b", x.q >= 70 ? "up" : "", x.q + "점"));
+          const br = mkEl("div"); br.style.cssText = "height:5px;border-radius:3px;background:rgba(127,127,127,.25);margin-top:4px;overflow:hidden";
+          const fl = mkEl("div"); fl.style.cssText = "height:100%;width:" + Math.max(3, Math.min(100, x.q)) + "%;background:" + (x.q >= 70 ? "#2ecc8f" : x.q >= 40 ? "#8e98a8" : "#e8934a"); br.appendChild(fl);
+          row.appendChild(hd); row.appendChild(br); bx.appendChild(row);
         });
         list.appendChild(bx);
       }
@@ -2719,6 +2721,7 @@
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
           if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "") + (x.q != null ? " · 실적 " + (x.q >= 70 ? "좋음 " : x.q >= 40 ? "보통 " : "나쁨 ") + x.q + "점" : "");
           if (!x.up) c.style.opacity = ".6";
+          if (x.q != null) { c.style.position = "relative"; const bd = mkEl("span", null, x.q + "점"); bd.style.cssText = "position:absolute;top:8px;right:8px;z-index:2;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:" + (x.q >= 70 ? "#2ecc8f" : x.q >= 40 ? "#6b7585" : "#e8934a"); c.appendChild(bd); }
           return c;
         });
       });
