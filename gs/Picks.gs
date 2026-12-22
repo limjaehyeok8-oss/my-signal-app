@@ -202,8 +202,55 @@ function _aiScoreQuick(d, w, haD, haW) {
   return {score: v.score, wk: wk, vr: vr};
 }
 
+// 야후 스크리너로 업종별 소형·중형주를 자동 추가 (🌟 내년 유망 섹터용). 하루 한 번만 받아서 저장하고, 실패하면 기존 목록만 씀
+var PICK_AUTO = [
+  ["🔒 보안", ["Security & Protection Services"], 30],
+  ["💻 소프트웨어·클라우드", ["Software - Infrastructure", "Software - Application"], 40],
+  ["🎮 게임", ["Electronic Gaming & Multimedia"], 20]
+];
+function _pickAutoFetch() {
+  var a = _yhAuth(false); if (!a) return null;
+  var out = {};
+  PICK_AUTO.forEach(function (g) {
+    var body = {size: 250, offset: 0, sortField: "intradaymarketcap", sortType: "DESC", quoteType: "EQUITY", userId: "", userIdType: "guid",
+      query: {operator: "AND", operands: [
+        {operator: "OR", operands: g[1].map(function (n) { return {operator: "EQ", operands: ["industry", n]}; })},
+        {operator: "EQ", operands: ["region", "us"]},
+        {operator: "OR", operands: [{operator: "EQ", operands: ["exchange", "NMS"]}, {operator: "EQ", operands: ["exchange", "NYQ"]}, {operator: "EQ", operands: ["exchange", "NGM"]}]},
+        {operator: "BTWN", operands: ["intradaymarketcap", 3e8, 3e10]}]}};
+    try {
+      var r = _UF("https://query1.finance.yahoo.com/v1/finance/screener?crumb=" + encodeURIComponent(a.crumb) + "&lang=en-US&region=US&formatted=false",
+        {method: "post", contentType: "application/json", payload: JSON.stringify(body), muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
+      if (r.getResponseCode() !== 200) return;
+      var q = JSON.parse(r.getContentText()).finance.result[0].quotes || [];
+      out[g[0]] = q.map(function (x) { return String(x.symbol || "").toUpperCase(); }).filter(function (x) { return /^[A-Z]{1,5}$/.test(x); });
+    } catch (e) {}
+  });
+  return Object.keys(out).length ? out : null;
+}
+function _pickAutoFill() {
+  var cache = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties(), m = null;
+  try { var hit = cache.get("pick_auto_v1"); if (hit) m = JSON.parse(hit); } catch (e) {}
+  if (!m) { try { var pr = props.getProperty("pick_auto_v1"); if (pr) { var o = JSON.parse(pr); if (o.d === _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) m = o.m; } } catch (e) {} }
+  if (!m) {
+    m = _pickAutoFetch();
+    if (m) { try { var js = JSON.stringify(m); cache.put("pick_auto_v1", js, 21600); props.setProperty("pick_auto_v1", JSON.stringify({d: _FD(new Date(), "Asia/Seoul", "yyyyMMdd"), m: m})); } catch (e) {} }
+  }
+  if (!m) { try { var old = props.getProperty("pick_auto_v1"); if (old) m = JSON.parse(old).m; } catch (e) {} }   // 오늘 못 받으면 마지막으로 받은 목록
+  if (!m) return;
+  PICK_AUTO.forEach(function (g) {
+    var add = 0;
+    (m[g[0]] || []).forEach(function (s) {
+      if (add >= g[2] || PICK_GROUP_OF[s]) return;
+      PICK_GROUP_OF[s] = g[0]; PICK_UNIVERSE.push(s); PICK_GROUPS[g[0]].push(s); add++;
+    });
+  });
+}
+function testPickAuto() { var m = _pickAutoFetch(); Logger.log(m ? Object.keys(m).map(function (k) { return k + " " + m[k].length + " " + m[k].slice(0, 15).join(","); }).join("\n") : "실패"); }
+
 // 후보 + 등록된 사람들의 보유 종목 전체
 function pickUniverse() {
+  try { _pickAutoFill(); } catch (e) {}
   var set = {}, list = [];
   PICK_UNIVERSE.forEach(function (s) { if (!set[s]) { set[s] = 1; list.push(s); } });
   try {
