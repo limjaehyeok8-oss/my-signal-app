@@ -66,3 +66,17 @@ function _qualityFill(nexts, t0, maxN) {
   try { if (Object.keys(put).length) props.setProperties(put); } catch (e) {}
 }
 function testQuality() { var xs = [{s: "NTSK", up: 1, m3: 1}, {s: "SAIL", up: 1, m3: 1}, {s: "CRWD", up: 1, m3: 1}, {s: "PANW", up: 1, m3: 1}]; _qualityFill(xs, Date.now(), 10); Logger.log(JSON.stringify(xs)); }
+
+// 종목 하나의 실적 체력 점수 (종목분석 화면용, 10일 저장). 재무 자료가 없는 종목(ETF·일부 해외 상장)은 null
+function qualityOne(sym) {
+  var cache = CacheService.getScriptCache(), ck = "qual1_" + sym, hit = cache.get(ck);
+  if (hit) { try { var o = JSON.parse(hit); return o.q == null ? null : o; } catch (e) {} }
+  var a = _yhAuth(false); if (!a) return null;
+  var now = Math.floor(Date.now() / 1000);
+  var r = _UF("https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/" + encodeURIComponent(sym) + "?type=" + Q_TYPES.map(function (t) { return "quarterly" + t; }).join(",") + "&period1=" + (now - 800 * 86400) + "&period2=" + now + "&crumb=" + encodeURIComponent(a.crumb),
+    {muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
+  if (r.getResponseCode() !== 200) return null;
+  var sc = _qScore(JSON.parse(r.getContentText()).timeseries.result);
+  try { cache.put(ck, JSON.stringify(sc || {q: null}), 21600); } catch (e) {}
+  return sc;
+}

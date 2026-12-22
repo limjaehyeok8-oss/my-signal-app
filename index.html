@@ -2821,6 +2821,14 @@
           sg.appendChild(bd);                                                    // 마지막 신호 칸 안, '2일 전' 바로 옆에 작게
         }
       }
+      { const oq = box.parentNode && box.parentNode.querySelector(".anQual"); if (oq) oq.remove(); }
+      if (f && f.ok && f.q != null && box.parentNode) {                              // 실적 체력 점수 (참고용)
+        const qb = mkEl("div", "anQual"); qb.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12));font-size:13px;line-height:1.5";
+        const qh = mkEl("div"); qh.style.cssText = "display:flex;justify-content:space-between;font-size:15px"; qh.appendChild(mkEl("b", null, "📊 실적 체력")); qh.appendChild(mkEl("b", f.q >= 70 ? "up" : (f.q < 40 ? "down" : ""), f.q + "점 / 100"));
+        qb.appendChild(qh); qb.appendChild(document.createTextNode(f.qn || ""));
+        const qs = mkEl("div", "alertHint", "매출 성장·이익률·현금흐름·금융부채·선수금으로 매긴 점수예요. 과거 검증에서는 점수가 높다고 주가가 더 잘 오르진 않아서 참고용이에요"); qs.style.marginTop = "4px"; qb.appendChild(qs);
+        box.parentNode.insertBefore(qb, box);
+      }
       { const ob = box.parentNode && box.parentNode.querySelector(".anBiz"); if (ob) ob.remove(); }
       if (f && f.ok && f.biz && box.parentNode) {                                  // 어떤 회사인지 한 줄 설명
         const bz = mkEl("div", "anBiz"); bz.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12));font-size:13px;line-height:1.5";

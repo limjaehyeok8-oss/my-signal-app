@@ -292,7 +292,7 @@ function getFund(token, symbol) {
   if (!isRegistered(token)) return {ok: false};
   var s = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(s)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
-  var cache = CacheService.getScriptCache(), ck = "fund7_" + s, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "fund8_" + s, hit = cache.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var q;
   try { q = _yhQuote([s]); } catch (e) { return {ok: false, msg: "가치 지표 오류: " + e.message}; }
@@ -305,11 +305,13 @@ function getFund(token, symbol) {
   try { sh = _yhShort(s); } catch (e) {}
   var fv = null;
   try { fv = _finraShortVol(s); } catch (e) {}
+  var ql = null;
+  if (x.quoteType !== "ETF") { try { ql = qualityOne(s); } catch (e) {} }
   var biz = null;
   if (x.quoteType !== "ETF") { try { biz = _yhBiz(s); } catch (e) {} }
   var hold = null;
   if (x.quoteType === "ETF") { try { hold = _yhHoldings(s); } catch (e) {} }
-  var out = {ok: true, biz: biz ? biz.t : null, hold: hold, etf: x.quoteType === "ETF" ? 1 : 0, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sig: _shortSig(sh, fv, x.regularMarketChangePercent), sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
+  var out = {ok: true, q: ql ? ql.q : null, qn: ql ? ql.qn : null, biz: biz ? biz.t : null, hold: hold, etf: x.quoteType === "ETF" ? 1 : 0, s: s, cur: x.currency || "", svr: fv ? fv.r : null, sva: fv ? fv.a : null, svd: fv ? fv.d : null, sp: sh ? sh.sp : null, sr: sh ? sh.sr : null, sch: sh ? sh.ch : null, sdt: sh ? sh.dt : null, sig: _shortSig(sh, fv, x.regularMarketChangePercent), sec: sec ? sec.name : null, secPe: sec ? sec.pe : null, type: x.quoteType || "", pe: n(x.trailingPE, 1), fpe: n(x.forwardPE, 1), pbr: n(x.priceToBook, 1), eps: n(x.epsTrailingTwelveMonths),
              mcap: n(x.marketCap, 0), div: n(x.trailingAnnualDividendYield != null ? x.trailingAnnualDividendYield * 100 : null, 1)};
   try { cache.put(ck, JSON.stringify(out), 3600); } catch (e) {}
   return out;
