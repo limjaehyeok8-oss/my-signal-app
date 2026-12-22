@@ -3129,12 +3129,13 @@
       const lowLv = d.c.map((_, i) => { if (i < 20) return 0; const w = d.c.slice(i - 19, i + 1), mu = w.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / 19); if (d.l[i] > mu - 2 * sd) return 0; return r14[i] <= 30 ? 2 : r14[i] <= 40 ? 1 : 0; });     // 🍀 주봉 초저점(2): RSI14≤30 + 저가가 볼린저 하단 이하 / 약한 저점(1): RSI 30~40
       const hiLv = d.c.map((_, i) => { if (i < 20) return 0; const w = d.c.slice(i - 19, i + 1), mu = w.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / 19); return d.h[i] >= mu + 2 * sd && r14[i] >= 80 ? 1 : 0; });
       { let i = 0; while (i < N) { if (!hiLv[i]) { i++; continue; } let e = i, k = i, bi = i; while (k < N && k - e <= 4) { if (hiLv[k]) { e = k; if (d.h[k] >= d.h[bi]) bi = k; } k++; } for (let q = i; q <= e; q++) hiLv[q] = 0; hiLv[bi] = 1; i = e + 1; } }     // 과열이 이어진 한 덩어리(5주 이내로 끊기면 같은 덩어리)에서 고가가 가장 높은 주 1개만 표시
+      const hpn = new Array(N).fill(0), hps = new Array(N).fill(0); { let cnt = 0, prev = -99; for (let i = 0; i < N; i++) if (hiLv[i]) { if (i - prev > 52) cnt = 0; cnt++; prev = i; hpn[i] = cnt; hps[i] = i >= 8 && d.c[i] / d.c[i - 8] > 1.25 ? 1 : 0; } }     // 몇 번째 초고점인지 · 직전 8주 25%↑ 급등 여부
       const bbS = (f) => d.c.map((_, i) => { if (i < 19) return null; const w = d.c.slice(i - 19, i + 1), mu = w.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / 20); return f(mu, sd); });       // 볼린저밴드 20주·2표준편차
       const bbU = bbS((m, sd) => m + 2 * sd), bbL = bbS((m, sd) => m - 2 * sd), bbM = bbS((m) => m);
       const lo0 = Math.min.apply(null, d.l.slice(s0)), hi0 = Math.max.apply(null, d.h.slice(s0)), off = (hi0 - lo0) * 0.05 || d.c[N - 1] * 0.02;
       const cut = (a) => a.slice(s0), nul = () => new Array(V).fill(null);
       const ds = d.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0"); });
-      return { t: sym, u: "주", bu: cut(bbU), bl: cut(bbL), bm: cut(bbM), d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: d.h.slice(s0).map((v, i) => hiLv[s0 + i] ? v + off * 1.6 : null), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
+      return { t: sym, u: "주", bu: cut(bbU), bl: cut(bbL), bm: cut(bbM), d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: d.h.slice(s0).map((v, i) => hiLv[s0 + i] ? v + off * 1.6 : null), hpn: cut(hpn), hps: cut(hps), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
@@ -3249,6 +3250,11 @@
         if (cd.sell[i] != null && !(cd.pb && cd.u !== "주")) out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252'));
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
+        if (cd.u === '주' && cd.hp[i] != null) {                                           // 🔥 주봉 초고점 (RSI 80↑ + 볼린저 상단): 연속 2번째 이상이면 색·문구로 강조
+          var hn = cd.hpn ? cd.hpn[i] : 1, hs = cd.hps && cd.hps[i], hy = Yp(cd.hp[i]);
+          if (hn >= 2) { var hc2 = hs ? '#ff2d4d' : '#ff9f1a'; out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + hc2 + '" stroke="#fff" stroke-width="1.5"/>'); out.push(txt(x2 > L + pw * 0.6 ? x2 + 6 : x2, Math.max(ys[0][0] + 10, hy - 11), hs ? '🔥🔥 급등 · -20%하락 70%' : '🔥🔥 -20%하락 25%', hc2, 9, x2 > L + pw * 0.6 ? 'end' : 'middle', ' font-weight="700"')); }
+          else out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>');
+        }
       }
       // ── MACD 칸
       var mab = Math.max.apply(null, cd.macd.map(Math.abs)) || 1, mlo = -mab * 1.15, mhi = mab * 1.15, Ym = function (v) { return ys[1][1] - (v - mlo) / (mhi - mlo) * (ys[1][1] - ys[1][0]); };
