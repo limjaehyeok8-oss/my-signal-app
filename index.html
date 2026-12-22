@@ -4500,7 +4500,7 @@
       const box = $("heatBox"); box.textContent = "";
       const list = HEAT.slice(0, heatN).filter((h) => heatQ && heatQ[h[0]]).map((h) => ({ s: h[0], n: h[1], v: h[2], c: heatQ[h[0]].chg }));
       if (!list.length) { box.appendChild(mkEl("div", "alertHint", "시세를 불러오는 중이거나, 서버 업데이트가 필요해요.")); return; }
-      const W = Math.min(box.clientWidth || 358, 640), H = Math.round(W * 1.25);
+      const W = Math.min(box.clientWidth || 358, 1100), H = Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
       box.style.height = H + "px";
       squarify(list.slice().sort((a, b) => b.v - a.v), 0, 0, W, H).forEach((r) => {
         const d = mkEl("div", "heatTile"); const it = r.it;
