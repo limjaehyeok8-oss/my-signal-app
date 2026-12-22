@@ -1317,7 +1317,7 @@
       .botView > * { max-width: 760px; }
       #botBody svg { max-width: 640px; margin-left: auto; margin-right: auto; }   /* 시뮬봇 차트: PC에서 글씨가 같이 커지지 않게 */
       #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick { max-width: 640px; margin-left: auto !important; margin-right: auto !important; }   /* 종목 분석 차트: PC에서 너무 커지지 않게 (640px) */
-      #analysis #chartImg { max-height: 88vh; width: auto; max-width: min(640px, 100%); object-fit: contain; }   /* 한 화면에 차트 전체가 보이게 */
+      #analysis #chartImg { width: 100%; height: auto; max-height: 88vh; max-width: 640px; object-fit: contain; }   /* 한 화면에 차트 전체가 보이게 */
       #analysis #chartTabs { max-width: 640px; margin-left: auto; margin-right: auto; width: 100%; }
       #todayRec .recGrid { grid-auto-columns: calc(25% - 8px); }   /* 홈 추천 카드: 한 줄 4칸 */
       #todayRec .recCard .recSpark { height: auto !important; aspect-ratio: 4 / 3; }   /* 카드 전체가 네모에 가깝게 */
