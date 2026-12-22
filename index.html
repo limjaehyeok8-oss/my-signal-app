@@ -1307,6 +1307,15 @@
 .alertHint.fold{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative;padding-right:18px}
 .alertHint.fold::after{content:"ⓘ";position:absolute;right:2px;top:0;opacity:.6}
 .alertHint.fold.open{-webkit-line-clamp:unset;display:block}
+    /* 💻 PC(넓은 화면): 가운데 좁은 칸 대신 넓게 쓰고, 친구 카드는 여러 칸으로 한눈에 */
+    @media (min-width: 1000px) {
+      body { max-width: 1120px; padding-left: 28px; padding-right: 28px; }
+      .frSlider { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; overflow: visible; scroll-snap-type: none; margin: 8px 0 0; padding: 0; align-items: start; }
+      #frHold .frSlider { margin: 8px 0 0; padding: 0; }
+      .frSlider .frCard { flex: none; }
+      .frDots, .frSwipeHint { display: none !important; }
+      .botView > * { max-width: 760px; }
+    }
 </style>
 </head>
 <body>
