@@ -1516,6 +1516,7 @@
     <div class="setRow"><h4>등락 색상</h4>
       <div class="setOpts" id="udOpts"><button data-v="kr">🇰🇷 상승 빨강 · 하락 파랑</button><button data-v="us">🇺🇸 상승 초록 · 하락 빨강</button><button data-v="cb">👁 색약 모드 · 상승 노랑 · 하락 파랑</button></div>
     </div>
+    <div class="setRow"><h4>👥 서버 등록 사용자</h4><div id="userStats" class="alertHint" style="margin:4px 0 0">설정을 열면 불러와요</div></div>
     <div class="setRow"><h4>차트 배경</h4>
       <div class="setOpts" id="chartBgOpts"><button data-v="dark">⬛ 검정</button><button data-v="white">⬜ 하양</button></div>
     </div>
@@ -6492,7 +6493,7 @@
       applyTheme(b.dataset.m);
     });
     try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (curTheme() === "auto") applyTheme("auto"); }); } catch (e) {}
-    $("setBtn").onclick = () => { applyTheme(curTheme()); $("setView").style.display = "block"; history.pushState({ set: 1 }, ""); };
+    $("setBtn").onclick = () => { applyTheme(curTheme()); $("setView").style.display = "block"; history.pushState({ set: 1 }, ""); (async () => { const el = $("userStats"); if (!el || !myToken) return; try { const r = await api({ action: "getUserStats", token: myToken }); el.textContent = r && r.ok ? "등록 " + r.users + "명 · 알림 켠 사람 " + r.alertsOn + "명" : "불러오지 못했어요 (서버 업데이트 필요)"; } catch (e) { el.textContent = "불러오지 못했어요"; } })(); };
     $("setBack").onclick = () => { $("setView").style.display = "none"; try { if (history.state && history.state.set) history.back(); } catch (e) {} };
     window.addEventListener("popstate", closeBot);
     const QN = { _extPx: "장외·프리마켓 가격", getSectorLeaders: "업종 주도주", getHeat: "열지도", fetchPrices: "가격 조회", getSparks: "미니 차트", _finraShortVol: "공매도 거래량", _strategyRun: "전략 계산", getKrEtf: "한국 ETF", getSectors: "업종 강도", getSectorStocks: "업종별 종목", _defaultBadges: "배지", _ydFetch: "분석용 시세", analyzeStock: "종목 분석", _botFetch: "레버리지 봇", getOversold: "과매수·과매도", _yhQuote: "기업 가치", _yhSector: "업종 정보", _yhShort: "공매도 잔고", qcReq: "차트 이미지", searchSymbols: "종목 검색", getBbChart: "볼린저 차트", _yhAuth: "야후 인증" };

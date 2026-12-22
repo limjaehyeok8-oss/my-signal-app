@@ -315,3 +315,15 @@ function friendHoldings(token) {
   });
   return {ok: true, friends: out, me: me};
 }
+
+// 서버에 등록된 사용자 수 (숫자만 돌려줘요. 누가 등록했는지는 알려주지 않아요)
+function getUserStats(token) {
+  if (!isRegistered(token)) return {ok: false};
+  var sh = getSheet(), last = sh.getLastRow(), all = {}, on = {};
+  if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+    if (!r[0]) return;
+    var d = _dev(r[0]); all[d] = 1;
+    if (String(r[2]).toLowerCase() !== "true" && r[2] !== true) on[d] = 1;
+  });
+  return {ok: true, users: Object.keys(all).length, alertsOn: Object.keys(on).length};
+}
