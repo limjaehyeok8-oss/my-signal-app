@@ -6421,9 +6421,10 @@
         (ch.heat.wtops || []).forEach((ds) => { const i = dayIdx(ds); if (i < k0 || i < 0) return; const x = X(i - k0), y = Y(ch.h[i]) - 6;      // 약한 고점 (RSI 70~80 + 볼린저 상단): 작은 빨간 점
           svg.add("circle", { cx: x, cy: y, r: 2.6, fill: "none", stroke: "#ff5d73", "stroke-width": 1.2, opacity: 0.8 }); });
         let lastTop = -99;
-        (ch.heat.tops || []).forEach((ds) => { const i = dayIdx(ds); if (i < k0 || i < 0) return; const x = X(i - k0), y = Y(ch.h[i]) - 6;          // 🔥 초고점 (RSI 80 이상 + 볼린저 상단): 큰 빨간 ▼
-          svg.add("path", { d: "M" + x + " " + (y + 6) + " l-5 -9 h10 z", fill: "#ff5d73" });
-          if (i - lastTop > 25) lab(Math.min(Math.max(x, 24), W - R - 18), y - 6, "🔥초고점", "#ff5d73");
+        (ch.heat.tops || []).forEach((ds, ti) => { const i = dayIdx(ds); if (i < k0 || i < 0) return; const x = X(i - k0), y = Y(ch.h[i]) - 6, rep = ((ch.heat.topn || [])[ti] || 1) >= 2;          // 🔥 초고점 (RSI 80 이상 + 볼린저 상단): 큰 빨간 ▼ · 연속 2번째 이상이면 ▼▼ + 하락 확률 강조
+          svg.add("path", { d: "M" + x + " " + (y + 6) + " l-5 -9 h10 z", fill: rep ? "#ff2d4d" : "#ff5d73" });
+          if (rep) svg.add("path", { d: "M" + x + " " + (y - 5) + " l-5 -9 h10 z", fill: "#ff2d4d" });
+          if (i - lastTop > 25) lab(Math.min(Math.max(x, 24), W - R - 18), y - (rep ? 16 : 6), rep ? "🔥🔥 -20%↓ 확률 50%" : "🔥초고점", rep ? "#ff2d4d" : "#ff5d73");
           lastTop = i; });
         (ch.heat.mids || []).forEach((ds) => { const i = dayIdx(ds); if (i < k0 || i < 0) return; const x = X(i - k0), y = Y(ch.l[i]) + 5;     // 중간 저점 (RSI 30~40 + 볼린저 하단): 작은 연한 점
           svg.add("circle", { cx: x, cy: y, r: 2.6, fill: "none", stroke: "#2ecc71", "stroke-width": 1.2, opacity: 0.8 }); });
