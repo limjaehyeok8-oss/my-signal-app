@@ -2734,9 +2734,9 @@
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중)"; list.appendChild(hd);
         appendLimited(list, all, false, "secnext" + g, false, (x, sg, rank) => {
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
-          if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "") + (x.q != null ? " · 실적 " + (x.q >= 70 ? "좋음 " : x.q >= 40 ? "보통 " : "나쁨 ") + x.q + "점" : "");
+          if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "") + (x.q != null ? " · 실적 " + x.q + "점" : "");
           if (!x.up) c.style.opacity = ".6";
-          if (x.q != null) { c.style.position = "relative"; const bd = mkEl("span", null, x.q + "점"); bd.style.cssText = "position:absolute;top:8px;right:8px;z-index:2;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:" + (x.q >= 70 ? "#2ecc8f" : x.q >= 40 ? "#6b7585" : "#e8934a"); c.appendChild(bd); }
+          if (x.q != null) { c.style.position = "relative"; const bd = mkEl("span", null, "실적 " + x.q + "점"); bd.style.cssText = "position:absolute;top:8px;right:8px;z-index:2;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:" + (x.q >= 70 ? "#2ecc8f" : x.q >= 40 ? "#6b7585" : "#e8934a"); c.appendChild(bd); }
           return c;
         });
       });
