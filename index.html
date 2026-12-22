@@ -1373,7 +1373,7 @@
       #coinList .cTag { font-size: 10.5px; padding: 2px 7px; }
     }
     .ovVd { font-size: 13.5px; font-weight: 800; margin: 10px 0 10px; line-height: 1.5; } .ovVd.up { color: #ff6b78; } .ovVd.down { color: #5aa9ff; }
-    .ovLn { display: grid; grid-template-columns: 52px 1fr 82px; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+    .ovLn { display: grid; grid-template-columns: 52px 1fr 64px; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; } .ovLs { margin-top: 8px; }
     .ovLn b { font-weight: 800; } .ovLn em { font-style: normal; font-weight: 800; text-align: right; } .ovLn em.up { color: #ff6b78; } .ovLn em.down { color: #5aa9ff; }
     .ovTr { position: relative; height: 22px; border-radius: 8px; background: rgba(127,127,127,.14); overflow: hidden; }
     .ovTr i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(127,127,127,.4); border-radius: 8px; } .ovTr i.up { background: rgba(255,90,106,.45); } .ovTr i.down { background: rgba(77,163,255,.45); }
@@ -3021,16 +3021,13 @@
         const rows = st.rows.filter((r) => r.n > 0), at = st.at && st.at.n ? st.at.r.filter((x) => x[1] > 0) : [];
         const main = at.length ? at.map((x) => ({ h: x[0], m: x[4] != null ? x[4] : x[3], w: x[2] })) : rows.map((r) => ({ h: r.h, m: r.med != null ? r.med : r.avg, w: r.win }));
         if (!main.length) { sec.appendChild(mkEl("div", "ovNote", "비교할 과거 기록이 없어요")); box.appendChild(sec); return; }
-        { const f0 = main[0], l0 = main[main.length - 1], sh = f0.h + u, lg = l0.h + u;           // 한 줄 결론 + 기간별 막대 (오른 비율을 막대로)
-          const vd = mkEl("div", "ovVd " + (l0.w >= 55 ? "up" : l0.w <= 45 ? "down" : ""),
-            (f0.w < 50 ? "단기(" + sh + " 뒤)엔 내린 적이 더 많았어요" : "단기(" + sh + " 뒤)에도 오른 적이 많았어요") + " · " + (l0.w >= 60 ? "길게(" + lg + " 뒤) 보면 올랐던 편이에요" : l0.w <= 45 ? "길게(" + lg + " 뒤) 봐도 내린 편이에요" : "길게(" + lg + " 뒤)는 반반이었어요"));
-          sec.appendChild(vd);
+        { const kw = (w) => w <= 20 ? ["대부분 하락", "down"] : w <= 40 ? ["하락 우세", "down"] : w < 60 ? ["반반", ""] : w < 80 ? ["상승 우세", "up"] : ["대부분 상승", "up"];   // 키워드 한 마디 + 막대 + 보통 수익률
           const lst = mkEl("div", "ovLs");
-          main.forEach((x) => { const ln = mkEl("div", "ovLn"); ln.appendChild(mkEl("b", null, x.h + u + " 뒤"));
-            const tr = mkEl("div", "ovTr"), fi = mkEl("i", x.w >= 55 ? "up" : x.w <= 45 ? "down" : ""); fi.style.width = Math.max(3, Math.min(100, x.w)) + "%"; tr.appendChild(fi); tr.appendChild(mkEl("span", null, "10번 중 " + Math.round(x.w / 10) + "번 올랐음")); ln.appendChild(tr);
-            ln.appendChild(mkEl("em", x.m >= 0 ? "up" : "down", "보통 " + pc(x.m))); lst.appendChild(ln); });
+          main.forEach((x) => { const ln = mkEl("div", "ovLn"), k = kw(x.w); ln.appendChild(mkEl("b", null, x.h + u + " 뒤"));
+            const tr = mkEl("div", "ovTr"), fi = mkEl("i", k[1]); fi.style.width = Math.max(3, Math.min(100, x.w)) + "%"; tr.appendChild(fi); tr.appendChild(mkEl("span", null, k[0])); ln.appendChild(tr);
+            ln.appendChild(mkEl("em", x.m >= 0 ? "up" : "down", pc(x.m))); lst.appendChild(ln); });
           sec.appendChild(lst); }
-        sec.appendChild(mkEl("div", "ovNote", "이 종목이 지금과 비슷했던 " + (at.length ? st.at.n + u : st.cnt + "번") + "을 모아 본 과거 기록이에요 (보통 = 중앙값)"));
+        sec.appendChild(mkEl("div", "ovNote", "이 종목이 지금과 비슷했던 " + (at.length ? st.at.n + u : st.cnt + "번") + "을 모은 과거 기록 · 수익률은 중앙값"));
         const dt = mkEl("details", "anMore"); dt.appendChild(mkEl("summary", null, "자세히"));
         const hs = rows.map((r) => r.h), pre = mkEl("div", "rsD");
         const bar = (w) => { const t = mkEl("div", "rsBar"), f = mkEl("i"); f.style.width = Math.max(2, Math.min(100, w)) + "%"; f.className = w >= 55 ? "up" : w <= 45 ? "down" : ""; t.appendChild(f); return t; };
