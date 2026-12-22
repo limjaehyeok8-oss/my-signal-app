@@ -1,0 +1,24 @@
+== https://api.stock.naver.com/etf/0038A0/analysis ERR 25
+HTTP Error 404: Not Found
+== https://api.stock.naver.com/etf/0038A0/basic ERR 24
+HTTP Error 409: Conflict
+== https://m.stock.naver.com/api/etf/0038A0/analysis ERR 19
+HTTP Error 404: 404
+== https://m.stock.naver.com/api/stock/0038A0/etfAnalysis 200 4208
+{"itemCode":"0038A0","itemName":"KODEX 미국휴머노이드로봇","etfSummary":"이 투자신탁은 NH투자증권에서 산출하는 iSelect 미국 휴머노이드 로봇 지수(Price Return)를 기초지수로 하여 1좌당 순자산가치의 변동률이 기초지수의 변동률과 유사하도록 투자신탁재산을 운용할 계획입니다.<br>※ 그러나 상기의 투자목적이 반드시 달성된다는 보장은 없으며, 집합투자업자, 신탁업자, 판매회사 등 이 투자신탁과 관련된 어떠한 당사자도 투자원금의 보장 또는 투자목적의 달성을 보장하지 아니합니다.","listedDate":"20250415","issuerName":"삼성자산운용(ETF)","etfBaseIndex":"iSelect 미국 휴머노이드 로봇 지수(Price Return)","marketValue":"2,279억","totalNav":"2,266억","nav":12875.86,"etfChaseEarningRateSymbol":"+","etfC
+== https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=0038A0 200 53399
+ <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html xmlns="http://www.w3.org/1999/xhtml"> <head> 	<meta http-equiv="X-UA-Compatible" content="IE=Edge" /> 	<title>온라인기업정보 - ETF/ETN</title> 	<link type="text/css" rel="shortcut icon" href="/favicon.ico" /> 	<script language="javascript" src="/include/domain.js" type="text/javascript"></script> 	<link href="/v2/include/css?v=q7Pq73b9jj00gmFmOVUSxzXv_5FtLNW9qxkqFwJqh-g1" rel="styleshee
+== https://finance.naver.com/item/main.naver?code=0038A0 200 89820
+<!DOCTYPE html><html lang="ko" class="" data-theme="light"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=1366, initial-scale=1.0, user-scalable=yes"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/2zbk13trr-kij.css" data-precedence="next"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/43lbqe
+== https://api.stock.naver.com/etf/418670/analysis ERR 25
+HTTP Error 404: Not Found
+== https://api.stock.naver.com/etf/418670/basic ERR 24
+HTTP Error 409: Conflict
+== https://m.stock.naver.com/api/etf/418670/analysis ERR 19
+HTTP Error 404: 404
+== https://m.stock.naver.com/api/stock/418670/etfAnalysis 200 4314
+{"itemCode":"418670","itemName":"TIGER 글로벌AI사이버보안","etfSummary":"- 이 ETF는 글로벌 주식을 주된 투자대상자산으로 하며, “Indxx Cybersecurity 지수(총수익)”를 기초지수로 하여 1좌당 순자산가치의 변동률을 기초지수의 원화환산 변동률과 유사하도록 투자신탁재산을 운용함을 목적으로 합니다.<br><br>- “Indxx Cybersecurity 지수(총수익)”는 Indxx에서 발표하는 지수로서, 글로벌 기업중 사이버보안 연관 산업에서 발생하는 매출 비중이 전체 매출에서 50% 이상인 시가총액 기준 상위 40개 종목으로 구성되는 지수입니다.","listedDate":"20220222","issuerName":"미래에셋자산운용","etfBaseIndex":"Indxx Cybersecurity 지수 (PR)","marketValue":"1,759억","totalNav":"1,694억","nav":23928.99,"etfChas
+== https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=418670 200 54698
+ <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html xmlns="http://www.w3.org/1999/xhtml"> <head> 	<meta http-equiv="X-UA-Compatible" content="IE=Edge" /> 	<title>온라인기업정보 - ETF/ETN</title> 	<link type="text/css" rel="shortcut icon" href="/favicon.ico" /> 	<script language="javascript" src="/include/domain.js" type="text/javascript"></script> 	<link href="/v2/include/css?v=q7Pq73b9jj00gmFmOVUSxzXv_5FtLNW9qxkqFwJqh-g1" rel="styleshee
+== https://finance.naver.com/item/main.naver?code=418670 200 89826
+<!DOCTYPE html><html lang="ko" class="" data-theme="light"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=1366, initial-scale=1.0, user-scalable=yes"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/2zbk13trr-kij.css" data-precedence="next"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/43lbqe
