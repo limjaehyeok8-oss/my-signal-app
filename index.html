@@ -1319,6 +1319,18 @@
       .pkCard.pkChart .recSpark { height: 150px; }
     }
 </style>
+  <script>
+    // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
+    (function () {
+      try {
+        if (!window.matchMedia("(pointer:fine)").matches || screen.availWidth < 1000) return;
+        if (window.matchMedia("(display-mode: browser)").matches && history.length > 1) return;   // 일반 탭이면 건드리지 않음
+        var W = screen.availWidth, H = screen.availHeight;
+        if (window.outerWidth >= W - 40 && window.outerHeight >= H - 40) return;
+        window.moveTo(0, 0); window.resizeTo(W, H);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <h2 class="topBar"><span><span class="tIco">📈 </span><span class="gt">주식 알리미</span></span><span class="topR"><button id="refBtn" aria-label="새로고침">🔄</button><span id="mktChip" class="mktChip"></span><button id="toggle">알림 받기</button><button id="bellBtn" aria-label="받은 알림">🔔<i id="alertCnt"></i></button><button id="setBtn" aria-label="설정">⚙️</button></span></h2>
