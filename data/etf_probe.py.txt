@@ -1,24 +1,34 @@
-== https://api.stock.naver.com/etf/0038A0/analysis ERR 25
-HTTP Error 404: Not Found
-== https://api.stock.naver.com/etf/0038A0/basic ERR 24
-HTTP Error 409: Conflict
-== https://m.stock.naver.com/api/etf/0038A0/analysis ERR 19
-HTTP Error 404: 404
-== https://m.stock.naver.com/api/stock/0038A0/etfAnalysis 200 4208
-{"itemCode":"0038A0","itemName":"KODEX 미국휴머노이드로봇","etfSummary":"이 투자신탁은 NH투자증권에서 산출하는 iSelect 미국 휴머노이드 로봇 지수(Price Return)를 기초지수로 하여 1좌당 순자산가치의 변동률이 기초지수의 변동률과 유사하도록 투자신탁재산을 운용할 계획입니다.<br>※ 그러나 상기의 투자목적이 반드시 달성된다는 보장은 없으며, 집합투자업자, 신탁업자, 판매회사 등 이 투자신탁과 관련된 어떠한 당사자도 투자원금의 보장 또는 투자목적의 달성을 보장하지 아니합니다.","listedDate":"20250415","issuerName":"삼성자산운용(ETF)","etfBaseIndex":"iSelect 미국 휴머노이드 로봇 지수(Price Return)","marketValue":"2,279억","totalNav":"2,266억","nav":12875.86,"etfChaseEarningRateSymbol":"+","etfC
-== https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=0038A0 200 53399
- <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html xmlns="http://www.w3.org/1999/xhtml"> <head> 	<meta http-equiv="X-UA-Compatible" content="IE=Edge" /> 	<title>온라인기업정보 - ETF/ETN</title> 	<link type="text/css" rel="shortcut icon" href="/favicon.ico" /> 	<script language="javascript" src="/include/domain.js" type="text/javascript"></script> 	<link href="/v2/include/css?v=q7Pq73b9jj00gmFmOVUSxzXv_5FtLNW9qxkqFwJqh-g1" rel="styleshee
-== https://finance.naver.com/item/main.naver?code=0038A0 200 89820
-<!DOCTYPE html><html lang="ko" class="" data-theme="light"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=1366, initial-scale=1.0, user-scalable=yes"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/2zbk13trr-kij.css" data-precedence="next"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/43lbqe
-== https://api.stock.naver.com/etf/418670/analysis ERR 25
-HTTP Error 404: Not Found
-== https://api.stock.naver.com/etf/418670/basic ERR 24
-HTTP Error 409: Conflict
-== https://m.stock.naver.com/api/etf/418670/analysis ERR 19
-HTTP Error 404: 404
-== https://m.stock.naver.com/api/stock/418670/etfAnalysis 200 4314
-{"itemCode":"418670","itemName":"TIGER 글로벌AI사이버보안","etfSummary":"- 이 ETF는 글로벌 주식을 주된 투자대상자산으로 하며, “Indxx Cybersecurity 지수(총수익)”를 기초지수로 하여 1좌당 순자산가치의 변동률을 기초지수의 원화환산 변동률과 유사하도록 투자신탁재산을 운용함을 목적으로 합니다.<br><br>- “Indxx Cybersecurity 지수(총수익)”는 Indxx에서 발표하는 지수로서, 글로벌 기업중 사이버보안 연관 산업에서 발생하는 매출 비중이 전체 매출에서 50% 이상인 시가총액 기준 상위 40개 종목으로 구성되는 지수입니다.","listedDate":"20220222","issuerName":"미래에셋자산운용","etfBaseIndex":"Indxx Cybersecurity 지수 (PR)","marketValue":"1,759억","totalNav":"1,694억","nav":23928.99,"etfChas
-== https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=418670 200 54698
- <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html xmlns="http://www.w3.org/1999/xhtml"> <head> 	<meta http-equiv="X-UA-Compatible" content="IE=Edge" /> 	<title>온라인기업정보 - ETF/ETN</title> 	<link type="text/css" rel="shortcut icon" href="/favicon.ico" /> 	<script language="javascript" src="/include/domain.js" type="text/javascript"></script> 	<link href="/v2/include/css?v=q7Pq73b9jj00gmFmOVUSxzXv_5FtLNW9qxkqFwJqh-g1" rel="styleshee
-== https://finance.naver.com/item/main.naver?code=418670 200 89826
-<!DOCTYPE html><html lang="ko" class="" data-theme="light"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=1366, initial-scale=1.0, user-scalable=yes"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/2zbk13trr-kij.css" data-precedence="next"/><link rel="stylesheet" href="https://financial-vn.pstatic.net/stock-pc/261221-c20064c/_next/static/chunks/43lbqe
+['itemCode', 'itemName', 'etfSummary', 'listedDate', 'issuerName', 'etfBaseIndex', 'marketValue', 'totalNav', 'nav', 'etfChaseEarningRateSymbol', 'etfChaseEarningRate', 'deviationSign', 'deviationRate', 'totalFee', 'chaseErrorRate', 'taxationTypeCode', 'themeReturns', 'returnPerformanceReferenceDate', 'returnPerformanceList', 'navPerformanceReferenceDate', 'navPerformanceList', 'cumulativeNetInflowList', 'assetPortfolioTotalWeight', 'assetPortfolioList', 'countryPortfolioTotalWeight', 'countryPortfolioList', 'sectorPortfolioTotalWeight', 'sectorPortfolioList', 'etfTop10MajorConstituentAssets', 'dividend', 'marketValueRaw']
+itemCode 0038A0
+itemName KODEX 미국휴머노이드로봇
+listedDate 20250415
+issuerName 삼성자산운용(ETF)
+etfBaseIndex iSelect 미국 휴머노이드 로봇 지수(Price Return)
+marketValue 2,279억
+totalNav 2,266억
+nav 12875.86
+etfChaseEarningRateSymbol +
+etfChaseEarningRate 1.0
+deviationSign +
+deviationRate 1.12
+totalFee 0.45
+chaseErrorRate 0.1
+taxationTypeCode 2
+themeReturns {'themeId': 59, 'themeLargeCode': '0201', 'themeLargeCodeDesc': '투자국가', 'themeMiddleCode': '0201002', 'themeMiddleCodeDesc': '미국', 'todayChangeRate': -0.23, 'returnRate1d': 2.23, 'returnRate1w': 5.26, 'returnRate1m': 5.04, 'returnRate3m': -8.57, 'returnRate6m': -15.59, 'returnRateYtd': -1.65, 'returnRate1y': -2.09, 'returnRate3y': 11.75, 'returnRate5y': 7.76, 'returnRate10y': 8.36}
+returnPerformanceReferenceDate 2026.12.21
+returnPerformanceList [{'periodTypeCode': 'D1', 'value': 3.33}, {'periodTypeCode': 'W1', 'value': 9.23}, {'periodTypeCode': 'M1', 'value': 6.29}, {'periodTypeCode': 'M3', 'value': -15.37}, {'periodTypeCode': 'M6', 'value': -29.27}, {'periodTypeCode': 'YTD', 'value': -17.69}, {'periodTypeCode': 'Y1', 'value': -18.86}]
+navPerformanceReferenceDate 2026.12.21
+navPerformanceList [{'periodTypeCode': 'D1', 'value': 1.16}, {'periodTypeCode': 'W1', 'value': 8.28}, {'periodTypeCode': 'M1', 'value': 3.57}, {'periodTypeCode': 'M3', 'value': -15.25}, {'periodTypeCode': 'M6', 'value': -30.66}, {'periodTypeCode': 'YTD', 'value': -18.53}, {'periodTypeCode': 'Y1', 'value': -19.61}]
+cumulativeNetInflowList {'referenceDate': '2026.12.21', 'cumulativeNetInflow1d': '-19.3억', 'cumulativeNetInflow1w': '-1.17억', 'cumulativeNetInflow1m': '-81.3억', 'cumulativeNetInflow3m': '-178억', 'cumulativeNetInflow6m': '-29.7억', 'cumulativeNetInflowYtd': '-297억', 'cumulativeNetInflow1y': '-141억'}
+assetPortfolioTotalWeight 99.88
+assetPortfolioList [{'detailTypeCode': 'EQUITY', 'weight': 99.7}, {'detailTypeCode': 'CASH', 'weight': 0.18}, {'detailTypeCode': 'OTHERS', 'weight': 0.0}, {'detailTypeCode': 'DERIVATIVES', 'weight': 0.0}, {'detailTypeCode': 'BOND', 'weight': 0.0}]
+countryPortfolioTotalWeight 99.88
+countryPortfolioList [{'detailTypeCode': 'US', 'weight': 97.42}, {'detailTypeCode': 'MISC', 'weight': 2.28}, {'detailTypeCode': 'KR', 'weight': 0.18}, {'detailTypeCode': 'JP', 'weight': 0.0}, {'detailTypeCode': 'HK', 'weight': 0.0}, {'detailTypeCode': 'CN', 'weight': 0.0}]
+sectorPortfolioTotalWeight 99.88
+sectorPortfolioList [{'detailTypeCode': 'IT', 'weight': 40.13}, {'detailTypeCode': 'CONSUMER_DISCRETIONARY', 'weight': 29.38}, {'detailTypeCode': 'INDUSTRIALS', 'weight': 13.35}, {'detailTypeCode': 'HEALTHCARE', 'weight': 9.39}, {'detailTypeCode': 'COMMUNICATION', 'weight': 7.45}, {'detailTypeCode': 'UNCLASSIFIED', 'weight': 0.18}, {'detailTypeCode': 'CONSUMER_STAPLES', 'weight': 0.0}, {'detailTypeCode': 'ENERGY', 'w
+etfTop10MajorConstituentAssets [{'seq': 1, 'itemCode': '', 'itemName': 'Mobileye Global Inc', 'stockCount': '1,416', 'etfWeight': '-'}, {'seq': 2, 'itemCode': '', 'itemName': 'INTEL Corp', 'stockCount': '382', 'etfWeight': '-'}, {'seq': 3, 'itemCode': '', 'itemName': 'NVIDIA Corp', 'stockCount': '373', 'etfWeight': '-'}, {'seq': 4, 'itemCode': '', 'itemName': 'ALLEGRO MICROSYSTEMS INC', 'stockCount': '319', 'etfWeight': '-'}, {
+dividend {'dividendYieldTtm': 0.42, 'dividendPerShareTtm': 55, 'dividendCountThisYear': 4, 'dividendMonthThisYear': '1,4,7,10'}
+marketValueRaw 227920000000
+{'../ETF/lookup.aspx', 'Json', '../ETF/ETF.aspx?cn=', '../company/autocomplete.aspx'}
+ERR https://navercomp.wisereport.co.kr/v2/ETF/Json/ETF_Portfolio.aspx?cmp_cd=0038A0 <urlopen error [Errno 104] Connection reset by peer>
+ERR https://navercomp.wisereport.co.kr/v2/ETF/Index.aspx?cmp_cd=0038A0&cn=&menu=PDF <urlopen error [Errno 104] Connection reset by peer>
