@@ -1339,6 +1339,7 @@
       .frSlider:not(.pkSlider) .frCard { flex: 0 0 100%; }
       #frHold .frDots { display: flex !important; } #frHold .frSwipeHint { display: block !important; }
       #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartTabs { max-width: 760px; }
+      #homeView > #analysis > * { flex-shrink: 0 !important; }   /* 패널 높이가 모자라도 차트·탭이 눌려 잘리지 않게 (패널 안에서 스크롤) */
       #analysis #analysisText { order: 0; }   /* 오른쪽 패널: 이름·요약 → 차트 → 통계·실적 순서로 (차트를 위쪽에) */
       #analysis #chartTabs, #analysis #chartSub, #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartWait { order: 1; }
     }
