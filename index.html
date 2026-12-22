@@ -2148,6 +2148,7 @@
             sym.onclick = () => { symbolEl.value = x.symbol; analyze(x.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); };
             row.appendChild(sym);
             { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.symbol; sym.appendChild(tm); needTrend(x.symbol); }   // 내 종목처럼 추세·과매수·다이버 표시
+            { const hm = mkEl("span", "hmMark"); hm.dataset.s = x.symbol; hm.style.cssText = "font-size:.78em;font-weight:700;color:#7db4ff;margin-left:2px;"; sym.appendChild(hm); needHm(x.symbol); }
             if (x.bot) { const bm = mkEl("span", "botMark", " 🤖"); bm.style.cssText = "font-size:.8em;margin-left:2px;"; bm.title = "봇이 편입한 종목"; sym.appendChild(bm); }
             row.appendChild(mkEl("span", "sub", (x.avgPrice != null ? "평단 " + fmt(x.avgPrice) + " · " : "") + "현재 " + fmt(x.price)));
             row.appendChild(mkEl("span", "pnl " + (x.pnl == null ? "" : (x.pnl >= 0 ? "up" : "down")), x.pnl != null ? (x.pnl >= 0 ? "+" : "") + x.pnl.toFixed(1) + "%" : "-"));
@@ -3553,6 +3554,7 @@
         row.style.cursor = "pointer";
         wrap.appendChild(row);
         { const tm = mkEl("span", "trMark"); tm.dataset.tr = h.symbol; sym.appendChild(tm); }
+        { const hm = mkEl("span", "hmMark"); hm.dataset.s = h.symbol; hm.style.cssText = "font-size:.78em;font-weight:700;color:#7db4ff;margin-left:2px;"; sym.appendChild(hm); needHm(h.symbol); }
         { const bm = mkEl("span", "botMark", " 🤖"); bm.dataset.s = h.symbol; bm.style.cssText = "font-size:.8em;margin-left:2px;" + ((botSet && botSet[h.symbol]) ? "" : "display:none"); sym.appendChild(bm); }
         const haLine = mkEl("div", "haLine"); haLine.dataset.ha = h.symbol; haLine.style.display = "none"; wrap.appendChild(haLine);
         const badge = mkEl("div", "alertHint", "");
@@ -5590,6 +5592,19 @@
         if (!r || !r.ok) return; need.slice(i, i + 12).forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; sparkStore()[s] = { t: Date.now(), d: r.map[s] }; } }); sparkSave(); paintTrends(); }).catch(() => {});
     }
     const hmCache = {}, hmWait = {}; let hmTimer = null;
+    const hmWait2 = {}; let hmTimer2 = null;
+    function paintHm() {                                                            // 월봉 하이킨아시가 음봉이면 티커 옆에 표시
+      document.querySelectorAll(".hmMark[data-s]").forEach((el) => { const d = hmCache[el.dataset.s]; if (!d || !d.c || !d.o || !d.c.length) return; const n = d.c.length, bear = d.c[n - 1] < d.o[n - 1];
+        el.textContent = bear ? " 📉월봉 음봉" : ""; el.title = bear ? "월봉 하이킨아시가 음봉이에요 (큰 흐름이 꺾였다는 신호)" : ""; });
+    }
+    function needHm(sym) {
+      if (hmCache[sym]) { paintHm(); return; }
+      hmWait2[sym] = 1; clearTimeout(hmTimer2);
+      hmTimer2 = setTimeout(() => { const l = Object.keys(hmWait2).filter((x) => !hmCache[x]); Object.keys(hmWait2).forEach((x) => delete hmWait2[x]); if (!l.length || !myToken) { paintHm(); return; }
+        for (let i = 0; i < l.length; i += 12) { const part = l.slice(i, i + 12);
+          api({ action: "getSparksHM", token: myToken, symbols: part }).then((r) => { if (!r || !r.ok) return; part.forEach((x) => { if (r.map[x]) hmCache[x] = r.map[x]; }); paintHm(); }).catch(() => {}); } }, 150);
+    }
+
     function queueHm(sym, el) {                                                     // 월봉 하이킨아시 미니 차트 (종목 분석과 같은 방식으로 서버가 계산)
       if (hmCache[sym]) { drawSpark(el, hmCache[sym], ""); return; }
       (hmWait[sym] = hmWait[sym] || []).push(el); clearTimeout(hmTimer);
