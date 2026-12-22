@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk15_" + s);
+    var hit = cache.get("spk16_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -27,13 +27,13 @@ function getSparks(token, symbols) {
         try { var dvv = _sparkDiv(h, c, off); if (dvv) v.dv = dvv; } catch (e) {}                 // 하락 다이버 피크 번호 (화면 봉 기준)                                              // 200일선 (3개월 보기에서도 같이 그림)
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
         try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
-        try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; } catch (e) { v.tp = []; }
+        try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; v.hot = tt.hot; } catch (e) { v.tp = []; }
         try {                                                                  // 1년6개월 보기용: 종목 분석 저점봇 차트와 같은 모양 — 일봉 약 390개 + 200일선
           var K2 = 390, m200 = _sma(c, 200);
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk15_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk16_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -72,8 +72,8 @@ function _sparkTops(dts, c, h, off) {
     if (k === last) { wk[wk.length - 1] = c[i]; wh[wh.length - 1] = Math.max(wh[wh.length - 1], h[i]); wi[wi.length - 1] = i; }
     else { wk.push(c[i]); wh.push(h[i]); wi.push(i); last = k; }
   }
-  var m = wk.length, out = [];
-  if (m < 36) return {out: out, rsi: null};
+  var m = wk.length, out = [], strong = [];
+  if (m < 36) return {out: out, rsi: null, hot: null};
   var g = 0, l = 0, rs = [];
   for (j = 1; j <= 14; j++) { var df = wk[j] - wk[j - 1]; if (df > 0) g += df; else l -= df; }
   g /= 14; l /= 14; rs[14] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
@@ -81,9 +81,22 @@ function _sparkTops(dts, c, h, off) {
   for (j = 20; j < m; j++) {
     if (rs[j] == null || rs[j] < 70) continue;
     var w = wk.slice(j - 19, j + 1), mu = 0, vv = 0; w.forEach(function (x) { mu += x; }); mu /= 20; w.forEach(function (x) { vv += (x - mu) * (x - mu); });
-    if (wh[j] >= mu + 2 * Math.sqrt(vv / 19) && wi[j] >= off) out.push([wi[j] - off, rs[j] >= 80 ? 2 : 1]);
+    if (wh[j] >= mu + 2 * Math.sqrt(vv / 19)) { if (rs[j] >= 80) strong.push(j); if (wi[j] >= off) out.push([wi[j] - off, rs[j] >= 80 ? 2 : 1]); }
   }
-  return {out: out, rsi: Math.round(rs[m - 1])};
+  // 🚨 보유 종목 경고용: 가장 최근 초고점이 연속 몇 번째인지(5주 안에 이어지면 한 번, 52주 넘게 조용했으면 새로 셈) · 직전 8주 25%↑ 급등이었는지 · 며칠 전인지
+  var hot = null;
+  if (strong.length) {
+    var cnt = 0, prev = -99, ep = null, q;
+    for (q = 0; q < strong.length; q++) {
+      var jj = strong[q];
+      if (jj - prev > 5) { if (jj - prev > 52) cnt = 0; cnt++; ep = {peak: jj, n: cnt}; }
+      else if (wh[jj] >= wh[ep.peak]) ep.peak = jj;
+      prev = jj; ep.last = jj;
+    }
+    var ageD = Math.round((new Date(dts[c.length - 1]).getTime() - new Date(dts[wi[ep.last]]).getTime()) / 86400000);
+    hot = {n: ep.n, s: (ep.peak >= 8 && wk[ep.peak] / wk[ep.peak - 8] > 1.25) ? 1 : 0, age: ageD};
+  }
+  return {out: out, rsi: Math.round(rs[m - 1]), hot: hot};
 }
 
 // 카드 차트의 ▲▼ — "마지막 신호 매수 · N일 전" 글자와 같은 계산(하이킨아시 색 전환 + 20일선 + 보유 상태)이라 둘이 항상 맞아요

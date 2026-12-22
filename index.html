@@ -3645,6 +3645,7 @@
         wrap.appendChild(row);
         { const tm = mkEl("span", "trMark"); tm.dataset.tr = h.symbol; sym.appendChild(tm); }
         { const hm = mkEl("span", "hmMark"); hm.dataset.s = h.symbol; hm.style.cssText = "font-size:.78em;font-weight:700;color:#7db4ff;margin-left:2px;"; sym.appendChild(hm); needHm(h.symbol); }
+        { const hw = mkEl("div", "hotWarn"); hw.dataset.s = h.symbol; hw.style.display = "none"; wrap.appendChild(hw); needHot(h.symbol); }
         { const bm = mkEl("span", "botMark", " 🤖"); bm.dataset.s = h.symbol; bm.style.cssText = "font-size:.8em;margin-left:2px;" + ((botSet && botSet[h.symbol]) ? "" : "display:none"); sym.appendChild(bm); }
         const haLine = mkEl("div", "haLine"); haLine.dataset.ha = h.symbol; haLine.style.display = "none"; wrap.appendChild(haLine);
         const badge = mkEl("div", "alertHint", "");
@@ -5762,6 +5763,24 @@
           api({ action: "getSparksHM", token: myToken, symbols: part }).then((r) => { if (!r || !r.ok) return; part.forEach((x) => { if (r.map[x]) hmCache[x] = r.map[x]; }); paintHm(); }).catch(() => {}); } }, 150);
     }
 
+    // 🚨 내 종목에 주봉 초고점이 연속 2번째 이상으로 최근(14일 안) 뜨면 빨간 경고 (과거 기록 기반 참고용)
+    const hotCache = {}, hotWait = {}; let hotTimer = null;
+    function paintHot() {
+      document.querySelectorAll(".hotWarn[data-s]").forEach((el) => {
+        const h = hotCache[el.dataset.s], on = !!(h && h.n >= 2 && h.age <= 14);
+        el.style.display = on ? "block" : "none"; if (el.parentNode) el.parentNode.style.boxShadow = on ? "inset 0 0 0 2px #ff2d4d" : "";
+        if (!on) { el.textContent = ""; return; }
+        el.style.cssText = "display:block;margin:8px 0 4px;padding:12px 14px;border-radius:14px;background:#e5173f;color:#fff;font-weight:800;line-height:1.5";
+        el.textContent = ""; el.appendChild(mkEl("div", null, "🚨 초고점 연속 " + h.n + "번째 · 하락 위험 높음 (일부 매도 검토)")); el.firstChild.style.fontSize = "15px";
+        const sm = mkEl("div", null, (h.age <= 0 ? "이번 주에 뜸" : h.age + "일 전에 뜸") + " · 과거 비슷한 경우 26주 안 -20%↓ " + (h.s ? "약 70% (직전 급등)" : "약 25% (완만한 상승 뒤)") + " · 보통 한두 달에 걸쳐 빠졌고 1년 뒤엔 오른 경우도 많았어요 · 참고용이에요"); sm.style.cssText = "font-size:12px;font-weight:600;opacity:.95;margin-top:3px"; el.appendChild(sm); });
+    }
+    function needHot(sym) {
+      if (hotCache[sym]) { paintHot(); return; }
+      hotWait[sym] = 1; clearTimeout(hotTimer);
+      hotTimer = setTimeout(() => { const l = Object.keys(hotWait).filter((x) => !hotCache[x]); Object.keys(hotWait).forEach((x) => delete hotWait[x]); if (!l.length || !myToken) return;
+        for (let i = 0; i < l.length; i += 20) { const part = l.slice(i, i + 20);
+          api({ action: "getSparks", token: myToken, symbols: part }).then((r) => { if (!r || !r.ok) return; part.forEach((x) => { const v = r.map[x]; hotCache[x] = v && v.hot ? v.hot : { n: 0, age: 999 }; }); paintHot(); }).catch(() => {}); } }, 250);
+    }
     function queueHm(sym, el) {                                                     // 월봉 하이킨아시 미니 차트 (종목 분석과 같은 방식으로 서버가 계산)
       if (hmCache[sym]) { drawSpark(el, hmCache[sym], ""); return; }
       (hmWait[sym] = hmWait[sym] || []).push(el); clearTimeout(hmTimer);
