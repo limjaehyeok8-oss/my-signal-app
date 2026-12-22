@@ -1023,6 +1023,7 @@
     .coinAn .anText { font-size: 14px; }
     html[data-theme="light"] .coinAn { background: #f2f4f8; }
 
+    #analysis .anQual { order: 3; margin-top: 14px; padding: 14px; background: var(--card); border-radius: 16px; } html[data-theme="light"] #analysis .anQual { background: #fff; }
     #analysis #anFund { order: 3; margin-top: 14px; padding: 14px; background: var(--card); border-radius: 16px; }
     #anFund .afT { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
     #anFund .afG { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
@@ -2836,20 +2837,26 @@
       }
       { const oq = box.parentNode && box.parentNode.querySelector(".anQual"); if (oq) oq.remove(); }
       if (f && f.ok && f.q != null && f.qc && box.parentNode) {                       // 실적 체력: 점수 막대 + 항목별 색 칩
-        const qb = mkEl("div", "anQual"); qb.style.cssText = "margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12))";
-        const qh = mkEl("div"); qh.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:14px"; qh.appendChild(mkEl("b", null, "📊 실적 체력 · " + (f.q >= 70 ? "좋음" : f.q >= 40 ? "보통" : "나쁨"))); qh.appendChild(mkEl("b", null, f.q + "점"));
+        const qb = mkEl("div", "anQual");
+        const qh = mkEl("div"); qh.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800"; qh.appendChild(mkEl("b", null, "📊 실적 체력 · " + (f.q >= 70 ? "좋음" : f.q >= 40 ? "보통" : "나쁨"))); qh.appendChild(mkEl("b", null, f.q + "점"));
         qb.appendChild(qh);
         const bar = mkEl("div"); bar.style.cssText = "height:5px;border-radius:3px;background:rgba(127,127,127,.25);margin:6px 0"; const fl = mkEl("i"); fl.style.cssText = "display:block;height:100%;border-radius:3px;width:" + f.q + "%;background:" + (f.q >= 70 ? "#22c55e" : f.q >= 40 ? "#eab308" : "#f97316"); bar.appendChild(fl); qb.appendChild(bar);
         const row = mkEl("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:5px";
         f.qc.forEach(([t, k]) => { const c = mkEl("span", null, t); c.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" + (k === "g" ? "rgba(34,197,94,.22);color:#4ade80" : k === "m" ? "rgba(127,127,127,.25)" : "rgba(249,115,22,.22);color:#fb923c"); row.appendChild(c); });
-        qb.appendChild(row); box.parentNode.insertBefore(qb, box);
+        qb.appendChild(row); box.parentNode.insertBefore(qb, box.nextSibling);
       }
-      { const ob = box.parentNode && box.parentNode.querySelector(".anBiz"); if (ob) ob.remove(); }
-      if (f && f.ok && f.biz && box.parentNode) {                                  // 어떤 회사인지: 두 줄만 보이고 누르면 펼침
-        const bz = mkEl("div", "anBiz"); bz.style.cssText = "margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12));font-size:12.5px;line-height:1.45;cursor:pointer";
-        const tx = mkEl("div", null, "🏢 " + f.biz); tx.style.cssText = "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"; bz.appendChild(tx);
-        bz.onclick = () => { const open = tx.style.display === "block"; tx.style.display = open ? "-webkit-box" : "block"; };
-        box.parentNode.insertBefore(bz, box);
+      if (f && f.ok && f.biz) {                                                    // 어떤 회사인지: 위쪽 "이 종목은 뭐 하는 곳?" 파란 막대 박스 안에 한 줄 더 (두 줄만 보이고 누르면 펼침)
+        let tries = 0;
+        const addBiz = () => {
+          const pre = document.getElementById("analysisText"); if (!pre) return;
+          const ab = pre.querySelector(".anAbout");
+          if (!ab || !ab.firstChild) { if (++tries < 6) setTimeout(addBiz, 500); return; }
+          if (ab.querySelector(".anBizTx")) return;
+          const tx = mkEl("div", "anBizTx", f.biz); tx.style.cssText = "margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer";
+          tx.onclick = () => { tx.style.display = tx.style.display === "block" ? "-webkit-box" : "block"; };
+          ab.appendChild(tx);
+        };
+        addBiz();
       }
       { const oh = box.parentNode && box.parentNode.querySelector(".anHold"); if (oh) oh.remove(); }
       if (f && f.ok && f.hold && f.hold.length && box.parentNode) {                // ETF: 구성종목 비중 큰 4개
