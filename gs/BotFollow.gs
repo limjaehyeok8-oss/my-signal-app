@@ -174,9 +174,9 @@ function botFollowRun(out) {
   var cand = (out && out.items || []).filter(function (x) { return !x.lt && !x.jk && (x.d52 || 0) <= 40; })
     .sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); }).slice(0, 80), buys = [];
   // 내년 유망 섹터(소프트웨어·로봇·보안·게임) 중 상승추세 종목도 같은 규칙으로 후보에 추가 (점수 필터 없이, 3개월 상승률 큰 순 60개)
-  var _seen = {}; cand.forEach(function (x) { _seen[x.s] = 1; });
+  var _nxSet = {}, _seen = {}; cand.forEach(function (x) { _seen[x.s] = 1; });
   (out && out.next || []).filter(function (x) { return x.up && !x.jk && !_seen[x.s]; })
-    .sort(function (a, b) { return (b.m3 || 0) - (a.m3 || 0); }).slice(0, 60).forEach(function (x) { cand.push(x); });
+    .sort(function (a, b) { return (b.m3 || 0) - (a.m3 || 0); }).slice(0, 60).forEach(function (x) { cand.push(x); _nxSet[x.s] = 1; });
   for (var ci = 0; ci < cand.length; ci += 40) {
     var cp = cand.slice(ci, ci + 40), cr;
     try { cr = _UFA(cp.map(function (x) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(x.s) + "?range=1y&interval=1d", muteHttpExceptions: true}; })); } catch (e) { continue; }
@@ -188,7 +188,7 @@ function botFollowRun(out) {
       } catch (e) {}
     });
   }
-  buys.sort(function (a, b) { return a.risk - b.risk; });
+  buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || (a.risk - b.risk); });   // 내년 유망 섹터 종목을 먼저 매수
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
