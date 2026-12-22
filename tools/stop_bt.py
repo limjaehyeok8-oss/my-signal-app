@@ -52,11 +52,10 @@ def run(tick, label):
         r = np.array([x[2][S] for x in T]); stopped = np.mean([x[0] <= -S / 100 for x in T]) * 100
         print("   손절 -%-5d 승률 %4.1f%% 평균 %5.2f%% 중앙 %5.2f%% (손절 발동 약 %4.1f%%)" % (S, (r > 0).mean() * 100, cl(r).mean() * 100, np.median(r) * 100, stopped))
     print(" ▶ 중간 최대 하락폭 구간별 최종(6개월) 수익 — 그 구간까지 빠졌다가 버텼을 때")
-    for lo_, hi_ in ((0, -10), (-10, -20), (-20, -30), (-30, -40), (-40, -100)):
-        s = a[(a[:, 0] <= lo_ / 100) & (a[:, 0] > hi_ / 100)] if hi_ > -100 else a[a[:, 0] <= lo_ / 100]
-        if hi_ == -10: s = a[(a[:, 0] <= -0.1) & (a[:, 0] > -0.2)]
+    for lo_, hi_ in ((0, -10), (-10, -20), (-20, -30), (-30, -40), (-40, -1000)):
+        s = a[(a[:, 0] <= lo_ / 100) & (a[:, 0] > hi_ / 100)]
         if len(s) < 15: continue
-        print("   하락폭 %3d~%3d%%  n=%5d 승률 %4.1f%% 평균 %6.2f%% 중앙 %6.2f%%" % (lo_, hi_, len(s), (s[:, 1] > 0).mean() * 100, cl(s[:, 1]).mean() * 100, np.median(s[:, 1]) * 100))
+        print("   하락폭 %3d~%3d%%  n=%5d 승률 %4.1f%% 평균 %6.2f%% 중앙 %6.2f%%" % (lo_, max(hi_, -100), len(s), (s[:, 1] > 0).mean() * 100, cl(s[:, 1]).mean() * 100, np.median(s[:, 1]) * 100))
 U = univ()
 run(open("tools/bot_d_list.txt").read().split(), "우량주")
 random.seed(53); run(random.sample(U, min(250, len(U))), "무작위 상장 종목")
