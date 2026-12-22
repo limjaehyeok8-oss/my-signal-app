@@ -1382,6 +1382,10 @@
     #triBox > :not(.triCard) { grid-column: 1 / -1; } #triBox > .triCard { margin: 0; min-width: 0; padding: 8px 8px 6px; }
     #triBox .triFt { font-size: 11px; gap: 4px; } #triBox .triHd b { font-size: 14px; }
     @media (min-width: 1000px) { #triBox[style*="block"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } #triBox > .triCard { padding: 10px 12px 8px; } }
+    #topBox[style*="block"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    #topBox > :not(.triCard) { grid-column: 1 / -1; } #topBox > .triCard { margin: 0; min-width: 0; padding: 8px 8px 6px; }
+    #topBox .triFt { font-size: 11px; gap: 4px; } #topBox .triHd b { font-size: 14px; }
+    @media (min-width: 1000px) { #topBox[style*="block"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } #topBox > .triCard { padding: 10px 12px 8px; } }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -1667,6 +1671,8 @@
     <div id="btChips" class="pkChips" style="margin:6px 0 10px;flex-wrap:wrap"></div>
     <button id="triBtn" class="linkBtn" style="margin:2px 0 10px">🔍 3중 하락 다이버 과거 사례 차트로 보기</button>
     <div id="triBox" style="display:none"></div>
+    <button id="topBtn" class="linkBtn" style="margin:2px 0 10px">🔥 초고점 과거 사례 차트로 보기</button>
+    <div id="topBox" style="display:none"></div>
     <div id="btMsg"></div>
     <div id="btOut"></div>
   </div>
@@ -4966,6 +4972,61 @@
         if (box.style.display !== "none") { box.style.display = "none"; $("triBtn").textContent = "🔍 3중 하락 다이버 과거 사례 차트로 보기"; return; }
         box.style.display = "block"; $("triBtn").textContent = "접기";
         if (!tri) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/tri_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); tri = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
+        paint();
+      };
+    })();
+    // ===== 🔥 초고점 과거 사례 (러너가 모아 둔 data/top_cases.py.txt) =====
+    (function () {
+      let dat = null, flt = "all", shown = 12;
+      const box = $("topBox"), FL = [["all", "전체"], ["n1", "1번째"], ["n2", "2번째"], ["n3", "3번째 이상"], ["fell", "📉 -20%↓"], ["held", "버팀"], ["live", "최근(결과 대기)"]];
+      const done = (c) => c.dd != null && c.w >= 26;
+      const big = (c) => done(c) && c.dd <= -20;
+      const pass = (c) => flt === "all" || (flt === "n1" && c.n === 1) || (flt === "n2" && c.n === 2) || (flt === "n3" && c.n >= 3) || (flt === "fell" && big(c)) || (flt === "held" && done(c) && !big(c)) || (flt === "live" && !done(c));
+      function chart(c) {
+        const W = 320, HP = 96, HR = 40, n = c.c.length, NS = "http://www.w3.org/2000/svg", NX = 79, k = c.k;
+        const lo = Math.min.apply(null, c.c), hi = Math.max.apply(null, c.c), pd = (hi - lo) * 0.06 || 1;
+        const X = (i) => 4 + (W - 12) * i / (NX - 1), Y = (v) => 4 + (HP - 8) * (1 - (v - lo + pd) / (hi - lo + 2 * pd)), YR = (v) => HP + 4 + (HR - 8) * (1 - v / 100);
+        const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + (HP + HR)); sv.style.cssText = "width:100%;height:auto;display:block";
+        const ad = (tag, at, tx) => { const e = document.createElementNS(NS, tag); for (const q in at) e.setAttribute(q, at[q]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
+        const gr = { stroke: "currentColor", "stroke-opacity": 0.13, "stroke-dasharray": "3 3" };
+        ad("line", Object.assign({ x1: 4, x2: W - 8, y1: Y(100), y2: Y(100) }, gr));
+        const line = (arr, f, col, w) => { const pts = []; arr.forEach((v, i) => { if (v != null) pts.push(X(i).toFixed(1) + "," + f(v).toFixed(1)); }); if (pts.length > 1) ad("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": w }); };
+        ad("line", { x1: X(k), x2: X(k), y1: 2, y2: HP + HR - 2, stroke: "#ffb74d", "stroke-opacity": 0.8, "stroke-dasharray": "3 3" });
+        line(c.c.map((v, i) => i <= k ? v : null), Y, "#8a94a6", 1.7);
+        line(c.c.map((v, i) => i >= k ? v : null), Y, !done(c) ? "#b0b8c8" : big(c) ? "#4da3ff" : "#ff7a85", 2);
+        ad("circle", { cx: X(k), cy: Y(c.c[k]), r: 3.4, fill: "#ff3d57" });
+        ad("line", { x1: 4, x2: W - 8, y1: YR(80), y2: YR(80), stroke: "#ff5d73", "stroke-opacity": 0.35, "stroke-dasharray": "3 3" }); ad("text", { x: 4, y: HP + 11, "font-size": 8, fill: "currentColor", "fill-opacity": 0.55 }, "RSI · 80선");
+        line(c.r, YR, "#a78bfa", 1.4);
+        return sv;
+      }
+      function paint() {
+        box.textContent = "";
+        const all = dat.cases, ok = all.filter((c) => pass(c) && done(c));
+        const bar = mkEl("div", "pkChips"); bar.style.cssText = "flex-wrap:wrap;margin:4px 0";
+        FL.forEach(([q, l]) => { const b = mkEl("button", q === flt ? "on" : "", l); b.onclick = () => { flt = q; shown = 12; paint(); }; bar.appendChild(b); });
+        box.appendChild(bar);
+        if (ok.length) {
+          const f = (fn) => Math.round(ok.filter(fn).length * 100 / ok.length), row = mkEl("div"); row.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0";
+          [["26주 안 -20%↓", f((c) => c.dd <= -20) + "%"], ["26주 안 -30%↓", f((c) => c.dd <= -30) + "%"], ["26주 뒤 오른 비율", Math.round(ok.filter((c) => c.r26 != null && c.r26 > 0).length * 100 / Math.max(1, ok.filter((c) => c.r26 != null).length)) + "%"]].forEach(([l, v]) => { const d = mkEl("div"); d.style.cssText = "background:var(--card2);border-radius:12px;padding:10px;text-align:center"; const b = mkEl("b", null, v); b.style.cssText = "display:block;font-size:20px"; d.appendChild(b); const sm = mkEl("small", null, l); sm.style.color = "var(--sub)"; d.appendChild(sm); row.appendChild(d); });
+          box.appendChild(row);
+          box.appendChild(mkEl("div", "btNote", ok.length + "건 기준 · 점선=초고점이 뜬 주(신호 주 종가=100) · 26주 안 최저가가 신호 다음 주 시가보다 -20% 이하면 큰 하락(파랑), 아니면 버팀(분홍) · 참고용 과거 기록이에요"));
+        }
+        const list = all.filter(pass).sort((a, b) => (!done(a)) - (!done(b)));
+        list.slice(0, shown).forEach((c) => {
+          const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s + " · " + (c.n >= 2 ? "🔥🔥 " : "🔥 ") + c.n + "번째"); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
+          hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c));
+          const ft = mkEl("div", "triFt");
+          if (!done(c)) ft.appendChild(mkEl("span", null, "⏳ " + c.w + "주 지남 (26주 전)"));
+          else { const a2 = mkEl("b", null, big(c) ? "📉 큰 하락" : "➖ 버팀"); a2.style.cssText = "font-size:13px;background:none;padding:0;color:" + (big(c) ? "#4da3ff" : "#ff7a85"); ft.appendChild(a2); ft.appendChild(mkEl("span", null, "26주 안 최저 " + c.dd + "%")); if (c.r26 != null) ft.appendChild(mkEl("span", null, "26주 뒤 " + (c.r26 >= 0 ? "+" : "") + c.r26 + "%")); }
+          cd.appendChild(ft); box.appendChild(cd);
+        });
+        if (!list.length) box.appendChild(mkEl("div", "alertHint", "해당하는 사례가 없어요"));
+        if (list.length > shown) { const mb = mkEl("button", "linkBtn", "더 보기 (" + (list.length - shown) + "건 남음)"); mb.onclick = () => { shown += 12; paint(); }; box.appendChild(mb); }
+      }
+      $("topBtn").onclick = async () => {
+        if (box.style.display !== "none") { box.style.display = "none"; $("topBtn").textContent = "🔥 초고점 과거 사례 차트로 보기"; return; }
+        box.style.display = "block"; $("topBtn").textContent = "접기";
+        if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/top_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요 (데이터 준비 중일 수 있어요)"; return; } }
         paint();
       };
     })();
