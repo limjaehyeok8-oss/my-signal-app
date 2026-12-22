@@ -2856,8 +2856,14 @@
         qb.appendChild(qh);
         const bar = mkEl("div"); bar.style.cssText = "height:5px;border-radius:3px;background:rgba(127,127,127,.25);margin:6px 0"; const fl = mkEl("i"); fl.style.cssText = "display:block;height:100%;border-radius:3px;width:" + f.q + "%;background:" + (f.q >= 70 ? "#22c55e" : f.q >= 40 ? "#eab308" : "#f97316"); bar.appendChild(fl); qb.appendChild(bar);
         const row = mkEl("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:5px";
-        f.qc.forEach(([t, k]) => { const c = mkEl("span", null, t); c.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" + (k === "g" ? "rgba(34,197,94,.22);color:#4ade80" : k === "m" ? "rgba(127,127,127,.25)" : "rgba(249,115,22,.22);color:#fb923c"); row.appendChild(c); });
-        qb.appendChild(row);
+        const GLOS = [["매출", "작년보다 매출이 얼마나 늘었는지 (+면 성장)"], ["총이익률", "물건·서비스를 팔고 원가를 빼고 남는 비율. 높을수록 남는 장사"], ["총이익", "물건·서비스를 팔고 원가를 빼고 남는 비율. 높을수록 남는 장사"], ["영업적자", "본업으로 번 돈보다 쓴 돈(인건비·마케팅·개발비)이 더 많다는 뜻"], ["영업이익률", "본업으로 번 돈에서 쓴 돈을 뺀 이익 비율. 높을수록 장사를 잘하는 회사예요"], ["주식보상", "직원에게 월급 대신 주는 자사주는 현금이 안 나가는 장부상 비용이에요. 이걸 빼고 보면 실제 적자·이익이 어떤지 알 수 있어요"], ["현금흐름", "실제로 통장에 들어오고 나간 돈. +면 현금이 늘고 -면 줄고 있어요"], ["순현금", "가진 현금이 빚보다 많다는 뜻. 당장 망할 위험이 낮아요"], ["부채", "이자를 내야 하는 빚이 가진 현금의 몇 배인지. 낮을수록 안전해요"], ["선수금", "고객이 미리 낸 돈(구독 등). 늘면 앞으로 매출이 들어올 가능성이 커요"]];
+        const gl = mkEl("div"); gl.style.cssText = "display:none;margin-top:7px;font-size:12px;line-height:1.5;color:var(--sub)";
+        f.qc.forEach(([t, k]) => { const c = mkEl("span", null, t); c.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer;background:" + (k === "g" ? "rgba(34,197,94,.22);color:#4ade80" : k === "m" ? "rgba(127,127,127,.25)" : "rgba(249,115,22,.22);color:#fb923c");
+          const g = GLOS.find((x) => t.indexOf(x[0]) === 0 || t.replace(/\s/g, "").indexOf(x[0]) === 0);
+          if (g) c.onclick = () => { const same = gl.dataset.k === t && gl.style.display !== "none"; gl.dataset.k = t; gl.textContent = "💡 " + t + " — " + g[1]; gl.style.display = same ? "none" : "block"; };
+          row.appendChild(c); });
+        qb.appendChild(row); qb.appendChild(gl);
+        { const hint = mkEl("div", null, "칩을 누르면 뜻이 나와요"); hint.style.cssText = "margin-top:5px;font-size:10.5px;color:var(--sub);opacity:.7"; qb.appendChild(hint); }
         if (f.qw && f.qw.length) { const wy = mkEl("div"); wy.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--sub)"; const wt = mkEl("b", null, "❓ 적자가 난 이유"); wt.style.cssText = "display:block;color:var(--txt);font-size:13px;margin-bottom:2px"; wy.appendChild(wt); f.qw.forEach((t) => wy.appendChild(mkEl("div", null, "· " + t))); qb.appendChild(wy); }
         box.parentNode.insertBefore(qb, box.nextSibling);
       }
