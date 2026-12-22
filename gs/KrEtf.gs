@@ -157,18 +157,30 @@ var KR_ETFS = [
   ["453850", "ACE 미국30년국채액티브(H)", "채권·금"], ["304660", "KODEX 미국채울트라30년선물(H)", "채권·금"], ["411060", "ACE KRX금현물", "채권·금"]
 ];
 
+// 탭에는 미국 기업만 담은 ETF(이름에 "미국")와 채권·금만 보여줘요. 한국·중국·글로벌 섞인 건 제외.
+function _krEtfUsOnly() {
+  var seen = {};
+  return KR_ETFS.filter(function (e) {
+    if (seen[e[0]]) return false;
+    var ok = String(e[1]).indexOf("미국") !== -1 || e[2] === "🛡️ 채권·안전자산" || e[2] === "채권·금";
+    if (ok) seen[e[0]] = 1;
+    return ok;
+  });
+}
+
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v8");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v9");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
-    resps = _UFA(KR_ETFS.map(function (e) {
+    var LIST = _krEtfUsOnly();
+    resps = _UFA(LIST.map(function (e) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + e[0] + ".KS?range=1y&interval=1d&events=div", muteHttpExceptions: true};
     }));
   } catch (e) { return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"}; }
   var rows = [];
-  KR_ETFS.forEach(function (e, i) {
+  LIST.forEach(function (e, i) {
     try {
       if (resps[i].getResponseCode() !== 200) return;
       var res = JSON.parse(resps[i].getContentText()).chart.result[0], q = res.indicators.quote[0], ts = res.timestamp || [];
@@ -187,6 +199,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v8", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v9", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
