@@ -2701,7 +2701,7 @@
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       list.appendChild(perChips(renderNextSectors));
       {                                                                                // 🏅 매수 순위: 상승추세 + 실적 체력 점수 높은 순 (실적 자료가 있는 종목만)
-        const rk = pickNext.filter((x) => x.up && x.q != null).sort((a, b) => (b.q - a.q) || ((b.m3 || 0) - (a.m3 || 0))).slice(0, 15);
+        const rk = pickNext.filter((x) => x.up && trOk(x) && x.q != null).sort((a, b) => (b.q - a.q) || ((b.m3 || 0) - (a.m3 || 0))).slice(0, 15);
         const bx = mkEl("div", "anHold"); bx.style.cssText = "margin:8px 0 14px;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12))";
         bx.appendChild(mkEl("div", "alertHint", "🏅 매수 순위 · 실적 점수순"));
         if (!rk.length) bx.appendChild(mkEl("div", "alertHint", "아직 실적 점수가 계산된 종목이 없어요. 🔄 새로고침 뒤에 채워져요"));
@@ -2716,7 +2716,7 @@
         list.appendChild(bx);
       }
       NEXT_SECS.forEach((g) => {
-        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up).sort(perSort), nup = all.length;
+        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up && trOk(x)).sort(perSort), nup = all.length;
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중)"; list.appendChild(hd);
         appendLimited(list, all, false, "secnext" + g, false, (x, sg, rank) => {
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
@@ -5728,7 +5728,7 @@
     // 🌟 내년 유망 섹터 (홈): 소프트웨어·로봇·보안·게임 후보 중 상승률(주간·월간) 높은 8개
     function paintNextHome(box, have) {
       box.querySelectorAll(":scope > .recBox.nextRec").forEach((e) => e.remove());
-      const list = (recNext || []).filter((x) => !have[String(x.s).toUpperCase()] && x.a200 !== 0 && x.mb !== 1).sort(perSort).slice(0, 8); if (!list.length) return;
+      const list = (recNext || []).filter((x) => !have[String(x.s).toUpperCase()] && x.a200 !== 0 && x.mb !== 1 && trOk(x)).sort(perSort).slice(0, 8); if (!list.length) return;
       const wrap = mkEl("div", "recBox nextRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🌟 내년 유망 섹터 " + list.length); h3.style.margin = "0";
       const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
