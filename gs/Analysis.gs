@@ -798,7 +798,7 @@ function buildChartImage(ticker, dates, opens, highs, lows, closes, volumes, ma2
     lResArr, sResArr, sSupArr, lSupArr, lResG, sResG, sSupG, lSupG, highpointSell, volSurge,
     longStopPrice, entryZone1, entryZone2, macdValues, cloverMarkers) {
 
-  var candle = [], ma = [], buy = [], sell = [], hp = [], clover = [], surgeUp = [], surgeDown = [];
+  var surgeCandle = [], candle = [], ma = [], buy = [], sell = [], hp = [], clover = [], surgeUp = [], surgeDown = [];
   var vol = [], volColors = [], lRes = [], sRes = [], sSup = [], lSup = [];
   var macdBar = [], macdLine = [], macdColors = [];
   var rangeMax = Math.max.apply(null, highs), rangeMin = Math.min.apply(null, lows);
@@ -813,6 +813,7 @@ function buildChartImage(ticker, dates, opens, highs, lows, closes, volumes, ma2
     if (sellMarkers[i] !== null) sell.push({x: dates[i], y: sellMarkers[i]});
     if (highpointSell[i]) hp.push({x: dates[i], y: highs[i] + offset * 2});
     if (cloverMarkers[i]) clover.push({x: dates[i], y: lows[i] - offset});
+    if (volSurge[i]) surgeCandle.push({x: dates[i], o: opens[i], h: highs[i], l: lows[i], c: closes[i]});   // 거래량 급증한 날의 캔들은 노란 굵은 테두리로
     if (volSurge[i] === 'up') surgeUp.push({x: dates[i], y: volumes[i] * 1.15});
     else if (volSurge[i] === 'down') surgeDown.push({x: dates[i], y: volumes[i] * 1.15});
     if (lResArr) lRes.push({x: dates[i], y: lResArr[i]});
@@ -857,6 +858,9 @@ function buildChartImage(ticker, dates, opens, highs, lows, closes, volumes, ma2
       datasets: [
         {type: 'candlestick', label: '주가', data: candle, yAxisID: 'y',
          color: {up: '#26a69a', down: '#ef5350', unchanged: '#787b86'}, barPercentage: 0.35, categoryPercentage: 0.45},
+        {type: 'candlestick', label: '거래량 급증 캔들', data: surgeCandle, yAxisID: 'y',
+         color: {up: '#26a69a', down: '#ef5350', unchanged: '#787b86'}, barPercentage: 0.35, categoryPercentage: 0.45,
+         borderColor: {up: '#ffd54f', down: '#ffd54f', unchanged: '#ffd54f'}, borderWidth: 3},
         line('20일선', ma, '#f5a623', 1.5),
         line('1차 진입후보', z1, '#00bcd4', 1.8),
         line('2차 진입후보', z2, '#0091ea', 1.8, [4, 3]),
@@ -869,8 +873,6 @@ function buildChartImage(ticker, dates, opens, highs, lows, closes, volumes, ma2
         dot('매도 타점', sell, '#ff5252', 'rectRot', 8),
         dot('고점매도', hp, '#ab47bc', 'rect', 9, 'y', '#ffffff'),
         dot('저점매수', clover, '#64dd17', 'circle', 8),
-        dot('거래량급증(상승)', surgeUp, '#ffd54f', 'triangle', 6, 'y-volume'),
-        dot('거래량급증(하락)', surgeDown, '#ffd54f', 'rectRot', 6, 'y-volume'),
         {type: 'bar', label: 'MACD', data: macdBar, backgroundColor: macdColors, yAxisID: 'y-macd', barPercentage: 0.35, categoryPercentage: 0.45},
         {type: 'line', label: 'MACD Line', data: macdLine, borderColor: '#f5a623', borderWidth: 1.2, fill: false, pointRadius: 0, tension: 0.2, yAxisID: 'y-macd'},
         {type: 'bar', label: '거래량', data: vol, backgroundColor: volColors, yAxisID: 'y-volume', barPercentage: 0.35, categoryPercentage: 0.45}

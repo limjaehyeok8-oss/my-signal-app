@@ -89,7 +89,7 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
     lResArr, sResArr, sSupArr, lSupArr, lResG, sResG, sSupG, lSupG, highpointSell, volSurge,
     longStopPrice, entryZone1, entryZone2, macdValues, cloverMarkers, rsiValues, stochValues, divView, lowMk) {
 
-  var candle = [], ma = [], buy = [], sell = [], hp = [], clover = [], surgeUp = [], surgeDown = [];
+  var surgeCandle = [], candle = [], ma = [], buy = [], sell = [], hp = [], clover = [], surgeUp = [], surgeDown = [];
   var vol = [], volColors = [], lRes = [], sRes = [], sSup = [], lSup = [];
   var macdBar = [], macdLine = [], macdColors = [];
   var rangeMax = Math.max.apply(null, highs), rangeMin = Math.min.apply(null, lows);
@@ -106,6 +106,7 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
     if (sellMarkers[i] !== null) sell.push({x: dates[i], y: sellMarkers[i]});
     if (highpointSell[i]) hp.push({x: dates[i], y: highs[i] + offset * 2});
     if (cloverMarkers[i]) clover.push({x: dates[i], y: lows[i] - offset});
+    if (volSurge[i]) surgeCandle.push({x: dates[i], o: opens[i], h: highs[i], l: lows[i], c: closes[i]});   // 거래량 급증한 날의 캔들은 노란 굵은 테두리로
     if (volSurge[i] === 'up') surgeUp.push({x: dates[i], y: volumes[i] * 1.15});
     else if (volSurge[i] === 'down') surgeDown.push({x: dates[i], y: volumes[i] * 1.15});
     if (lResArr) lRes.push({x: dates[i], y: lResArr[i]});
@@ -208,6 +209,9 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
          color: {up: '#26a69a', down: '#ef5350', unchanged: '#787b86'}, barPercentage: 0.35, categoryPercentage: 0.45,
          // 캔들 테두리를 몸통과 같은 색으로 (어두운 테두리 없앰). 색은 chartRemap 이 색약·흰 배경에 맞게 바꿈
          borderColor: {up: '#26a69a', down: '#ef5350', unchanged: '#787b86'}, borderWidth: 1},
+        {type: 'candlestick', label: '거래량 급증 캔들', data: surgeCandle, yAxisID: 'y',
+         color: {up: '#26a69a', down: '#ef5350', unchanged: '#787b86'}, barPercentage: 0.35, categoryPercentage: 0.45,
+         borderColor: {up: '#ffd54f', down: '#ffd54f', unchanged: '#ffd54f'}, borderWidth: 3},
         line('20일선', ma, '#f5a623', 1.5),
         line('1차 진입후보', z1, '#00bcd4', 1.8),
         line('2차 진입후보', z2, '#0091ea', 1.8, [4, 3]),
@@ -222,8 +226,6 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
         dot('저점매수', clover, '#64dd17', 'circle', 8),
         dot('주봉 초저점', lowBig, '#00c853', 'triangle', 12, 'y', '#ffffff'),
         dot('약한 저점', lowSmall, 'rgba(0,0,0,0)', 'circle', 5, 'y', '#00e676'),
-        dot('거래량급증(상승)', surgeUp, '#ffd54f', 'triangle', 6, 'y-volume'),
-        dot('거래량급증(하락)', surgeDown, '#ffd54f', 'rectRot', 6, 'y-volume'),
         panelSets[0], panelSets[1], panelSets[2], panelSets[3],
         divSets[0] || {type: 'line', data: []}, divSets[1] || {type: 'line', data: []}, divSets[2] || {type: 'line', data: []},
         divSets[3] || {type: 'line', data: []}, divSets[4] || {type: 'line', data: []}, divSets[5] || {type: 'line', data: []},
