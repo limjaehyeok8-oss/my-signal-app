@@ -10,7 +10,7 @@
 var PICK_GROUPS = {
   // 🌟 내년 유망 섹터 탭용 (2026-12): 후보를 전부 넣고, 추천 탭의 걸러내는 방식(상승추세·잡주 아님 등)을 앱에서 그대로 적용. 반도체(NVDA·TER)와 CYBR은 뺌
   "💻 소프트웨어·클라우드": ["ORCL","CRM","ADBE","GOOGL","AMZN","SNOW","DDOG","MDB","PATH","QLYS","FIVN","DOCN","TDC","BB","CXM","SOUN","INOD"],
-  "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR","EMR","TER","CGNX","KE","SSII","BOSC","MCRP","KSCP","EXYN","NAUT"],
+  "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR","EMR","TER","CGNX","KE","SSII","BOSC","MCRP","KSCP","EXYN","NAUT","TSLA","ZBRA","AZTA","NOVT","HSAI","MBLY","AMBA","LAZR","PRCT","GMED","AUR","PONY","WRD","TKR","RRX","PH","ALNT","MOG-A","AME","DE","AVAV","KTOS","ONDS","UMAC","TRMB","IPGP","MKSI","NDSN","TNC","XPEV","FANUY","ABBNY","SMCAY"],
   "🔒 보안": ["CHKP","S","VRNS","GEN","TENB","RPD","OSPN","CSCO","MSI","PANW","FTNT","REZI","CRWD","BCO","ADT","ALLE","ZS","FFIV","OKTA","NET","VYX","OSIS","VRSN","RBRK","SAIL","ALRM","YOU","NTCT","NTSK"],
   "🎮 게임": ["APP","EA","TTWO","RBLX","U","PLTK","SKLZ","MYPS","SONY","AEXE","DDI","FBGL","GRVY","GDEV","INSE","GMGI","MSGM","SNAL","PLTK","DARK","LOT"],
   "🎨 AI 창작·광고 플랫폼": ["META","PLTR","SHOP","RDDT","PINS","ZETA","TEM","DUOL","RXRX","SNAP","MTCH","TTD","SPOT","AXON","APP","RBLX","U","TTWO"],
