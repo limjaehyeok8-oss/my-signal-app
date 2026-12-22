@@ -1378,6 +1378,10 @@
     .ovTr { position: relative; height: 22px; border-radius: 8px; background: rgba(127,127,127,.14); overflow: hidden; }
     .ovTr i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(127,127,127,.4); border-radius: 8px; } .ovTr i.up { background: rgba(255,90,106,.45); } .ovTr i.down { background: rgba(77,163,255,.45); }
     .ovTr span { position: relative; z-index: 1; line-height: 22px; padding-left: 8px; font-size: 11.5px; font-weight: 700; }
+    #triBox[style*="block"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    #triBox > :not(.triCard) { grid-column: 1 / -1; } #triBox > .triCard { margin: 0; min-width: 0; padding: 8px 8px 6px; }
+    #triBox .triFt { font-size: 11px; gap: 4px; } #triBox .triHd b { font-size: 14px; }
+    @media (min-width: 1000px) { #triBox[style*="block"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } #triBox > .triCard { padding: 10px 12px 8px; } }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
