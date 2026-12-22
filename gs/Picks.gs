@@ -172,7 +172,7 @@ function pickOne(symbol, d, w) {
   spPct = Number(spPct.toFixed(1));
   var rr = spPct > 0 ? Number((upPct / spPct).toFixed(1)) : 0;
   if (_pickJunkFalling(symbol, d) || _pickFlat(d, w)) return null;
-  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), tr: _trPW(d, w), mb: _mbW(w), r14: (function () { var r = calculateWilderRSI(d.closes, 14); return r.length ? Number(r[r.length - 1].toFixed(1)) : null; })(), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
+  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), tr: _trPW(d, w), mb: _mbW(w), hl: _hlW(w), r14: (function () { var r = calculateWilderRSI(d.closes, 14); return r.length ? Number(r[r.length - 1].toFixed(1)) : null; })(), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
           lt: cloverRepeat ? 1 : 0, cn: cc ? cc.n : 0, dd: cc ? Math.round(cc.dd) : 0};
 }
 
@@ -316,7 +316,7 @@ function refreshPicks() {
           nexts.push({s: s, g: PICK_GROUP_OF[s], p: Number(nc[nl - 1].toFixed(2)), ch: Number(((nc[nl - 1] / nc[nl - 2] - 1) * 100).toFixed(1)),
             m1: nl > 22 ? Number(((nc[nl - 1] / nc[nl - 22] - 1) * 100).toFixed(0)) : null, m3: nl > 64 ? Number(((nc[nl - 1] / nc[nl - 64] - 1) * 100).toFixed(0)) : null, y1: nl > 250 ? Number(((nc[nl - 1] / nc[nl - 251] - 1) * 100).toFixed(0)) : null,
             d52: nhi > 0 ? Math.round((1 - nc[nl - 1] / nhi) * 100) : null, up: nm200 != null && nc[nl - 1] > nm200 && nm200 > nm200o ? 1 : 0, a200: nm200 != null && nc[nl - 1] > nm200 ? 1 : 0, sl: nsl != null ? Number(nsl.toFixed(1)) : null,
-            ai: naq ? naq.score : 0, wk: naq ? naq.wk : 0, vr: naq ? Number(naq.vr.toFixed(1)) : 0, w1: nl > 6 ? Number(((nc[nl - 1] / nc[nl - 6] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(s, d), tr: _trPW(d, w), mb: _mbW(w)});
+            ai: naq ? naq.score : 0, wk: naq ? naq.wk : 0, vr: naq ? Number(naq.vr.toFixed(1)) : 0, w1: nl > 6 ? Number(((nc[nl - 1] / nc[nl - 6] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(s, d), tr: _trPW(d, w), mb: _mbW(w), hl: _hlW(w)});
         } catch (e) {}
         try {                                              // 52주 신고가: 1년 최고가를 최근 5거래일 안에 찍은 종목
           var hl = d.highs.length;
@@ -330,7 +330,7 @@ function refreshPicks() {
         } catch (e) {}
         try {                                              // 볼린저 하단 이탈 (일봉·주봉): 현재가가 하단 밴드 아래인 종목, 괴리율 = 하단 대비 %
           var gd = _bbGapOf(d.closes), gw = _bbGapOf(w.closes), cl = d.closes[d.closes.length - 1];
-          if (cl >= 3 && !_pickJunkFalling(s, d) && !_pickFlat(d, w) && ((gd != null && gd < 0) || (gw != null && gw < 0))) bbs.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(cl.toFixed(2)), jk: _pickJunk(s, d), tr: _trPW(d, w), mb: _mbW(w), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - cl / hi) * 100) : 0; })(), gd: gd, gw: gw, sw: (gw != null && gw < 0) ? _bbStats(w.closes, [2, 4, 8], 8) : null, ow: null});
+          if (cl >= 3 && !_pickJunkFalling(s, d) && !_pickFlat(d, w) && ((gd != null && gd < 0) || (gw != null && gw < 0))) bbs.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(cl.toFixed(2)), jk: _pickJunk(s, d), tr: _trPW(d, w), mb: _mbW(w), hl: _hlW(w), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - cl / hi) * 100) : 0; })(), gd: gd, gw: gw, sw: (gw != null && gw < 0) ? _bbStats(w.closes, [2, 4, 8], 8) : null, ow: null});
         } catch (e) {}
         try {                                              // AI 점수: 일봉·주봉 20선 위에 있는 종목만 계산 (추세 좋은 쪽만 보면 되니까)
           var al = d.closes.length;
@@ -338,7 +338,7 @@ function refreshPicks() {
             var aq = _aiScoreQuick(d, w, calculateHeikinAshi_GAS(d), calculateHeikinAshi_GAS(w));
             var aSt = null; try { aSt = getSignalState(d, calculateHeikinAshi_GAS(d)); } catch (e) {}
             var aBt = (aSt && (aSt.type === "buy" || aSt.type === "clover") && aSt.days === 0) ? 1 : 0;      // 오늘 매수(또는 저점매수) 신호가 떴는지
-            if (aq && aq.score >= 3 && !_pickJunkFalling(s, d) && !_pickFlat(d, w)) ais.push({s: s, g: PICK_GROUP_OF[s] || "🧑 내 보유·기타", p: Number(d.closes[al - 1].toFixed(2)), ch: Number(((d.closes[al - 1] / d.closes[al - 2] - 1) * 100).toFixed(1)), w1: al > 6 ? Number(((d.closes[al - 1] / d.closes[al - 6] - 1) * 100).toFixed(1)) : null, m1: al > 22 ? Number(((d.closes[al - 1] / d.closes[al - 22] - 1) * 100).toFixed(1)) : null, ai: aq.score, wk: aq.wk, vr: Number(aq.vr.toFixed(1)), w20: 1, bt: aBt, jk: _pickJunk(s, d), tr: _trPW(d, w), mb: _mbW(w), d52: (function () { var hh = 0, k0 = Math.max(0, al - 252); for (var q = k0; q < al; q++) if (d.closes[q] > hh) hh = d.closes[q]; return hh > 0 ? Math.round((1 - d.closes[al - 1] / hh) * 100) : null; })()});
+            if (aq && aq.score >= 3 && !_pickJunkFalling(s, d) && !_pickFlat(d, w)) ais.push({s: s, g: PICK_GROUP_OF[s] || "🧑 내 보유·기타", p: Number(d.closes[al - 1].toFixed(2)), ch: Number(((d.closes[al - 1] / d.closes[al - 2] - 1) * 100).toFixed(1)), w1: al > 6 ? Number(((d.closes[al - 1] / d.closes[al - 6] - 1) * 100).toFixed(1)) : null, m1: al > 22 ? Number(((d.closes[al - 1] / d.closes[al - 22] - 1) * 100).toFixed(1)) : null, ai: aq.score, wk: aq.wk, vr: Number(aq.vr.toFixed(1)), w20: 1, bt: aBt, jk: _pickJunk(s, d), tr: _trPW(d, w), mb: _mbW(w), hl: _hlW(w), d52: (function () { var hh = 0, k0 = Math.max(0, al - 252); for (var q = k0; q < al; q++) if (d.closes[q] > hh) hh = d.closes[q]; return hh > 0 ? Math.round((1 - d.closes[al - 1] / hh) * 100) : null; })()});
           }
         } catch (e) {}
         var r = pickOne(s, d, w);
@@ -445,4 +445,15 @@ function setupPicksTrigger() {
 // 하이킨아시 월봉이 음봉(진행 중 포함)이면 1, 아니면 0, 계산 불가면 null — 주봉 5년치를 월로 묶어서 계산
 function _mbW(w) {
   try { return _haMonthBear({closes: w.closes, opens: w.opens, highs: w.highs, lows: w.lows, ts: w.timestamps}); } catch (e) { return null; }
+}
+
+// 저점이 올라가는 중이면 1, 계속 낮아지면 0, 계산 불가면 null — 주봉 기준 최근 13주 최저가가 그 앞 26주 최저가보다 높은지
+function _hlW(w) {
+  try {
+    var lo = w.lows, n = lo.length; if (n < 45) return null;
+    var a = Infinity, b = Infinity, i;
+    for (i = n - 13; i < n; i++) if (lo[i] < a) a = lo[i];
+    for (i = n - 39; i < n - 13; i++) if (lo[i] < b) b = lo[i];
+    return a > b ? 1 : 0;
+  } catch (e) { return null; }
 }
