@@ -1393,6 +1393,12 @@
     .ssGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0; } .ssCard { background: var(--card2, rgba(127,127,127,.08)); border-radius: 14px; padding: 8px 8px 6px; cursor: pointer; min-width: 0; }
     .ssTop { display: flex; align-items: baseline; gap: 6px; } .ssTop .secVal { margin-left: auto; } .ssNm { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ssCard .recSpark { height: 90px; }
     @media (min-width: 1000px) { .ssGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; } }
+    #pcSec { display: none; }
+    @media (min-width: 1280px) {
+      #pcSec { display: block; background: var(--card); border-radius: 26px; padding: 20px 16px 14px; margin: 0 0 14px; min-width: 0; }
+      #pcSec h3 { margin: 0 0 4px; font-size: 17px; } #pcSec .heatSeg { margin: 6px 0 10px; }
+      #pcSec .secRow { cursor: pointer; } #pcSec .ssGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #pcSec .ssCard .recSpark { height: auto; aspect-ratio: 4 / 3; }
+    }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
   <script>
@@ -6739,6 +6745,39 @@
           else if (ph.parentNode && a.parentNode === hv) { ph.parentNode.insertBefore(a, ph); ph.parentNode.removeChild(ph); } };
         window.addEventListener("DOMContentLoaded", place); window.addEventListener("load", place);
         if (mq.addEventListener) mq.addEventListener("change", place);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    // 💻 넓은 화면(1280px↑) 홈 왼쪽 아래 빈 자리에 업종 강도 (업종을 누르면 그 안의 종목 차트가 바로 펼쳐져요)
+    (function () {
+      try {
+        const mq = window.matchMedia("(min-width:1280px)"); let box = null, open = null, per = "m1", tries = 0;
+        const paint = () => {
+          if (!box || !secData) return; box.textContent = "";
+          const hd = mkEl("div", "heatHead"); hd.appendChild(mkEl("h3", null, "💪 업종 강도"));
+          const seg = mkEl("div", "heatSeg"); [["w1", "1주"], ["m1", "1달"], ["m3", "3달"]].forEach(([k, t]) => { const b = mkEl("button", per === k ? "on" : "", t); b.onclick = () => { per = k; paint(); }; seg.appendChild(b); }); hd.appendChild(seg); box.appendChild(hd);
+          const rows = secData.rows.slice().sort((a, b) => b[per] - a[per]), mx = Math.max.apply(null, rows.map((r) => Math.abs(r[per])).concat([1]));
+          rows.forEach((r, i) => {
+            const v = r[per], row = mkEl("div", "secRow" + (r.s === "SPY" ? " base" : ""));
+            row.appendChild(mkEl("span", "secNo", String(i + 1)));
+            const mid = mkEl("div", "secMid"); mid.appendChild(mkEl("b", null, r.n));
+            const bar = mkEl("div", "secBar"), fill = mkEl("i", v >= 0 ? "up" : "down"); fill.style.width = Math.max(Math.abs(v) / mx * 100, 2) + "%"; bar.appendChild(fill); mid.appendChild(bar);
+            row.appendChild(mid); row.appendChild(mkEl("b", "secVal " + (v >= 0 ? "up" : "down"), (v >= 0 ? "+" : "") + v.toFixed(1) + "%")); row.appendChild(mkEl("span", "secArr", open === r.s ? "▴" : "▾")); box.appendChild(row);
+            const host = mkEl("div", "ssBox"); host.style.display = open === r.s ? "block" : "none"; box.appendChild(host);
+            if (open === r.s) paintSecStocks(host, r.s);
+            row.onclick = () => { open = open === r.s ? null : r.s; paint(); if (open) { const e = open; loadSecStocks(e, () => { if (open === e) paint(); }); } };
+          });
+        };
+        const init = () => {
+          const hv = document.getElementById("homeView"); if (!hv || !mq.matches) return;
+          if (!box) { box = document.createElement("div"); box.id = "pcSec"; hv.appendChild(box); }
+          if (!secData) { try { const c = lsGet("sigSec"); if (c && c.rows) secData = c; } catch (e) {} }
+          paint();
+          if (!myToken) { if (tries++ < 20) setTimeout(init, 1000); return; }
+          if (!box._ld) { box._ld = 1; api({ action: "getSectors", token: myToken }).then((r) => { if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paint(); } }).catch(() => {}); }
+        };
+        window.addEventListener("load", () => setTimeout(init, 800)); if (mq.addEventListener) mq.addEventListener("change", init);
       } catch (e) {}
     })();
   </script>
