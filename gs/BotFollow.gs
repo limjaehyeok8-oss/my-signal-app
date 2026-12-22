@@ -184,7 +184,7 @@ function botFollowRun(out) {
       try {
         if (cr[j].getResponseCode() !== 200) return;
         var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
-        if (slopeBuyNow(dd.closes, nn - 1)) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
+        if (slopeBuyNow(dd.closes, nn - 1) && _haMonthBear({closes: dd.closes, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps}) !== 1) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
       } catch (e) {}
     });
   }
