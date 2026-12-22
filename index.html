@@ -3235,7 +3235,6 @@
         if (cd.sell[i] != null && !(cd.pb && cd.u !== "주")) out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252'));
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
-        if (cd.hp[i] != null) out.push('<rect x="' + f(x2 - 6) + '" y="' + f(Yp(cd.hp[i]) - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>');
       }
       // ── MACD 칸
       var mab = Math.max.apply(null, cd.macd.map(Math.abs)) || 1, mlo = -mab * 1.15, mhi = mab * 1.15, Ym = function (v) { return ys[1][1] - (v - mlo) / (mhi - mlo) * (ys[1][1] - ys[1][0]); };

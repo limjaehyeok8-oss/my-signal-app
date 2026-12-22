@@ -871,7 +871,6 @@ function buildChartImage(ticker, dates, opens, highs, lows, closes, volumes, ma2
         line(lSupG ? '장기추세지지' : '장기채널하단', lSup, '#26a69a', 1.3, [6, 4]),
         dot('매수 타점', buy, '#00e676', 'triangle', 8),
         dot('매도 타점', sell, '#ff5252', 'rectRot', 8),
-        dot('고점매도', hp, '#ab47bc', 'rect', 9, 'y', '#ffffff'),
         dot('저점매수', clover, '#64dd17', 'circle', 8),
         {type: 'bar', label: 'MACD', data: macdBar, backgroundColor: macdColors, yAxisID: 'y-macd', barPercentage: 0.35, categoryPercentage: 0.45},
         {type: 'line', label: 'MACD Line', data: macdLine, borderColor: '#f5a623', borderWidth: 1.2, fill: false, pointRadius: 0, tension: 0.2, yAxisID: 'y-macd'},

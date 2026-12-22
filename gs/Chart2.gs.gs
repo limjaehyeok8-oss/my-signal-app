@@ -222,7 +222,6 @@ function buildChartImage2(ticker, dates, opens, highs, lows, closes, volumes, ma
         line(lSupG ? '장기추세지지' : '장기채널하단', lSup, '#26a69a', 1.3, [6, 4]),
         dot('매수 타점', buy, '#00e676', 'triangle', 8),
         dot('매도 타점', sell, '#ff5252', 'rectRot', 8),
-        dot('고점매도', hp, '#ab47bc', 'rect', 9, 'y', '#ffffff'),
         dot('저점매수', clover, '#64dd17', 'circle', 8),
         dot('주봉 초저점', lowBig, '#00c853', 'triangle', 12, 'y', '#ffffff'),
         dot('약한 저점', lowSmall, 'rgba(0,0,0,0)', 'circle', 5, 'y', '#00e676'),
