@@ -157,12 +157,14 @@ var KR_ETFS = [
   ["453850", "ACE 미국30년국채액티브(H)", "채권·금"], ["304660", "KODEX 미국채울트라30년선물(H)", "채권·금"], ["411060", "ACE KRX금현물", "채권·금"]
 ];
 
-// 탭에는 미국 기업만 담은 ETF(이름에 "미국")와 채권·금만 보여줘요. 한국·중국·글로벌 섞인 건 제외.
+// 탭에는 한국 종목이 섞인 ETF만 빼요. 미국·중국·해외 지수 ETF와 채권·금은 그대로 보여줘요.
+var KR_ETF_FOREIGN_OK = {"418670": 1, "371450": 1, "276990": 1, "473640": 1};   // 이름에 미국이 없어도 해외 기업만 담은 것: 글로벌AI사이버보안, 글로벌클라우드컴퓨팅INDXX, 글로벌로봇(합성), 글로벌금채굴기업
 function _krEtfUsOnly() {
   var seen = {};
   return KR_ETFS.filter(function (e) {
     if (seen[e[0]]) return false;
-    var ok = String(e[1]).indexOf("미국") !== -1 || e[2] === "🛡️ 채권·안전자산" || e[2] === "채권·금";
+    var nm = String(e[1]);
+    var ok = nm.indexOf("미국") !== -1 || nm.indexOf("차이나") !== -1 || e[2] === "🛡️ 채권·안전자산" || e[2] === "채권·금" || KR_ETF_FOREIGN_OK[e[0]];
     if (ok) seen[e[0]] = 1;
     return ok;
   });
@@ -170,7 +172,7 @@ function _krEtfUsOnly() {
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v9");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v10");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -199,6 +201,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v9", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v10", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
