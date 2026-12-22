@@ -6048,7 +6048,9 @@
       c.appendChild(mkEl("div", "mkP", (r.total >= 60 ? "▲ 좋음" : r.total >= 40 ? "● 중립" : "❗ 나쁨") + " · " + r.label + " · 평균(50점)보다 " + (r.diff >= 0 ? "+" : "") + r.diff + "점"));
       c.appendChild(mkEl("div", "mkVal", "지난 5년과 비교해 지금이 얼마나 좋은지예요. 세로선이 평균(50점). 60점 이상 좋음 · 40~59 중립 · 39 이하 나쁨. 항목을 누르면 설명이 나와요. · " + r.updated + " 기준"));
       let econHdr = false;
-      r.items.forEach((x) => {
+      const IMPW = [["고용", 5], ["근원", 5], ["CPI", 5], ["실업률", 4], ["소매판매", 4], ["PPI", 3], ["실업수당", 3], ["소비자 심리", 3], ["산업생산", 2]], impOf = (x) => { const q = IMPW.find((z) => x.name.indexOf(z[0]) > -1); return q ? q[1] : 0; };
+      const econSorted = r.items.filter((y) => y.g === "econ").map((y, i) => [y, i]).sort((a, b) => impOf(b[0]) - impOf(a[0]) || a[1] - b[1]).map((a) => a[0]); let eIx = 0;
+      r.items.map((x) => x.g === "econ" ? econSorted[eIx++] : x).forEach((x) => {
         if (x.g === "econ" && !econHdr) { econHdr = true; const es = r.items.filter((y) => y.g === "econ"), ea = Math.round(es.reduce((t, y) => t + y.score, 0) / es.length); const h = mkEl("div", "mkGrp", "📊 경제지표 (고용·물가·소비) · 평균 " + ea + "점"); c.appendChild(h); }
         const row = mkEl("div", "mkRow");
         const top = mkEl("div", "mkTop"); const nm = mkEl("span", null, x.name);
