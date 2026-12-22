@@ -2689,12 +2689,25 @@
       list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 중 상승추세(200일선 위+우상향)인 종목만 전부 보여줘요. 상승률 높은 순이에요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       list.appendChild(perChips(renderNextSectors));
+      {                                                                                // 🏅 매수 순위: 상승추세 + 실적 체력 점수 높은 순 (실적 자료가 있는 종목만)
+        const rk = pickNext.filter((x) => x.up && x.q != null).sort((a, b) => (b.q - a.q) || ((b.m3 || 0) - (a.m3 || 0))).slice(0, 15);
+        const bx = mkEl("div", "anHold"); bx.style.cssText = "margin:8px 0 14px;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12))";
+        bx.appendChild(mkEl("div", "alertHint", "🏅 매수 순위 — 상승추세 종목 중 실적 체력 점수 높은 순 (점수는 매출 성장·이익률·현금흐름·금융부채·선수금 증가를 100점으로 환산, 참고용)"));
+        if (!rk.length) bx.appendChild(mkEl("div", "alertHint", "아직 실적 점수가 계산된 종목이 없어요. 🔄 새로고침 뒤에 채워져요"));
+        rk.forEach((x, i) => {
+          const row = mkEl("div"); row.style.cssText = "margin-top:8px;cursor:pointer"; row.onclick = () => goAnalyze(x.s);
+          const hd = mkEl("div"); hd.style.cssText = "display:flex;justify-content:space-between;gap:8px;font-size:15px";
+          hd.appendChild(mkEl("b", null, (i + 1) + ". " + x.s + "  " + x.g.replace(/^\S+\s/, ""))); hd.appendChild(mkEl("b", x.q >= 70 ? "up" : "", x.q + "점"));
+          row.appendChild(hd); const sub = mkEl("div", "alertHint", (x.qn || "") + (x.m1 != null ? " · 1달 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%" : "")); sub.style.fontSize = "12px"; row.appendChild(sub); bx.appendChild(row);
+        });
+        list.appendChild(bx);
+      }
       NEXT_SECS.forEach((g) => {
         const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up).sort(perSort), nup = all.length;
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중)"; list.appendChild(hd);
         appendLimited(list, all, false, "secnext" + g, false, (x, sg, rank) => {
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
-          if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "");
+          if (tg) tg.textContent = (x.up ? "📈 상승추세" : (x.a200 ? "200선 위·기울기 약함" : "200선 아래")) + " · " + g + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "") + (x.q != null ? " · 실적 " + x.q + "점" : "");
           if (!x.up) c.style.opacity = ".6";
           return c;
         });

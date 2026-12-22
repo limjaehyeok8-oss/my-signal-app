@@ -1,0 +1,68 @@
+// ==========================================================
+// Quality.gs — 🌟 유망 섹터 종목의 '실적 체력' 점수 (0~100, 야후 분기 재무 5개 분기)
+//  성장(25) · 총이익률(15) · 영업이익률(15) · 현금흐름(15) · 금융부채 vs 현금(15) · 선수금 증가(10) · 주식보상 부담(5)
+//  자료가 없는 항목은 빼고 나머지로 100점 환산. 부채는 '이자 붙는 금융부채'만 보고, 고객이 먼저 낸 돈(선수금)은 부채로 안 치고 오히려 가점
+//  결과는 종목별로 10일 저장(재무는 분기마다만 바뀜)해서 야후 호출을 아껴요
+// ==========================================================
+var Q_TYPES = ["OperatingRevenue", "GrossProfit", "OperatingIncome", "FreeCashFlow", "TotalDebt", "CashCashEquivalentsAndShortTermInvestments", "CurrentDeferredRevenue", "NonCurrentDeferredRevenue", "StockBasedCompensation"];
+function _qSeries(item) { var k = item.meta.type[0], v = item[k]; return {k: String(k).replace("quarterly", ""), v: v ? v.filter(function (x) { return x && x.reportedValue; }).map(function (x) { return x.reportedValue.raw; }) : []}; }
+function _qScore(ts) {
+  var d = {}; ts.forEach(function (it) { var s = _qSeries(it); d[s.k] = s.v; });
+  var rev = d.OperatingRevenue || [], gp = d.GrossProfit || [], oi = d.OperatingIncome || [], fcf = d.FreeCashFlow || [], debt = d.TotalDebt || [], cash = d.CashCashEquivalentsAndShortTermInvestments || [],
+      dc = d.CurrentDeferredRevenue || [], dn = d.NonCurrentDeferredRevenue || [], sbc = d.StockBasedCompensation || [];
+  var pts = 0, mx = 0, notes = [], last = function (a) { return a.length ? a[a.length - 1] : null; }, sum4 = function (a) { return a.length >= 4 ? a.slice(-4).reduce(function (s, x) { return s + x; }, 0) : null; };
+  var add = function (p, m) { pts += p; mx += m; };
+  var r1 = last(rev), r0 = rev.length >= 5 ? rev[rev.length - 5] : null, rt = sum4(rev);
+  if (r1 && r0 && r0 > 0) { var g = (r1 / r0 - 1) * 100; add(g >= 30 ? 25 : g >= 20 ? 20 : g >= 10 ? 10 : g >= 0 ? 3 : 0, 25); notes.push("매출 " + (g >= 0 ? "+" : "") + g.toFixed(0) + "%"); }
+  if (r1 && gp.length) { var gm = last(gp) / r1 * 100; add(gm >= 70 ? 15 : gm >= 60 ? 12 : gm >= 50 ? 8 : gm >= 30 ? 4 : 0, 15); notes.push("총이익률 " + gm.toFixed(0) + "%"); }
+  if (r1 && oi.length) {
+    var om = last(oi) / r1 * 100, om0 = (rev.length >= 5 && oi.length >= 5 && rev[rev.length - 5] > 0) ? oi[oi.length - 5] / rev[rev.length - 5] * 100 : null, imp = om0 != null && om > om0 + 2;
+    add(om >= 15 ? 15 : om >= 0 ? 12 : (om >= -20 && imp) ? 8 : imp ? 4 : 0, 15);
+    notes.push(om >= 0 ? "영업이익률 " + om.toFixed(0) + "%" : "영업적자 " + om.toFixed(0) + "%" + (imp ? "(개선중)" : ""));
+  }
+  var f4 = sum4(fcf);
+  if (f4 != null && rt) { var fm = f4 / rt * 100; add(fm >= 20 ? 15 : fm >= 10 ? 12 : fm >= 0 ? 8 : 0, 15); notes.push("현금흐름 " + (fm >= 0 ? "+" : "") + fm.toFixed(0) + "%"); }
+  if (last(debt) != null && last(cash) != null) {
+    var db = last(debt), ca = last(cash), net = ca >= db;
+    add(net ? 15 : db <= ca * 2 ? 8 : db <= ca * 4 ? 4 : 0, 15); notes.push(net ? "순현금" : "금융부채가 현금의 " + (db / Math.max(ca, 1)).toFixed(1) + "배");
+  }
+  if (dc.length >= 5 && dn.length >= 5) {
+    var dn1 = last(dc) + last(dn), dn0 = dc[dc.length - 5] + dn[dn.length - 5];
+    if (dn0 > 0) { var dg = (dn1 / dn0 - 1) * 100; add(dg >= 15 ? 10 : dg >= 0 ? 6 : 0, 10); notes.push("선수금 " + (dg >= 0 ? "+" : "") + dg.toFixed(0) + "%"); }
+  }
+  var s4 = sum4(sbc);
+  if (s4 != null && rt) { var sr = s4 / rt * 100; add(sr <= 10 ? 5 : sr <= 20 ? 3 : 0, 5); }
+  if (mx < 45) return null;                                        // 자료가 너무 적으면 점수 안 줌
+  return {q: Math.round(pts / mx * 100), qn: notes.join(" · ")};
+}
+// next 목록 중 상승추세인 종목에 q, qn 채우기 (최대 maxN개, 시간 남을 때만)
+function _qualityFill(nexts, t0, maxN) {
+  var props = PropertiesService.getScriptProperties(), all = props.getProperties(), today = _FD(new Date(), "Asia/Seoul", "yyyyMMdd"), todayN = Number(today), need = [], put = {};
+  var cand = nexts.filter(function (x) { return x.up && !x.jk; }).sort(function (a, b) { return (b.m3 || 0) - (a.m3 || 0); }).slice(0, maxN);
+  cand.forEach(function (x) {
+    var raw = all["Q_" + x.s], hit = null;
+    if (raw) { try { var o = JSON.parse(raw); if (todayN - Number(o.d) <= 10) hit = o; } catch (e) {} }
+    if (hit) { if (hit.q != null) { x.q = hit.q; x.qn = hit.qn; } } else need.push(x);
+  });
+  if (!need.length) return;
+  var a = _yhAuth(false); if (!a) return;
+  var now = Math.floor(Date.now() / 1000), p1 = now - 800 * 86400;
+  for (var i = 0; i < need.length; i += 30) {
+    if (Date.now() - t0 > 5.3 * 60 * 1000) break;
+    var ch = need.slice(i, i + 30), reqs = ch.map(function (x) {
+      return {url: "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/" + encodeURIComponent(x.s) + "?type=" + Q_TYPES.map(function (t) { return "quarterly" + t; }).join(",") + "&period1=" + p1 + "&period2=" + now + "&crumb=" + encodeURIComponent(a.crumb),
+              muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}};
+    }), rs;
+    try { rs = _UFA(reqs); } catch (e) { continue; }
+    ch.forEach(function (x, j) {
+      try {
+        if (rs[j].getResponseCode() !== 200) return;
+        var sc = _qScore(JSON.parse(rs[j].getContentText()).timeseries.result);
+        put["Q_" + x.s] = JSON.stringify({d: today, q: sc ? sc.q : null, qn: sc ? sc.qn : ""});
+        if (sc) { x.q = sc.q; x.qn = sc.qn; }
+      } catch (e) {}
+    });
+  }
+  try { if (Object.keys(put).length) props.setProperties(put); } catch (e) {}
+}
+function testQuality() { var xs = [{s: "NTSK", up: 1, m3: 1}, {s: "SAIL", up: 1, m3: 1}, {s: "CRWD", up: 1, m3: 1}, {s: "PANW", up: 1, m3: 1}]; _qualityFill(xs, Date.now(), 10); Logger.log(JSON.stringify(xs)); }
