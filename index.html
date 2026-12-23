@@ -6203,12 +6203,13 @@
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     function paintFlipRec(box, have) {                                              // 🔄 주봉 하이킨아시 음봉 → 양봉 전환 (방금 바뀐 종목 · 내년 유망 섹터 먼저)
       if (!recFlip || !recFlip.length) return;
-      const list = recFlip.filter((x) => !have[String(x.s).toUpperCase()] && !x.jk).slice(0, 12);
+      const all = recFlip.filter((x) => !have[String(x.s).toUpperCase()] && !x.jk), list = all.filter((x) => !x.bk).slice(0, 12), nBk = all.filter((x) => x.bk).length;
       if (!list.length) return;
       const wrap = mkEl("div", "recBox"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🔄 주봉 음봉→양봉 전환 " + list.length); h3.style.margin = "0";
       hd.appendChild(h3); hd.appendChild(recSubBtn("flip")); wrap.appendChild(hd);
       wrap.appendChild(mkEl("div", "alertHint", "주봉 하이킨아시가 방금 음봉에서 양봉으로 바뀐 종목이에요 · 🌟 내년 유망 섹터 먼저, 3개월 상승률 순 · 🤖 봇도 이 신호로 편입해요 · 신호만으로 오른다는 보장은 없어요 (참고용)"));
+      if (nBk) wrap.appendChild(mkEl("div", "ovNote", "직전 저점을 깊게 깨고 올라온 종목 " + nBk + "개는 뺐어요 (과거 기록에서 중간에 -12% 이하로 빠진 비율이 37~55%로, 저점을 지킨 종목 27%보다 높았어요)"));
       list.forEach((x) => {
         const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
         sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };

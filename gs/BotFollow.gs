@@ -189,7 +189,7 @@ function botFollowRun(out) {
     });
   }
   var _bseen = {}; buys.forEach(function (x) { _bseen[x.s] = 1; });                         // 🔄 주봉 음봉→양봉 전환 종목도 후보 (내년 유망 섹터가 먼저)
-  ((out && out.flip) || []).filter(function (x) { return !x.jk && x.p >= 3 && !_bseen[x.s]; }).slice(0, 40).forEach(function (x) { buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0, fl: 1}); if (x.nx) _nxSet[x.s] = 1; _bseen[x.s] = 1; });
+  ((out && out.flip) || []).filter(function (x) { return !x.jk && !x.bk && x.p >= 3 && !_bseen[x.s]; }).slice(0, 40).forEach(function (x) { buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0, fl: 1}); if (x.nx) _nxSet[x.s] = 1; _bseen[x.s] = 1; });
   buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || ((b.m1 || 0) - (a.m1 || 0)); });   // 같은 그룹 안에서는 최근 1달 많이 오른 종목부터   // 내년 유망 섹터 종목을 먼저 매수
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;

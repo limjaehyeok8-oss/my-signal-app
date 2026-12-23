@@ -315,9 +315,14 @@ function refreshPicks() {
             var fha = calculateHeikinAshi_GAS({closes: w.closes.slice(0, fn), opens: w.opens.slice(0, fn), highs: w.highs.slice(0, fn), lows: w.lows.slice(0, fn)});
             if (fha.closes[fn - 1] > fha.opens[fn - 1] && fha.closes[fn - 2] <= fha.opens[fn - 2]) {
               var fdl = d.closes.length, fr = 0; for (var fq = fn - 2; fq >= 0 && fha.closes[fq] <= fha.opens[fq]; fq--) fr++;
+              var fr0 = fn - 1 - fr - 1 + 1, flo = Infinity, plo = Infinity, plo52 = Infinity, fz;                // 음봉 구간 시작~전환 주의 최저가 vs 그 전 26주·52주 최저가 (저점을 깼는지)
+              fr0 = fn - 1 - fr; for (fz = fr0; fz <= fn - 1; fz++) flo = Math.min(flo, w.lows[fz]);
+              for (fz = Math.max(0, fr0 - 26); fz < fr0; fz++) plo = Math.min(plo, w.lows[fz]);
+              for (fz = Math.max(0, fr0 - 52); fz < fr0; fz++) plo52 = Math.min(plo52, w.lows[fz]);
+              var fdep = plo < Infinity ? flo / plo - 1 : 0, fbrk = (fdep <= -0.10 || (plo52 < Infinity && flo < plo52)) ? 1 : 0;
               if (fdl > 22 && d.closes[fdl - 1] >= 3) flips.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[fdl - 1].toFixed(2)), ch: Number(((d.closes[fdl - 1] / d.closes[fdl - 2] - 1) * 100).toFixed(1)),
                 m1: Number(((d.closes[fdl - 1] / d.closes[fdl - 22] - 1) * 100).toFixed(0)), m3: fdl > 64 ? Number(((d.closes[fdl - 1] / d.closes[fdl - 64] - 1) * 100).toFixed(0)) : null,
-                nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, jk: _pickJunk(s, d) ? 1 : 0, rn: fr, tr: _trPW(d, w)});
+                nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, jk: _pickJunk(s, d) ? 1 : 0, rn: fr, bk: fbrk, dp: Number((fdep * 100).toFixed(0)), tr: _trPW(d, w)});
             }
           }
         } catch (e) {}

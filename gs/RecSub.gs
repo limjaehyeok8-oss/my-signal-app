@@ -57,7 +57,7 @@ function _recBoxLists(out, ais, bbs, held, secs) {
   var sec = [];                                              // 강한 업종 주도주는 🎯 타점(눌림 반등·돌파)이 뜬 종목만
   ((secs && secs.secs) || []).forEach(function (g) { (g.stocks || []).forEach(function (x) { if (x.tp && ok(x)) sec.push({s: x.s, p: x.p, ch: x.ch, note: "🎯 " + (x.tpn || "타점") + " · " + g.n, m1: x.m1 || 0}); }); });
   sec.sort(function (a, b) { return b.m1 - a.m1; });
-  var flip = ((out && out.flip) || []).filter(function (x) { return ok(x) && !x.jk; }).slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: "주봉 양봉 전환" + (x.nx ? " · 🌟 내년 유망 " + String(x.g).replace(/^\S+\s/, "") : "")}; });
+  var flip = ((out && out.flip) || []).filter(function (x) { return ok(x) && !x.jk && !x.bk; }).slice(0, 8).map(function (x) { return {s: x.s, p: x.p, ch: x.ch, note: "주봉 양봉 전환" + (x.nx ? " · 🌟 내년 유망 " + String(x.g).replace(/^\S+\s/, "") : "")}; });
   return {rec: rec, ai: ai, bb: bb.slice(0, 8), sec: sec.slice(0, 8), flip: flip};
 }
 // 추천 계산이 끝나면 호출: 구독한 기기마다, 지난번에 보낸 것과 다른 새 종목이 있을 때만 보냄
