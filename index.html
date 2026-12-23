@@ -5283,6 +5283,7 @@
         if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/ma_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요 (데이터가 아직 없거나 네트워크 문제)"; return; } }
         paint();
       };
+      window._maShow = (k) => { key = k; flt = "all"; shown = 12; if (box.style.display === "none" || !box.style.display) $("maBtn").onclick(); else paint(); setTimeout(() => { try { $("maBtn").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 150); };
     })();
     (function () {                                                                   // 이평선·볼밴 검증 요약표 (러너에서 돌린 결과를 그대로 옮긴 고정 표)
       const SETS = [
@@ -5337,6 +5338,7 @@
           S[3].forEach((r) => { const tr = document.createElement("tr"); r.forEach((c) => tr.appendChild(mkEl("td", null, c))); t.appendChild(tr); });
           dt.appendChild(t); box.appendChild(dt);
           const n = mkEl("div", "btNote", "👉 " + S[4]); n.style.marginTop = "4px"; box.appendChild(n);
+          if (/^⑦/.test(S[0]) && window._maShow) { const cb = mkEl("button", "linkBtn", "📈 이런 신호가 떴던 주식 실제 차트 보기 (볼밴·7SMMA 포함, 신호 뒤 어떻게 됐는지)"); cb.style.cssText = "margin:6px 0;font-weight:700"; cb.onclick = () => window._maShow("d7osc"); box.appendChild(cb); }
         });
         box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없어요. 수수료 0.25% 반영 · 128개 미국 종목 · 전체 기간 기준(③은 2015년 이후)."));
       }
