@@ -27,7 +27,7 @@ import pandas as pd
 D = pd.DataFrame(res); print(f"검증 {len(D)}건 · 2015년 이후 시점 · 이웃 {K}개\n")
 for h, nm in [(4, "4주"), (12, "12주"), (26, "26주")]:
     a, u, m = D[f"a{h}"], D[f"up{h}"], D[f"m{h}"]
-    print(f"■ {nm} 뒤 | 전체 평균 오른 비율 {(a>0).mean()*100:.1f}% 중앙 {a.median()*100:.1f}% | 예측 중앙값과 실제의 순위상관 {m.corr(a, method='spearman'):.3f}")
+    print(f"■ {nm} 뒤 | 전체 평균 오른 비율 {(a>0).mean()*100:.1f}% 중앙 {a.median()*100:.1f}% | 예측 중앙값과 실제의 순위상관 {m.rank().corr(a.rank()):.3f}")
     D["_b"] = pd.cut(u, [-.01, .4, .5, .6, .7, 1.01], labels=["예측 40%↓", "40~50", "50~60", "60~70", "70%↑"])
     for k, g in D.groupby("_b", observed=True): print(f"    {k:10s} n={len(g):4d} | 실제 오른 비율 {(g[f'a{h}']>0).mean()*100:4.1f}% 실제 중앙 {g[f'a{h}'].median()*100:5.1f}%")
 print(f"\n■ 26주 범위 적중: 실제가 예측 하위10%보다 낮았던 비율 {(D.a26 < D.p10).mean()*100:.1f}% (이상적 10%) · 상위10%보다 높았던 비율 {(D.a26 > D.p90).mean()*100:.1f}% (이상적 10%)")
@@ -36,4 +36,4 @@ print(f"\n■ 중간에 -10% 이하 찍을 확률 | 전체 실제 {D.adip.mean()
 for k, g in D.groupby("_d", observed=True): print(f"    {k:10s} n={len(g):4d} | 실제 {g.adip.mean()*100:4.1f}%")
 D["yr"] = YM[D.q.values] // 100
 print("\n■ 연도별 26주 순위상관")
-for y, g in D.groupby("yr"): print(f"    {y} n={len(g):4d} | {g.m26.corr(g.a26, method='spearman'):.3f}")
+for y, g in D.groupby("yr"): print(f"    {y} n={len(g):4d} | {g.m26.rank().corr(g.a26.rank()):.3f}")
