@@ -27,17 +27,18 @@ def run(U):
                 if len(x) < 400: continue
             except Exception: continue
             o, h, l, c = [x[k].values for k in ("Open", "High", "Low", "Close")]; n = len(c); sm = smma(c); on = spon.reindex(x.index).fillna(False).values; age = 0; busy = -1
-            for j in range(70, n-30):
+            for j in range(70, n-520 if n > 700 else n-30):
                 age = age+1 if c[j-1] > sm[j-1] else 0
                 if j <= busy or not (age >= 10 and sm[j] > sm[j-3] and l[j] <= sm[j]*1.01 and c[j] > sm[j]): continue
                 busy = j+3
                 def trade(ent, st, tstop=False):
                     e = o[ent]*(1+FEE)
                     if o[ent] <= st: return None
-                    for q in range(ent, min(n-2, ent+500)+1):
+                    end = min(n-2, ent+500)
+                    for q in range(ent, end+1):
                         if c[q] < st: return o[q+1]*(1-FEE)/e-1, q+1-ent
                         if tstop and q-ent+1 >= 10 and c[q]/o[ent]-1 < 0.03 and q-ent+1 == 10: return o[q+1]*(1-FEE)/e-1, q+1-ent
-                    return c[n-2]*(1-FEE)/e-1, n-2-ent
+                    return c[end]*(1-FEE)/e-1, end-ent
                 def add(k, v):
                     if v: R[k].append(v[0]); HD[k].append(v[1])
                 add(K[0], trade(j+1, l[j]))
