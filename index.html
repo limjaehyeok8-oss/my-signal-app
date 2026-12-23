@@ -3397,6 +3397,9 @@
         var yo = Yp(cd.o[i]), yc = Yp(cd.c[i]); out.push(rect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yo - yc)), col));
       }
       out.push(mkLine(cd.ma, Yp, '#f5a623', 1.4));
+      if ((cd.u || '일') === '일' && n >= 20) {                                            // 일봉: 7SMMA(스무드 이동평균) 하늘색 선 — 오르는 추세·지지 확인용 (맨 앞 7봉 평균으로 시작, 뒤로 갈수록 정확)
+        var s7 = new Array(n).fill(null), p7 = 0; for (var k7 = 0; k7 < 7; k7++) p7 += cd.c[k7]; p7 /= 7; s7[6] = p7; for (k7 = 7; k7 < n; k7++) { p7 = (p7 * 6 + cd.c[k7]) / 7; s7[k7] = p7; }
+        out.push(mkLine(s7.map(function (v, i) { return i < 14 ? null : v; }), Yp, '#2ec4e6', 1.5)); out.push(txt(L + 4, ys[0][0] + 12, '━ 7SMMA', '#2ec4e6', 9, 'start', ' font-weight="700"')); }
       if (o.box) { var bb = o.box, off = bb.n - n, x0b = X(Math.max(0, bb.bi - off)) - bw, yt = Yp(bb.top), yb = Yp(Math.max(bb.bot, lo));
         out.push('<rect x="' + f(x0b) + '" y="' + f(yt) + '" width="' + f(L + pw - x0b) + '" height="' + f(Math.max(2, yb - yt)) + '" fill="' + K('rgba(80,200,120,0.13)') + '" stroke="#3cb371" stroke-width="1" stroke-dasharray="3 2" rx="2"/>');
         out.push(txt(x0b + 4, Math.max(ys[0][0] + 10, yt + 11), '단기 매수구간', '#3cb371', 9, 'start', ' font-weight="700"'));
