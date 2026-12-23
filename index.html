@@ -5312,10 +5312,26 @@
         SETS.forEach((S) => {
           const h = mkEl("div", null, S[0]); h.style.cssText = "font-weight:700;font-size:13px;margin:12px 0 2px"; box.appendChild(h);
           box.appendChild(mkEl("div", "btNote", S[1]));
+          const num = (v) => { const x = parseFloat(String(v).replace(/[,+%봉]/g, "")); return isNaN(x) ? null : x; };
+          const cols = []; S[2].forEach((hd, ci) => { if (ci > 0 && hd !== "건수" && S[3].some((r) => num(r[ci]) != null)) cols.push(ci); });
+          const colMax = {}; cols.forEach((ci) => { colMax[ci] = Math.max.apply(null, S[3].map((r) => Math.abs(num(r[ci]) || 0)).concat([0.01])); });
+          const colCol = (hd) => /빠짐|-\d+%|하락|큰 하락/.test(hd) ? "#ef5350" : /오른|오름|승률/.test(hd) ? "#26a69a" : "#7b8cff";
+          const ch = mkEl("div"); ch.style.cssText = "margin:6px 0";
+          S[3].forEach((r) => {
+            const g = mkEl("div"); g.style.cssText = "margin:8px 0 10px"; const lb = mkEl("div", null, r[0]); lb.style.cssText = "font-size:12px;font-weight:600;margin-bottom:3px"; g.appendChild(lb);
+            cols.forEach((ci) => { const v = num(r[ci]); if (v == null) return; const row = mkEl("div"); row.style.cssText = "display:flex;align-items:center;gap:6px;margin:2px 0";
+              const nm = mkEl("span", null, S[2][ci]); nm.style.cssText = "flex:0 0 74px;font-size:10.5px;opacity:.75";
+              const tr = mkEl("div"); tr.style.cssText = "flex:1;height:12px;background:rgba(128,128,128,.14);border-radius:6px;overflow:hidden";
+              const fl = mkEl("div"); fl.style.cssText = "height:100%;border-radius:6px;width:" + Math.max(2, Math.abs(v) / colMax[ci] * 100).toFixed(0) + "%;background:" + (v < 0 ? "#4da3ff" : colCol(S[2][ci])); tr.appendChild(fl);
+              const vv = mkEl("span", null, r[ci]); vv.style.cssText = "flex:0 0 56px;text-align:right;font-size:11.5px;font-weight:700";
+              row.appendChild(nm); row.appendChild(tr); row.appendChild(vv); g.appendChild(row); });
+            ch.appendChild(g); });
+          box.appendChild(ch);
+          const dt = document.createElement("details"); dt.appendChild(mkEl("summary", null, "표로 보기")); dt.style.cssText = "font-size:11px;opacity:.8";
           const t = document.createElement("table"); t.className = "bt";
           const hr = document.createElement("tr"); S[2].forEach((c) => hr.appendChild(mkEl("th", null, c))); t.appendChild(hr);
           S[3].forEach((r) => { const tr = document.createElement("tr"); r.forEach((c) => tr.appendChild(mkEl("td", null, c))); t.appendChild(tr); });
-          box.appendChild(t);
+          dt.appendChild(t); box.appendChild(dt);
           const n = mkEl("div", "btNote", "👉 " + S[4]); n.style.marginTop = "4px"; box.appendChild(n);
         });
         box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없어요. 수수료 0.25% 반영 · 128개 미국 종목 · 전체 기간 기준(③은 2015년 이후)."));
