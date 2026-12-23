@@ -2246,6 +2246,9 @@
           if (ws.length) row.appendChild(mkEl("div", "alWhy", ws.join(" / ")));
           bd.appendChild(row); grp = null; };
         lines.forEach((ln) => {
+          const gm = ln.match(/^(🟢|🔴)\s*(?:매수|매도)\s*\d+:\s*(.+)$/);
+          if (gm) { flush(); grp = { up: gm[1] === "🟢", items: [] }; gm[2].split(" · ").forEach((z) => { const q = z.match(/^(\S+)\s+\$([\d.,]+)$/); if (q) grp.items.push({ tk: q[1], px: q[2], pct: "", why: "" }); }); return; }
+          if (grp && /^↳/.test(ln)) { const w = ln.replace(/^↳\s*/, ""); grp.items.forEach((it) => { it.why = w; }); flush(); return; }
           const p = parse(ln);
           if (p) { if (grp && grp.up !== p.up) flush(); if (!grp) grp = { up: p.up, items: [] }; grp.items.push(p); return; }
           flush();

@@ -205,7 +205,12 @@ function botFollowRun(out) {
   Object.keys(msgs).forEach(function (d) {
     try {
       var c = cur[d] || {t: byTok[d].t, paused: false}; if (c.paused) return;
-      sendToToken(c.t, "🤖 봇 따라가기 · " + msgs[d].length + "건", msgs[d].join("\n") + "\n(보유 목록만 바뀌었어요. 실제 주문은 직접 하세요)");
+      var tk = [], rest = [];                                                  // 같은 말 반복 줄이기: 편입 종목은 한 줄로 모음
+      msgs[d].forEach(function (m) { var mm = /^🟢 (\S+) 20선 상승 전환 매수 → 보유에 추가 \(\$([\d.,]+)\)$/.exec(m); if (mm) tk.push([mm[1], mm[2]]); else rest.push(m); });
+      var body = rest.slice();
+      if (tk.length) body.unshift("🟢 매수 " + tk.length + ": " + tk.map(function (x) { return x[0] + " $" + x[1]; }).join(" · "), "↳ 20선 상승 전환");
+      var ttl = "🤖 봇 따라가기 · " + msgs[d].length + "건" + (tk.length && tk.length <= 5 && !rest.length ? " (" + tk.map(function (x) { return x[0]; }).join("·") + ")" : "");
+      sendToToken(c.t, ttl, body.join("\n") + "\n(목록만 바뀜 · 주문은 직접)");
     } catch (e) {}
   });
   return acted;
