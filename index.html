@@ -1417,9 +1417,10 @@
     #anAlg .algT { font-size: 14px; font-weight: 800; margin-bottom: 4px; } #anAlg .algS { font-size: 12px; color: var(--sub); margin-bottom: 8px; line-height: 1.45; }
     #anAlg table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; } #anAlg th { font-size: 11.5px; color: var(--sub); font-weight: 700; text-align: right; padding: 4px 6px; } #anAlg th:first-child, #anAlg td:first-child { text-align: left; }
     #anAlg td { text-align: right; padding: 7px 6px; border-top: 1px solid var(--line); } #anAlg td b.up { color: #ff5d73; } #anAlg td b.dn { color: #4da3ff; }
-    #maBox[style*="block"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
-    #maBox > :not(.triCard) { grid-column: 1 / -1; } #maBox > .triCard { margin: 0; min-width: 0; padding: 8px 8px 6px; }
-    #maBox .triFt { font-size: 11px; gap: 4px; } #maBox .triHd b { font-size: 14px; }
+    #maBox[style*="block"] { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+    @media (min-width: 900px) { #maBox[style*="block"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    #maBox > :not(.triCard) { grid-column: 1 / -1; } #maBox > .triCard { margin: 0; min-width: 0; padding: 12px 14px 10px; }
+    #maBox .triFt { font-size: 12.5px; gap: 6px; } #maBox .triHd b { font-size: 16px; }
     @media (min-width: 1000px) { #maBox[style*="block"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } #maBox > .triCard { padding: 10px 12px 8px; } }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
 </style>
@@ -5268,7 +5269,7 @@
         [[S.H + S.unit + " 뒤 오른 비율", S.up + "%", "평소 " + S.bup + "%"], [S.H + S.unit + " 뒤 중앙 수익", (S.med >= 0 ? "+" : "") + S.med + "%", "평소 " + (S.bmed >= 0 ? "+" : "") + S.bmed + "%"], ["중간에 -" + S.thr + "%↓", S.dip + "%", "평소 " + S.bdip + "%"]].forEach(([l, v, b]) => { const d = mkEl("div", "triSumC"); d.style.cssText = "background:var(--card2);border-radius:12px;padding:8px 10px;text-align:center"; d.appendChild(mkEl("div", "btNote", l)); d.appendChild(mkEl("b", null, v)); d.lastChild.style.fontSize = "17px"; d.appendChild(mkEl("div", "btNote", b)); row.appendChild(d); });
         box.appendChild(row);
         box.appendChild(mkEl("div", "btNote", S.name + " 전체 " + S.n + "건 기준 (128개 미국 종목 · 아래는 그중 최근 40건과 예전 사례 일부) · 점선=신호가 뜬 " + (S.unit === "주" ? "주" : "날") + "(종가=100) · 흰 테두리 점=결과를 잰 시점(" + S.H + S.unit + " 뒤) · 그 뒤 점선은 참고용 · 주황선=" + (key === "w20res" ? "20선" : "7SMMA") + " · 다음 봉 시가에 진입했다고 보고 분홍=올랐음, 파랑=내렸음 · 과거 기록 정리일 뿐 매매 조언은 아니에요"));
-        const list = S.cases.filter((c) => pass(c, S));
+        const list = S.cases.filter((c) => pass(c, S)); if (flt === "all") list.sort((p, q) => (p.r == null ? 1 : 0) - (q.r == null ? 1 : 0));   // 결과 나온 사례를 먼저, 결과 대기는 뒤로
         list.slice(0, shown).forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d)); cd.appendChild(hd); cd.appendChild(chart(c, S.H));
