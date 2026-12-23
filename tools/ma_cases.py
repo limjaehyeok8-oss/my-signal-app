@@ -55,11 +55,12 @@ for i in range(0, len(T), 30):
                     elif key == "d7brk": ok = above[j-1] >= 10 and c[j] < sm[j]; line = sm
                     if not ok or j-last < (10 if key == "d7osc" else 3): continue
                     last = j; done = j+H < n
+                    if key == "w20res": e = ma20[j]                      # 20선에 닿은 가격(선 값)을 기준으로 13주 뒤 수익·중간 최저를 잼
                     r = c[j+H]/e-1 if done else None; dd = float(l[j+1:j+H+1].min()/e-1) if done else None
                     if done: ev[key].append((r, float(dd <= -S["thr"])))
-                    a = j-S["pre"]; b = min(n-1, j+S["post"]); bs = c[j]
+                    a = j-S["pre"]; b = min(n-1, j+S["post"]); bs = ma20[j] if key == "w20res" else c[j]
                     cases[key].append({"s": t, "d": dts[j], "k": S["pre"], "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in line[a:b+1]],
-                                       **({"bu": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in (ma20+2*sdv)[a:b+1]], "bl": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in (ma20-2*sdv)[a:b+1]]} if key == "d7osc" else {}), "r": None if r is None else round(float(r*100), 1), "dd": None if dd is None else round(dd*100, 1), "w": n-1-j})
+                                       **({"bu": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in (ma20+2*sdv)[a:b+1]], "bl": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in (ma20-2*sdv)[a:b+1]]} if key == "d7osc" else {}), **({"t": 1} if key == "w20res" else {}), "r": None if r is None else round(float(r*100), 1), "dd": None if dd is None else round(dd*100, 1), "w": n-1-j})
 out = {"sets": {}}
 for key, S in SETS.items():
     E = np.array(ev[key]); B = np.array(base[key])

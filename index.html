@@ -5251,7 +5251,7 @@
         const kh = Math.min(n - 1, k + H), cr = c.r == null ? "#b0b8c8" : c.r > 0 ? "#ff7a85" : "#4da3ff";
         line(c.c.map((v, i) => i >= kh ? v : null), "#8a94a6", 1.2, "2 2");                                   // 판정 시점 이후 연장분은 흐리게(점선) — 결과 숫자와 헷갈리지 않게
         line(c.c.map((v, i) => i >= k && i <= kh ? v : null), cr, 2);
-        ad("circle", { cx: X(k), cy: Y(c.c[k]), r: 3.4, fill: "#ff3d57" });
+        ad("circle", { cx: X(k), cy: Y(c.t && c.m[k] != null ? c.m[k] : c.c[k]), r: 3.4, fill: "#ff3d57" });
         if (c.r != null && kh > k) { ad("circle", { cx: X(kh), cy: Y(c.c[kh]), r: 3.4, fill: cr, stroke: "#fff", "stroke-width": 0.8 }); ad("line", { x1: X(kh), x2: X(kh), y1: 2, y2: HP - 2, stroke: cr, "stroke-opacity": 0.5, "stroke-dasharray": "2 3" }); }
         return sv;
       }
@@ -5267,7 +5267,7 @@
         const row = mkEl("div"); row.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0";
         [[S.H + S.unit + " 뒤 오른 비율", S.up + "%", "평소 " + S.bup + "%"], [S.H + S.unit + " 뒤 중앙 수익", (S.med >= 0 ? "+" : "") + S.med + "%", "평소 " + (S.bmed >= 0 ? "+" : "") + S.bmed + "%"], ["중간에 -" + S.thr + "%↓", S.dip + "%", "평소 " + S.bdip + "%"]].forEach(([l, v, b]) => { const d = mkEl("div", "triSumC"); d.style.cssText = "background:var(--card2);border-radius:12px;padding:8px 10px;text-align:center"; d.appendChild(mkEl("div", "btNote", l)); d.appendChild(mkEl("b", null, v)); d.lastChild.style.fontSize = "17px"; d.appendChild(mkEl("div", "btNote", b)); row.appendChild(d); });
         box.appendChild(row);
-        box.appendChild(mkEl("div", "btNote", S.name + " 전체 " + S.n + "건 기준 (128개 미국 종목 · 아래는 그중 최근 40건과 예전 사례 일부) · 점선=신호가 뜬 " + (S.unit === "주" ? "주" : "날") + "(종가=100) · 흰 테두리 점=결과를 잰 시점(" + S.H + S.unit + " 뒤) · 그 뒤 점선은 참고용 · 주황선=" + (key === "w20res" ? "20선" : "7SMMA") + " · 다음 봉 시가에 진입했다고 보고 분홍=올랐음, 파랑=내렸음 · 과거 기록 정리일 뿐 매매 조언은 아니에요"));
+        box.appendChild(mkEl("div", "btNote", S.name + " 전체 " + S.n + "건 기준 (128개 미국 종목 · 아래는 그중 최근 40건과 예전 사례 일부) · 점선=신호가 뜬 " + (S.unit === "주" ? "주" : "날") + "(종가=100) · 흰 테두리 점=결과를 잰 시점(" + S.H + S.unit + " 뒤) · 그 뒤 점선은 참고용 · 주황선=" + (key === "w20res" ? "20선" : "7SMMA") + " · " + (key === "w20res" ? "20선에 닿은 가격(점)을 기준으로 13주 뒤 수익을 쟀어요" : "다음 봉 시가에 진입했다고 보고") + " · 분홍=올랐음, 파랑=내렸음 · 과거 기록 정리일 뿐 매매 조언은 아니에요"));
         const list = S.cases.filter((c) => pass(c, S)); if (flt === "all") list.sort((p, q) => (p.r == null ? 1 : 0) - (q.r == null ? 1 : 0));   // 결과 나온 사례를 먼저, 결과 대기는 뒤로
         list.slice(0, shown).forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
