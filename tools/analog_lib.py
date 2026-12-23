@@ -8,7 +8,7 @@ XOM CVX COP SLB EOG OXY CAT DE BA GE HON LMT RTX UPS UNP FDX MMM
 LIN NEM FCX SHW APD PLD AMT EQIX NEE DUK SO
 UBER SHOP SQ PYPL ROKU RBLX U PLTR COIN SNAP PINS DASH ABNB ZS TTD APP HOOD SOFI AFRM MSTR SMCI ARM SNDK DELL WDC STX""".split()
 T = list(dict.fromkeys(T + "MPWR SHOP RBRK ZETA HUM IQV MSI PG CSCO LLY ARM SNDK DELL".split()))
-PK = [1, 2, 3, 4, 6, 8, 10, 13]; FK = list(range(2, 27, 2)); STEP = 4
+PK = [1, 2, 3, 4, 6, 8, 10, 13]; FK = list(range(2, 27, 2)); STEP = 6
 def wilder(c, n=14):
     r = np.full(len(c), 50.0); g = l = 0.0
     for i in range(1, len(c)):
@@ -35,7 +35,7 @@ for t in T:
         f = [c[i-k]/c[i]-1 for k in PK] + [c[i]/hi-1, r[i], c[i]/m40-1, vol]
         fut = [c[i+k]/c[i]-1 for k in FK]
         ym = d.index[i].year*100 + d.index[i].month
-        rows.append([ti, ym] + [round(x, 3) for x in f] + [round(x*1000) for x in fut])
+        rows.append([ti, ym] + [round(x, 2) for x in f] + [round(x*1000) for x in fut])
 arr = np.array([x[2:14] for x in rows], float)
 mu = arr.mean(0); sd = arr.std(0) + 1e-9
 out = {"names": names, "pk": PK, "fk": FK, "mu": [round(x, 4) for x in mu], "sd": [round(x, 4) for x in sd], "n": len(rows), "rows": rows}
