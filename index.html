@@ -263,6 +263,8 @@
 .hBtn b{font-weight:800}.hBtn small{font-size:11px;color:var(--sub)}
 .hBtn.danger{border-color:rgba(255,93,115,.55);background:rgba(255,93,115,.12);color:#ff5d73}.hBtn.danger small{color:#ff8a9a}
 .hBtn:active{transform:scale(.97)}
+.btMenu { display: block; width: 100%; text-align: left; background: var(--card2); border: 1px solid rgba(128,128,128,.2); border-radius: 14px; padding: 14px 16px; margin: 7px 0; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--txt); text-decoration: none; }
+.btMenu:active { opacity: .7; }
 .linkBtn { background: none; border: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 6px; }
     .stLine { display: flex; gap: 6px; margin-top: 8px; }
     .stLine select { flex: 1; min-width: 0; font-size: 12px; padding: 8px; background: var(--bg); color: var(--txt); border: 1px solid var(--line); border-radius: 8px; }
@@ -1703,14 +1705,14 @@
     </div>
     <p class="btNote">내 신호 로직을 과거 데이터에 그대로 돌려서 전략별 성과를 비교해요. 종가 체결을 가정했고 수수료·세금·슬리피지는 빼서, 실제보다 좋게 나올 수 있어요. 과거 성과는 미래를 보장하지 않아요.</p>
     <div id="btChips" class="pkChips" style="margin:6px 0 10px;flex-wrap:wrap"></div>
-    <button id="triBtn" class="linkBtn" style="margin:2px 0 10px">🔍 3중 하락 다이버 과거 사례 차트로 보기</button>
+    <button id="triBtn" class="btMenu">🔍 3중 하락 다이버 과거 사례 차트로 보기</button>
     <div id="triBox" style="display:none"></div>
-    <button id="topBtn" class="linkBtn" style="margin:2px 0 10px">🔥 초고점 과거 사례 차트로 보기</button>
+    <button id="topBtn" class="btMenu">🔥 초고점 과거 사례 차트로 보기</button>
     <div id="topBox" style="display:none"></div>
-    <button id="oscBtn" class="linkBtn" style="margin:2px 0 10px">📈 볼밴 조여지며 크게 흔들린 주식 실제 차트 (신호 뒤 어떻게 됐나)</button>
-    <button id="maBtn" class="linkBtn" style="margin:2px 0 10px">📐 이평선(20선 저항·7SMMA) 과거 사례 차트로 보기</button>
+    <button id="oscBtn" class="btMenu">📈 볼밴 조여지며 크게 흔들린 주식 실제 차트 (신호 뒤 어떻게 됐나)</button>
+    <button id="maBtn" class="btMenu">📐 이평선(20선 저항·7SMMA) 과거 사례 차트로 보기</button>
     <div id="maBox" style="display:none"></div>
-    <button id="smBtn" class="linkBtn" style="margin:2px 0 10px">📋 이평선·볼밴 검증 결과 요약표 (128개 미국 종목 · 과거 기록)</button>
+    <button id="smBtn" class="btMenu">📋 이평선·볼밴 검증 결과 요약표 (128개 미국 종목 · 과거 기록)</button>
     <div id="smBox" style="display:none"></div>
     <div id="btMsg"></div>
     <div id="btOut"></div>
