@@ -5949,9 +5949,13 @@
             part.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; sparkStore()[s] = { t: Date.now(), d: r.map[s] }; (take[s] || []).forEach((e) => { if (e.isConnected) drawSpark(e, r.map[s], e.dataset.mk); }); } });
           }).catch(() => {}));
         }
-        Promise.all(jobs).then(() => { sparkSave(); try { paintTrends(); } catch (e) {} });
+        Promise.all(jobs).then(() => { sparkSave(); try { paintTrends(); } catch (e) {}
+          syms.forEach((s) => { if (sparkCache[s]) return; sparkTry[s] = (sparkTry[s] || 0) + 1; if (sparkTry[s] > 3) return;       // 못 받은 차트는 잠깐 뒤 다시 요청 (처음 켤 때 빈 칸 방지)
+            setTimeout(() => (take[s] || []).forEach((e) => { if (e.isConnected) queueSpark(s, e); }), 1200 * sparkTry[s]); });
+        });
       }, 30);
     }
+    const sparkTry = {};
     function recGridAdd(wrap, row, sy, m, bt, sym) {
       row.classList.add("recCard");
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
