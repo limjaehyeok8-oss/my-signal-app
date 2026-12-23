@@ -15,7 +15,7 @@ SETS = {
  "w20res": dict(name="주봉 20선 저항", tf="w", H=13, thr=.10, pre=40, post=26, unit="주"),
  "d7sup": dict(name="일봉 7SMMA 지지", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
  "d7brk": dict(name="일봉 7SMMA 첫 이탈", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
- "d7osc": dict(name="일봉 볼밴 수축+7SMMA 진동", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
+ "d7osc": dict(name="일봉 볼밴 수축+7SMMA 진동 (20선 아래)", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
  "w7sup": dict(name="주봉 7SMMA 지지", tf="w", H=13, thr=.12, pre=40, post=26, unit="주"),
 }
 ev = {k: [] for k in SETS}; base = {k: [] for k in SETS}; cases = {k: [] for k in SETS}
@@ -51,7 +51,7 @@ for i in range(0, len(T), 30):
                         ok = False; line = sm
                         if j >= 130 and not np.isnan(med[j]) and not np.isnan(bw[j-10]) and not np.isnan(sm[j-9]):
                             side = c[j-9:j+1] > sm[j-9:j+1]; cross = int(np.sum(side[1:] != side[:-1])); ratio = rg[j-9:j+1].mean()/med[j] if med[j] > 0 else 0
-                            ok = cross >= 4 and ratio >= 1.3 and bw[j] < 0.8*bw[j-10]
+                            ok = cross >= 4 and ratio >= 1.3 and bw[j] < 0.8*bw[j-10] and (c[j-9:j+1] < ma20[j-9:j+1]).sum() >= 7 and c[j] < ma20[j]         # 20선(볼밴 중단선) 아래에서 흔들리는 경우만
                     elif key == "d7brk": ok = above[j-1] >= 10 and c[j] < sm[j]; line = sm
                     if not ok or j-last < (10 if key == "d7osc" else 3): continue
                     last = j; done = j+H < n
