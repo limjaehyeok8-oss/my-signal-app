@@ -15,6 +15,7 @@ SETS = {
  "w20res": dict(name="주봉 20선 저항", tf="w", H=13, thr=.10, pre=40, post=26, unit="주"),
  "d7sup": dict(name="일봉 7SMMA 지지", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
  "d7brk": dict(name="일봉 7SMMA 첫 이탈", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
+ "d7osc": dict(name="일봉 볼밴 수축+7SMMA 진동", tf="d", H=20, thr=.10, pre=50, post=30, unit="일"),
  "w7sup": dict(name="주봉 7SMMA 지지", tf="w", H=13, thr=.12, pre=40, post=26, unit="주"),
 }
 ev = {k: [] for k in SETS}; base = {k: [] for k in SETS}; cases = {k: [] for k in SETS}
@@ -32,6 +33,7 @@ for i in range(0, len(T), 30):
             dts = [d.strftime("%Y-%m-%d") for d in x.index]
             o, h, l, c = [x[k].values for k in ("Open", "High", "Low", "Close")]
             sm = smma(c); ma20 = pd.Series(c).rolling(20).mean().values
+            rg = (h-l)/c; med = pd.Series(rg).rolling(120).median().shift(10).values; sdv = pd.Series(c).rolling(20).std().values; bw = 4*sdv/ma20
             above = np.zeros(n, int)
             for j in range(1, n): above[j] = above[j-1]+1 if c[j] > sm[j] else 0
             for key, S in SETS.items():
@@ -45,8 +47,13 @@ for i in range(0, len(T), 30):
                     ok = False
                     if key == "w20res": ok = h[j] >= ma20[j] and c[j] < ma20[j] and (c[j-6:j] < ma20[j-6:j]).sum() >= 5 and c[j] < o[j]; line = ma20
                     elif key in ("d7sup", "w7sup"): ok = above[j] >= 10 and sm[j] > sm[j-3] and l[j] <= sm[j]*1.01 and c[j] > sm[j]; line = sm
+                    elif key == "d7osc":
+                        ok = False; line = sm
+                        if j >= 130 and not np.isnan(med[j]) and not np.isnan(bw[j-10]) and not np.isnan(sm[j-9]):
+                            side = c[j-9:j+1] > sm[j-9:j+1]; cross = int(np.sum(side[1:] != side[:-1])); ratio = rg[j-9:j+1].mean()/med[j] if med[j] > 0 else 0
+                            ok = cross >= 4 and ratio >= 1.3 and bw[j] < 0.8*bw[j-10]
                     elif key == "d7brk": ok = above[j-1] >= 10 and c[j] < sm[j]; line = sm
-                    if not ok or j-last < 3: continue
+                    if not ok or j-last < (10 if key == "d7osc" else 3): continue
                     last = j; done = j+H < n
                     r = c[j+H]/e-1 if done else None; dd = float(l[j+1:j+H+1].min()/e-1) if done else None
                     if done: ev[key].append((r, float(dd <= -S["thr"])))

@@ -5230,7 +5230,7 @@
     // ===== 📐 이평선 과거 사례 (러너가 모아 둔 data/ma_cases.py.txt) =====
     (function () {
       let dat = null, key = "d7sup", flt = "all", shown = 12;
-      const box = $("maBox"), KEYS = [["d7sup", "일봉 7SMMA 지지"], ["d7brk", "일봉 7SMMA 첫 이탈"], ["w7sup", "주봉 7SMMA 지지"], ["w20res", "주봉 20선 저항"]];
+      const box = $("maBox"), KEYS = [["d7sup", "일봉 7SMMA 지지"], ["d7brk", "일봉 7SMMA 첫 이탈"], ["d7osc", "일봉 볼밴 수축+진동"], ["w7sup", "주봉 7SMMA 지지"], ["w20res", "주봉 20선 저항"]];
       const FL = [["all", "전체"], ["up", "📈 올랐음"], ["dn", "📉 내렸음"], ["fell", "중간에 크게 빠짐"], ["live", "최근(결과 대기)"]];
       const pass = (c, S) => flt === "all" || (flt === "up" && c.r != null && c.r > 0) || (flt === "dn" && c.r != null && c.r <= 0) || (flt === "fell" && c.dd != null && c.dd <= -S.thr) || (flt === "live" && c.r == null);
       function chart(c, H) {
