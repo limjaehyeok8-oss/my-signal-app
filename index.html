@@ -2572,6 +2572,16 @@
         if (rem > 0) { const rb = mkEl("div", null, "📏 하단까지 " + rem.toFixed(1) + "% 더 내려가면 닿아요 (하단 " + pf(d.s, lw) + ")"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
         else { const rb = mkEl("div", null, "📏 하단 아래로 " + Math.abs(rem).toFixed(1) + "% 내려와 있어요"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
       }
+      if (d.kind !== "w" && d.kind !== "m" && n >= 30) {                          // 일봉: 7SMMA 상태 한 줄 (위/아래 · 며칠째 · 지지 터치/첫 이탈) + 과거 기록
+        let p7 = 0; for (let i = 0; i < 7; i++) p7 += d.c[i]; p7 /= 7; const s7 = new Array(n).fill(null); s7[6] = p7; for (let i = 7; i < n; i++) { p7 = (p7 * 6 + d.c[i]) / 7; s7[i] = p7; }
+        const L7 = n - 1, now = d.c[L7], v7 = s7[L7]; let age = 0; for (let i = L7; i >= 7 && d.c[i] > s7[i]; i--) age++; let below = 0; for (let i = L7; i >= 7 && d.c[i] < s7[i]; i--) below++;
+        const rise = v7 > s7[L7 - 3], gap = (now / v7 - 1) * 100, touch = age > 0 && d.l[L7] <= v7 * 1.01, fresh = below === 1;
+        let tx, note = null;
+        if (age > 0) { tx = (touch && rise && age >= 10 ? "🟢 7SMMA 지지 터치 · " : "📏 7SMMA 위 · ") + age + "일째 · 선보다 " + (gap >= 0 ? "+" : "") + gap.toFixed(1) + "% · 7SMMA " + (rise ? "오르는 중" : "내리는 중"); if (touch && rise && age >= 10) note = "과거 기록(128개 미국 종목): 이런 지지 터치 뒤 20일 안에 -10% 넘게 빠진 비율 14.8% (평소 20.1%) · 오른 비율은 평소와 같음(55.7%)"; }
+        else { tx = (fresh ? "🔻 7SMMA 첫 이탈 · 오늘 선 아래로 마감" : "🔻 7SMMA 아래 · " + below + "일째") + " · 선보다 " + gap.toFixed(1) + "% · 7SMMA " + (rise ? "오르는 중" : "내리는 중"); if (fresh) note = "과거 기록: 첫 이탈 뒤 20일 안에 -10% 넘게 빠진 비율 약 14~18% (건강한 쪽보다 3~4%p 높음) · 오른 비율은 평소와 비슷(56%)"; }
+        const r7 = mkEl("div", null, tx); r7.style.marginTop = "2px"; sum.appendChild(r7);
+        if (note) { const n7 = mkEl("div", null, note); n7.style.cssText = "margin-top:1px;font-size:11px;opacity:.7"; sum.appendChild(n7); }
+      }
       box.appendChild(sum);
       let lo = Infinity, hi = -Infinity;
       for (let i = 0; i < n; i++) { lo = Math.min(lo, d.l[i], d.lo[i] == null ? Infinity : d.lo[i]); hi = Math.max(hi, d.h[i], d.up[i] == null ? -Infinity : d.up[i]); }
