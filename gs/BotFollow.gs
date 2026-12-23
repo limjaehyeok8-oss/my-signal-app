@@ -188,6 +188,8 @@ function botFollowRun(out) {
       } catch (e) {}
     });
   }
+  var _bseen = {}; buys.forEach(function (x) { _bseen[x.s] = 1; });                         // 🔄 주봉 음봉→양봉 전환 종목도 후보 (내년 유망 섹터가 먼저)
+  ((out && out.flip) || []).filter(function (x) { return !x.jk && x.p >= 3 && !_bseen[x.s]; }).slice(0, 40).forEach(function (x) { buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0, fl: 1}); if (x.nx) _nxSet[x.s] = 1; _bseen[x.s] = 1; });
   buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || ((b.m1 || 0) - (a.m1 || 0)); });   // 같은 그룹 안에서는 최근 1달 많이 오른 종목부터   // 내년 유망 섹터 종목을 먼저 매수
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
@@ -197,7 +199,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + " 20선 상승 전환 매수 → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + (x.fl ? " 주봉 음봉→양봉 전환 매수" : " 20선 상승 전환 매수") + " → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
   });
@@ -205,11 +207,12 @@ function botFollowRun(out) {
   Object.keys(msgs).forEach(function (d) {
     try {
       var c = cur[d] || {t: byTok[d].t, paused: false}; if (c.paused) return;
-      var tk = [], rest = [];                                                  // 같은 말 반복 줄이기: 편입 종목은 한 줄로 모음
-      msgs[d].forEach(function (m) { var mm = /^🟢 (\S+) 20선 상승 전환 매수 → 보유에 추가 \(\$([\d.,]+)\)$/.exec(m); if (mm) tk.push([mm[1], mm[2]]); else rest.push(m); });
-      var body = rest.slice();
-      if (tk.length) body.unshift("🟢 매수 " + tk.length + ": " + tk.map(function (x) { return x[0] + " $" + x[1]; }).join(" · "), "↳ 20선 상승 전환");
-      var ttl = "🤖 봇 따라가기 · " + msgs[d].length + "건" + (tk.length && tk.length <= 5 && !rest.length ? " (" + tk.map(function (x) { return x[0]; }).join("·") + ")" : "");
+      var tk = [], tf = [], rest = [];                                         // 같은 말 반복 줄이기: 편입 종목은 이유별로 한 줄로 모음
+      msgs[d].forEach(function (m) { var mm = /^🟢 (\S+) (20선 상승 전환|주봉 음봉→양봉 전환) 매수 → 보유에 추가 \(\$([\d.,]+)\)$/.exec(m); if (mm) (mm[2] === "20선 상승 전환" ? tk : tf).push([mm[1], mm[3]]); else rest.push(m); });
+      var body = rest.slice(), fmtL = function (a) { return a.map(function (x) { return x[0] + " $" + x[1]; }).join(" · "); };
+      if (tf.length) body.unshift("🟢 매수 " + tf.length + ": " + fmtL(tf), "↳ 주봉 음봉→양봉 전환");
+      if (tk.length) body.unshift("🟢 매수 " + tk.length + ": " + fmtL(tk), "↳ 20선 상승 전환");
+      var all = tk.concat(tf), ttl = "🤖 봇 따라가기 · " + msgs[d].length + "건" + (all.length && all.length <= 5 && !rest.length ? " (" + all.map(function (x) { return x[0]; }).join("·") + ")" : "");
       sendToToken(c.t, ttl, body.join("\n") + "\n(목록만 바뀜 · 주문은 직접)");
     } catch (e) {}
   });

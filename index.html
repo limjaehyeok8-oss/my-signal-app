@@ -1772,7 +1772,7 @@
       appId: "1:224309937152:web:0e79104fb7aea5b86dc4e5"
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
-    let recData = null, recBbs = null, recAi = null, recUpd = "", recNext = [];
+    let recData = null, recBbs = null, recAi = null, recUpd = "", recNext = [], recFlip = [];
     let botSet = null, botRec = false, botLoaded = false, botCap = 5;
     let botLog = [];
     // 봇이 한 일(정리·편입)을 앱 켜자마자 카드로 보여주고, X를 누르면 사라져요 (닫은 것은 이 폰에 기억)
@@ -5995,6 +5995,7 @@
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).slice(0, 6).concat(cand.filter((x) => !isToday(x)).slice(0, 6)).sort(perSort).slice(0, 10);   // 오늘 신호 6개 + 며칠 전 신호 6개를 섞어서 (며칠 전 것도 밀리지 않게)   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintAiRec(box, have);
+      try { paintFlipRec(box, have); } catch (e) {}
       paintSecRec(box, have);
       try { paintNextHome(box, have); } catch (e) {}
       if (!list.length) {
@@ -6200,6 +6201,25 @@
       box.appendChild(wrap);
     }
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
+    function paintFlipRec(box, have) {                                              // 🔄 주봉 하이킨아시 음봉 → 양봉 전환 (방금 바뀐 종목 · 내년 유망 섹터 먼저)
+      if (!recFlip || !recFlip.length) return;
+      const list = recFlip.filter((x) => !have[String(x.s).toUpperCase()] && !x.jk).slice(0, 12);
+      if (!list.length) return;
+      const wrap = mkEl("div", "recBox"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
+      const h3 = mkEl("h3", null, "🔄 주봉 음봉→양봉 전환 " + list.length); h3.style.margin = "0";
+      hd.appendChild(h3); hd.appendChild(recSubBtn("flip")); wrap.appendChild(hd);
+      wrap.appendChild(mkEl("div", "alertHint", "주봉 하이킨아시가 방금 음봉에서 양봉으로 바뀐 종목이에요 · 🌟 내년 유망 섹터 먼저, 3개월 상승률 순 · 🤖 봇도 이 신호로 편입해요 · 신호만으로 오른다는 보장은 없어요 (참고용)"));
+      list.forEach((x) => {
+        const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
+        sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        const m = mkEl("div", "rm"), b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+        m.appendChild(b); m.appendChild(mkEl("div", null, (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 음봉 " + (x.rn || 1) + "주 뒤 양봉" + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "")));
+        const bt = mkEl("button", null, "👀 관심");
+        bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
+        recGridAdd(wrap, row, sy, m, bt, x.s);
+      });
+      box.appendChild(wrap);
+    }
     function paintAiRec(box, have) {
       if (!recAi || !recAi.length) return;
       const list = recAi.filter((x) => !have[String(x.s).toUpperCase()] && trOk(x)).slice(0, 30).sort(perSort).slice(0, 8);
@@ -6230,7 +6250,7 @@
     }
     function skelFill(box, n, h) { if (!box || box.childElementCount) return; for (let i = 0; i < n; i++) { const d = mkEl("div", "skel"); if (h) d.style.height = h + "px"; box.appendChild(d); } }
     // 추천 화면 박스 순서: 추천 종목 → AI 점수 → 강한 업종 → 볼린저 이탈 → 한국 ETF (나중에 그려지는 박스도 자동으로 제자리에)
-    const REC_ORDER = ["💡", "🤖", "🏭", "📉", "🇰🇷"];
+    const REC_ORDER = ["💡", "🔄", "🤖", "🏭", "📉", "🇰🇷"];
     function orderRec() {
       const box = $("todayRec"); if (!box) return;
       const rank = (e) => { const h = e.querySelector("h3"), t = h ? h.textContent : ""; const i = REC_ORDER.findIndex((k) => t.indexOf(k) !== -1); return i < 0 ? 99 : i; };
@@ -6242,10 +6262,10 @@
     function loadTodayRec() {
       if (!myToken) return;
       const cp = lsGet("sigPicks");                                          // 지난번 추천은 폰에 저장해 둔 걸 바로 그리고, 새 걸 받으면 바꿔 그림 (서버가 느려도 빈 화면 없음)
-      if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recNext = cp.next || recNext; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} }, 0); }
+      if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recNext = cp.next || recNext; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); recFlip = cp.flip || []; try { paintTodayRec(); } catch (e) {} }, 0); }
       else skelFill($("todayRec"), 1, 120);
       const fetchPicks = (n) => api({ action: "getPicks", token: myToken }).then((r) => {
-        if (r && r.ok) { recData = r.items || []; recNext = r.next || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], next: r.next || [], bbs: r.bbs || null, ai: r.ai || [] }); return; }
+        if (r && r.ok) { recData = r.items || []; recNext = r.next || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); recFlip = r.flip || recFlip; try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], next: r.next || [], bbs: r.bbs || null, ai: r.ai || [], flip: r.flip || [] }); return; }
         throw new Error((r && r.msg) || "fail");
       }).catch(() => {                                                         // 구글 서버가 처음엔 느리거나 실패할 수 있어서 두 번까지 다시 시도하고, 그래도 안 되면 안내 + 다시 불러오기 버튼
         if (recData) return;

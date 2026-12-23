@@ -289,7 +289,7 @@ function refreshPicks() {
   var props = PropertiesService.getScriptProperties();
   props.setProperty("PICKS_RUN_AT", String(t0));                // 계산 중 표시
   var universe = pickUniverse();
-  var items = [], highs = [], bbs = [], ais = [], nexts = [], scanned = 0, CH = 40;
+  var items = [], highs = [], bbs = [], ais = [], nexts = [], flips = [], scanned = 0, CH = 40;
   for (var i = 0; i < universe.length; i += CH) {
     if (Date.now() - t0 > 4.6 * 60 * 1000) break;               // 6분 제한 전에 멈춤 (뒤에 이탈 종목 추가 계산 시간을 남김)
     var chunk = universe.slice(i, i + CH);
@@ -308,6 +308,19 @@ function refreshPicks() {
         var d = processYahooData(JSON.parse(a.getContentText()));
         var w = processYahooData(JSON.parse(b.getContentText()));
         scanned++;
+        try {                                                          // 🔄 주봉 하이킨아시 음봉 → 양봉 전환 (마감된 주봉 기준, 방금 바뀐 종목)
+          var fn = w.closes.length, fts = w.timestamps;
+          if (fts && fn > 30 && fts[fn - 1] * 1000 + 5 * 86400000 > Date.now()) fn--;          // 이번 주가 아직 안 끝났으면 뺌
+          if (fn > 30) {
+            var fha = calculateHeikinAshi_GAS({closes: w.closes.slice(0, fn), opens: w.opens.slice(0, fn), highs: w.highs.slice(0, fn), lows: w.lows.slice(0, fn)});
+            if (fha.closes[fn - 1] > fha.opens[fn - 1] && fha.closes[fn - 2] <= fha.opens[fn - 2]) {
+              var fdl = d.closes.length, fr = 0; for (var fq = fn - 2; fq >= 0 && fha.closes[fq] <= fha.opens[fq]; fq--) fr++;
+              if (fdl > 22 && d.closes[fdl - 1] >= 3) flips.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[fdl - 1].toFixed(2)), ch: Number(((d.closes[fdl - 1] / d.closes[fdl - 2] - 1) * 100).toFixed(1)),
+                m1: Number(((d.closes[fdl - 1] / d.closes[fdl - 22] - 1) * 100).toFixed(0)), m3: fdl > 64 ? Number(((d.closes[fdl - 1] / d.closes[fdl - 64] - 1) * 100).toFixed(0)) : null,
+                nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, jk: _pickJunk(s, d) ? 1 : 0, rn: fr, tr: _trPW(d, w)});
+            }
+          }
+        } catch (e) {}
         if (PICK_NEXT_SECS[PICK_GROUP_OF[s]]) try {                  // 🌟 내년 유망 섹터 후보: 점수·횡보 거름 없이 전부 간단 지표로 기록 (앱에서 정렬만)
           var nl = d.closes.length, nc = d.closes, ms = function (L, e) { var t = 0; for (var q = e - L + 1; q <= e; q++) t += nc[q]; return t / L; };
           var nm200 = nl >= 220 ? ms(200, nl - 1) : null, nm200o = nl >= 220 ? ms(200, nl - 21) : null, nsl = nl >= 25 ? (ms(20, nl - 1) / ms(20, nl - 6) - 1) * 100 : null;
@@ -352,6 +365,12 @@ function refreshPicks() {
   var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150), next: nexts};
   var sh = getPicksSheet();
   sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
+  try {                                                    // 주봉 음봉→양봉 전환 목록은 따로 저장 (내년 유망 섹터 먼저, 다음 3개월 상승률 순)
+    flips.sort(function (a, b) { return (b.nx - a.nx) || (a.jk - b.jk) || ((b.m3 == null ? -99 : b.m3) - (a.m3 == null ? -99 : a.m3)); });
+    var fl = flips.slice(0, 80), fj = JSON.stringify(fl);
+    while (fj.length > 45000 && fl.length > 20) { fl.pop(); fj = JSON.stringify(fl); }
+    sh.getRange(1, 5).setValue("flip"); sh.getRange(2, 5).setValue(fj); out.flip = fl;
+  } catch (e) {}
   try {                                                    // 볼린저 이탈: 일봉 이탈 종목은 5년 일봉으로 '이탈 뒤 성적'도 계산 (주봉은 위에서 이미 계산)
     var wn = bbs.filter(function (b) { return b.gw != null && b.gw < 0; });   // 주봉 이탈 종목: 10년 주봉으로 '이탈 뒤 성적'과 '자기 이탈 깊이 통계'를 다시 계산
     for (var q1 = 0; q1 < wn.length && Date.now() - t0 < 5.4 * 60 * 1000; q1 += 25) {
@@ -403,6 +422,8 @@ function getPicks(token, force) {
   }
   var ai = null;
   try { if (sh.getLastRow() >= 2) { var av = String(sh.getRange(2, 4).getValue() || ""); if (av) ai = JSON.parse(av); } } catch (e) {}
+  var flip = null;
+  try { if (sh.getLastRow() >= 2) { var fv = String(sh.getRange(2, 5).getValue() || ""); if (fv) flip = JSON.parse(fv); } } catch (e) {}
   var bbs = null, bbOld = false;
   try {
     if (sh.getLastRow() >= 2) { var bv = String(sh.getRange(2, 3).getValue() || ""); if (bv) bbs = JSON.parse(bv); }
@@ -422,7 +443,7 @@ function getPicks(token, force) {
       refreshing = true; note = '계산을 시작했어요. 몇 분 걸려요';
     } else if (force) note = '방금(' + _FD(new Date(done), 'Asia/Seoul', 'HH:mm') + ') 계산해서 1시간 안에는 다시 못 해요 (구글 하루 호출 한도 때문)';
   } catch (e) { /* 트리거를 못 만들어도 기존 결과는 보여줌 */ }
-  return {ok: true, note: note, updated: upd, scanned: o.scanned || 0, total: o.total || 0, items: o.items || [], next: o.next || null, highs: o.highs || null, bbs: bbs, ai: ai, refreshing: refreshing, groups: Object.keys(PICK_GROUPS)};
+  return {ok: true, note: note, updated: upd, scanned: o.scanned || 0, total: o.total || 0, items: o.items || [], next: o.next || null, highs: o.highs || null, bbs: bbs, ai: ai, flip: flip, refreshing: refreshing, groups: Object.keys(PICK_GROUPS)};
 }
 
 // 한 번짜리 트리거가 부르는 함수: 계산하고 자기 트리거를 지움
