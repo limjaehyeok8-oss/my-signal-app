@@ -16,7 +16,7 @@ def smma(c, n=7):
 sp = yf.download("^GSPC", period="max", interval="1d", auto_adjust=True, progress=False)["Close"].squeeze(); spon = (sp > sp.rolling(200).mean())
 K = ["A 기본(고정 손절·종가 이탈·끝까지)", "A1 확인 후 진입(접촉 봉 고가 돌파 시 매수)", "A2 시장 필터(S&P500 200일선 위일 때만)", "A3 모멘텀 필터(60일 수익 +10%↑)", "A4 손절에 여유 1%", "A5 시간 손절(10일 안에 +3% 못 가면 정리)", "A6 A1+A2+A4"]
 def run(U):
-    R = {k: [] for k in K}; HD = {k: [] for k in K}
+    R = {k: [] for k in K}; HD = {k: [] for k in K}; OUT = []
     for i in range(0, len(U), 30):
         part = U[i:i+30]
         try: df = yf.download(part, period="max", interval="1d", auto_adjust=True, progress=False, group_by="ticker", threads=True)
@@ -41,6 +41,8 @@ def run(U):
                 def add(k, v):
                     if v: R[k].append(v[0]); HD[k].append(v[1])
                 add(K[0], trade(j+1, l[j]))
+                _v = trade(j+1, l[j])
+                if _v and _v[0] > 5: OUT.append((t, str(x.index[j].date()), round(_v[0], 1), round(float(o[j+1]), 4), _v[1]))
                 conf = next((q for q in range(j+1, j+4) if c[q] > h[j]), None)
                 v1 = trade(conf+1, l[j]) if conf is not None and conf+1 < n-2 else None
                 add(K[1], v1)
@@ -49,11 +51,12 @@ def run(U):
                 add(K[4], trade(j+1, l[j]*0.99))
                 add(K[5], trade(j+1, l[j], True))
                 if on[j] and conf is not None and conf+1 < n-2: add(K[6], trade(conf+1, l[j]*0.99))
-    return R, HD
+    return R, HD, OUT
 for nm, U in (("우량 128개", T), ("부진·하락 종목", [x for x in W if x not in T])):
-    R, HD = run(U); print(f"\n==== {nm} · 일봉 · 끝까지 보유 ====")
+    R, HD, OUT = run(U); print(f"\n==== {nm} · 일봉 · 끝까지 보유 ====")
     for k in K:
         r = np.array(R[k])
         if len(r) < 100: print(f"  {k} n={len(r)}"); continue
         hi = np.quantile(r, 0.99); tr = r[r <= hi]; w = tr[tr > 0].sum(); ls = -tr[tr <= 0].sum()
         print(f"  {k[:40]:40s} n={len(r):6d} | 승률 {(r>0).mean()*100:4.1f}% 중앙 {np.median(r)*100:6.2f}% 평균 {r.mean()*100:6.2f}% | 상위1% 빼고 평균 {tr.mean()*100:5.2f}% 손익합비 {w/ls:4.2f} | 큰승자(+50%↑) {(r>=0.5).mean()*100:4.1f}% | 하위1% {np.quantile(r,0.01)*100:6.1f}% | 보유 중앙 {np.median(HD[k]):.0f}일")
+    print("  [수익 +500% 넘는 A 거래 상위]", sorted(OUT, key=lambda z: -z[2])[:12], "건수", len(OUT))
