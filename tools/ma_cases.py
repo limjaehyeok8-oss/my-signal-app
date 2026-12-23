@@ -59,7 +59,7 @@ for i in range(0, len(T), 30):
                     if done: ev[key].append((r, float(dd <= -S["thr"])))
                     a = j-S["pre"]; b = min(n-1, j+S["post"]); bs = c[j]
                     cases[key].append({"s": t, "d": dts[j], "k": S["pre"], "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in line[a:b+1]],
-                                       "r": None if r is None else round(float(r*100), 1), "dd": None if dd is None else round(dd*100, 1), "w": n-1-j})
+                                       **({"bu": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in (ma20+2*sdv)[a:b+1]], "bl": [round(float(v/bs*100), 1) if not np.isnan(v) else None for v in (ma20-2*sdv)[a:b+1]]} if key == "d7osc" else {}), "r": None if r is None else round(float(r*100), 1), "dd": None if dd is None else round(dd*100, 1), "w": n-1-j})
 out = {"sets": {}}
 for key, S in SETS.items():
     E = np.array(ev[key]); B = np.array(base[key])
