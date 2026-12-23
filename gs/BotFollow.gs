@@ -104,14 +104,14 @@ function _bfLogOf(token) {
 }
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
-  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, rec = false, cap = BOTF_MAX_BOT;
-  if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, whys = {}, rec = false, cap = BOTF_MAX_BOT;
+  if (last >= 2) sh.getRange(2, 1, last - 1, 5).getValues().forEach(function (r) {
     if (!r[0] || _dev(r[0]) !== me) return;
-    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else syms[String(r[1])] = String(r[2] || "own");
+    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else { syms[String(r[1])] = String(r[2] || "own"); if (r[4]) whys[String(r[1])] = {w: String(r[4]), d: String(r[3] || "")}; }
   });
-  return {ok: true, rec: rec, syms: syms, cap: cap, log: _bfLogOf(token)};
+  return {ok: true, rec: rec, syms: syms, whys: whys, cap: cap, log: _bfLogOf(token)};
 }
-function setBotFollow(token, key, on, src) {
+function setBotFollow(token, key, on, src, why) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   key = String(key || "").trim().toUpperCase();
   if (key !== BOTF_REC && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
@@ -119,7 +119,7 @@ function setBotFollow(token, key, on, src) {
   try {
     var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), at = -1;
     if (last >= 2) { var v = sh.getRange(2, 1, last - 1, 2).getValues(); for (var i = 0; i < v.length; i++) if (v[i][0] && _dev(v[i][0]) === me && String(v[i][1]) === key) { at = i + 2; break; } }
-    if (on && at < 0) sh.appendRow([token, key, src || "own", _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd")]);
+    if (on && at < 0) sh.appendRow([token, key, src || "own", _FD(new Date(), "Asia/Seoul", "yyyy-MM-dd"), String(why || "").slice(0, 300)]);
     else if (!on && at > 0) sh.deleteRow(at);
   } finally { lock.releaseLock(); }
   return {ok: true, on: !!on};
@@ -199,7 +199,8 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot"); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + (x.fl ? " 주봉 음봉→양봉 전환 매수" : " 20선 상승 전환 매수") + " → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        var why = (x.fl ? "주봉 하이킨아시가 음봉에서 양봉으로 바뀜 (직전 저점은 유지, 깊은 저점 이탈은 제외)" : "20일선 기울기가 오늘 처음 +1%를 넘음 (200일선 위 · 200일선 우상향인 상승추세 종목)") + (_nxSet[s] ? " · 🌟 내년 유망 섹터" : "") + (x.m1 != null ? " · 최근 1달 " + (x.m1 >= 0 ? "+" : "") + Number(x.m1).toFixed(0) + "%" : "") + " · 매도: 20일선 기울기가 마이너스로 바뀌면 정리";
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot", why); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + (x.fl ? " 주봉 음봉→양봉 전환 매수" : " 20선 상승 전환 매수") + " → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
   });

@@ -1781,7 +1781,7 @@
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "", recNext = [], recFlip = [];
-    let botSet = null, botRec = false, botLoaded = false, botCap = 5;
+    let botSet = null, botRec = false, botLoaded = false, botCap = 5, botWhy = {};
     let botLog = [];
     // 봇이 한 일(정리·편입)을 앱 켜자마자 카드로 보여주고, X를 누르면 사라져요 (닫은 것은 이 폰에 기억)
     function paintBfLog() {
@@ -1799,7 +1799,7 @@
         c.appendChild(x); box.appendChild(c);
       });
     }
-    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botRec = !!r.rec; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
+    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botWhy = r.whys || {}; botRec = !!r.rec; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
       try { paintBfLog(); } catch (e) {}
@@ -3891,6 +3891,7 @@
           bfQ._set = (on) => bfQ.classList.toggle("on", !!on); bfQ._paint = () => bfQ._set(botSet && botSet[h.symbol]); bfQ._paint();
           bfQ.onclick = async (e) => { e.stopPropagation(); bfQ.disabled = true; try { await bfB.onclick(e); } catch (er) {} bfQ.disabled = false; refreshBotUi(); };
           const ctl = mkEl("div"); ctl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"; ctl.appendChild(badge); ctl.appendChild(bfQ); wrap.appendChild(ctl); }
+        { const wy = botWhy && botWhy[h.symbol]; if (wy && botSet && botSet[h.symbol] === "bot") { const wb = mkEl("div", "alertHint", "🤖 봇이 산 이유 (" + (wy.d || "") + "): " + wy.w); wb.style.cssText = "margin:4px 0 6px;color:var(--fg,inherit);opacity:.9"; bfRow.appendChild(wb); } }
         bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint", "켜 두면 이 종목에 매도 신호가 뜰 때 보유 목록에서 자동으로 정리해요 (실제 주문 X)")); det.appendChild(bfRow); loadBotFollow(); }
         const hidRow = mkEl("div", "hSec hSeg"); hidRow.appendChild(mkEl("div", "hSecT", "친구에게 이 종목 공개"));
         const hMsg2 = mkEl("span", "btApplyMsg");
