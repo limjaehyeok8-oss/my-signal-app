@@ -1709,6 +1709,8 @@
     <div id="topBox" style="display:none"></div>
     <button id="maBtn" class="linkBtn" style="margin:2px 0 10px">📐 이평선(20선 저항·7SMMA) 과거 사례 차트로 보기</button>
     <div id="maBox" style="display:none"></div>
+    <button id="smBtn" class="linkBtn" style="margin:2px 0 10px">📋 이평선·볼밴 검증 결과 요약표 (128개 미국 종목 · 과거 기록)</button>
+    <div id="smBox" style="display:none"></div>
     <div id="btMsg"></div>
     <div id="btOut"></div>
   </div>
@@ -2590,6 +2592,12 @@
         add("polygon", { points: pts, fill: cbw ? "rgba(90,110,200,0.10)" : "rgba(130,150,255,0.10)" });
         const line = (arr, col, w, dash) => add("polyline", { points: idx.map((i) => X(i).toFixed(1) + "," + Y(arr[i]).toFixed(1)).join(" "), fill: "none", stroke: col, "stroke-width": w, "stroke-dasharray": dash || "" });
         line(d.up, cbw ? "#7a8396" : "#8a94a6", 1); line(d.ma, cbw ? "#7a8396" : "#8a94a6", 1, "3 3"); line(d.lo, cLo, 1.6);
+      }
+      if (d.kind !== "w" && d.kind !== "m" && n >= 20) {                           // 일봉: 7SMMA(스무드 이동평균) 선 — 오르는 추세 확인용 (시작 7봉 평균으로 시드, 뒤로 갈수록 정확)
+        const sm = new Array(n).fill(null); let p = 0; for (let i = 0; i < 7; i++) p += d.c[i]; p /= 7; sm[6] = p;
+        for (let i = 7; i < n; i++) { p = (p * 6 + d.c[i]) / 7; sm[i] = p; }
+        const cS = cbm ? "#ffd43b" : "#2ec4e6", pts7 = []; for (let i = 20; i < n; i++) if (sm[i] >= lo && sm[i] <= hi) pts7.push(X(i).toFixed(1) + "," + Y(sm[i]).toFixed(1));
+        if (pts7.length > 1) { add("polyline", { points: pts7.join(" "), fill: "none", stroke: cS, "stroke-width": 1.5 }); add("text", { x: W - R + 3, y: Math.max(T + 8, Math.min(H - B - 2, Y(sm[n - 1]) + 3)), fill: cS, "font-size": 8, "font-weight": "bold" }, "7SMMA"); }
       }
       const bw = Math.max(1.5, (W - L - R) / n * 0.62);
       if (d.kind === "w") [[weeklyDiv(d), false], [weeklyDiv(d, true), true]].forEach(([pt, bl]) => {   // 주봉 다이버: 두 피크를 잇는 선 + 오른쪽 끝까지 점선 + 이름표
@@ -5254,6 +5262,45 @@
         box.style.display = "block"; $("maBtn").textContent = "접기";
         if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/ma_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요 (데이터가 아직 없거나 네트워크 문제)"; return; } }
         paint();
+      };
+    })();
+    (function () {                                                                   // 이평선·볼밴 검증 요약표 (러너에서 돌린 결과를 그대로 옮긴 고정 표)
+      const SETS = [
+        ["① 7SMMA 지지 터치 매수 · 손절선 비교", "오르는 7SMMA 위에 10일↑ 있던 종목이 7SMMA를 터치한 날 다음 봉 시가 매수", ["", "승률", "평균", "큰 하락(-10%↓)"],
+          [["일봉 · 손절=7SMMA 종가 이탈", "28.6%", "-0.16%", "0.6%"], ["일봉 · 손절=7SMMA 아래 3%", "47.0%", "+0.46%", "2.1%"], ["일봉 · 손절 없이 20일", "54.4%", "+0.88%", "7.5%"], ["주봉 · 손절=7SMMA 종가 이탈", "34.3%", "+1.53%", "5.7%"], ["주봉 · 손절 없이 13주", "60.7%", "+4.24%", "14.8%"]],
+          "손절선을 7SMMA에 바짝 붙이면 정상적인 흔들림에도 자주 걸려 승률이 반토막. 대신 큰 손실은 거의 막아줘요."],
+        ["② 7SMMA 위에 머문 기간별 (일봉, 손절=7SMMA 이탈)", "터치 직전까지 연속으로 7SMMA 위에 있던 봉 수", ["머문 기간", "승률", "평균", "건수"],
+          [["2~3봉", "27.8%", "-0.17%", "30,758"], ["4~6봉", "27.9%", "-0.18%", "15,524"], ["7~9봉", "27.5%", "-0.26%", "10,231"], ["10~19봉", "29.2%", "-0.11%", "18,228"], ["20~39봉", "27.0%", "-0.31%", "9,189"], ["40봉↑", "28.5%", "-0.12%", "1,078"]],
+          "오래 오른 뒤든 막 올라탄 뒤든 결과가 같아요. 10일 넘게 오른 걸 산 게 원인은 아니었어요."],
+        ["③ 급등(장대양봉) 뒤 눌림 진입 · 손절=급등봉 저가", "일봉 20일 · 2015년 이후", ["", "승률", "평균", "큰 하락(-10%↓)"],
+          [["다음 날 바로 매수", "55.2%", "+2.70%", "13.3%"], ["7SMMA 눌림에서 매수", "53.7%", "+3.61%", "10.1%"], ["손절선 근처까지 내려온 뒤 매수", "50.2%", "+2.96%", "8.8%"], ["(주봉) 바로 매수", "53.8%", "+4.64%", "25.5%"], ["(주봉) 7SMMA 눌림 매수", "45.9%", "+2.15%", "24.2%"]],
+          "눌림을 기다려도 수익이 좋아지진 않았어요. 일봉에선 손실폭만 조금 줄었고 주봉은 오히려 나빴어요."],
+        ["④ 볼밴 수축 + 7SMMA·중단선 돌파 반복 실패", "밴드폭 하위25% · 10봉 안 실패 3회↑ · 일봉 20일 뒤", ["", "오른 비율", "중앙값", "-10%↓"],
+          [["평소", "57.0%", "+1.3%", "15.6%"], ["위로 돌파 실패 반복", "56.0%", "+1.2%", "15.6%"], ["…+10봉 저점 이탈", "56.7%", "+1.4%", "15.5%"], ["아래로 이탈 실패 반복", "57.5%", "+1.3%", "12.5%"], ["…+10봉 고점 돌파", "57.6%", "+1.2%", "11.9%"]],
+          "하락 쪽은 평소와 차이 없음. 상승 쪽은 크게 빠지는 비율만 조금 낮았어요."],
+        ["⑤ 20이평선과 괴리가 클 때 (일봉, 10일 뒤)", "종가가 20선보다 몇 % 위인가 · 중간에 -5% 이상 빠진 비율", ["괴리", "오른 비율", "크게 빠짐", "20선 되돌림"],
+          [["아래", "55.0%", "32.7%", "99%"], ["+0~5%", "54.9%", "26.4%", "75%"], ["+5~10%", "53.3%", "37.1%", "54%"], ["+10~15%", "51.9%", "51.3%", "47%"], ["+15~20%", "51.2%", "60.8%", "43%"], ["+20~30%", "54.5%", "66.8%", "38%"], ["+30%↑", "55.6%", "74.2%", "29%"]],
+          "괴리가 클수록 중간에 크게 흔들릴 확률은 확실히 커져요. 다만 10일 뒤 가격이 내려가 있을 확률은 평소와 비슷했어요(오른 비율 52~56%)."],
+        ["⑥ 20이평선과 괴리가 클 때 (주봉, 4주 뒤)", "중간에 -10% 이상 빠진 비율", ["괴리", "오른 비율", "크게 빠짐", "20선 되돌림"],
+          [["+0~10%", "57.1%", "13.2%", "54%"], ["+10~20%", "55.7%", "18.0%", "20%"], ["+20~30%", "54.9%", "28.8%", "13%"], ["+30~50%", "56.5%", "39.7%", "8%"], ["+50%↑", "55.1%", "54.5%", "4%"]],
+          "주봉도 같아요. 괴리가 커도 20선까지 되돌아오는 경우는 오히려 드물었어요."]];
+      const box = $("smBox");
+      function paint() {
+        box.textContent = "";
+        SETS.forEach((S) => {
+          const h = mkEl("div", null, S[0]); h.style.cssText = "font-weight:700;font-size:13px;margin:12px 0 2px"; box.appendChild(h);
+          box.appendChild(mkEl("div", "btNote", S[1]));
+          const t = document.createElement("table"); t.className = "bt";
+          const hr = document.createElement("tr"); S[2].forEach((c) => hr.appendChild(mkEl("th", null, c))); t.appendChild(hr);
+          S[3].forEach((r) => { const tr = document.createElement("tr"); r.forEach((c) => tr.appendChild(mkEl("td", null, c))); t.appendChild(tr); });
+          box.appendChild(t);
+          const n = mkEl("div", "btNote", "👉 " + S[4]); n.style.marginTop = "4px"; box.appendChild(n);
+        });
+        box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없어요. 수수료 0.25% 반영 · 128개 미국 종목 · 전체 기간 기준(③은 2015년 이후)."));
+      }
+      $("smBtn").onclick = () => {
+        if (box.style.display !== "none") { box.style.display = "none"; $("smBtn").textContent = "📋 이평선·볼밴 검증 결과 요약표 (128개 미국 종목 · 과거 기록)"; return; }
+        paint(); box.style.display = ""; $("smBtn").textContent = "📋 요약표 닫기";
       };
     })();
     function paintBtChips() {                                                         // 입력칸 아래: 내 보유·관심 종목 + 최근에 돌린 종목을 누르면 바로 실행
