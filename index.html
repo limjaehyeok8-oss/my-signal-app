@@ -3146,7 +3146,7 @@
       o += '<path d="' + area("p90", "p10") + '" fill="#4da3ff" opacity=".13"/><path d="' + area("p75", "p25") + '" fill="#4da3ff" opacity=".22"/>';
       o += '<line x1="' + X(x0) + '" x2="' + X(x0) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#8a94a6" stroke-dasharray="3 3" opacity=".6"/>';
       o += '<path d="' + ln(c.map((v, i) => [i, v])) + '" fill="none" stroke="#e8edf5" stroke-width="1.8"/>';
-      o += '<path d="' + ln(pts("p50")) + '" fill="none" stroke="#4da3ff" stroke-width="2.2"/>';
+      
       o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주 (과거 사례 범위)</text></svg>';
       return o;
     }
@@ -3160,15 +3160,14 @@
           const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
           if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
-          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 과거 비슷한 모양 이후"));
-          box.appendChild(mkEl("div", "algS", "지금 주봉 모양·과열도·변동성이 비슷했던 과거 " + res.n + "번(여러 종목·시기)의 그 뒤 26주예요. 예측이 아니라 과거 기록이에요."));
+          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 과거 비슷한 모양의 흔들림 범위"));
+          box.appendChild(mkEl("div", "algS", "지금과 비슷했던 과거 " + res.n + "번(여러 종목·시기)의 그 뒤 26주 범위예요. 오를지 내릴지는 검증에서 못 맞혔고, 얼마나 흔들릴지만 어느 정도 맞았어요."));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
-          const tb = mkEl("table"), hd = mkEl("tr"); ["", "오른 비율", "중앙값", "하위10% ~ 상위10%"].forEach((t) => hd.appendChild(mkEl("th", null, t))); tb.appendChild(hd);
-          [4, 12, 26].forEach((w) => { const x = res.band.find((q) => q.w === w); if (!x) return; const tr = mkEl("tr"); tr.appendChild(mkEl("td", null, w + "주 뒤")); tr.appendChild(mkEl("td", null, Math.round(x.up * 100) + "%"));
-            const m = mkEl("td"); m.appendChild(mkEl("b", x.p50 >= 0 ? "up" : "dn", (x.p50 >= 0 ? "+" : "") + (x.p50 * 100).toFixed(1) + "%")); tr.appendChild(m);
+          const tb = mkEl("table"), hd = mkEl("tr"); ["", "아래쪽 25%", "위쪽 25%", "하위10% ~ 상위10%"].forEach((t) => hd.appendChild(mkEl("th", null, t))); tb.appendChild(hd);
+          [4, 12, 26].forEach((w) => { const x = res.band.find((q) => q.w === w); if (!x) return; const tr = mkEl("tr"); tr.appendChild(mkEl("td", null, w + "주 뒤")); tr.appendChild(mkEl("td", null, (x.p25 * 100).toFixed(0) + "%")); tr.appendChild(mkEl("td", null, "+" + (x.p75 * 100).toFixed(0) + "%"));
             tr.appendChild(mkEl("td", null, (x.p10 * 100).toFixed(0) + "% ~ +" + (x.p90 * 100).toFixed(0) + "%")); tb.appendChild(tr); });
           box.appendChild(tb);
-          box.appendChild(mkEl("div", "ovNote", "중간에 -10% 이하까지 빠진 적이 있는 사례: " + Math.round(res.dip * 100) + "% · 과거 기록 정리일 뿐 매매 조언은 아니고, 같은 결과가 나온다는 보장은 없어요."));
+          box.appendChild(mkEl("div", "ovNote", "26주 안에 중간에 -10% 이하까지 빠진 사례: " + Math.round(res.dip * 100) + "% (전체 평균은 약 39%) · 검증(2015년 이후 4,000건)에서 이 숫자는 높을수록 실제로 더 많이 빠졌어요. 과거 기록 정리일 뿐 매매 조언은 아니에요."));
         } catch (e) { b.disabled = false; b.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
       };
     }
