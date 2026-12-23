@@ -1707,6 +1707,7 @@
     <div id="triBox" style="display:none"></div>
     <button id="topBtn" class="linkBtn" style="margin:2px 0 10px">🔥 초고점 과거 사례 차트로 보기</button>
     <div id="topBox" style="display:none"></div>
+    <button id="oscBtn" class="linkBtn" style="margin:2px 0 10px">📈 볼밴 조여지며 크게 흔들린 주식 실제 차트 (신호 뒤 어떻게 됐나)</button>
     <button id="maBtn" class="linkBtn" style="margin:2px 0 10px">📐 이평선(20선 저항·7SMMA) 과거 사례 차트로 보기</button>
     <div id="maBox" style="display:none"></div>
     <button id="smBtn" class="linkBtn" style="margin:2px 0 10px">📋 이평선·볼밴 검증 결과 요약표 (128개 미국 종목 · 과거 기록)</button>
@@ -5283,6 +5284,7 @@
         if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/ma_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요 (데이터가 아직 없거나 네트워크 문제)"; return; } }
         paint();
       };
+      $("oscBtn").onclick = () => window._maShow("d7osc");
       window._maShow = (k) => { key = k; flt = "all"; shown = 12; if (box.style.display === "none" || !box.style.display) $("maBtn").onclick(); else paint(); setTimeout(() => { try { $("maBtn").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 150); };
     })();
     (function () {                                                                   // 이평선·볼밴 검증 요약표 (러너에서 돌린 결과를 그대로 옮긴 고정 표)
