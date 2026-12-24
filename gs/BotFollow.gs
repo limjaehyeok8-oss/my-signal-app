@@ -5,6 +5,7 @@
 // 매일 추천 계산(아침 7시경)이 끝날 때 한 번 돌아요. 신호가 일봉 기준이라 하루 한 번이면 충분해요.
 var BOTF_SHEET = "BotFollowMe";
 var BOTF_REC = "*REC*";
+var BOTF_MOM = "*MOM*";   // 모멘텀 방식 자동 매수 켜기
 var BOTF_CAP = "*CAP*";    // 사용자가 정한 봇 편입 종목 수 상한 (src 칸에 숫자 저장)
 var BOTF_MAX_NEW = 2;       // 하루에 새로 넣는 추천 종목 수 상한
 var BOTF_MAX_BOT = 5;       // 봇이 넣어 둔 종목 총 상한
@@ -104,17 +105,17 @@ function _bfLogOf(token) {
 }
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
-  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, whys = {}, rec = false, cap = BOTF_MAX_BOT;
+  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, whys = {}, rec = false, mom = false, cap = BOTF_MAX_BOT;
   if (last >= 2) sh.getRange(2, 1, last - 1, 5).getValues().forEach(function (r) {
     if (!r[0] || _dev(r[0]) !== me) return;
-    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else { syms[String(r[1])] = String(r[2] || "own"); if (r[4]) whys[String(r[1])] = {w: String(r[4]), d: String(r[3] || "")}; }
+    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_MOM) mom = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else { syms[String(r[1])] = String(r[2] || "own") === "mom" ? "bot" : String(r[2] || "own"); if (r[4]) whys[String(r[1])] = {w: String(r[4]), d: String(r[3] || "")}; }
   });
-  return {ok: true, rec: rec, syms: syms, whys: whys, cap: cap, log: _bfLogOf(token)};
+  return {ok: true, rec: rec, mom: mom, syms: syms, whys: whys, cap: cap, log: _bfLogOf(token)};
 }
 function setBotFollow(token, key, on, src, why) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   key = String(key || "").trim().toUpperCase();
-  if (key !== BOTF_REC && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
+  if (key !== BOTF_REC && key !== BOTF_MOM && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), at = -1;
@@ -129,13 +130,13 @@ function setBotFollow(token, key, on, src, why) {
 function botFollowRun(out) {
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
   var rows = sh.getRange(2, 1, last - 1, 4).getValues(), byTok = {};
-  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); } });
+  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_MOM) { /* 모멘텀 자동 매수는 봇 실행 때 따로 처리 */ } else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); } });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
   if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
   var cur = _watchCurTokens(), acted = 0;
   // 1) 따라가는 종목들의 지금 신호 계산 (종목당 야후 1회)
   var need = {};
-  Object.keys(byTok).forEach(function (d) { Object.keys(byTok[d].syms).forEach(function (s) { need[s] = 1; }); });
+  Object.keys(byTok).forEach(function (d) { Object.keys(byTok[d].syms).forEach(function (s) { if (byTok[d].syms[s] !== "mom") need[s] = 1; }); });
   var list = Object.keys(need), st = {};
   for (var i = 0; i < list.length; i += 40) {
     var part = list.slice(i, i + 40), resps;
@@ -157,6 +158,7 @@ function botFollowRun(out) {
     Object.keys(b.syms).forEach(function (s) {
       try {
         if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); delete b.syms[s]; return; }     // 이미 직접 정리한 종목
+        if (b.syms[s] === "mom") return;                                                        // 모멘텀 방식으로 넣은 종목은 모멘텀 규칙으로만 정리
         if (!st[s]) return;
         var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, i0 = st[s].ts.length - 1;
         for (var q = 0; q < st[s].ts.length; q++) if (st[s].ts[q] >= t0 - 43200) { i0 = q; break; }
@@ -216,6 +218,47 @@ function botFollowRun(out) {
       var all = tk.concat(tf), ttl = "🤖 봇 따라가기 · " + msgs[d].length + "건" + (all.length && all.length <= 5 && !rest.length ? " (" + all.map(function (x) { return x[0]; }).join("·") + ")" : "");
       sendToToken(c.t, ttl, body.join("\n") + "\n(목록만 바뀜 · 주문은 직접)");
     } catch (e) {}
+  });
+  return acted;
+}
+
+
+// 🚀 모멘텀 방식 자동 매수: 모멘텀봇이 매일 매기는 순위(200·50일선 위 + 6개월 상승률)대로 내 보유 목록을 관리해요.
+// 1~5위 중 내가 안 들고 있는 종목을 빈 칸만큼 넣고, 내가 넣어 둔 종목이 15위 밖으로 밀리거나 추세가 약해지면(50일선 이탈 등) 정리해요. 봇이 들고 있는 종목을 복사하는 게 아니라 같은 규칙으로 따로 고르는 거예요.
+function botFollowMomentum(rank) {
+  if (!rank || !rank.length) return 0;
+  var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
+  var byTok = {};
+  sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
+    if (!r[0]) return; var d = _dev(r[0]), o = (byTok[d] = byTok[d] || {t: String(r[0]), mom: false, syms: {}}), k = String(r[1]);
+    if (k === BOTF_MOM) o.mom = true; else if (k !== BOTF_REC && k !== BOTF_CAP) o.syms[k] = String(r[2] || "own");
+  });
+  var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
+  if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
+  var rankOf = {}; rank.forEach(function (x, i) { rankOf[x.s] = i + 1; });
+  var cur = _watchCurTokens(), acted = 0;
+  Object.keys(byTok).forEach(function (d) {
+    var b = byTok[d]; if (!b.mom) return;
+    var lines = [], nMom = 0;
+    Object.keys(b.syms).forEach(function (s) {
+      if (b.syms[s] !== "mom") return;
+      try {
+        if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); return; }                    // 직접 정리한 종목
+        if (rankOf[s] && rankOf[s] <= 15) { nMom++; return; }
+        var rm = removeHolding(b.t, s, true);
+        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, null); lines.push("🔴 " + s + (rankOf[s] ? " 상승률 순위 " + rankOf[s] + "위로 밀림" : " 추세 약화(50일선 이탈 등)") + " → 보유에서 정리"); }
+        else nMom++;
+      } catch (e) { nMom++; }
+    });
+    for (var k = 0; k < rank.length && k < 5 && nMom < 5; k++) {
+      var x = rank[k], s = String(x.s).toUpperCase();
+      if (hold[d] && hold[d][s]) continue;
+      try {
+        var ad = addHolding(b.t, s, x.p);
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "mom", "모멘텀 방식: 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) · 200일선·50일선 위 · 매도: 50일선을 깨거나 16위 밖으로 밀리면 정리"); (hold[d] = hold[d] || {})[s] = 1; nMom++; acted++; _bfLog(b.t, "buy", s, x.p); lines.push("🟢 " + s + " 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+      } catch (e) {}
+    }
+    if (lines.length) { try { var c = cur[d] || {t: b.t, paused: false}; if (!c.paused) sendToToken(c.t, "🚀 모멘텀 방식 · " + lines.length + "건", lines.join("\n") + "\n(목록만 바뀜 · 주문은 직접)"); } catch (e) {} }
   });
   return acted;
 }

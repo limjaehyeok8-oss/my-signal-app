@@ -1792,7 +1792,7 @@
     };
     const VAPID_KEY = "BEFQ2PtyXgvk_Bs3t5pNx_A-a4hYtAC3Zk2X6Nguvb-eF3NfC5uBa5SJVQ3ooAWbzhlL2a7k9vK8pAmaStGSPOE";
     let recData = null, recBbs = null, recAi = null, recUpd = "", recNext = [], recFlip = [];
-    let botSet = null, botRec = false, botLoaded = false, botCap = 5, botWhy = {};
+    let botSet = null, botMom = false, botRec = false, botLoaded = false, botCap = 5, botWhy = {};
     let botLog = [];
     // 봇이 한 일(정리·편입)을 앱 켜자마자 카드로 보여주고, X를 누르면 사라져요 (닫은 것은 이 폰에 기억)
     function paintBfLog() {
@@ -1810,7 +1810,7 @@
         c.appendChild(x); box.appendChild(c);
       });
     }
-    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botWhy = r.whys || {}; botRec = !!r.rec; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
+    async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botWhy = r.whys || {}; botRec = !!r.rec; botMom = !!r.mom; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && Object.values(botSet).includes("bot")) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
       try { paintBfLog(); } catch (e) {}
@@ -7010,7 +7010,18 @@
       hero.appendChild(vsEl); body.appendChild(hero);
 
       // 1-2) 이 봇 따라가기: 봇이 지금 들고 있는 종목을 내 보유에 한 번에 반영 (실제 주문은 안 나가요)
-      if (b.charts && b.charts.some((ch) => ch.pos)) {
+      if (b.id === "m") {                                                          // 🚀 모멘텀 방식 자동 매수 (종목 복사가 아니라 같은 규칙으로 내 보유를 관리)
+        const mb = botSwitch("🚀 모멘텀 방식으로 자동 매수"); mb.style.cssText += ";width:100%;margin:10px 0 4px";
+        mb._paint = () => mb._set(botMom); mb._paint();
+        mb.onclick = async () => {
+          const on = !botMom;
+          if (on && !confirm("켜면 모멘텀봇과 같은 규칙으로 내 보유 목록을 관리해요.\n· 매일 아침 상승률 1~5위(200일선·50일선 위) 중 내가 안 가진 종목을 빈 칸만큼 보유에 넣어요 (최대 5종목)\n· 이 방식으로 넣은 종목이 50일선을 깨거나 16위 밖으로 밀리면 보유에서 정리해요\n봇이 들고 있는 종목을 복사하는 게 아니고, 실제 주문은 안 나가요. 켤까요?")) return;
+          mb.disabled = true; try { const r = await api({ action: "setBotMom", token: myToken, on }); if (r && r.ok) { botMom = on; botLoaded = false; loadBotFollow(); } else alert("저장하지 못했어요: " + ((r && r.msg) || "서버를 새 버전으로 배포했는지 확인하세요")); } catch (e) { alert("저장하지 못했어요"); }
+          mb.disabled = false; mb._paint();
+        };
+        loadBotFollow(); body.appendChild(mb);
+      }
+      if (b.id !== "m" && b.charts && b.charts.some((ch) => ch.pos)) {
         const fb = mkEl("button", "botBtn"); fb.style.cssText = "width:100%;margin:10px 0 2px;padding:12px;border-radius:14px;border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.12);color:#3ddc97;font-weight:800;font-size:14px";
         fb.textContent = "📥 이 봇 따라가기 · 들고 있는 종목을 내 보유에 담기";
         fb.onclick = async () => {

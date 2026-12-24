@@ -369,6 +369,7 @@ function botRun() {
       res.push(id + ":ok");
     });
     _botSaveAll(m);
+    try { botFollowMomentum((m.m_state || {}).rank); } catch (e) { Logger.log("모멘텀 자동 매수 실패: " + e); }   // 🚀 모멘텀 방식 자동 매수 켠 사람들 보유 목록 갱신
     try {                                                            // 🤖 레버리지봇 매수·매도 신호 알림
       if (vSignals.length) {
         var vb = vSignals.filter(function (o) { return o.act === "buy"; }), vs = vSignals.filter(function (o) { return o.act === "sell"; });
