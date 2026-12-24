@@ -283,6 +283,7 @@ function _botDecideMomentum(st, data, day) {
   });
   ranked.sort(function (a, b) { return info[b].mom - info[a].mom; });
   ranked.forEach(function (s, i) { rankOf[s] = i + 1; });
+  st.rank = ranked.slice(0, 20).map(function (s) { return {s: s, m: Number((info[s].mom * 100).toFixed(0)), d: Number(((info[s].p / info[s].s50 - 1) * 100).toFixed(1)), p: Number(info[s].p.toFixed(2))}; });   // 사람이 직접 따라 살 수 있게 순위표를 같이 보여줌
   var orders = [], selling = 0;
   st.pos.forEach(function (p) {
     var f = info[p.s]; if (!f) return;
@@ -421,7 +422,7 @@ function _botView(id, m) {
   return {id: id, name: def.name, desc: def.desc, started: true, start: st.start, last: st.last, startCash: BOT_START_KRW,
           fx: fx, total: Math.round(total), cash: Math.round(st.cash), max: def.max, fee: BOT_FEE * 100,
           ret: Number(((total / BOT_START_KRW - 1) * 100).toFixed(1)), spy: Number(((lastB / BOT_START_KRW - 1) * 100).toFixed(1)),
-          pos: pos, pend: st.pend, eq: eq, log: (m[id + "_log"] || []).slice(-40).reverse(),
+          pos: pos, pend: st.pend, rank: st.rank || null, eq: eq, log: (m[id + "_log"] || []).slice(-40).reverse(),
           stat: {n: closed.length, win: wins.length, avgWin: Number(avg(wins).toFixed(1)), avgLoss: Number(avg(loss).toFixed(1)), mdd: Number(mdd.toFixed(1))},
           bt: id === "v" ? BOT_V_BT : null};
 }

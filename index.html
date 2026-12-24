@@ -6995,6 +6995,7 @@
       });
       requestAnimationFrame(() => { slider.scrollLeft = slider.clientWidth * idxOf(botSel); });
     }
+    function heldBotUni(b, s) { return (b.pos || []).some((x) => x.s === s) || (b.log || []).some((x) => x.s === s) || (b.rank || []).some((x) => x.s === s); }
     function paintBotOne(body, b) {
       const cls = (v) => (v >= 0 ? "up" : "down");
       if (!b.started) { body.appendChild(mkEl("div", "alertHint", "봇이 아직 시작 전이에요. 서버가 자동으로 시작해요 (매일 아침 8시쯤 기록, 첫 실행은 10분 안에).")); if (b.charts) b.charts.forEach((ch) => body.appendChild(botPosChart(b, ch))); if (b.bt) body.appendChild(botBtCard(b)); return; }
@@ -7022,6 +7023,25 @@
           fb.disabled = false; fb.textContent = "✅ " + ok + "종목 담았어요 (보유 탭에서 확인)"; try { loadHoldings(); } catch (e) {}
         };
         body.appendChild(fb);
+      }
+
+      // 1-3) 봇 방식으로 직접 사기: 모멘텀 순위표 (종목을 그대로 따라 사지 않고, 같은 규칙으로 고르고 정리)
+      if (b.id === "m" && b.rank && b.rank.length) {
+        const rc = mkEl("div", "botCard"); rc.appendChild(mkEl("h4", null, "📋 봇 방식으로 직접 고르기 (오늘 순위)"));
+        rc.appendChild(mkEl("div", "alertHint", "200일선·50일선 위이면서 6개월 상승률이 높은 순서예요. 봇은 1~5위를 들고, 50일선을 깨거나 16위 밖으로 밀리면 정리해요. 종목을 누르면 분석이 열려요."));
+        const heldBot = new Set((b.pos || []).map((x) => x.s)), mine = new Set(((window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || []).map((h) => h.symbol));
+        b.rank.forEach((x, i) => {
+          const row = mkEl("div", "botLogRow"); row.style.cssText = "display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid rgba(127,127,127,.15);cursor:pointer" + (i >= 5 ? ";opacity:.75" : "");
+          row.onclick = () => goAna(x.s);
+          const nb = mkEl("span", null, String(i + 1)); nb.style.cssText = "min-width:22px;font-weight:800;color:" + (i < 5 ? "#3ddc97" : "var(--sub)"); row.appendChild(nb);
+          row.appendChild(mkEl("b", null, x.s)); const mid = mkEl("span", "up", "6개월 +" + x.m + "%"); mid.style.cssText = "font-size:12.5px;margin-left:auto"; row.appendChild(mid);
+          const d50 = mkEl("span", null, "50일선 " + (x.d >= 0 ? "+" : "") + x.d + "%"); d50.style.cssText = "font-size:12px;color:var(--sub);min-width:82px;text-align:right"; row.appendChild(d50);
+          const tg = []; if (heldBot.has(x.s)) tg.push("봇"); if (mine.has(x.s)) tg.push("내 보유"); if (tg.length) { const t = mkEl("span", null, tg.join("·")); t.style.cssText = "font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(61,220,151,.18);color:#3ddc97"; row.appendChild(t); }
+          rc.appendChild(row);
+        });
+        const out = [...mine].filter((s) => (b.pos || []).length && !b.rank.slice(0, 15).some((x) => x.s === s) && heldBotUni(b, s));
+        if (out.length) { const w = mkEl("div", "alertHint", "⚠️ 내 보유 중 봇 방식이면 정리 대상(15위 밖·추세 약화): " + out.join(", ")); w.style.marginTop = "8px"; rc.appendChild(w); }
+        body.appendChild(rc);
       }
 
       // 2) 오늘 할 일: 예정 주문
