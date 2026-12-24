@@ -3323,13 +3323,12 @@
     }
     function ichiApply(aiO, sym, hold, wbox) {                                         // 구름 켜기/끄기 후 일봉·주봉 차트를 다시 그림
       const redraw = (cdFn) => { try { hold.innerHTML = drawAiChartSvg(aiO._cd, aiO); if (wbox && wbox.dataset.ok && aiO._wd) wbox.innerHTML = drawAiChartSvg(weeklyCd(aiO._wd, sym), aiO); } catch (e) {} };
-      if (!aiO.ichOn) { redraw(); return Promise.resolve(); }
       return Promise.all([bbGet(sym, "d"), bbGet(sym, "w")]).then((r) => {
         const bd = r[0], wd = r[1];
         aiO.ichD = bd && bd.ok ? ichiCalc(bd, aiO._cd.d.length) : null;
         if (wd && wd.ok) { aiO._wd = wd; try { aiO.ichW = ichiCalc(wd, weeklyCd(wd, sym).d.length); } catch (e) { aiO.ichW = null; } }
-        redraw();
-      }).catch(() => { redraw(); });
+        aiO.ichOn = true; redraw();
+      }).catch(() => {});
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
@@ -3416,7 +3415,7 @@
         if (ic) { for (var ci = 0; ci < n - 1; ci++) { var a0 = ic.a[ci], a1 = ic.a[ci + 1], b0 = ic.b[ci], b1 = ic.b[ci + 1]; if (a0 == null || a1 == null || b0 == null || b1 == null) continue;
             var bull = (a0 + a1) >= (b0 + b1); out.push('<polygon points="' + [[X(ci), Yp(a0)], [X(ci + 1), Yp(a1)], [X(ci + 1), Yp(b1)], [X(ci), Yp(b0)]].map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '" fill="' + K(bull ? 'rgba(38,166,154,0.20)' : 'rgba(239,83,80,0.20)') + '" stroke="none"/>'); }
           out.push(mkLine(ic.a, Yp, K('rgba(38,166,154,0.55)'), 0.8)); out.push(mkLine(ic.b, Yp, K('rgba(239,83,80,0.55)'), 0.8)); out.push(txt(L + 6, ys[0][0] + 24, '☁ 일목구름 (초록=A가 위 · 빨강=B가 위)', '#9aa0b5', 9)); }
-        else out.push(txt(L + 6, ys[0][0] + 24, '☁ 구름 데이터를 불러오는 중…', '#9aa0b5', 9)); }
+      }
       var bw = Math.max(1.6, slot * 0.5);
       for (i = 0; i < n; i++) {
         var up = cd.c[i] >= cd.o[i], col = cd.c[i] === cd.o[i] ? '#787b86' : up ? '#26a69a' : '#ef5350', x = X(i);
@@ -3588,9 +3587,7 @@
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
             bbGet(symbol, "d").then((bd) => { const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
-              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"), bIc = mkEl("button", pref("sigIchi", "0") === "1" ? "on" : "", "☁️ 구름"); tfb.appendChild(bAi); tfb.appendChild(bW); tfb.appendChild(bIc); aiO._cd = r.cd;
-              bIc.onclick = () => { aiO.ichOn = !aiO.ichOn; bIc.classList.toggle("on", aiO.ichOn); try { localStorage.setItem("sigIchi", aiO.ichOn ? "1" : "0"); } catch (e) {} ichiApply(aiO, symbol, hold, wbox); };
-              aiO.ichOn = pref("sigIchi", "0") === "1"; if (aiO.ichOn) ichiApply(aiO, symbol, hold, wbox);
+              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
               bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
               bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
                 bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, symbol), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
@@ -6730,9 +6727,7 @@
             const aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" };
             const q = mkEl("div"), hold = mkEl("div"), wbox = mkEl("div", "bbChartBox"), tfb = mkEl("div", "pkChips tfBar"); wbox.style.display = "none";
             hold.innerHTML = drawAiChartSvg(cdv, aiO);
-            const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"), bIc = mkEl("button", pref("sigIchi", "0") === "1" ? "on" : "", "☁️ 구름"); tfb.appendChild(bAi); tfb.appendChild(bW); tfb.appendChild(bIc); aiO._cd = cdv;
-            bIc.onclick = () => { aiO.ichOn = !aiO.ichOn; bIc.classList.toggle("on", aiO.ichOn); try { localStorage.setItem("sigIchi", aiO.ichOn ? "1" : "0"); } catch (e) {} ichiApply(aiO, tk, hold, wbox); };
-            aiO.ichOn = pref("sigIchi", "0") === "1"; if (aiO.ichOn) ichiApply(aiO, tk, hold, wbox);
+            const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = cdv; ichiApply(aiO, tk, hold, wbox);
             bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
             bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
               bbGet(tk, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, tk), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
