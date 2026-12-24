@@ -1682,6 +1682,7 @@
       <button data-f="ai">🤖 AI 점수순</button>
       <button data-f="sec">🏭 강한 업종 주도주</button>
       <button data-f="top">🏆 강세만</button>
+      <button data-f="wha">📅 주봉 하이킨아시</button>
       <button data-f="kr">🇰🇷 한국 ETF</button>
       <button data-f="next">🌟 내년 유망 섹터</button>
     </div>
@@ -2832,7 +2833,7 @@
       head.appendChild(sym);
       head.appendChild(mkEl("span", "pkBadge rr" + (x.ai >= 7 ? " hi" : ""), "AI " + (x.ai >= 0 ? "+" : "") + x.ai));
       if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
-      if (x.wk >= 2) head.appendChild(mkEl("span", "pkBadge", "주봉 " + x.wk + "주 연속 양봉"));
+      if (x.wk >= 2) head.appendChild(mkEl("span", "pkBadge", "주봉 " + x.wk + "주 연속 양봉")); else if (x.wk === 1 && pickFilter === "wha") head.appendChild(mkEl("span", "pkBadge", "주봉 이번 주 양봉 전환"));
       if (x.vr >= 1.5) head.appendChild(mkEl("span", "pkBadge", "거래량 " + x.vr + "배"));
       mid.appendChild(head);
       mid.appendChild(mkEl("div", "pkTag", (x.ai >= 7 ? "지표 대부분이 상승 쪽" : "상승 쪽 우세") + (x.g ? " · " + x.g : "")));
@@ -2974,6 +2975,7 @@
       if (pickFilter === "clover") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("저점매수") !== -1));
       if (pickFilter === "buy") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("매수 신호") !== -1));
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
+      if (pickFilter === "wha") { items = items.filter((x) => !x.jk && x.wk >= 1).sort((a, b) => (a.wk === 1 ? 0 : 1) - (b.wk === 1 ? 0 : 1) || b.sc - a.sc || a.wk - b.wk); list.appendChild(mkEl("div", "alertHint", "📅 주봉 하이킨아시가 양봉인 종목이에요. 이번 주 막 음봉→양봉으로 바뀐 종목(1주차)이 맨 위, 그다음 연속 양봉 순서예요. 카드의 '주봉 N주 연속 양봉'으로 몇 주째인지 볼 수 있어요.")); }
       if (pickFilter === "strong") items = items.filter((x) => x.sc >= 3);
       if (pickFilter === "top") { items = items.filter((x) => !x.jk && trOk(x) && x.m1 != null && x.m1 > 0 && x.d52 <= 10).sort((a, b) => b.m1 - a.m1); list.appendChild(mkEl("div", "alertHint", "🏆 최근 1개월 오르고, 1년 고점에서 10% 안쪽이며, 중기·장기 추세가 상승인 종목만 모았어요 (잡주 제외). 신호가 최근에 뜬 종목 중에서 골라요.")); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 종목이 없어요")); }
       if (pickGroup) {
