@@ -7008,6 +7008,22 @@
       const vsEl = mkEl("div", "bhVs " + cls(vs), vs >= 0 ? "S&P500보다 " + vs.toFixed(1) + "%p 앞서는 중" : "S&P500보다 " + Math.abs(vs).toFixed(1) + "%p 뒤처진 중");
       hero.appendChild(vsEl); body.appendChild(hero);
 
+      // 1-2) 이 봇 따라가기: 봇이 지금 들고 있는 종목을 내 보유에 한 번에 반영 (실제 주문은 안 나가요)
+      if (b.charts && b.charts.some((ch) => ch.pos)) {
+        const fb = mkEl("button", "botBtn"); fb.style.cssText = "width:100%;margin:10px 0 2px;padding:12px;border-radius:14px;border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.12);color:#3ddc97;font-weight:800;font-size:14px";
+        fb.textContent = "📥 이 봇 따라가기 · 들고 있는 종목을 내 보유에 담기";
+        fb.onclick = async () => {
+          const mine = new Set(((window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || []).map((h) => h.symbol));
+          const todo = b.charts.filter((ch) => ch.pos && ch.pos.avg && !mine.has(ch.s));
+          if (!todo.length) { alert("이미 전부 내 보유에 있어요."); return; }
+          if (!confirm(b.name + " 이 들고 있는 " + todo.length + "종목(" + todo.map((c) => c.s).join(", ") + ")을 내 보유 목록에 넣을까요?\n평단은 봇의 평단이고, 실제 주문은 안 나가요.")) return;
+          fb.disabled = true; let ok = 0;
+          for (const ch of todo) { try { const r = await api({ action: "addHolding", token: myToken, symbol: ch.s, avgPrice: String(ch.pos.avg) }); if (r && r.ok) ok++; } catch (e) {} }
+          fb.disabled = false; fb.textContent = "✅ " + ok + "종목 담았어요 (보유 탭에서 확인)"; try { loadHoldings(); } catch (e) {}
+        };
+        body.appendChild(fb);
+      }
+
       // 2) 오늘 할 일: 예정 주문
       if (b.pend.length) {
         const pc = mkEl("div", "botPend"); pc.appendChild(mkEl("div", "bpT", "⏰ 다음 장 시가에 체결 예정"));
