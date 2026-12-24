@@ -1330,6 +1330,7 @@
     /* 💻 PC 넓은 화면(1280px↑): 토스 PC처럼 좌우 2분할 — 왼쪽 목록, 오른쪽 선택한 종목 분석 */
     #pcHint { display: none; }
     @media (min-width: 1280px) {
+      body { max-width: min(1500px, calc(100vw - 56px)); padding-left: 0; padding-right: 0; }   /* 위 제목줄·메뉴도 아래 2분할 화면과 같은 너비로 꽉 채움 */
       #homeView { display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 22px; align-items: start; width: min(1500px, calc(100vw - 56px)); position: relative; left: 50%; transform: translateX(-50%); }
       #homeView > :not(#analysis):not(#pcHint) { grid-column: 1; min-width: 0; }
       #homeView > #analysis, #homeView > #pcHint { grid-column: 2; grid-row: 1 / span 30; }
@@ -1340,7 +1341,7 @@
       .frSlider:not(.pkSlider) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 4px -16px 0; padding: 0 16px 4px; }
       .frSlider:not(.pkSlider) .frCard { flex: 0 0 100%; }
       #frHold .frDots { display: flex !important; } #frHold .frSwipeHint { display: block !important; }
-      #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartTabs { max-width: 760px; }
+      #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartTabs { max-width: 900px; }
       #homeView > #analysis > * { flex-shrink: 0 !important; }   /* 패널 높이가 모자라도 차트·탭이 눌려 잘리지 않게 (패널 안에서 스크롤) */
       #analysis #analysisText { order: 0; }   /* 오른쪽 패널: 이름·요약 → 차트 → 통계·실적 순서로 (차트를 위쪽에) */
       #analysis #chartTabs, #analysis #chartSub, #analysis #chartImg, #analysis #chartBb, #analysis #chartQuick, #analysis #chartWait { order: 1; }
