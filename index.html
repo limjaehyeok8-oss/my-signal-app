@@ -1416,6 +1416,8 @@
     #alertTags.alTags button:active, #pickChips.pkChips button:active { transform: scale(.95); }
     #alertTags.alTags button.on, #pickChips.pkChips button.on, #pickGroups.pkChips button.on { background: linear-gradient(135deg,#3ddc97,#3182f6); border-color: transparent; color: #06130d; box-shadow: 0 3px 10px rgba(49,130,246,.28); }
     .coinCard { cursor: pointer; } .coinCard:active { transform: scale(.985); }
+    .perRow { flex-wrap: wrap; row-gap: 6px; } .perRow .perLb { white-space: nowrap; flex: none; }
+    .perSeg { flex-wrap: nowrap; max-width: 100%; } .perSeg button { white-space: nowrap; padding-left: 11px; padding-right: 11px; flex: none; }
     .alChips { display: flex; flex-wrap: wrap; gap: 6px; } .alChip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border-radius: 99px; background: rgba(127,127,127,.16); font-size: 13px; }
     .alChip i { font-style: normal; font-size: 11.5px; color: var(--sub); } .alChip em { font-style: normal; font-size: 11.5px; font-weight: 800; } .alChip em.m { color: #ff6b81; } .alChip em.p { color: #3ddc97; }
     .alWhy { margin-top: 6px; font-size: 11.5px; color: var(--sub); line-height: 1.4; }
