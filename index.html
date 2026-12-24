@@ -7016,8 +7016,8 @@
         mb._paint = () => mb._set(botMom); mb._paint();
         mb.onclick = async () => {
           const on = !botMom;
-          if (on && !confirm("켜면 모멘텀봇과 같은 규칙으로 내 보유 목록을 관리해요.\n· 매일 아침 상승률 1~5위(200일선·50일선 위) 중 내가 안 가진 종목을 빈 칸만큼 보유에 넣어요 (최대 5종목)\n· 이 방식으로 넣은 종목이 50일선을 깨거나 16위 밖으로 밀리면 보유에서 정리해요\n봇이 들고 있는 종목을 복사하는 게 아니고, 실제 주문은 안 나가요. 켤까요?")) return;
-          mb.disabled = true; try { const r = await api({ action: "setBotMom", token: myToken, on }); if (r && r.ok) { botMom = on; botLoaded = false; loadBotFollow(); } else alert("저장하지 못했어요: " + ((r && r.msg) || "서버를 새 버전으로 배포했는지 확인하세요")); } catch (e) { alert("저장하지 못했어요"); }
+          if (on && !confirm("모멘텀 방식을 추가할게요. 지금 있는 종목은 하나도 넣지 않아요.\n· 앞으로 새로 상승률 1~5위(200일선·50일선 위)에 들어오는 종목만 보유에 넣어요 (최대 5종목)\n· 이 방식으로 넣은 종목이 50일선을 깨거나 16위 밖으로 밀리면 보유에서 정리해요\n실제 주문은 안 나가요. 켤까요?")) return;
+          mb.disabled = true; try { const r = await api({ action: "setBotMom", token: myToken, on, base: (b.rank || []).slice(0, 5).map((x) => x.s).join(",") }); if (r && r.ok) { botMom = on; botLoaded = false; loadBotFollow(); if (on) alert("모멘텀 방식이 추가되었습니다. 지금 있는 종목은 넣지 않고, 앞으로 새로 1~5위에 들어오는 종목부터 보유에 넣어요."); } else alert("저장하지 못했어요: " + ((r && r.msg) || "서버를 새 버전으로 배포했는지 확인하세요")); } catch (e) { alert("저장하지 못했어요"); }
           mb.disabled = false; mb._paint();
         };
         loadBotFollow(); body.appendChild(mb);

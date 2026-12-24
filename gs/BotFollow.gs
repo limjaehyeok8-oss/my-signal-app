@@ -229,9 +229,9 @@ function botFollowMomentum(rank) {
   if (!rank || !rank.length) return 0;
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
   var byTok = {};
-  sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
-    if (!r[0]) return; var d = _dev(r[0]), o = (byTok[d] = byTok[d] || {t: String(r[0]), mom: false, syms: {}}), k = String(r[1]);
-    if (k === BOTF_MOM) o.mom = true; else if (k !== BOTF_REC && k !== BOTF_CAP) o.syms[k] = String(r[2] || "own");
+  sh.getRange(2, 1, last - 1, 5).getValues().forEach(function (r, ri) {
+    if (!r[0]) return; var d = _dev(r[0]), o = (byTok[d] = byTok[d] || {t: String(r[0]), mom: false, syms: {}, base: {}, row: 0}), k = String(r[1]);
+    if (k === BOTF_MOM) { o.mom = true; o.row = ri + 2; String(r[4] || "").split(",").forEach(function (x) { if (x) o.base[x] = 1; }); } else if (k !== BOTF_REC && k !== BOTF_CAP) o.syms[k] = String(r[2] || "own");
   });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
   if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
@@ -250,9 +250,14 @@ function botFollowMomentum(rank) {
         else nMom++;
       } catch (e) { nMom++; }
     });
+    // 켠 순간 이미 1~5위였던 종목은 넣지 않고(방식만 추가), 앞으로 새로 1~5위에 들어오는 종목만 넣어요. 5위 밖으로 나갔다 다시 들어오면 새로 들어온 걸로 봐요.
+    var top5 = {}; rank.slice(0, 5).forEach(function (x) { top5[String(x.s).toUpperCase()] = 1; });
+    var nb = Object.keys(b.base).filter(function (x) { return top5[x]; });
+    if (b.row && nb.join(",") !== Object.keys(b.base).join(",")) { try { sh.getRange(b.row, 5).setValue(nb.join(",")); } catch (e) {} }
     for (var k = 0; k < rank.length && k < 5 && nMom < 5; k++) {
       var x = rank[k], s = String(x.s).toUpperCase();
       if (hold[d] && hold[d][s]) continue;
+      if (b.base[s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
         if (ad && ad.ok) { setBotFollow(b.t, s, true, "mom", "모멘텀 방식: 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) · 200일선·50일선 위 · 매도: 50일선을 깨거나 16위 밖으로 밀리면 정리"); (hold[d] = hold[d] || {})[s] = 1; nMom++; acted++; _bfLog(b.t, "buy", s, x.p); lines.push("🟢 " + s + " 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
