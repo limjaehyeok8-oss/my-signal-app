@@ -1,71 +1,50 @@
 {
-  "updated": "2026-12-22T12:28:28+09:00",
+  "updated": "2026-12-24T11:53:21+09:00",
   "sentiment": {
-    "score": 40,
-    "rating": "fear",
-    "label": "😨 공포"
+    "score": 48,
+    "rating": "neutral",
+    "label": "😐 중립"
   },
-  "fearStats": {
-    "streak": 49,
-    "results": {
-      "20": {
-        "mean": 0.0307,
-        "win": 0.7143,
-        "n": 7
-      },
-      "60": {
-        "mean": 0.0764,
-        "win": 0.8571,
-        "n": 7
-      }
-    },
-    "base": {
-      "20": {
-        "mean": 0.011,
-        "win": 0.6798
-      },
-      "60": {
-        "mean": 0.0334,
-        "win": 0.7655
-      }
-    },
-    "text": "과거 공포 49일째 도달 7회 (표본 부족)"
-  },
+  "fearStats": null,
   "macro": {
     "lines": [
-      "10년물 금리 5.01% (+3bp) · ⚠️ 위험 구간",
-      "VIX 17.0 · 안정",
-      "WTI $81.49 (+0.30%) · 정상",
-      "금 $3,637 (-1.11%) / 달러인덱스 106.26 (-0.02%)",
+      "10년물 금리 5.03% (+2bp) · ⚠️ 위험 구간",
+      "VIX 15.7 · 안정",
+      "WTI $81.20 (-3.72%) · 정상",
+      "금 $3,640 (+0.91%) / 달러인덱스 106.23 (+0.11%)",
       "종합: 일부 경계 신호 (2개)"
     ],
     "score": 2
   },
   "strong": [
     {
-      "symbol": "V",
-      "text": "V  3개월 +19.7%"
-    },
-    {
-      "symbol": "MA",
-      "text": "MA  3개월 +18.7%"
-    },
-    {
-      "symbol": "COST",
-      "text": "COST  3개월 +18.0%"
-    },
-    {
-      "symbol": "CME",
-      "text": "CME  3개월 +17.9%"
+      "symbol": "MCD",
+      "text": "MCD  3개월 +21.0%"
     },
     {
       "symbol": "PG",
-      "text": "PG  3개월 +17.5%"
+      "text": "PG  3개월 +21.0%"
+    },
+    {
+      "symbol": "COST",
+      "text": "COST  3개월 +20.2%"
+    },
+    {
+      "symbol": "V",
+      "text": "V  3개월 +20.0%"
+    },
+    {
+      "symbol": "CME",
+      "text": "CME  3개월 +19.4%"
     }
   ],
   "value": {
-    "total": 40,
+    "total": 44,
     "items": [
+      {
+        "symbol": "MU",
+        "star": false
+      },
       {
         "symbol": "TPL",
         "star": true
@@ -73,10 +52,6 @@
       {
         "symbol": "SMCI",
         "star": true
-      },
-      {
-        "symbol": "MU",
-        "star": false
       },
       {
         "symbol": "SYF",
@@ -87,22 +62,35 @@
         "star": true
       },
       {
-        "symbol": "ADBE",
+        "symbol": "FSLR",
         "star": true
       },
       {
-        "symbol": "FSLR",
+        "symbol": "ADBE",
         "star": true
       }
     ]
   },
   "insider": [
-    "로빈후드(HOOD): Dir / +$14,941,777 매수",
-    "마이크로칩(MCHP): Pres, CEO, Chair of Bd / +$1,977,600 매수",
-    "GE버노바(GEV): Dir / +$1,043,096 매수"
+    "마이크로칩(MCHP): Pres, CEO, Chair of Bd / +$1,977,600 매수"
   ],
   "weeklyHA": null,
   "earnings": [],
-  "earnCal": [],
+  "earnCal": [
+    {
+      "d": "2027-01-14",
+      "s": "JPM",
+      "n": "제이피모건",
+      "g": "금융",
+      "t": ""
+    },
+    {
+      "d": "2027-01-14",
+      "s": "TSM",
+      "n": "TSMC",
+      "g": "반도체",
+      "t": ""
+    }
+  ],
   "econ": null
 }
