@@ -2215,6 +2215,7 @@
       "🏠부동산": "PLD AMT EQIX WELL SPG O PSA DLR CCI VNQ XLRE",
       "🤖로봇": "SYM SERV PDYN ISRG TER" }; Object.keys(D).forEach((k) => D[k].split(" ").forEach((x) => { if (!m[x]) m[x] = k; })); return m; })();
     const secTagOf = (sym) => SEC_TAG[String(sym || "").toUpperCase()] || "";
+    function goAna(t) { try { showPage("home"); symbolEl.value = t; analyze(t); window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }
     function paintAlerts() {
       const list = $("alertList"), tg = $("alertTags"); tg.textContent = list.textContent = "";
       const cnt = {}; alAll.forEach((a) => { cnt[a.tag || "기타"] = (cnt[a.tag || "기타"] || 0) + 1; });
@@ -2250,7 +2251,7 @@
         const flush = () => { if (!grp) return; const row = mkEl("div", "alGrp " + (grp.up ? "up" : "dn"));
           row.appendChild(mkEl("div", "alGl", (grp.up ? "🟢 매수 " : "🔴 매도 ") + grp.items.length));
           const cs = mkEl("div", "alChips");
-          grp.items.forEach((it) => { const c = mkEl("span", "alChip"); c.appendChild(mkEl("b", null, it.tk)); c.appendChild(mkEl("i", null, "$" + it.px));
+          grp.items.forEach((it) => { const c = mkEl("span", "alChip"); c.style.cursor = "pointer"; c.onclick = () => goAna(it.tk); c.appendChild(mkEl("b", null, it.tk)); c.appendChild(mkEl("i", null, "$" + it.px));
             if (it.pct) c.appendChild(mkEl("em", /^-/.test(it.pct) ? "m" : "p", it.pct)); cs.appendChild(c); });
           row.appendChild(cs);
           const ws = [...new Set(grp.items.map((it) => it.why).filter(Boolean))];
@@ -2264,7 +2265,9 @@
           if (p) { if (grp && grp.up !== p.up) flush(); if (!grp) grp = { up: p.up, items: [] }; grp.items.push(p); return; }
           flush();
           const nt = /^(※|\()/.test(ln);
-          bd.appendChild(mkEl("div", "alLn" + (nt ? " nt" : ""), ln)); });
+          const ln2 = mkEl("div", "alLn" + (nt ? " nt" : ""), ln); const tm = ln.match(/^[^A-Za-z0-9]*([A-Z][A-Z0-9]{0,9}(?:[.\-][A-Z0-9]{1,3})?|[0-9]{6}\.(?:KS|KQ))\s+(?:\$|\(|·)/);
+          if (tm && !nt) { ln2.style.cursor = "pointer"; ln2.onclick = () => goAna(tm[1]); ln2.textContent = ln + "  ›"; }
+          bd.appendChild(ln2); });
         flush();
         if (bd.childNodes.length) d.appendChild(bd);
         list.appendChild(d);
