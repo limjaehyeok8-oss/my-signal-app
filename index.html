@@ -3403,6 +3403,8 @@
       for (var i = n - 1; i >= 0; i -= step) { out.push(line(X(i), T, X(i), H - Bt, '#1e2336', 0.6)); out.push(txt(Math.max(14, Math.min(W - R, X(i))), H - 7, cd.d[i], '#787b86', 9, 'middle')); }
       // ── 가격 칸
       var pmin = Math.min.apply(null, cd.l), pmax = Math.max.apply(null, cd.h), pad = (pmax - pmin) * 0.06, lo = pmin - pad, hi = pmax + pad;
+      if (o.ichOn) { var ic0 = cd.u === '주' ? o.ichW : o.ichD;                                   // 구름이 가격 범위 밖(위·아래)에 있어도 보이도록 축을 넓힘 (가격 폭의 60%까지만)
+        if (ic0) { var cv0 = ic0.a.concat(ic0.b).filter(function (v) { return v != null; }); if (cv0.length) { var rg0 = pmax - pmin; hi = Math.max(hi, Math.min(Math.max.apply(null, cv0) + pad, pmax + rg0 * 0.6)); lo = Math.min(lo, Math.max(Math.min.apply(null, cv0) - pad, pmin - rg0 * 0.6)); } } }
       var mine = []; try {                                                              // 내가 산 가격(평단) · 내가 정한 목표가·손절가
         var hr0 = document.querySelector('#list .frRow[data-xsym="' + anaSym + '"]'), av0 = hr0 && hr0.dataset.avg ? Number(hr0.dataset.avg) : 0, al0 = (typeof holdAl !== 'undefined' && holdAl && holdAl[anaSym]) || {};
         [[av0, '내 평단', '#4da3ff'], [al0.t, '🎯 목표', '#3cb371'], [al0.s, '🛑 손절', '#ff5a5f']].forEach(function (q) { if (q[0] > 0 && q[0] > lo - (hi - lo) * 0.6 && q[0] < hi + (hi - lo) * 0.6) { mine.push(q); lo = Math.min(lo, q[0] - pad); hi = Math.max(hi, q[0] + pad); } });
