@@ -5358,11 +5358,12 @@
       let dat = null, g = "ok", pg = 0, fl = "all";
       const box = $("pbBox"), NS = "http://www.w3.org/2000/svg";
       function chart(c) {
-        const W = 320, HP = 100, n = c.c.length, vals = c.c.concat(c.m.filter((v) => v != null), (c.m2 || []).filter((v) => v != null)), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pd = (hi - lo) * 0.06 || 1;
+        const W = 320, HP = 100, n = c.c.length, vals = c.c.concat(c.m.filter((v) => v != null), (c.m2 || []).filter((v) => v != null), (c.tl || []).filter((v) => v != null)), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pd = (hi - lo) * 0.06 || 1;
         const X = (i) => 4 + (W - 12) * i / (n - 1), Y = (v) => 4 + (HP - 8) * (1 - (v - lo + pd) / (hi - lo + 2 * pd));
         const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + HP); sv.style.cssText = "width:100%;height:auto;display:block";
         const ad = (t, a) => { const e = document.createElementNS(NS, t); for (const q in a) e.setAttribute(q, a[q]); sv.appendChild(e); return e; };
         const ln = (arr, col, w, f) => { const pts = []; arr.forEach((v, i) => { if (v != null && (!f || f(i))) pts.push(X(i).toFixed(1) + "," + Y(v).toFixed(1)); }); if (pts.length > 1) ad("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": w }); };
+        if (c.tl) { const tp = []; c.tl.forEach((v, i) => { if (v != null) tp.push(X(i).toFixed(1) + "," + Y(v).toFixed(1)); }); if (tp.length > 1) ad("polyline", { points: tp.join(" "), fill: "none", stroke: "#ffffff", "stroke-width": 1.6, "stroke-dasharray": "5 3", opacity: .85 }); }
         ln(c.c, "#8a94a6", 1.4); if (c.m2) ln(c.m2, "#c77dff", 1.2); ln(c.m, "#ffb74d", 1.2);
         const up = c.r > 0, col = up ? "#ff7a85" : "#4da3ff";
         if (c.dn) ln(c.c, col, 2.2, (i) => i >= c.k && i <= c.x);
@@ -5380,7 +5381,7 @@
         [["all", "전체 " + S.cases.length], ["up", "📈 올랐음 " + up0], ["dn", "📉 내렸음 " + dn0]].forEach(([q, l]) => { const b = mkEl("button", q === fl ? "on" : "", l); b.onclick = () => { fl = q; pg = 0; paint(); }; fb.appendChild(b); });
         box.appendChild(fb);
         const CS = S.cases.filter((c) => fl === "all" || (fl === "up" ? c.r > 0 : c.r <= 0));
-        box.appendChild(mkEl("div", "btNote", (g === "ok" ? "새 규칙 = 20선 기울기 +1% 첫 돌파 · 200일선 위·우상향 · 횡보지수 50 이하 · 6개월 추세선 연 20%↑ 우상향. " : g === "no" ? "6개월은 우상향인데 횡보지수가 50을 넘어 봇이 안 사는 자리(차트엔 '보'로 표시). " : "6개월 추세선이 연 20% 미만(박스권·하락)이라 제외된 자리. ") + "128개 미국 종목 2015~ 전체 " + S.n + "건 · 신호 청산 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙 " + (S.med >= 0 ? "+" : "") + S.med + "% (수수료 포함) · 그냥 250일 들고 갔을 때 평균 " + (S.h250 >= 0 ? "+" : "") + S.h250 + "% · 아래는 2022년 이후 무작위 " + S.cases.length + "건 · 빨간 점=매수 · 파란 점=매도(20선 기울기<0) · 주황선=20일선 · 보라선=200일선 · 매수일 시가=100"));
+        box.appendChild(mkEl("div", "btNote", (g === "ok" ? "새 규칙 = 20선 기울기 +1% 첫 돌파 · 200일선 위·우상향 · 횡보지수 50 이하 · 6개월 추세선 연 20%↑ 우상향. " : g === "no" ? "6개월은 우상향인데 횡보지수가 50을 넘어 봇이 안 사는 자리(차트엔 '보'로 표시). " : "6개월 추세선이 연 20% 미만(박스권·하락)이라 제외된 자리. ") + "128개 미국 종목 2015~ 전체 " + S.n + "건 · 신호 청산 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙 " + (S.med >= 0 ? "+" : "") + S.med + "% (수수료 포함) · 그냥 250일 들고 갔을 때 평균 " + (S.h250 >= 0 ? "+" : "") + S.h250 + "% · 아래는 2022년 이후 무작위 " + S.cases.length + "건 · 빨간 점=매수 · 파란 점=매도(20선 기울기<0) · 주황선=20일선 · 보라선=200일선 · 흰 점선=매수 전 6개월 추세선 · 매수일 시가=100"));
         const list = CS.slice(pg * 4, pg * 4 + 4), grid = mkEl("div"); grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
         list.forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };

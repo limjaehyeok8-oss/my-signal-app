@@ -7,7 +7,7 @@ WMT COST HD LOW TGT NKE SBUX MCD KO PEP PG PM MO MDLZ DIS CMCSA T VZ TMUS
 XOM CVX COP SLB EOG OXY CAT DE BA GE HON LMT RTX UPS UNP FDX MMM
 LIN NEM FCX SHW APD PLD AMT EQIX NEE DUK SO
 UBER SHOP SQ PYPL ROKU RBLX U PLTR COIN SNAP PINS DASH ABNB ZS TTD APP HOOD SOFI AFRM MSTR SMCI ARM SNDK DELL WDC STX""".split()
-FEE = 0.0025; PRE = 60; POST = 12
+FEE = 0.0025; PRE = 135; POST = 12
 cases = {"ok": [], "no": [], "out": []}
 for i in range(0, len(T), 30):
     part = T[i:i+30]
@@ -33,10 +33,15 @@ for i in range(0, len(T), 30):
                 ex = min(k+1, n-1); done = k < n-1
                 e0 = j+1; a = max(0, j-PRE); b = min(n-1, ex+POST); bs = o[e0]
                 r = (o[ex]/o[e0]*(1-FEE)*(1-FEE)-1)*100 if done else (c[-1]/o[e0]-1)*100
-                yv = np.log(c[j-129:j+1]); xv = np.arange(130); tr130 = float(np.polyfit(xv, yv, 1)[0]*252*100)
+                yv = np.log(c[j-129:j+1]); xv = np.arange(130); pf = np.polyfit(xv, yv, 1); tr130 = float(pf[0]*252*100)
                 h250 = float((c[e0+250]/o[e0]-1)*100) if e0 + 250 < n else None
+                fitv = np.exp(np.polyval(pf, xv))
+                tl = [None]*(b-a+1)
+                for q in range(130):
+                    ix = (j-129+q) - a
+                    if 0 <= ix < len(tl): tl[ix] = round(float(fitv[q]/bs*100), 1)
                 cs = {"s": t, "d": dts[j], "k": e0-a, "x": ex-a, "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m20[a:b+1]],
-                      "m2": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m200[a:b+1]], "ch": round(float(chop[j]), 0), "ab": round(float((c[j]/m20[j]-1)*100), 1), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0), "tr": round(tr130), "h250": None if h250 is None else round(h250, 1)}
+                      "m2": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m200[a:b+1]], "ch": round(float(chop[j]), 0), "ab": round(float((c[j]/m20[j]-1)*100), 1), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0), "tr": round(tr130), "tl": tl, "h250": None if h250 is None else round(h250, 1)}
                 cases["out" if tr130 < 20 else ("ok" if chop[j] <= 50 else "no")].append(cs); j = max(k+1, j+1)
             else: j += 1
 out = {}
