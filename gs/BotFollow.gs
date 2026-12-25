@@ -6,6 +6,9 @@
 var BOTF_SHEET = "BotFollowMe";
 var BOTF_REC = "*REC*";
 var BOTF_MOM = "*MOM*";   // 모멘텀 방식 자동 매수 켜기
+var BOTF_LONG = "*LONG*"; // 🐢 장기 매수 봇 켜기 (7SMMA가 200일선을 뚫을 때 사서 55일 저가를 깨면 정리)
+var BOTF_MAX_LONG = 3;      // 장기 봇 편입 종목 상한
+var BOTF_MAX_LONG_NEW = 1;  // 하루에 새로 넣는 장기 종목 수 상한
 var BOTF_CAP = "*CAP*";    // 사용자가 정한 봇 편입 종목 수 상한 (src 칸에 숫자 저장)
 var BOTF_MAX_NEW = 2;       // 하루에 새로 넣는 추천 종목 수 상한
 var BOTF_MAX_BOT = 5;       // 봇이 넣어 둔 종목 총 상한
@@ -64,6 +67,29 @@ function slopeBuyNow(c, i, d) {
   for (q = i - 199; q <= i; q++) m += c[q];
   for (q = i - 219; q <= i - 20; q++) m0 += c[q];
   return c[i] > m / 200 && m / 200 > m0 / 200;
+}
+
+// 🐢 장기 매수: 일봉 7SMMA(스무딩 이동평균)가 200일선을 아래에서 위로 처음 뚫는 날. 횡보지수 50 이하 · 1년 박스폭 50% 이상 · 그날 일봉 하이킨아시가 음봉이 아님
+// 백테스트(128종목 2015~, tools/ovh_bt.py): 55일 저가 이탈로 청산하면 평균 +17%·보유 약 126일·승률 46%·큰 손실(−15% 이하) 약 25%. 하이킨아시 음봉 날 진입은 평균 +7%로 약해서 제외
+function longBuyNow(c, i, d) {
+  if (!d || !d.highs || !d.lows || !d.opens || i < 249) return false;
+  var q, m = 0, sm = [], a = 0;
+  for (q = 0; q < 7; q++) a += c[q]; a /= 7;
+  for (q = 7; q <= i; q++) { a = (a * 6 + c[q]) / 7; if (q === i - 1) sm[0] = a; if (q === i) sm[1] = a; }
+  for (q = i - 199; q <= i; q++) m += c[q];
+  var m200 = m / 200, m1 = 0; for (q = i - 200; q <= i - 1; q++) m1 += c[q]; m1 /= 200;
+  if (!(sm[1] > m200 && sm[0] <= m1)) return false;                                         // 오늘 처음 7SMMA가 200일선 위로
+  var bh = -Infinity, bl = Infinity; for (q = i - 249; q <= i; q++) { if (d.highs[q] > bh) bh = d.highs[q]; if (d.lows[q] < bl) bl = d.lows[q]; }
+  if (bl <= 0 || (bh / bl - 1) * 100 < 50) return false;                                    // 1년 박스폭 50% 이상
+  var ch = chop30(d, i); if (ch != null && ch > 50) return false;                           // 횡보지수 50 이하
+  var ho = (d.opens[0] + c[0]) / 2, hc = c[0];
+  for (q = 1; q <= i; q++) { var pho = ho, phc = (d.opens[q - 1] + d.highs[q - 1] + d.lows[q - 1] + c[q - 1]) / 4; ho = (pho + phc) / 2; if (q === i) hc = (d.opens[q] + d.highs[q] + d.lows[q] + c[q]) / 4; }
+  return !(hc < ho);                                                                        // 하이킨아시 음봉이면 안 삼
+}
+// 산 날 이후 종가가 직전 55일 저가 아래로 처음 내려간 인덱스 (없으면 -1)
+function longExit(c, lo, i0) {
+  for (var j = Math.max(i0 + 1, 55); j < c.length; j++) { var mn = Infinity; for (var q = j - 55; q < j; q++) if (lo[q] < mn) mn = lo[q]; if (c[j] < mn) return {hit: j}; }
+  return {hit: -1};
 }
 // i0 = 산 날 인덱스. 반환 {hit: 20선 기울기가 처음 마이너스가 된 인덱스 또는 -1}
 function slopeExit(c, i0) {
@@ -127,17 +153,17 @@ function _bfLogOf(token) {
 }
 function getBotFollow(token) {
   if (!isRegistered(token)) return {ok: false};
-  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, whys = {}, rec = false, mom = false, cap = BOTF_MAX_BOT;
+  var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), syms = {}, whys = {}, rec = false, mom = false, lng = false, cap = BOTF_MAX_BOT;
   if (last >= 2) sh.getRange(2, 1, last - 1, 5).getValues().forEach(function (r) {
     if (!r[0] || _dev(r[0]) !== me) return;
-    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_MOM) mom = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else { syms[String(r[1])] = String(r[2] || "own") === "mom" ? "bot" : String(r[2] || "own"); if (r[4]) whys[String(r[1])] = {w: String(r[4]), d: String(r[3] || "")}; }
+    if (String(r[1]) === BOTF_REC) rec = true; else if (String(r[1]) === BOTF_MOM) mom = true; else if (String(r[1]) === BOTF_LONG) lng = true; else if (String(r[1]) === BOTF_CAP) cap = _bfCap(r[2]); else { syms[String(r[1])] = String(r[2] || "own") === "mom" ? "bot" : String(r[2] || "own"); if (r[4]) whys[String(r[1])] = {w: String(r[4]), d: String(r[3] || "")}; }
   });
-  return {ok: true, rec: rec, mom: mom, syms: syms, whys: whys, cap: cap, log: _bfLogOf(token)};
+  return {ok: true, rec: rec, mom: mom, long: lng, syms: syms, whys: whys, cap: cap, log: _bfLogOf(token)};
 }
 function setBotFollow(token, key, on, src, why) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   key = String(key || "").trim().toUpperCase();
-  if (key !== BOTF_REC && key !== BOTF_MOM && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
+  if (key !== BOTF_REC && key !== BOTF_MOM && key !== BOTF_LONG && !/^[A-Z0-9.\-]{1,10}$/.test(key)) return {ok: false, msg: "티커 형식이 올바르지 않아요"};
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(), at = -1;
@@ -152,7 +178,7 @@ function setBotFollow(token, key, on, src, why) {
 function botFollowRun(out) {
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
   var rows = sh.getRange(2, 1, last - 1, 4).getValues(), byTok = {};
-  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_MOM) { /* 모멘텀 자동 매수는 봇 실행 때 따로 처리 */ } else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); } });
+  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, long: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_MOM) { /* 모멘텀 자동 매수는 봇 실행 때 따로 처리 */ } else if (String(r[1]) === BOTF_LONG) byTok[d].long = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); } });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
   if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
   var cur = _watchCurTokens(), acted = 0;
@@ -180,6 +206,15 @@ function botFollowRun(out) {
     Object.keys(b.syms).forEach(function (s) {
       try {
         if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); delete b.syms[s]; return; }     // 이미 직접 정리한 종목
+        if (b.syms[s] === "long") {                                                              // 🐢 장기 봇 종목: 종가가 55일 저가를 깨면 정리
+          if (!st[s]) return;
+          var sd2 = b.since[s], t2 = sd2 ? Date.parse(sd2 + "T00:00:00+09:00") / 1000 : 0, k0 = st[s].ts.length - 1;
+          for (var q2 = 0; q2 < st[s].ts.length; q2++) if (st[s].ts[q2] >= t2 - 43200) { k0 = q2; break; }
+          var lx = longExit(st[s].cl, st[s].lo, k0); if (lx.hit < 0) return;
+          var rm2 = removeHolding(b.t, s, true);
+          if (rm2 && rm2.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 55일 저가 이탈 → 장기 보유 정리 ($" + st[s].p.toFixed(2) + ")"); }
+          return;
+        }
         if (b.syms[s] === "mom") return;                                                        // 모멘텀 방식으로 넣은 종목은 모멘텀 규칙으로만 정리
         if (!st[s]) return;
         var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, i0 = st[s].ts.length - 1;
@@ -195,6 +230,7 @@ function botFollowRun(out) {
   // 편입 조건(눌림목): 장기 추세 상승 + 일봉 RSI14 35 미만 (백테스트: 우량주 트레일링 -15%에서 승률 55.6%·평균 +6.3%, 하이킨아시 신호 편입은 승률 35%·평균 +1.5%)
   // (예전 조건: 오늘 매수 신호 + 단기·중기·장기 추세가 모두 상승 (백테스트: 중기·장기 상승 안에서도 단기 횡보 진입은 평균 -0.1%, 단기 상승은 +0.6%라 횡보는 거름))
   // 편입 조건: 상승추세 종목에서 20선 기울기가 오늘 처음 +1%를 넘은 종목 (후보: 추천 목록 중 junk·52주 고점 40% 밖 제외, 상위 80개만 야후로 확인)
+  var longBuys = [];
   var cand = (out && out.items || []).filter(function (x) { return !x.lt && !x.jk && (x.d52 || 0) <= 40; })
     .sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); }).slice(0, 80), buys = [];
   // 내년 유망 섹터(소프트웨어·로봇·보안·게임) 중 상승추세 종목도 같은 규칙으로 후보에 추가 (점수 필터 없이, 3개월 상승률 큰 순 60개)
@@ -208,6 +244,7 @@ function botFollowRun(out) {
       try {
         if (cr[j].getResponseCode() !== 200) return;
         var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
+        if (longBuyNow(dd.closes, nn - 1, dd)) longBuys.push({s: x.s, p: x.p, m1: x.m1 || 0});
         if (slopeBuyNow(dd.closes, nn - 1, dd) && _haMonthBear({closes: dd.closes, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps}) !== 1) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
       } catch (e) {}
     });
@@ -225,6 +262,19 @@ function botFollowRun(out) {
         var ad = addHolding(b.t, s, x.p);
         var why = (x.fl ? "주봉 하이킨아시가 음봉에서 양봉으로 바뀜 (직전 저점은 유지, 깊은 저점 이탈은 제외)" : "20일선 기울기가 오늘 처음 +1%를 넘음 (200일선 위 · 200일선 우상향인 상승추세 종목)") + (_nxSet[s] ? " · 🌟 내년 유망 섹터" : "") + (x.m1 != null ? " · 최근 1달 " + (x.m1 >= 0 ? "+" : "") + Number(x.m1).toFixed(0) + "%" : "") + " · 매도: 20일선 기울기가 마이너스로 바뀌면 정리";
         if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot", why); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + (x.fl ? " 주봉 음봉→양봉 전환 매수" : " 20선 상승 전환 매수") + " → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+      } catch (e) {}
+    }
+  });
+  longBuys.sort(function (a, b) { return (b.m1 || 0) - (a.m1 || 0); });
+  Object.keys(byTok).forEach(function (d) {                                                 // 🐢 장기 봇 편입 (하루 1개, 최대 3개)
+    var b = byTok[d]; if (!b.long) return;
+    var nL = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "long"; }).length, addedL = 0;
+    for (var k = 0; k < longBuys.length && addedL < BOTF_MAX_LONG_NEW && nL < BOTF_MAX_LONG; k++) {
+      var x = longBuys[k], s = String(x.s).toUpperCase();
+      if (hold[d] && hold[d][s]) continue;
+      try {
+        var ad = addHolding(b.t, s, x.p);
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "long", "7SMMA가 200일선을 오늘 처음 위로 뚫음 (횡보지수 50 이하 · 1년 박스폭 50% 이상 · 하이킨아시 음봉 아님). 55일 저가를 깨면 정리 · 약 4개월 보유"); (hold[d] = hold[d] || {})[s] = 1; addedL++; nL++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🐢 " + s + " 장기 매수 편입 · 7SMMA가 200일선 돌파 ($" + x.p.toFixed(2) + ")"); }
       } catch (e) {}
     }
   });
