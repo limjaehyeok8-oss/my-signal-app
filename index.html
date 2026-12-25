@@ -5308,7 +5308,7 @@
     })();
     // ===== 🧪 눌림 매수 사례 (data/pb_cases.py.txt) — 5개씩 =====
     (function () {
-      let dat = null, g = "ok", pg = 0;
+      let dat = null, g = "ok", pg = 0, fl = "all";
       const box = $("pbBox"), NS = "http://www.w3.org/2000/svg";
       function chart(c) {
         const W = 320, HP = 120, n = c.c.length, vals = c.c.concat(c.m.filter((v) => v != null), (c.m2 || []).filter((v) => v != null)), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pd = (hi - lo) * 0.06 || 1;
@@ -5328,9 +5328,13 @@
         const tabs = mkEl("div", "pkChips"); tabs.style.cssText = "flex-wrap:wrap;margin:4px 0";
         [["ok", "✅ 지금 규칙으로 사는 것 (횡보 필터 통과)"], ["no", "🚫 횡보라서 걸러지는 것"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
         box.appendChild(tabs);
-        const S = dat[g];
+        const S = dat[g], up0 = S.cases.filter((c) => c.r > 0).length, dn0 = S.cases.length - up0;
+        const fb = mkEl("div", "pkChips"); fb.style.cssText = "flex-wrap:wrap;margin:4px 0";
+        [["all", "전체 " + S.cases.length], ["up", "📈 올랐음 " + up0], ["dn", "📉 내렸음 " + dn0]].forEach(([q, l]) => { const b = mkEl("button", q === fl ? "on" : "", l); b.onclick = () => { fl = q; pg = 0; paint(); }; fb.appendChild(b); });
+        box.appendChild(fb);
+        const CS = S.cases.filter((c) => fl === "all" || (fl === "up" ? c.r > 0 : c.r <= 0));
         box.appendChild(mkEl("div", "btNote", "128개 미국 종목 2015~ 전체 " + S.n + "건 · 청산 완료 기준 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙 " + (S.med >= 0 ? "+" : "") + S.med + "% (수수료 포함) · 아래는 2022년 이후 무작위 " + S.cases.length + "건 · 빨간 점=매수 · 파란 점=매도(20선 기울기<0) · 주황선=20일선 · 보라선=200일선 · 매수일 시가=100"));
-        const list = S.cases.slice(pg * 5, pg * 5 + 5);
+        const list = CS.slice(pg * 5, pg * 5 + 5);
         list.forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d + " · 횡보지수 " + c.ch + (c.ab != null ? " · 20선 대비 " + (c.ab >= 0 ? "+" : "") + c.ab + "%" : ""))); cd.appendChild(hd); cd.appendChild(chart(c));
@@ -5338,8 +5342,8 @@
           ft.appendChild(a); ft.appendChild(mkEl("span", null, c.dn ? c.hold + "일 보유 후 매도" : "아직 보유 중 (" + c.hold + "일)")); cd.appendChild(ft); box.appendChild(cd);
         });
         const nav = mkEl("div", "pkChips"); nav.style.cssText = "margin:8px 0;justify-content:space-between";
-        const pv = mkEl("button", "", "◀ 이전 5개"), nx = mkEl("button", "", "다음 5개 ▶ (" + (pg + 1) + "/" + Math.ceil(S.cases.length / 5) + ")");
-        pv.onclick = () => { if (pg > 0) { pg--; paint(); box.scrollIntoView(); } }; nx.onclick = () => { if ((pg + 1) * 5 < S.cases.length) pg++; else pg = 0; paint(); box.scrollIntoView(); };
+        const pv = mkEl("button", "", "◀ 이전 5개"), nx = mkEl("button", "", "다음 5개 ▶ (" + (pg + 1) + "/" + Math.max(1, Math.ceil(CS.length / 5)) + ")");
+        pv.onclick = () => { if (pg > 0) { pg--; paint(); box.scrollIntoView(); } }; nx.onclick = () => { if ((pg + 1) * 5 < CS.length) pg++; else pg = 0; paint(); box.scrollIntoView(); };
         nav.appendChild(pv); nav.appendChild(nx); box.appendChild(nav);
         box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없습니다. 생존 종목 위주라 실제보다 좋게 보일 수 있어요."));
       }
