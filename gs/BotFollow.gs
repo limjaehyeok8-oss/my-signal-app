@@ -50,8 +50,7 @@ function slopeBuyNow(c, i, d) {
   var m = 0, m0 = 0, q;
   for (q = i - 199; q <= i; q++) m += c[q];
   for (q = i - 219; q <= i - 20; q++) m0 += c[q];
-  var m20 = 0; for (q = i - 19; q <= i; q++) m20 += c[q];
-  return c[i] > m / 200 && m / 200 > m0 / 200 && c[i] > m20 / 20;       // 종가가 20일선 위일 때만 (20선 아래 눌림은 매수 안 함)
+  return c[i] > m / 200 && m / 200 > m0 / 200;
 }
 // i0 = 산 날 인덱스. 반환 {hit: 20선 기울기가 처음 마이너스가 된 인덱스 또는 -1}
 function slopeExit(c, i0) {
