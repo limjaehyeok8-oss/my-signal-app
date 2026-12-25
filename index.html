@@ -998,6 +998,14 @@
     #heatView h3 { margin: 6px 0 0; font-size: 18px; } .heatHead { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 12px; }
     .heatSeg { display: flex; background: var(--card2); border-radius: 999px; padding: 3px; } .heatSeg button { border: none; background: none; color: var(--sub); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
     .heatSeg button.on { background: var(--card); color: var(--txt); }
+    .heatWrap { display: flex; gap: 14px; align-items: flex-start; }
+    .heatWrap > div:first-child { flex: 1; min-width: 0; }
+    .heatSide { width: 270px; flex: none; background: var(--card2); border-radius: 16px; padding: 12px 12px 8px; }
+    .heatSide h4 { margin: 0 0 8px; font-size: 14px; }
+    .heatSide .hsR { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .heatSide .hsR:active { opacity: .7; }
+    .heatSide .hsR i { font-style: normal; font-weight: 700; font-size: 12px; min-width: 58px; text-align: center; padding: 3px 6px; border-radius: 8px; color: #fff; }
+    @media (max-width: 860px) { .heatWrap { flex-direction: column; } .heatSide { width: auto; align-self: stretch; } }
     #heatBox { position: relative; width: 100%; border-radius: 16px; overflow: hidden; }
     .heatTile { position: absolute; box-sizing: border-box; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 6px; overflow: hidden; cursor: pointer; font-size: 12px; line-height: 1.35; padding: 2px; }
     .heatTile b { font-weight: 800; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .heatTile b.hb { font-size: 18px; } .heatTile span { font-weight: 600; opacity: .95; }
@@ -1554,7 +1562,7 @@
       </div>
       <div class="pg"><div id="todayRec"></div></div>
       <div class="pg"><div id="frHold"></div></div>
-      <div class="pg" id="homeHeat"><div class="heatHead"><h3>🗺 미국 시장 히트맵</h3></div><div id="heatBox2" style="position:relative;width:100%;border-radius:16px;overflow:hidden"></div><div class="heatSub" id="heatSub2"></div></div>
+      <div class="pg" id="homeHeat"><div class="heatHead"><h3>🗺 미국 시장 히트맵</h3></div><div class="heatWrap"><div><div id="heatBox2" style="position:relative;width:100%;border-radius:16px;overflow:hidden"></div><div class="heatSub" id="heatSub2"></div></div><div class="heatSide" id="heatSideB"></div></div></div>
       </div>
 
 
@@ -1699,8 +1707,8 @@
     <div class="flowSeg" id="flowSeg"><button data-v="heat" class="on">히트맵</button><button data-v="sec">업종 강도</button><button data-v="hi">신고가</button><button data-v="earn">실적 일정</button><button data-v="kr">🇰🇷 한국 ETF</button></div>
     <div id="flowHeat">
     <div class="heatHead"><h3>🗺 미국 시장 히트맵</h3><div class="heatSeg" id="heatN"><button data-n="15">Top 15</button><button data-n="30" class="on">Top 30</button></div></div>
-    <div id="heatBox"></div>
-    <div class="heatSub" id="heatSub"></div>
+    <div class="heatWrap"><div><div id="heatBox"></div>
+    <div class="heatSub" id="heatSub"></div></div><div class="heatSide" id="heatSideA"></div></div>
     </div>
     <div id="flowSec" style="display:none"></div>
     <div id="flowHi" style="display:none"></div>
@@ -4871,8 +4879,30 @@
       const adv = list.filter((x) => x.c >= 0).length;
       $(sid).textContent = "상승 " + adv + " · 하락 " + (list.length - adv) + " · 크기는 시가총액 비중(대략), 색은 전일 대비 등락";
     }
+    function paintHeatSide() {
+      const rows = secData && secData.rows ? secData.rows.filter((r) => r.d1 != null).slice().sort((a, b) => b.d1 - a.d1) : [];
+      ["heatSideA", "heatSideB"].forEach((id) => {
+        const bx = $(id); if (!bx) return; bx.textContent = "";
+        bx.appendChild(mkEl("h4", null, "📊 오늘 업종·테마 등락"));
+        if (!rows.length) { bx.appendChild(mkEl("div", "heatSub", "불러오는 중...")); return; }
+        rows.forEach((r) => {
+          const d = mkEl("div", "hsR"), pill = mkEl("i", null, (r.d1 >= 0 ? "+" : "") + r.d1.toFixed(1) + "%"); pill.style.background = heatColor(r.d1);
+          d.appendChild(mkEl("span", null, r.n)); d.appendChild(pill); d.onclick = () => { showPage("home"); symbolEl.value = r.s; analyze(r.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          bx.appendChild(d);
+        });
+        bx.appendChild(mkEl("div", "heatSub", "업종 대표 ETF의 전일 대비 등락 · 누르면 그 ETF 분석"));
+      });
+    }
+    function loadHeatSide() {
+      if (!secData) { const c = lsGet("sigSec"); if (c && c.rows) secData = c; }
+      paintHeatSide();
+      if (secData && Date.now() - (lsGet("sigSecT") || 0) < 10 * 60 * 1000) return;           // 10분 안이면 서버에 안 물음
+      lsSet("sigSecT", Date.now());
+      api({ action: "getSectors", token: myToken }).then((r) => { if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paintHeatSide(); } }).catch(() => {});
+    }
     function loadHeat() {
       if (!myToken) return;
+      loadHeatSide();
       const c = lsGet("sigHeat"); if (c) { heatQ = c; paintHeat(); }
       if (c && Date.now() - (lsGet("sigHeatT") || 0) < 5 * 60 * 1000) return;          // 5분 안이면 서버에 안 물음
       lsSet("sigHeatT", Date.now());
