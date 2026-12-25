@@ -44,7 +44,7 @@ function chop30(d, i) {
 }
 function slopeBuyNow(c, i, d) {
   if (i < 225) return false;
-  if (d) { var ch = chop30(d, i); if (ch != null && ch > 50) return false; }                 // 횡보(방향 없이 출렁임)면 매수 안 함
+  if (d && !d._noChop) { var ch = chop30(d, i); if (ch != null && ch > 50) return false; }                 // 횡보(방향 없이 출렁임)면 매수 안 함
   var s1 = sma20Slope(c, i), s0 = sma20Slope(c, i - 1);
   if (s1 == null || s0 == null || s1 < 1 || s0 >= 1) return false;
   var m = 0, m0 = 0, q;

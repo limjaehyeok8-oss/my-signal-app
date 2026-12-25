@@ -3520,6 +3520,7 @@
         if (cd.sell[i] != null && (!(cd.pb && cd.u !== "주") || i === lastSellI)) { out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252')); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.sell[i]) - 12, '신호 매도', '#ff5252', 9, 'middle', ' font-weight="700"')); }
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
+        if (cd.pbh && cd.pbh[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbh[i])) + '" r="6" fill="none" stroke="' + K('#29b6f6') + '" stroke-width="1.6" stroke-dasharray="2 2"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbh[i]) + 3.2) + '" font-size="7.5" font-weight="700" fill="' + K('#29b6f6') + '" text-anchor="middle">보</text>');
         if (cd.u === '주' && cd.hp[i] != null) {                                           // 🔥 주봉 초고점 (RSI 80↑ + 볼린저 상단): 연속 2번째 이상이면 색·문구로 강조
           var hn = cd.hpn ? cd.hpn[i] : 1, hs = cd.hps && cd.hps[i], hy = Yp(cd.hp[i]);
           if (hn >= 2) { var hc2 = hs ? '#ff2d4d' : '#ff9f1a'; out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + hc2 + '" stroke="#fff" stroke-width="1.5"/>'); out.push(txt(x2 > L + pw * 0.6 ? x2 + 6 : x2, Math.max(ys[0][0] + 10, hy - 11), hs ? '🔥🔥 급등 · -20%하락 70%' : '🔥🔥 -20%하락 25%', hc2, 9, x2 > L + pw * 0.6 ? 'end' : 'middle', ' font-weight="700"')); }
@@ -3662,6 +3663,7 @@
                ["🟢/💎 주봉 상승", "주봉에서 하락 다이버(가격은 낮아지는데 지표는 높아짐)의 반대인 상승 다이버가 뜬 저점."],
                ["⚠️/🚨 주봉 하락", "주봉 하락 다이버가 뜬 고점. 🚨는 3번 연속(삼중)."],
                ["🔥 초고점", "주봉이 과열된 고점. 🔥🔥는 연속 2번째 이상."],
+               ["⭘ 파란 빈 점선 동그라미 '보'", "횡보 보류 — 20선 기울기 매수 조건은 맞는데 횡보지수 50 초과라 봇이 안 사는 자리. 차트에만 표시하니 직접 판단하세요."],
                ["점선 박스", "단기 매수구간 — 거래량이 튄 봉 기준 박스. 아래로 이탈하면 '무효'로 표시."]].forEach(([k, v]) => { const d = mkEl("div"); d.style.cssText = "margin:4px 0;line-height:1.5"; d.appendChild(mkEl("b", null, k + " ")); d.appendChild(document.createTextNode(v)); lg.appendChild(d); });
               q.appendChild(lg); }
             q.appendChild(hold); imgDone = true;

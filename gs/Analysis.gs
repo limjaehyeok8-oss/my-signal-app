@@ -760,18 +760,20 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   } catch (e) { console.error("차트 데이터 실패: " + e.message); }
   try {                                                   // 20선 기울기 매수·매도 표시 (추천봇 규칙과 같음): 상승추세 종목에서 20선이 5일 전보다 1% 넘게 오르면 매수(눌), 20선이 내려가기 시작하면 매도(매). 횡보는 안 뜸
     if (cd) {
-      var _off = markerOffset * 1.6, _pb = [], _pbs = [], _s0 = len - viewLen, _pos = false;
-      for (var _z = 0; _z < viewLen; _z++) { _pb.push(null); _pbs.push(null); }
+      var _off = markerOffset * 1.6, _pb = [], _pbh = [], _pbs = [], _s0 = len - viewLen, _pos = false;
+      for (var _z = 0; _z < viewLen; _z++) { _pb.push(null); _pbh.push(null); _pbs.push(null); }
       for (var _k = Math.max(_s0 - 60, 225); _k < len; _k++) {
         var _ix = _k - _s0;
         if (!_pos) {
           if (slopeBuyNow(dData.closes, _k, dData)) { _pos = true; if (_ix >= 0) _pb[_ix] = Number((chartLows[_ix] - _off).toFixed(2)); }
+          else { dData._noChop = true; var _hb = slopeBuyNow(dData.closes, _k, dData); dData._noChop = false;          // 횡보 필터에만 걸린 자리 = '보류' (봇은 안 사고, 차트에만 빈 동그라미로 표시)
+            if (_hb) { _pos = true; if (_ix >= 0) _pbh[_ix] = Number((chartLows[_ix] - _off).toFixed(2)); } }
         } else {
           var _sl = sma20Slope(dData.closes, _k);
           if (_sl != null && _sl < 0) { _pos = false; if (_ix >= 0) _pbs[_ix] = Number((chartHighs[_ix] + _off).toFixed(2)); }
         }
       }
-      cd.pb = _pb; cd.pbs = _pbs;
+      cd.pb = _pb; cd.pbh = _pbh; cd.pbs = _pbs;
     }
   } catch (e) { console.error("20선 기울기 표시 실패: " + e.message); }
   if (skipChart) return {ok: true, text: res, image: null, meta: meta, lev: lev, cd: cd};
