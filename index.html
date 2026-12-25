@@ -5334,13 +5334,14 @@
         box.appendChild(fb);
         const CS = S.cases.filter((c) => fl === "all" || (fl === "up" ? c.r > 0 : c.r <= 0));
         box.appendChild(mkEl("div", "btNote", "128개 미국 종목 2015~ 전체 " + S.n + "건 · 청산 완료 기준 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙 " + (S.med >= 0 ? "+" : "") + S.med + "% (수수료 포함) · 아래는 2022년 이후 무작위 " + S.cases.length + "건 · 빨간 점=매수 · 파란 점=매도(20선 기울기<0) · 주황선=20일선 · 보라선=200일선 · 매수일 시가=100"));
-        const list = CS.slice(pg * 5, pg * 5 + 5);
+        const list = CS.slice(pg * 5, pg * 5 + 5), grid = mkEl("div"); grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
         list.forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d + " · 횡보지수 " + c.ch + (c.ab != null ? " · 20선 대비 " + (c.ab >= 0 ? "+" : "") + c.ab + "%" : ""))); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt"), up = c.r > 0, a = mkEl("b", null, (up ? "📈 +" : "📉 ") + c.r + "%"); a.style.cssText = "font-size:13px;background:none;padding:0;color:" + (up ? "#ff7a85" : "#4da3ff");
-          ft.appendChild(a); ft.appendChild(mkEl("span", null, c.dn ? c.hold + "일 보유 후 매도" : "아직 보유 중 (" + c.hold + "일)")); cd.appendChild(ft); box.appendChild(cd);
+          ft.appendChild(a); ft.appendChild(mkEl("span", null, c.dn ? c.hold + "일 보유 후 매도" : "아직 보유 중 (" + c.hold + "일)")); cd.appendChild(ft); grid.appendChild(cd);
         });
+        box.appendChild(grid);
         const nav = mkEl("div", "pkChips"); nav.style.cssText = "margin:8px 0;justify-content:space-between";
         const pv = mkEl("button", "", "◀ 이전 5개"), nx = mkEl("button", "", "다음 5개 ▶ (" + (pg + 1) + "/" + Math.max(1, Math.ceil(CS.length / 5)) + ")");
         pv.onclick = () => { if (pg > 0) { pg--; paint(); box.scrollIntoView(); } }; nx.onclick = () => { if ((pg + 1) * 5 < CS.length) pg++; else pg = 0; paint(); box.scrollIntoView(); };
