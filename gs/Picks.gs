@@ -285,6 +285,11 @@ function _splitPicks(items) {
 
 // 전체 훑기 (매일 자동 / 수동 실행 가능)
 function refreshPicks() {
+  try {                                                    // 정해진 시각 자동 계산: 새 장이 안 열렸으면 건너뜀
+    var _sh0 = getPicksSheet(), _v0 = _sh0.getLastRow() >= 2 ? _sh0.getRange(2, 1).getValue() : "", _l0 = 0;
+    if (_v0 instanceof Date) _l0 = _v0.getTime(); else if (/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(String(_v0))) _l0 = new Date(String(_v0).slice(0, 10) + "T" + String(_v0).slice(11, 16) + ":00+09:00").getTime();
+    if (_picksFresh(_l0)) { PropertiesService.getScriptProperties().deleteProperty("PICKS_RUN_AT"); return {skipped: true}; }
+  } catch (e) {}
   var t0 = Date.now();
   var props = PropertiesService.getScriptProperties();
   props.setProperty("PICKS_RUN_AT", String(t0));                // 계산 중 표시
@@ -411,9 +416,32 @@ function refreshPicks() {
   } catch (e) {}
   props.deleteProperty("PICKS_RUN_AT");
   props.setProperty("PICKS_DONE_AT", String(Date.now()));
+  props.setProperty("PICKS_VER_DONE", PICKS_VER);
   try { if (Date.now() - t0 < 5.3 * 60 * 1000) botFollowRun(out); } catch (e) { try { runLog("err", "봇 따라가기 실패: " + e.message); } catch (e2) {} }
   try { notifyRecSubs(out, typeof al2 === "undefined" ? [] : al2, typeof bl === "undefined" ? [] : bl); } catch (e) { try { runLog("err", "추천 알림 실패: " + e.message); } catch (e2) {} }
   return out;
+}
+
+
+// 💸 구글 호출 절약: 마지막 미국 정규장 마감 뒤에 이미 계산했고 계산 방식(PICKS_VER)도 그대로면, 다시 계산해도 결과가 같아서 건너뜀 (주말·휴장일·새로고침 연타)
+var PICKS_VER = "20261225b";
+function _lastUsClose() {
+  var now = Date.now(), k, t, ymd, dow;
+  for (k = 0; k < 8; k++) {
+    var dt = new Date(now - k * 86400000);
+    ymd = _FD(dt, "America/New_York", "yyyy-MM-dd"); dow = Number(_FD(dt, "America/New_York", "u"));
+    if (dow >= 6 || _usHoliday(ymd)) continue;
+    t = Utilities.parseDate(ymd + " 16:30", "America/New_York", "yyyy-MM-dd HH:mm").getTime();
+    if (t <= now) return t;
+  }
+  return 0;
+}
+function _picksFresh(lastMs) {
+  try {
+    if (!lastMs) return false;
+    if (PropertiesService.getScriptProperties().getProperty("PICKS_VER_DONE") !== PICKS_VER) return false;
+    var c = _lastUsClose(); return c > 0 && lastMs >= c;
+  } catch (e) { return false; }
 }
 
 function getPicks(token, force) {
@@ -444,6 +472,7 @@ function getPicks(token, force) {
     var done = Number(props.getProperty("PICKS_DONE_AT") || 0);
     var run = Number(props.getProperty("PICKS_RUN_AT") || 0);
     if (run && now - run < 8 * 60 * 1000) { refreshing = true; note = '이미 계산 중이에요. 몇 분 뒤 자동으로 바뀌어요'; }
+    else if (_picksFresh(lastMs) && (force || lastMs)) { note = force ? '마지막 장 마감 뒤에 이미 계산해서 지금 다시 해도 결과가 같아요 (구글 호출 절약)' : ''; }
     else if ((force && now - done > 60 * 60 * 1000) || !upd || (lastMs && now - lastMs > 10 * 3600 * 1000 && now - done > 10 * 3600 * 1000)) {   // 10시간 넘게 오래됐으면 열 때 자동 갱신
       props.setProperty("PICKS_RUN_AT", String(now));
       ScriptApp.newTrigger("refreshPicksOnce").timeBased().after(1000).create();
