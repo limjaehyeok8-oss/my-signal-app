@@ -37,7 +37,7 @@ for i in range(0, len(T), 30):
                 h250 = float((c[e0+250]/o[e0]-1)*100) if e0 + 250 < n else None
                 fitv = np.exp(np.polyval(pf, xv))
                 tl = [None]*(b-a+1)
-                for q in range(130):
+                for q in list(range(0, 130, 13)) + [129]:
                     ix = (j-129+q) - a
                     if 0 <= ix < len(tl): tl[ix] = round(float(fitv[q]/bs*100), 1)
                 cs = {"s": t, "d": dts[j], "k": e0-a, "x": ex-a, "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m20[a:b+1]],
@@ -49,6 +49,6 @@ rng = np.random.default_rng(7)
 for g in ("ok", "no", "out"):
     allc = cases[g]; rs = np.array([z["r"] for z in allc if z["dn"]])
     rec = [z for z in allc if z["d"] >= "2022-01-01"]
-    idx = rng.choice(len(rec), min(90, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
+    idx = rng.choice(len(rec), min(60, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
     out[g] = {"n": len(allc), "win": round(float((rs > 0).mean()*100), 1), "avg": round(float(rs.mean()), 2), "med": round(float(np.median(rs)), 2), "h250": round(float(np.mean([z["h250"] for z in allc if z["h250"] is not None])), 1), "cases": pick}
 print(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
