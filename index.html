@@ -5399,7 +5399,7 @@
       $("pbBtn").onclick = async () => {
         if (box.style.display !== "none") { box.style.display = "none"; $("pbBtn").textContent = "🧪 눌림 매수 새 규칙을 과거 차트에 적용 (4개씩 확인)"; return; }
         box.style.display = "block"; $("pbBtn").textContent = "접기";
-        if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/pb_cases.py.txt?t=" + Math.floor(Date.now() / 3600000)); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
+        if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/pb_cases.py.txt?t=" + Math.floor(Date.now() / 600000), { cache: "no-cache" }); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
         paint();
       };
     })();
