@@ -1554,6 +1554,7 @@
       </div>
       <div class="pg"><div id="todayRec"></div></div>
       <div class="pg"><div id="frHold"></div></div>
+      <div class="pg" id="homeHeat"><div class="heatHead"><h3>🗺 미국 시장 히트맵</h3></div><div id="heatBox2" style="position:relative;width:100%;border-radius:16px;overflow:hidden"></div><div class="heatSub" id="heatSub2"></div></div>
       </div>
 
 
@@ -4245,6 +4246,7 @@
     }
     function startLoads() {
       loadHoldings();
+      setTimeout(loadHeat, 2500);
       loadAlerts();
       loadFriends();
       setTimeout(loadWatch, 0);
@@ -4850,8 +4852,9 @@
       const col = (up === kr) ? red : blue, mix = base.map((b, i) => Math.round(b + (col[i] - b) * (0.35 + 0.65 * a)));
       return "rgb(" + mix.join(",") + ")";
     }
-    function paintHeat() {
-      const box = $("heatBox"); box.textContent = "";
+    function paintHeat(bid, sid) {
+      if (!bid) { paintHeat("heatBox", "heatSub"); paintHeat("heatBox2", "heatSub2"); return; }
+      const box = $(bid); if (!box) return; box.textContent = "";
       const list = HEAT.slice(0, heatN).filter((h) => heatQ && heatQ[h[0]]).map((h) => ({ s: h[0], n: h[1], v: h[2], c: heatQ[h[0]].chg }));
       if (!list.length) { box.appendChild(mkEl("div", "alertHint", "시세를 불러오는 중이거나, 서버 업데이트가 필요해요.")); return; }
       const W = Math.min(box.clientWidth || 358, 1100), H = Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
@@ -4866,13 +4869,16 @@
         box.appendChild(d);
       });
       const adv = list.filter((x) => x.c >= 0).length;
-      $("heatSub").textContent = "상승 " + adv + " · 하락 " + (list.length - adv) + " · 크기는 시가총액 비중(대략), 색은 전일 대비 등락";
+      $(sid).textContent = "상승 " + adv + " · 하락 " + (list.length - adv) + " · 크기는 시가총액 비중(대략), 색은 전일 대비 등락";
     }
     function loadHeat() {
       if (!myToken) return;
       const c = lsGet("sigHeat"); if (c) { heatQ = c; paintHeat(); }
+      if (c && Date.now() - (lsGet("sigHeatT") || 0) < 5 * 60 * 1000) return;          // 5분 안이면 서버에 안 물음
+      lsSet("sigHeatT", Date.now());
       api({ action: "getHeat", token: myToken, symbols: HEAT.map((h) => h[0]) }).then((r) => { if (r && r.ok && r.q) { heatQ = r.q; lsSet("sigHeat", r.q); paintHeat(); } }).catch(() => {});
     }
+    try { new ResizeObserver(() => { if (heatQ && $("heatBox2").clientWidth) paintHeat("heatBox2", "heatSub2"); }).observe($("heatBox2")); } catch (e) {}
     function showHeat() {
       ["homeView", "fgView", "pickView", "btView", "commView", "coinView", "noteView", "reportView"].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
       document.querySelectorAll(".mainTabs button").forEach((b) => b.className = "");
