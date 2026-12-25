@@ -87,7 +87,7 @@ function checkPreMarketAlert(e) {
     });
     if (withSignal.length) {
       nSig += withSignal.length; nSent++;
-      sendToToken(token, "🌅 개장 전 신호 " + withSignal.length + "건", withSignal.join("\n\n"));
+      sendToToken(token, "🌅 개장 전 참고 " + withSignal.length + "건 (확정 아님)", withSignal.join("\n\n"));
     }
   }
   runLog("pre", "기기 " + nTok + "대 확인, 신호 " + nSig + "건, 발송 " + nSent + "대 / 종목 " + symbols.length + "개");
@@ -197,9 +197,12 @@ function preMarketLine(symbol, avgPrice, pm, etDate, etDow, strategy, ownStop) {
   // 전일 종가 기준에는 없던 신호는 🆕 표시
   var before = {};
   info.alerts.forEach(function (a) { before[a.split(" ")[0]] = true; });
-  var lines = alerts.map(function (a) { return (before[a.split(" ")[0]] ? "" : "🆕 ") + a; });
+  var lines = alerts.map(function (a) {
+    var t = a.replace("일반 매도 타점 발생 (일봉 하이킨아시 반전)", "매도 가능성 (프리장 임시 · 아직 확정 아님)").replace("추가 매수 타점 발생 (일봉 하이킨아시 반전)", "매수 가능성 (프리장 임시 · 아직 확정 아님)").replace("저점매수 신호 발생", "저점매수 가능성 (프리장 임시)");
+    return (before[a.split(" ")[0]] ? "" : "🆕 ") + t;
+  });
   lines.push("🌅 프리장 " + pm.price.toFixed(2) + "$ (전일 종가 " + prevClose.toFixed(2) + "$ 대비 " + chgTxt + ")");
-  lines.push("※ 프리장 가격 기준 임시 신호예요. 정규장에서 바뀔 수 있어요.");
+  lines.push("※ 지금 사고파는 신호가 아니에요. 프리장 가격으로 만든 임시 참고이고, 확정은 장 마감 뒤 알림에서 봐요.");
   var cx = (pre && pre.ctx) || info.ctx;
   if (avgPrice) {
     var pnl = (pm.price - avgPrice) / avgPrice * 100;
