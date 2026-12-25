@@ -608,7 +608,7 @@ function getSymbolAlerts(symbol) {
   var isHighpointSell = false;   // 백테스트(128종목·3,470번)에서 평소와 차이 없어 점수·알림에서 뺌
 
   var _fl = haSignalFlags(dData, haDaily);
-  var todayBuySignal = !!_fl.buy[len - 1], todaySellSignal = !!_fl.sell[len - 1];
+  var _bw = _boxW(dData), todayBuySignal = !!_fl.buy[len - 1] && !(_bw != null && _bw < 50), todaySellSignal = !!_fl.sell[len - 1];
 
   var cloverToday = false;
   var isExtremeLowArr = calculateIsExtremeLowArray(dData);

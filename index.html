@@ -288,6 +288,8 @@
     .pkCard .sym { font-weight: 800; font-size: 16px; color: var(--accent2); cursor: pointer; }
     .pkCard .pkSc { margin-left: auto; font-size: 12px; color: var(--sub); }
     .pkCard .pkTag { font-size: 13px; margin-top: 3px; }
+    .recRow.ovl, .pkCard.ovl { outline: 2px solid #ffd54a !important; outline-offset: -2px; border-radius: 14px !important; box-shadow: 0 0 12px rgba(255,213,74,.28); }
+    .recRow.ovl .rs::before, .pkCard.ovl .sym::before { content: "⭐ "; }
     .pkCard .pkWhy { font-size: 12px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
     .mainTabs { overflow-x: auto; }
     .mainTabs button { font-size: 13px !important; padding: 12px 6px !important; white-space: nowrap; }
@@ -2740,6 +2742,7 @@
     }
     function pickCard(x, showGroup, rank) {
       const c = mkEl("div", "pkCard pkRow");
+      if (isOvl(x.s)) { c.classList.add("ovl"); c.title = "추천 신호 + AI 점수 상위가 겹친 종목"; }
       const main = mkEl("div", "pkMain");
       if (rank) main.appendChild(mkEl("span", "pkRank", String(rank)));
       const mid = mkEl("div", "pkMid");
@@ -2789,7 +2792,7 @@
     const BUYREC = "✅ 매수 추천";
     // 추세 기준 (봇 편입과 동일): 중기·장기가 모두 상승이어야 하고(단기 횡보는 OK, 단기 하락은 제외), 단기 상승인 종목을 먼저. 추세 정보가 없는 예전 데이터는 그대로 통과
     const trParts = (x) => String((x && x.tr) || "").split("|");
-    const trOk = (x) => { if (x && (x.a200 === 0 || x.mb === 1 || x.hl === 0)) return false; if (!x || !x.tr) return true; const t = trParts(x); return t[1] === "상승" && (t[2] === "상승" || !t[2]) && t[0] !== "하락"; };   // 장기 정보가 아직 없으면(예전 계산분) 통과
+    const trOk = (x) => { if (x && (x.a200 === 0 || x.mb === 1 || x.hl === 0)) return false; if (x && x.bw != null && x.bw < 50) return false; if (!x || !x.tr) return true; const t = trParts(x); return t[1] === "상승" && (t[2] === "상승" || !t[2]) && t[0] !== "하락"; };   // 장기 정보가 아직 없으면(예전 계산분) 통과
     const trTop = (x) => (trParts(x)[0] === "상승" ? 1 : 0);
     const perSort = (a, b) => trTop(b) - trTop(a) || perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치
@@ -6290,6 +6293,7 @@
     const sparkTry = {};
     function recGridAdd(wrap, row, sy, m, bt, sym) {
       row.classList.add("recCard");
+      if (isOvl(sym)) { row.classList.add("ovl"); row.title = "추천 신호 + AI 점수 상위가 겹친 종목"; }
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
       const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
@@ -6316,6 +6320,19 @@
       if (!recSubLoaded && myToken) { recSubLoaded = true; api({ action: "getRecSubs", token: myToken }).then((r) => { if (r && r.ok) { recSubKeys = r.keys || []; lsSet("sigRecSub", { keys: recSubKeys }); document.querySelectorAll(".recSubBtn").forEach((x) => { if (x._paint) x._paint(); }); } }).catch(() => {}); }
       b._paint = paint;
       return b;
+    }
+    // 🟨 추천 신호가 있는 종목이면서 AI 점수 상위(30위 안)에도 든 종목 = 겹침 → 노란 테두리
+    let _ovlKey = "", _ovlSet = null;
+    function isOvl(sym) {
+      if (!recData || !recAi) return false;
+      const key = recData.length + ":" + recAi.length;
+      if (key !== _ovlKey) {
+        _ovlKey = key;
+        const r = new Set(recData.filter((x) => x && !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && trOk(x)).map((x) => String(x.s).toUpperCase()));
+        const ai = new Set(recAi.slice(0, 30).filter((x) => x && trOk(x)).map((x) => String(x.s).toUpperCase()));
+        _ovlSet = new Set([...r].filter((q) => ai.has(q)));
+      }
+      return !!(_ovlSet && _ovlSet.has(String(sym).toUpperCase()));
     }
     function paintTodayRec() {
       const box = $("todayRec"); if (!box) return; box.textContent = "";
