@@ -3472,8 +3472,8 @@
         // (약한 저점 빈 동그라미는 의미 없다고 해서 뺌)
         //         if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
-        if (cd.buy[i] != null && (!(cd.pb && cd.u !== "주") || i === lastBuyI)) { out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, '신호 매수', '#00e676', 9, 'middle', ' font-weight="700"')); }
-        if (cd.sell[i] != null && (!(cd.pb && cd.u !== "주") || i === lastSellI)) { out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252')); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.sell[i]) - 12, '신호 매도', '#ff5252', 9, 'middle', ' font-weight="700"')); }
+        if (cd.buy[i] != null && !(cd.pb && cd.u !== "주")) { out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, '신호 매수', '#00e676', 9, 'middle', ' font-weight="700"')); }
+        if (cd.sell[i] != null && !(cd.pb && cd.u !== "주")) { out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252')); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.sell[i]) - 12, '신호 매도', '#ff5252', 9, 'middle', ' font-weight="700"')); }
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
         if (cd.u === '주' && cd.hp[i] != null) {                                           // 🔥 주봉 초고점 (RSI 80↑ + 볼린저 상단): 연속 2번째 이상이면 색·문구로 강조
@@ -6399,7 +6399,7 @@
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     function paintFlipRec(box, have) {                                              // 🔄 주봉 하이킨아시 음봉 → 양봉 전환 (방금 바뀐 종목 · 내년 유망 섹터 먼저)
       if (!recFlip || !recFlip.length) return;
-      const all = recFlip.filter((x) => !have[String(x.s).toUpperCase()] && !x.jk), list = all.filter((x) => !x.bk).slice(0, 12), nBk = all.filter((x) => x.bk).length;
+      const all = recFlip.filter((x) => !have[String(x.s).toUpperCase()] && !x.jk && x.a200 !== 0 && !(x.tr && (trParts(x)[1] === "하락" || trParts(x)[2] === "하락"))), list = all.filter((x) => !x.bk).slice(0, 12), nBk = all.filter((x) => x.bk).length;
       if (!list.length) return;
       const wrap = mkEl("div", "recBox"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
       const h3 = mkEl("h3", null, "🔄 주봉 음봉→양봉 전환 " + list.length); h3.style.margin = "0";
