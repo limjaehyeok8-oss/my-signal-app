@@ -8,7 +8,7 @@ XOM CVX COP SLB EOG OXY CAT DE BA GE HON LMT RTX UPS UNP FDX MMM
 LIN NEM FCX SHW APD PLD AMT EQIX NEE DUK SO
 UBER SHOP SQ PYPL ROKU RBLX U PLTR COIN SNAP PINS DASH ABNB ZS TTD APP HOOD SOFI AFRM MSTR SMCI ARM SNDK DELL WDC STX""".split()
 FEE = 0.0025; PRE = 60; POST = 12
-cases = {"ok": [], "no": []}
+cases = {"ok": [], "no": [], "out": []}
 for i in range(0, len(T), 30):
     part = T[i:i+30]
     try: df = yf.download(part, period="max", interval="1d", auto_adjust=True, progress=False, group_by="ticker", threads=True)
@@ -33,15 +33,17 @@ for i in range(0, len(T), 30):
                 ex = min(k+1, n-1); done = k < n-1
                 e0 = j+1; a = max(0, j-PRE); b = min(n-1, ex+POST); bs = o[e0]
                 r = (o[ex]/o[e0]*(1-FEE)*(1-FEE)-1)*100 if done else (c[-1]/o[e0]-1)*100
+                yv = np.log(c[j-129:j+1]); xv = np.arange(130); tr130 = float(np.polyfit(xv, yv, 1)[0]*252*100)
+                h250 = float((c[e0+250]/o[e0]-1)*100) if e0 + 250 < n else None
                 cs = {"s": t, "d": dts[j], "k": e0-a, "x": ex-a, "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m20[a:b+1]],
-                      "m2": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m200[a:b+1]], "ch": round(float(chop[j]), 0), "ab": round(float((c[j]/m20[j]-1)*100), 1), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0)}
-                cases["ok" if chop[j] <= 50 else "no"].append(cs); j = max(k+1, j+1)
+                      "m2": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m200[a:b+1]], "ch": round(float(chop[j]), 0), "ab": round(float((c[j]/m20[j]-1)*100), 1), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0), "tr": round(tr130), "h250": None if h250 is None else round(h250, 1)}
+                cases["out" if tr130 < 20 else ("ok" if chop[j] <= 50 else "no")].append(cs); j = max(k+1, j+1)
             else: j += 1
 out = {}
 rng = np.random.default_rng(7)
-for g in ("ok", "no"):
+for g in ("ok", "no", "out"):
     allc = cases[g]; rs = np.array([z["r"] for z in allc if z["dn"]])
     rec = [z for z in allc if z["d"] >= "2022-01-01"]
     idx = rng.choice(len(rec), min(120, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
-    out[g] = {"n": len(allc), "win": round(float((rs > 0).mean()*100), 1), "avg": round(float(rs.mean()), 2), "med": round(float(np.median(rs)), 2), "cases": pick}
+    out[g] = {"n": len(allc), "win": round(float((rs > 0).mean()*100), 1), "avg": round(float(rs.mean()), 2), "med": round(float(np.median(rs)), 2), "h250": round(float(np.mean([z["h250"] for z in allc if z["h250"] is not None])), 1), "cases": pick}
 print(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
