@@ -425,6 +425,43 @@ function levBotView(dData, sym) {
   } catch (e) { return ""; }
 }
 
+// 🛡️ 채권·금리형 ETF 설명: 금리 민감도(듀레이션 대략값) · 왜 오르내리는지 · 최근 흐름. 한국 채권 ETF와 대표 미국 채권 ETF만
+var _US_BOND_DUR = {TLT: 17, IEF: 7, IEI: 4.5, SHY: 1.9, BND: 6, AGG: 6, LQD: 8.5, TIP: 6.5, SGOV: 0.1, BIL: 0.1, SHV: 0.3, VGSH: 1.9, VGIT: 5.5, VGLT: 15};
+function bondEtfView(ticker, dData) {
+  try {
+    var t = String(ticker || "").toUpperCase(), code = t.replace(/\.KS$/, ""), nm = null, dur = null, kind = "";
+    if (/\.KS$/.test(t) && typeof KR_ETFS !== "undefined") {
+      for (var i = 0; i < KR_ETFS.length; i++) if (KR_ETFS[i][0] === code && /채권|안전/.test(KR_ETFS[i][2])) { nm = KR_ETFS[i][1]; break; }
+      if (!nm) return "";
+      if (/머니마켓|CD금리|KOFR|초단기|단기통안|단기금융채|26-12 금융채/.test(nm)) { dur = 0.3; kind = "금리연동·초단기"; }
+      else if (/단기채|금융채1~2년|27-12|국고채3년|중단기/.test(nm)) { dur = 1.5; kind = "단기채"; }
+      else if (/28-12|우량회사채/.test(nm)) { dur = 2.5; kind = "중단기 회사채"; }
+      else if (/종합채권/.test(nm)) { dur = 5; kind = "종합채권(중기)"; }
+      else if (/중장기국/.test(nm)) { dur = 6; kind = "중장기 국채"; }
+      else if (/국고채10년/.test(nm)) { dur = 8.5; kind = "10년 국채"; }
+      else if (/30년|53-09|스트립/.test(nm)) { dur = 20; kind = "30년 장기국채"; }
+      else return "";
+    } else if (_US_BOND_DUR[t] != null) { dur = _US_BOND_DUR[t]; nm = t; kind = dur < 1 ? "초단기" : dur < 3 ? "단기채" : dur < 8 ? "중기채" : "장기채"; }
+    else return "";
+    var c = dData.closes, n = c.length; if (n < 60) return "";
+    var hi = 0, j; for (j = Math.max(0, n - 250); j < n; j++) if (c[j] > hi) hi = c[j];
+    var p = c[n - 1], dd = Math.round((p / hi - 1) * 1000) / 10;
+    var r = function (d) { return n > d ? Math.round((p / c[n - 1 - d] - 1) * 1000) / 10 : null; };
+    var sg = function (v) { return v == null ? "-" : (v >= 0 ? "+" : "") + v + "%"; };
+    var out = "\n🛡️ [채권 ETF로 보면]\n• 종류: " + kind + " · 듀레이션 대략 " + dur + " (정확한 값은 운용사 자료 확인)\n";
+    if (dur < 1) out += "• 금리가 올라도 가격이 거의 안 흔들려요. 대신 이자가 금리를 따라 올라가요. 예금 대용이고 큰 수익은 없어요.\n";
+    else {
+      var mv = Math.round(dur * 0.5 * 10) / 10;
+      out += "• 시장금리가 0.5%p 오르면 가격이 약 " + mv + "% 내리고, 0.5%p 내리면 약 " + mv + "% 올라요 (듀레이션 × 금리 변화). 이자 수익이 이 손실을 일부 메워요.\n";
+      out += "• 기준금리를 올려도 장기채는 오를 수 있어요. 시장은 인상을 미리 반영하고, 인상 뒤 '경기 둔화·인상 끝' 기대가 커지면 장기금리는 내려요. 증시가 급락하거나 안전자산 선호가 커져도 장기채는 올라요.\n";
+      if (dur >= 7) out += "• 듀레이션이 길어서 금리가 반대로 움직이면 같은 폭으로 크게 빠져요. 금리 방향을 맞히는 상품에 가까워요.\n";
+    }
+    out += "• 최근 흐름: 1개월 " + sg(r(21)) + " · 3개월 " + sg(r(63)) + " · 1년 " + sg(r(Math.min(n - 1, 250))) + " · 1년 고점 대비 " + dd + "%\n";
+    if (dur >= 4 && dd >= -2) out += "• 1년 고점 근처예요. 많이 오른 뒤라서 금리가 다시 오르면 되돌림이 클 수 있어요.\n";
+    return out + "※ 앞으로 금리 방향은 아무도 몰라요. 위 숫자는 대략값이고 참고용이에요.\n";
+  } catch (e) { return ""; }
+}
+
 // 📊 이 종목의 과거 주봉 신호 뒤 성적: 주봉 RSI(14) 80↑ + 볼린저 상단(초고점), RSI 30↓ + 볼린저 하단(초저점)이었던 주 이후 4주·13주 뒤 변화 (최대 10년, 연속된 주는 한 번으로 셈)
 // 단기·중기·장기 추세를 [단기, 중기, 장기] ("상승"/"하락"/"횡보"/null)로 — trendView와 같은 기준
 // 추천 계산용: 일봉이 1년치뿐이라 200일선 기울기를 못 구하므로, 장기 추세는 주봉 40주선(≈200일선)으로 대신 계산
@@ -664,7 +701,13 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var weekly = getWeeklyTrendScore(cp, haWeekly, currRsiW, longStopPrice, isHighpointSell);
 
   // ---------- 텍스트 ----------
-  var res = "🏛️ [" + ticker + " ]\n현재가: " + _pfx(ticker, cp) + "\n";
+  var _nm = "";                                                           // 종목 이름: 한국 ETF는 앱 목록 이름, 나머지는 야후가 주는 이름
+  try {
+    var _kc = String(ticker).toUpperCase().replace(/\.KS$/, "");
+    if (/\.KS$/i.test(ticker) && typeof KR_ETFS !== "undefined") for (var _ki = 0; _ki < KR_ETFS.length; _ki++) if (KR_ETFS[_ki][0] === _kc) { _nm = KR_ETFS[_ki][1]; break; }
+    if (!_nm) { var _mt = JSON.parse(resps[0].getContentText()).chart.result[0].meta || {}; _nm = String(_mt.longName || _mt.shortName || "").trim(); }
+  } catch (e) {}
+  var res = "🏛️ [" + ticker + " ]\n" + (_nm ? "이름: " + _nm + "\n" : "") + "현재가: " + _pfx(ticker, cp) + "\n";
   if (entryZone1 || entryZone2) {
     res += "📍 진입 후보 자리 (참고용, 매수 신호 아님)\n";
     if (entryZone1) res += "  1차: " + _pfx(ticker, entryZone1) + " (20일선/단기지지 근접)\n";
@@ -713,6 +756,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var sigCtx = getSignalContext(dData, wData, haDaily, haWeekly, ticker);
   if (sigState) res += "\n🤖 [봇 상태] " + sigState.text + "\n";   // ④ 사용
   res += levBotView(dData, ticker);
+  res += bondEtfView(ticker, dData);
   res += rsiHistView(wData);
   res += "\n" + trendView(dData, ticker);
   res += sigCtx.text;
