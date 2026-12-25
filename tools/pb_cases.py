@@ -34,7 +34,7 @@ for i in range(0, len(T), 30):
                 e0 = j+1; a = max(0, j-PRE); b = min(n-1, ex+POST); bs = o[e0]
                 r = (o[ex]/o[e0]*(1-FEE)*(1-FEE)-1)*100 if done else (c[-1]/o[e0]-1)*100
                 cs = {"s": t, "d": dts[j], "k": e0-a, "x": ex-a, "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m20[a:b+1]],
-                      "ch": round(float(chop[j]), 0), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0)}
+                      "m2": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m200[a:b+1]], "ch": round(float(chop[j]), 0), "ab": round(float((c[j]/m20[j]-1)*100), 1), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0)}
                 cases["ok" if chop[j] <= 50 else "no"].append(cs); j = max(k+1, j+1)
             else: j += 1
 out = {}
