@@ -30,6 +30,7 @@ function getSectorLeaders(token) {
       var px = d.closes[n - 1]; if (px < 3) return;
       var sum = 0; for (var a = n - 200; a < n; a++) sum += d.closes[a];
       if (_pickJunk(j.s, d)) return;                                       // 잡주(싼 주식·거래 적은 종목)만 제외
+      var _bw = _boxW(d); if (_bw != null && _bw < 50) return;             // 1년 박스폭 50% 미만 장기 횡보 제외 (GEN·VRSN·MSI 같은 종목)
       // 차트가 우상향인 종목만 (떨어지다 막 튄 종목 제외): 20일선·50일선 위 + 20일선이 올라가는 중
       var sm20 = 0, sm50 = 0, sm20b = 0; for (var u = n - 20; u < n; u++) sm20 += d.closes[u]; for (var u2 = n - 50; u2 < n; u2++) sm50 += d.closes[u2]; for (var u3 = n - 25; u3 < n - 5; u3++) sm20b += d.closes[u3];
       var aiSec = j.sec === "ARKW" || j.sec === "WCLD";                    // AI 활용 업종은 종목을 많이 보여주려고 우상향 조건을 풀고(잡주만 제외) 상승률 순으로 정렬
