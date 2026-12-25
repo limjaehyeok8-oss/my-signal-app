@@ -7,7 +7,7 @@ WMT COST HD LOW TGT NKE SBUX MCD KO PEP PG PM MO MDLZ DIS CMCSA T VZ TMUS
 XOM CVX COP SLB EOG OXY CAT DE BA GE HON LMT RTX UPS UNP FDX MMM
 LIN NEM FCX SHW APD PLD AMT EQIX NEE DUK SO
 UBER SHOP SQ PYPL ROKU RBLX U PLTR COIN SNAP PINS DASH ABNB ZS TTD APP HOOD SOFI AFRM MSTR SMCI ARM SNDK DELL WDC STX""".split()
-FEE = 0.0025; PRE = 135; POST = 12
+FEE = 0.0025; PRE = 260; POST = 12
 cases = {"ok": [], "no": [], "out": []}
 for i in range(0, len(T), 30):
     part = T[i:i+30]
@@ -49,6 +49,6 @@ rng = np.random.default_rng(7)
 for g in ("ok", "no", "out"):
     allc = cases[g]; rs = np.array([z["r"] for z in allc if z["dn"]])
     rec = [z for z in allc if z["d"] >= "2022-01-01"]
-    idx = rng.choice(len(rec), min(120, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
+    idx = rng.choice(len(rec), min(90, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
     out[g] = {"n": len(allc), "win": round(float((rs > 0).mean()*100), 1), "avg": round(float(rs.mean()), 2), "med": round(float(np.median(rs)), 2), "h250": round(float(np.mean([z["h250"] for z in allc if z["h250"] is not None])), 1), "cases": pick}
 print(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
