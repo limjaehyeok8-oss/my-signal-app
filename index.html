@@ -6431,6 +6431,14 @@
         const cut = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && !trOk(x)).length;
         const nb = mkEl("div", "recBox"); nb.appendChild(mkEl("h3", null, "💡 추천 종목 0"));
         nb.appendChild(mkEl("div", "alertHint", "지금은 중기·장기 상승 추세인 매수 신호 종목이 없어요" + (cut ? " (추세가 안 맞아 뺀 종목 " + cut + "개)" : "") + ". 억지로 채우지 않았어요."));
+        try {                                                                      // 어느 거름망에서 몇 개가 빠졌는지 + 빠진 종목 이름과 이유
+          const sig0 = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()]);
+          const why = (x) => { const r = []; if (x.mb === 1) r.push("월봉 하이킨아시 음봉"); if (x.a200 === 0) r.push("200일선 아래"); if (x.hl === 0) r.push("저점이 안 올라감"); if (x.bw != null && x.bw < 50) r.push("1년 박스폭 " + x.bw + "%"); if (x.tr) { const t = trParts(x); if (t[1] !== "상승") r.push("중기 " + (t[1] || "-")); if (t[2] && t[2] !== "상승") r.push("장기 " + t[2]); if (t[0] === "하락") r.push("단기 하락"); } return r; };
+          const cnt = {}; const rows = sig0.filter((x) => !trOk(x)).map((x) => ({ x, r: why(x) })); rows.forEach((o) => o.r.forEach((k) => { const kk = k.replace(/ \d+%$/, ""); cnt[kk] = (cnt[kk] || 0) + 1; }));
+          const ex = mkEl("div", "alertHint"); ex.style.cssText = "margin-top:6px;line-height:1.7";
+          ex.textContent = "서버가 보낸 매수 신호 종목 " + sig0.length + "개 중 거름망에서 빠진 것: " + (Object.keys(cnt).length ? Object.keys(cnt).map((k) => k + " " + cnt[k] + "개").join(" · ") : "없음") + (rows.length ? "\n" + rows.slice(0, 8).map((o) => "· " + o.x.s + " — " + (o.r.join(", ") || "-")).join("\n") : "");
+          ex.style.whiteSpace = "pre-line"; nb.appendChild(ex);
+        } catch (e) {}
         box.appendChild(nb); paintBestPick(box, have); return;
       }
       const wrap = mkEl("div", "recBox");
