@@ -42,8 +42,17 @@ function chop30(d, i) {
   if (!(hh > ll) || !(tr > 0)) return null;
   return 100 * Math.log(tr / (hh - ll)) / Math.log(30);
 }
+// 지난 130거래일(약 6개월) 종가를 로그로 직선 맞춤 → 연 환산 기울기(%). 우상향 정도를 숫자로
+function trend130(c, i) {
+  var n = 130, sx = 0, sy = 0, sxy = 0, sxx = 0, k, y;
+  if (i < n) return null;
+  for (k = 0; k < n; k++) { y = Math.log(c[i - n + 1 + k]); sx += k; sy += y; sxy += k * y; sxx += k * k; }
+  var b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  return b * 252 * 100;
+}
 function slopeBuyNow(c, i, d) {
   if (i < 225) return false;
+  var tr = trend130(c, i); if (tr == null || tr < 20) return false;                         // 6개월 추세가 연 20% 이상 우상향이어야 함 (박스권·하락 종목은 안 삼)
   if (d && !d._noChop) { var ch = chop30(d, i); if (ch != null && ch > 50) return false; }                 // 횡보(방향 없이 출렁임)면 매수 안 함
   var s1 = sma20Slope(c, i), s0 = sma20Slope(c, i - 1);
   if (s1 == null || s0 == null || s1 < 1 || s0 >= 1) return false;

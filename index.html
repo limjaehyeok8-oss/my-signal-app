@@ -2019,7 +2019,7 @@
         if (sig && /매수|매도/.test(sig)) {                                                    // 신호 판단 기준을 짧게 (왜 매수/매도 전환인지)
           const isB = /매수/.test(sig), why = mk("anWhy");
           why.style.cssText = "margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
-          const L = isB ? ["하이킨아시 캔들이 음봉 → 양봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 위에 있음", "눌림 매수(차트의 눌): 20선 기울기가 처음 +1% 넘음 · 200일선 위·우상향 · 횡보(CHOP 50↑) 아님"]
+          const L = isB ? ["하이킨아시 캔들이 음봉 → 양봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 위에 있음", "눌림 매수(차트의 눌): 20선 기울기가 처음 +1% 넘음 · 200일선 위·우상향 · 횡보(CHOP 50↑) 아님 · 6개월 추세선 연 20%↑ 우상향"]
                           : ["하이킨아시 캔들이 양봉 → 음봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 아래로 내려옴", "눌림 매도(차트의 매): 20선 기울기가 마이너스로 바뀜"];
           why.appendChild(Object.assign(document.createElement("b"), { textContent: "📌 " + (isB ? "매수" : "매도") + " 판단 기준", style: "color:var(--txt)" }));
           L.forEach((t) => { const r = document.createElement("div"); r.textContent = "· " + t; why.appendChild(r); });
