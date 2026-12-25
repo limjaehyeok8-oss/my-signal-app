@@ -321,9 +321,10 @@ function refreshPicks() {
               for (fz = Math.max(0, fr0 - 52); fz < fr0; fz++) plo52 = Math.min(plo52, w.lows[fz]);
               var fdep = plo < Infinity ? flo / plo - 1 : 0, fbrk = (fdep <= -0.10 || (plo52 < Infinity && flo < plo52)) ? 1 : 0;
               var ftr = String(_trPW(d, w)).split("|");                                                    // 중기(50일선)·장기(200일선)가 하락 추세인 종목은 전환해도 뺌
-              if (fdl > 22 && d.closes[fdl - 1] >= 3 && ftr[1] !== "하락" && ftr[2] !== "하락") flips.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[fdl - 1].toFixed(2)), ch: Number(((d.closes[fdl - 1] / d.closes[fdl - 2] - 1) * 100).toFixed(1)),
+              var f200 = 0; if (fdl >= 200) { for (fz = fdl - 200; fz < fdl; fz++) f200 += d.closes[fz]; f200 /= 200; }            // 200일선 아래면 제외
+              if (fdl > 22 && d.closes[fdl - 1] >= 3 && ftr[1] !== "하락" && ftr[2] !== "하락" && f200 > 0 && d.closes[fdl - 1] > f200) flips.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[fdl - 1].toFixed(2)), ch: Number(((d.closes[fdl - 1] / d.closes[fdl - 2] - 1) * 100).toFixed(1)),
                 m1: Number(((d.closes[fdl - 1] / d.closes[fdl - 22] - 1) * 100).toFixed(0)), m3: fdl > 64 ? Number(((d.closes[fdl - 1] / d.closes[fdl - 64] - 1) * 100).toFixed(0)) : null,
-                nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, jk: _pickJunk(s, d) ? 1 : 0, rn: fr, bk: fbrk, dp: Number((fdep * 100).toFixed(0)), tr: _trPW(d, w)});
+                nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, jk: _pickJunk(s, d) ? 1 : 0, rn: fr, bk: fbrk, dp: Number((fdep * 100).toFixed(0)), tr: _trPW(d, w), a200: 1});
             }
           }
         } catch (e) {}
