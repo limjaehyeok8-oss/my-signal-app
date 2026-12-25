@@ -2326,9 +2326,8 @@
           nmR.appendChild(mkEl("span", "frOn" + (f.on === false ? " off" : ""), f.on === false ? "○ 알림 꺼짐" : "● 알림 켜짐"));
           nm.appendChild(nmR);
           card.appendChild(nm);
-          let frBotHdr = false;
-          f.holdings.slice().sort((a, b) => (a.bot ? 1 : 0) - (b.bot ? 1 : 0)).forEach((x) => {                 // 직접 산 종목 먼저, 봇이 편입한 종목은 아래에 묶어서
-            if (x.bot && !frBotHdr) { frBotHdr = true; const bh = mkEl("div", "botGrp"); bh.appendChild(mkEl("span", null, "🤖 봇이 편입한 종목")); card.appendChild(bh); }
+          f.holdings.slice().sort((a, b) => (b.pnl == null ? -999 : b.pnl) - (a.pnl == null ? -999 : a.pnl)).forEach((x) => {                 // 수익률 높은 순 (신호 상태가 오면 상태별로 다시 묶음)
+            const item = mkEl("div", "frItem"); item.dataset.pnl = x.pnl == null ? "-999" : x.pnl;
             const row = mkEl("div", "frRow"); row.dataset.xsym = x.symbol; if (x.avgPrice != null) row.dataset.avg = x.avgPrice; row.dataset.px = x.price;
             const sym = mkEl("span", "sym", x.symbol);
             sym.onclick = () => { symbolEl.value = x.symbol; analyze(x.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -2338,10 +2337,10 @@
             if (x.bot) { const bm = mkEl("span", "botMark", " 🤖"); bm.style.cssText = "font-size:.8em;margin-left:2px;"; bm.title = "봇이 편입한 종목"; sym.appendChild(bm); }
             row.appendChild(mkEl("span", "sub", (x.avgPrice != null ? "평단 " + fmt(x.avgPrice) + " · " : "") + "현재 " + fmt(x.price)));
             row.appendChild(mkEl("span", "pnl " + (x.pnl == null ? "" : (x.pnl >= 0 ? "up" : "down")), x.pnl != null ? (x.pnl >= 0 ? "+" : "") + x.pnl.toFixed(1) + "%" : "-"));
-            card.appendChild(row);
+            item.appendChild(row);
             const bd = mkEl("div", "alertHint", "");
             bd.dataset.fsym = x.symbol;
-            card.appendChild(bd);
+            item.appendChild(bd); card.appendChild(item);
           });
           slider.appendChild(card);
         });
@@ -2354,14 +2353,31 @@
           hold.appendChild(mkEl("div", "alertHint frSwipeHint", "← 옆으로 넘겨서 다음 친구 보기 →"));
         }
         const cb = lsGet("sigFBadges");
-        if (cb) hold.querySelectorAll("[data-fsym]").forEach((el) => { paintFBadge(el, cb[el.dataset.fsym]); });
+        if (cb) { hold.querySelectorAll("[data-fsym]").forEach((el) => { paintFBadge(el, cb[el.dataset.fsym]); }); frRegroup(hold); }
         api({ action: "friendStates", token: myToken }).then((sr) => {
           const m = (sr && sr.ok && sr.map) || {};
           lsSet("sigFBadges", m);
-          hold.querySelectorAll("[data-fsym]").forEach((el) => { paintFBadge(el, m[el.dataset.fsym]); });
+          hold.querySelectorAll("[data-fsym]").forEach((el) => { paintFBadge(el, m[el.dataset.fsym]); }); frRegroup(hold);
         }).catch(() => {});
       }
       loadExt();
+    }
+    function frRegroup(hold) {                                                      // 친구 카드: 최근 바뀐 것(7일 이내) → 매수 유지 → 매도 유지 → 기타, 각 묶음 안에서는 수익률 순
+      hold.querySelectorAll(".frCard").forEach((card) => {
+        const items = [...card.querySelectorAll(".frItem")]; if (!items.length) return;
+        card.querySelectorAll(".frGrp").forEach((g) => g.remove());
+        const G = { chg: [], buy: [], sell: [], etc: [] };
+        items.forEach((it) => {
+          const bd = it.querySelector("[data-fsym]"), t = (bd && bd.title) || "", d = /오늘/.test(t) ? 0 : (parseInt((/(\d+)일째/.exec(t) || [])[1], 10) || 99);
+          const buy = /매수 유지/.test(t), sell = /매도 유지/.test(t);
+          it._d = d; if ((buy || sell) && d <= 7) { G.chg.push(it); if (bd) bd.textContent = (buy ? "▲ 매수 전환 · " : "▼ 매도 전환 · ") + (d === 0 ? "오늘" : d + "일 전"); } else (buy ? G.buy : sell ? G.sell : G.etc).push(it);
+        });
+        const byPnl = (a, b) => parseFloat(b.dataset.pnl) - parseFloat(a.dataset.pnl);
+        G.chg.sort((a, b) => a._d - b._d || byPnl(a, b)); ["buy", "sell", "etc"].forEach((k) => G[k].sort(byPnl));
+        [["chg", "🔔 최근 바뀐 것 (일주일 동안 여기 둬요)"], ["buy", "▲ 매수 유지"], ["sell", "▼ 매도 유지"], ["etc", "· 신호 없음·기타"]].forEach(([k, label]) => {
+          if (!G[k].length) return; const h = mkEl("div", "botGrp frGrp"); h.appendChild(mkEl("span", null, label + " · " + G[k].length)); card.appendChild(h); G[k].forEach((it) => card.appendChild(it));
+        });
+      });
     }
     function paintFBadge(el, t) {                                                   // 친구 종목 상태를 기호 + 일수로 짧게 (▲ 매수 유지 8일째 → ▲ 8일)
       t = String(t || ""); el.style.cssText = ""; el.title = t;
