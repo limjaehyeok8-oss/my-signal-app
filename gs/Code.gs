@@ -706,6 +706,13 @@ function processYahooData(data) {
     }
   }
   var gran = res.meta && res.meta.dataGranularity;
+  if (gran === "1d") {                                       // 휴장일에 야후가 붙이는 '거래량 0 · 시가=고가=저가=종가' 빈 봉은 지움 → 전 거래일 신호가 그대로 남음 (지수·환율처럼 원래 거래량 0인 종목은 앞 봉도 0이라 그대로 둠)
+    var Z = f.closes.length - 1;
+    while (Z >= 2 && f.volumes[Z] === 0 && f.volumes[Z - 1] > 0 && f.opens[Z] === f.closes[Z] && f.highs[Z] === f.lows[Z] && f.highs[Z] === f.closes[Z]) {
+      ["opens", "closes", "highs", "lows", "volumes", "dates", "timestamps"].forEach(function (k) { f[k].pop(); });
+      Z--;
+    }
+  }
   if (gran === "1wk" || gran === "1mo") {                  // 야후는 주봉·월봉 끝에 '오늘' 봉을 따로 하나 더 줌 → 같은 주·달이면 한 봉으로 합침
     var L = f.closes.length - 1;
     while (L >= 1 && _samePeriod(f.timestamps[L - 1], f.timestamps[L], gran)) {
