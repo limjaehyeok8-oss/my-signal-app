@@ -2045,10 +2045,10 @@
       for (let g = 2.5; g <= 3.5; g += 0.5) { svg.appendChild(el("line", { x1: L, x2: L + pw, y1: yr(g), y2: yr(g), stroke: "#ffffff", "stroke-opacity": 0.07 })); svg.appendChild(el("text", { x: L + pw + 4, y: yr(g) + 3, fill: "#ffb020", "font-size": 9 }, g.toFixed(2) + "%")); }
       let pts = d.t.map((t, i) => x(t).toFixed(1) + "," + yp(idx[i]).toFixed(1)).join(" ");
       svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: "#5aa2ff", "stroke-width": 1.8 }));
-      let cur = null, sp = []; bs.forEach((b) => { if (b[0] <= t0) cur = b[1]; });
+      let hk = 0, cur = null, sp = []; bs.forEach((b) => { if (b[0] <= t0) cur = b[1]; });
       if (cur == null) cur = bs[0][1];
       sp.push(x(t0).toFixed(1) + "," + yr(cur).toFixed(1));
-      bs.forEach((b) => { if (b[0] > t0 && b[0] < t1) { sp.push(x(b[0]).toFixed(1) + "," + yr(cur).toFixed(1)); cur = b[1]; sp.push(x(b[0]).toFixed(1) + "," + yr(cur).toFixed(1)); const mo = new Date(b[0] * 1000); svg.appendChild(el("line", { x1: x(b[0]), x2: x(b[0]), y1: T, y2: T + ph, stroke: "#ffb020", "stroke-opacity": 0.35, "stroke-dasharray": "2,3" })); svg.appendChild(el("text", { x: x(b[0]) - 3, y: T + ph + 11, fill: "#ffb020", "font-size": 9, "text-anchor": "end" }, (mo.getMonth() + 1) + "월 인상 " + b[1].toFixed(2) + "%")); } });
+      bs.forEach((b) => { if (b[0] > t0 && b[0] < t1) { sp.push(x(b[0]).toFixed(1) + "," + yr(cur).toFixed(1)); cur = b[1]; sp.push(x(b[0]).toFixed(1) + "," + yr(cur).toFixed(1)); const mo = new Date(b[0] * 1000); svg.appendChild(el("line", { x1: x(b[0]), x2: x(b[0]), y1: T, y2: T + ph, stroke: "#ffb020", "stroke-opacity": 0.35, "stroke-dasharray": "2,3" })); svg.appendChild(el("text", { x: x(b[0]) - 3, y: T + ph + 11 + (hk++ % 2) * 11, fill: "#ffb020", "font-size": 9, "text-anchor": "end" }, (mo.getMonth() + 1) + "월 인상 " + b[1].toFixed(2) + "%")); } });
       sp.push(x(t1).toFixed(1) + "," + yr(cur).toFixed(1));
       svg.appendChild(el("polyline", { points: sp.join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 2 }));
       const chg = (d.c[d.c.length - 1] / c0 - 1) * 100;
