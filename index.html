@@ -2066,17 +2066,23 @@
         }).catch(() => {});
                 if (sym) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !symEl.isConnected) return; const dv = weeklyDiv(d), db = weeklyDiv(d, true); if (dv) symEl.appendChild(mkEl("span", "anHaM anDv", "📉 주봉 " + (dv.length >= 3 ? "삼중 " : "") + "하락 다이버")); if (db) symEl.appendChild(mkEl("span", "anHaM", "📈 주봉 " + (db.length >= 3 ? "삼중 " : "") + "상승 다이버")); }).catch(() => {});   // 주봉 하락 다이버 배지
         { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
-        { const bb = pick("[채권 ETF로 보면]"); if (bb) {                                   // 채권 ETF: 금리 설명 + 지금 금리 상황을 위쪽에 바로 보이게
-            const bx = mk("anBond"); bx.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(80,160,255,.10);font-size:12.5px;line-height:1.65;color:var(--sub)";
+        { const bb = pick("[채권 ETF로 보면]"); if (bb) {                                   // 채권 ETF: 그래프 위주 + 짧은 글
+            const bx = mk("anBond"); bx.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(80,160,255,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
             const hb = document.createElement("b"); hb.textContent = "🛡️ 금리와 이 ETF"; hb.style.color = "var(--txt)"; bx.appendChild(hb);
-            bb.split("\n").map((x) => x.trim()).filter((x) => x && x.indexOf("🛡️") !== 0 && x.indexOf("※") !== 0).forEach((x) => bx.appendChild(mk("", x.replace(/^•\s*/, "· "))));
-            const rb = mk("", ""); rb.style.marginTop = "6px"; bx.appendChild(rb); pre.appendChild(bx);
+            const gh = mk("", ""); bx.appendChild(gh);                                      // 그래프 자리 (맨 위)
+            const L2 = bb.split("\n").map((x) => x.trim()).filter((x) => x.indexOf("• ") === 0).map((x) => x.slice(2));
+            const dur = (/듀레이션 대략 ([\d.]+)/.exec(L2[0] || "") || [])[1], kd = (/종류: ([^·]+)/.exec(L2[0] || "") || [])[1] || "", mv = (/약 ([\d.]+)% 내리고/.exec(L2[1] || "") || [])[1];
+            const flow = (L2.find((x) => x.indexOf("최근 흐름") === 0) || "").replace("최근 흐름: ", "");
+            const sm = mk("", ""); sm.style.cssText = "margin-top:6px"; bx.appendChild(sm);
+            sm.appendChild(mk("", "· " + kd.trim() + " · 듀레이션 약 " + (dur || "-") + (mv ? " · 금리 0.5%p↑ → 가격 약 " + mv + "%↓" : " · 금리에 거의 안 흔들려요")));
+            if (flow) sm.appendChild(mk("", "· " + flow));
+            const rb = mk("", ""); bx.appendChild(rb); pre.appendChild(bx);
             fetch("data/rates.json?v=" + Date.now()).then((r) => r.json()).then((m) => {
               if (!rb.isConnected) return; const kr = /\.KS$/i.test(sym);
-              const h2 = document.createElement("b"); h2.textContent = "📊 지금 금리 상황 (" + m.at + " 기준)"; h2.style.color = "var(--txt)"; rb.appendChild(h2);
-              (kr ? m.kr.concat(m.us) : m.us.concat(m.kr)).forEach((x) => rb.appendChild(mk("", "· " + x)));
-              if (kr && m.base && m.base.length) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !rb.isConnected || !d.c || d.c.length < 20) return; rb.appendChild(rateCmpSvg(d, m)); }).catch(() => {});   // 과거·현재 비교 그림
-              const sr = mk("", m.src + " · 금리는 매일 바뀌니 참고용이에요"); sr.style.cssText = "font-size:11px;opacity:.7;margin-top:3px"; rb.appendChild(sr);
+              const t = kr ? [m.kr[0], m.kr[3]] : [m.us[0]];
+              t.filter(Boolean).forEach((x) => sm.appendChild(mk("", "· " + x)));
+              const sr = mk("", "금리 기준일 " + m.at + " · 보도 기준 직접 정리 · 참고용"); sr.style.cssText = "font-size:11px;opacity:.7;margin-top:3px"; sm.appendChild(sr);
+              if (kr && m.base && m.base.length) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !gh.isConnected || !d.c || d.c.length < 20) return; gh.appendChild(rateCmpSvg(d, m)); }).catch(() => {});   // 과거·현재 비교 그림
             }).catch(() => {});
         } }
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
