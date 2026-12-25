@@ -127,6 +127,12 @@ var KR_ETFS = [
   ["472150", "TIGER 배당커버드콜액티브(국내)", "배당·커버드콜"], ["498410", "KODEX 금융고배당 타겟커버드콜", "배당·커버드콜"], ["476550", "TIGER 미국30년국채 커버드콜", "배당·커버드콜"],
   ["381180", "TIGER 미국필라델피아반도체나스닥", "반도체·테크"], ["390390", "KODEX 미국반도체", "반도체·테크"], ["381170", "TIGER 미국테크TOP10", "반도체·테크"],
   ["069500", "KODEX 200", "한국"], ["229200", "KODEX 코스닥150", "한국"], ["091160", "KODEX 반도체", "한국"], ["305720", "KODEX 2차전지산업", "한국"],
+  ["459580", "KODEX CD금리액티브(합성)", "🛡️ 채권·안전자산"],
+  ["357870", "TIGER CD금리투자KIS(합성)", "🛡️ 채권·안전자산"],
+  ["449170", "TIGER KOFR금리액티브(합성)", "🛡️ 채권·안전자산"],
+  ["0117L0", "KODEX 26-12 금융채(AA-이상)액티브", "🛡️ 채권·안전자산"],
+  ["0162M0", "KODEX 금융채1~2년(AA-이상)PLUS액티브", "🛡️ 채권·안전자산"],
+  ["481050", "KODEX CD1년금리플러스액티브(합성)", "🛡️ 채권·안전자산"],
   ["488770", "KODEX 머니마켓액티브", "🛡️ 채권·안전자산"],
   ["0043B0", "TIGER 머니마켓액티브", "🛡️ 채권·안전자산"],
   ["487340", "ACE 머니마켓액티브", "🛡️ 채권·안전자산"],
@@ -171,7 +177,7 @@ function _krEtfUsOnly() {
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v11");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v12");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -200,6 +206,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v11", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v12", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }

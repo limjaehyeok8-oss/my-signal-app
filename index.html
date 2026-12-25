@@ -6412,6 +6412,7 @@
       try { paintFlipRec(box, have); } catch (e) {}
       paintSecRec(box, have);
       try { paintNextHome(box, have); } catch (e) {}
+      try { paintSafeHome(box); } catch (e) {}
       if (!list.length) {
         const cut = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && !trOk(x)).length;
         const nb = mkEl("div", "recBox"); nb.appendChild(mkEl("h3", null, "💡 추천 종목 0"));
@@ -6497,6 +6498,35 @@
           const m = mkEl("div", "rm"), b = mkEl("b", null, x.p.toLocaleString() + "원 "); b.appendChild(mkEl("span", x.m1 >= 0 ? "up" : "down", "1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
           if (x.v200 != null && x.v200 < 0) b.appendChild(mkEl("span", "pkBadge side", "200일선 아래"));
           m.appendChild(b); m.appendChild(mkEl("div", null, x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%")));
+          const bt = mkEl("button", null, "👀 관심");
+          bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const rr = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (rr && rr.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
+          recGridAdd(wrap, row, sy, m, bt, x.s);
+        });
+        box.appendChild(wrap);
+      };
+      if (r) draw(r);
+      try { const x = await api({ action: "getKrEtf", token: myToken }); if (x && x.ok) { krData = x; lsSet("sigKr", x); draw(x); } } catch (e) {}
+    }
+    // 🛡️ 안전 ETF (홈): 금리가 올라도 가격이 거의 안 흔들리는 단기·금리연동 ETF
+    const SAFE_HOME = ["459580", "357870", "449170", "0117L0", "0162M0", "481050", "0007F0", "488770"];
+    async function paintSafeHome(box) {
+      let r = krData || lsGet("sigKr");
+      const draw = (r) => {
+        if (!r || !r.rows || !box.isConnected) return;
+        box.querySelectorAll(":scope > .recBox.safeRec").forEach((e) => e.remove());
+        const by = {}; r.rows.forEach((x) => { by[String(x.s).replace(/\.KS$/, "")] = x; });
+        const list = SAFE_HOME.map((c) => by[c]).filter(Boolean); if (!list.length) return;
+        const wrap = mkEl("div", "recBox safeRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
+        const h3 = mkEl("h3", null, "🛡️ 안전 ETF " + list.length); h3.style.margin = "0";
+        const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+        more.onclick = () => { showPick(); pickFilter = "kr"; krRecGrp = "🛡️ 채권·안전자산"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "kr")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
+        wrap.appendChild(mkEl("div", "alertHint", "금리가 올라도 가격이 거의 안 흔들리는 CD금리·KOFR·단기채 ETF예요. 큰 수익은 아니고 예금 대용이에요. 원금 보장은 아니에요."));
+        list.forEach((x) => {
+          const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.n.length > 14 ? x.n.slice(0, 14) + "…" : x.n);
+          sy.onclick = () => goAnalyze(x.s);
+          const m = mkEl("div", "rm"), b = mkEl("b", null, x.p.toLocaleString() + "원 "); b.appendChild(mkEl("span", x.m1 >= 0 ? "up" : "down", "1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+          m.appendChild(b); m.appendChild(mkEl("div", null, "1년 " + (x.y1 == null ? "-" : (x.y1 >= 0 ? "+" : "") + x.y1 + "%")));
           const bt = mkEl("button", null, "👀 관심");
           bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const rr = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (rr && rr.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
           recGridAdd(wrap, row, sy, m, bt, x.s);
@@ -6665,7 +6695,7 @@
     }
     function skelFill(box, n, h) { if (!box || box.childElementCount) return; for (let i = 0; i < n; i++) { const d = mkEl("div", "skel"); if (h) d.style.height = h + "px"; box.appendChild(d); } }
     // 추천 화면 박스 순서: 추천 종목 → AI 점수 → 강한 업종 → 볼린저 이탈 → 한국 ETF (나중에 그려지는 박스도 자동으로 제자리에)
-    const REC_ORDER = ["💡", "🔄", "🤖", "🏭", "📉", "🇰🇷"];
+    const REC_ORDER = ["💡", "🔄", "🤖", "🏭", "📉", "🇰🇷", "🛡️"];
     function orderRec() {
       const box = $("todayRec"); if (!box) return;
       const rank = (e) => { const h = e.querySelector("h3"), t = h ? h.textContent : ""; const i = REC_ORDER.findIndex((k) => t.indexOf(k) !== -1); return i < 0 ? 99 : i; };
