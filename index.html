@@ -2034,6 +2034,18 @@
         }).catch(() => {});
                 if (sym) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !symEl.isConnected) return; const dv = weeklyDiv(d), db = weeklyDiv(d, true); if (dv) symEl.appendChild(mkEl("span", "anHaM anDv", "📉 주봉 " + (dv.length >= 3 ? "삼중 " : "") + "하락 다이버")); if (db) symEl.appendChild(mkEl("span", "anHaM", "📈 주봉 " + (db.length >= 3 ? "삼중 " : "") + "상승 다이버")); }).catch(() => {});   // 주봉 하락 다이버 배지
         { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.remove(); }); }        // 이 종목이 뭐 하는 곳인지 한 줄
+        { const bb = pick("[채권 ETF로 보면]"); if (bb) {                                   // 채권 ETF: 금리 설명 + 지금 금리 상황을 위쪽에 바로 보이게
+            const bx = mk("anBond"); bx.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(80,160,255,.10);font-size:12.5px;line-height:1.65;color:var(--sub)";
+            const hb = document.createElement("b"); hb.textContent = "🛡️ 금리와 이 ETF"; hb.style.color = "var(--txt)"; bx.appendChild(hb);
+            bb.split("\n").map((x) => x.trim()).filter((x) => x && x.indexOf("🛡️") !== 0 && x.indexOf("※") !== 0).forEach((x) => bx.appendChild(mk("", x.replace(/^•\s*/, "· "))));
+            const rb = mk("", ""); rb.style.marginTop = "6px"; bx.appendChild(rb); pre.appendChild(bx);
+            fetch("data/rates.json?v=" + Date.now()).then((r) => r.json()).then((m) => {
+              if (!rb.isConnected) return; const kr = /\.KS$/i.test(sym);
+              const h2 = document.createElement("b"); h2.textContent = "📊 지금 금리 상황 (" + m.at + " 기준)"; h2.style.color = "var(--txt)"; rb.appendChild(h2);
+              (kr ? m.kr.concat(m.us) : m.us.concat(m.kr)).forEach((x) => rb.appendChild(mk("", "· " + x)));
+              const sr = mk("", m.src + " · 금리는 매일 바뀌니 참고용이에요"); sr.style.cssText = "font-size:11px;opacity:.7;margin-top:3px"; rb.appendChild(sr);
+            }).catch(() => {});
+        } }
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
         if (sig && /매수|매도/.test(sig)) {                                                    // 신호 판단 기준을 짧게 (왜 매수/매도 전환인지)
           const isB = /매수/.test(sig), why = mk("anWhy");
@@ -2066,7 +2078,7 @@
         });
         if (!sym && !px && !sig) ok = false;
       } catch (e) { ok = false; }
-      const DUP = ["[봇 상태]", "[종목 성격", "[AI 전략 요약]", "[현재 종목 상황]"];                 // 위쪽 요약에 이미 나온 내용은 자세한 분석에서 뺌
+      const DUP = ["[봇 상태]", "[종목 성격", "[AI 전략 요약]", "[현재 종목 상황]", "[채권 ETF로 보면]"];                 // 위쪽 요약에 이미 나온 내용은 자세한 분석에서 뺌
       const blk2 = blocks.filter((b, i) => (i > 0 || !ok) && !(ok && DUP.some((k) => b.indexOf(k) !== -1)));
       const rest = (() => {                                                           // 자세한 분석: 단어식으로 한 줄씩
         const all = blk2.join("\n\n"), out = [], nm = (x) => x.replace(/\s*\([+\-]\d+\)\s*$/, "").replace(/\s*[-–]\s.*$/, "").replace(/\(([^)]*)\)/g, "").replace(/\s+/g, " ").trim();
