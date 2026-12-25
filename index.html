@@ -2985,8 +2985,8 @@
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       list.appendChild(perChips(renderNextSectors));
       NEXT_SECS.forEach((g) => {
-        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up && trOk(x)).sort(perSort), nup = all.length;
-        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중)"; list.appendChild(hd);
+        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up && trOk(x)).sort((a, b) => ((b.q == null ? -1 : b.q) - (a.q == null ? -1 : a.q)) || perSort(a, b)), nup = all.length;
+        const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중) · 실적 점수 높은 순"; list.appendChild(hd);
         appendLimited(list, all, false, "secnext" + g, true, (x, sg, rank) => {
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
           if (tg) tg.textContent = (x.up ? "" : (x.a200 ? "200선 위·기울기 약함 · " : "200선 아래 · ")) + (x.m3 != null ? "3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "");   // 섹터·상승추세는 위 제목에 있어서 생략, 실적은 오른쪽 위 배지로
