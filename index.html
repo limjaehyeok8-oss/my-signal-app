@@ -5436,9 +5436,10 @@
         if (c.tl) { const tp = []; c.tl.forEach((v, i) => { if (v != null) tp.push(X(i).toFixed(1) + "," + Y(v).toFixed(1)); }); if (tp.length > 1) ad("polyline", { points: tp.join(" "), fill: "none", stroke: "#ffffff", "stroke-width": 1.6, "stroke-dasharray": "5 3", opacity: .85 }); }
         ln(c.c, "#8a94a6", 1.4); if (c.m2) ln(c.m2, "#c77dff", 1.2); ln(c.m, "#ffb74d", 1.2);
         const up = c.r > 0, col = up ? "#ff7a85" : "#4da3ff";
-        if (c.dn) ln(c.c, col, 2.2, (i) => i >= c.k && i <= c.x);
+        ln(c.c, col, 2.2, (i) => i >= c.k && i <= c.x);                                   // 보유 중인 사례도 수익이면 빨강·손실이면 파랑으로 보유 구간을 칠함
         ad("circle", { cx: X(c.k), cy: Y(c.c[c.k]), r: 3.6, fill: "#ff3d57" });
         if (c.dn) ad("circle", { cx: X(c.x), cy: Y(c.c[c.x]), r: 3.6, fill: "#4da3ff", stroke: "#fff", "stroke-width": .8 });
+        else ad("circle", { cx: X(c.x), cy: Y(c.c[c.x]), r: 4.2, fill: "none", stroke: col, "stroke-width": 1.8 });   // 아직 보유 중 = 속이 빈 동그라미
         return sv;
       }
       function paint() {
