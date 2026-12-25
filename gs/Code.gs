@@ -657,6 +657,7 @@ function getSymbolAlerts(symbol) {
   if (cloverToday) alerts.push("☘️ 저점매수 신호 발생");
 
   var ctx = getSignalContext(dData, wData, haDaily, haWeekly, symbol);
+  try { alerts = alerts.concat(bondRiskAlerts(symbol, dData)); } catch (e) {}
   alerts = decorateAlerts(alerts, ctx);
   return (_signalCache[symbol] = {price: cp, alerts: alerts, ctx: ctx});
 }

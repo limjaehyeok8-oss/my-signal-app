@@ -953,3 +953,33 @@ function testAnalyze() {
   var r = analyzeStock("SNDK", false);
   Logger.log(r.ok ? r.text + "\n\n이미지: " + (r.image ? "생성됨(" + r.image.length + "자)" : "실패") : r.msg);
 }
+
+// 듀레이션 5 이상 채권 ETF의 금리 상승 위험 신호 (금리 자체는 못 가져와서 가격으로 대신 봄). 넘어선 날 한 번만.
+function _bondLongDur(ticker) {
+  var t = String(ticker || "").toUpperCase(), code = t.replace(/\.KS$/, "");
+  if (/\.KS$/.test(t) && typeof KR_ETFS !== "undefined") {
+    for (var i = 0; i < KR_ETFS.length; i++) if (KR_ETFS[i][0] === code && /채권|안전/.test(KR_ETFS[i][2])) {
+      var nm = KR_ETFS[i][1];
+      if (/국고채10년/.test(nm)) return 8.5;
+      if (/30년|53-09|스트립/.test(nm)) return 20;
+      if (/중장기국/.test(nm)) return 6;
+      if (/종합채권/.test(nm)) return 5;
+      return 0;
+    }
+    return 0;
+  }
+  return (typeof _US_BOND_DUR !== "undefined" && _US_BOND_DUR[t] >= 5) ? _US_BOND_DUR[t] : 0;
+}
+function bondRiskAlerts(symbol, dData) {
+  var out = [];
+  try {
+    if (!_bondLongDur(symbol)) return out;
+    var c = dData.closes, l = dData.lows, n = c.length; if (n < 70) return out;
+    var lo = function (e) { var m = Infinity; for (var j = e - 55; j < e; j++) if (l[j] < m) m = l[j]; return m; };
+    if (c[n - 1] < lo(n - 1) && c[n - 2] >= lo(n - 2)) out.push("🔴 채권 ETF 매도 신호: 55일 저가 이탈 (금리가 오르는 중일 수 있어요)");
+    var hi = function (e) { var m = 0; for (var j = e - 59; j <= e; j++) if (c[j] > m) m = c[j]; return m; };
+    var d1 = c[n - 1] / hi(n - 1) - 1, d0 = c[n - 2] / hi(n - 2) - 1;
+    if (d1 <= -0.03 && d0 > -0.03) out.push("⚠️ 금리 상승 경고: 최근 고점 대비 " + (d1 * 100).toFixed(1) + "% 하락");
+  } catch (e) {}
+  return out;
+}
