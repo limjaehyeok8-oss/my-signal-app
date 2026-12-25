@@ -2004,6 +2004,34 @@
 
     // ================= 종목 분석 (텍스트 + 차트) =================
     // 분석 글: 핵심만 위에, 나머지는 "자세히 보기"로 접기
+    // 📜 과거 5년: 같은 비교를 지난 인상기(2022)와 이번 인상기(2026)로 나란히 — 가격(파랑)·한국 기준금리(주황)
+    function rateHistSvg(d, m) {
+      const NS = "http://www.w3.org/2000/svg", W = 330, H = 190, L = 10, R = 38, T = 44, B = 22, pw = W - L - R, ph = H - T - B;
+      const el = (t, a, tx) => { const e = document.createElementNS(NS, t); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); if (tx != null) e.textContent = tx; return e; };
+      const svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%" }); svg.style.cssText = "margin-top:8px;background:rgba(0,0,0,.18);border-radius:10px";
+      const t0 = d.t[0], t1 = d.t[d.t.length - 1], x = (t) => L + (t - t0) / (t1 - t0) * pw;
+      const c0 = d.c[0], idx = d.c.map((v) => v / c0 * 100), lo = Math.min.apply(null, idx), hi = Math.max.apply(null, idx), yp = (v) => T + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * ph;
+      const bs = m.base.map((b) => [Date.parse(b[0] + "T00:00:00+09:00") / 1000, b[1]]), rLo = 0.5, rHi = 3.75, yr = (v) => T + (1 - (v - rLo) / (rHi - rLo)) * ph;
+      const at = (ts) => { let best = 0, bd = 1e18; d.t.forEach((t, i) => { const dd = Math.abs(t - ts); if (dd < bd) { bd = dd; best = i; } }); return best; };
+      svg.appendChild(el("text", { x: L, y: 14, fill: "#cfd6e4", "font-size": 11, "font-weight": 700 }, "과거에도 그랬나? 지난 5년 가격(파랑) vs 기준금리(주황)"));
+      (m.cycles || []).forEach((cy) => {
+        const a = Date.parse(cy[1] + "T00:00:00+09:00") / 1000, b = Date.parse(cy[2] + "T00:00:00+09:00") / 1000; if (b < t0 || a > t1 + 40 * 86400) return;
+        const xa = x(Math.max(a, t0)), xb = x(Math.min(b, t1)), ia = at(a), ib = at(Math.min(b, t1)), ch = (d.c[ib] / d.c[ia] - 1) * 100, up = ch >= 0;
+        svg.appendChild(el("rect", { x: xa, y: T, width: Math.max(2, xb - xa), height: ph, fill: "#ffb020", "fill-opacity": 0.12 }));
+        const lx = Math.min(xa + 2, L + pw - 70);
+        svg.appendChild(el("text", { x: lx, y: 28, fill: "#ffb020", "font-size": 9.5, "font-weight": 700 }, cy[0]));
+        svg.appendChild(el("text", { x: lx, y: 39, fill: up ? "#3ddc97" : "#ff6b6b", "font-size": 11, "font-weight": 800 }, "가격 " + (up ? "+" : "") + ch.toFixed(1) + "%"));
+      });
+      for (let g = 1; g <= 3; g += 1) { svg.appendChild(el("line", { x1: L, x2: L + pw, y1: yr(g), y2: yr(g), stroke: "#ffffff", "stroke-opacity": 0.07 })); svg.appendChild(el("text", { x: L + pw + 4, y: yr(g) + 3, fill: "#ffb020", "font-size": 9 }, g.toFixed(1) + "%")); }
+      svg.appendChild(el("polyline", { points: d.t.map((t, i) => x(t).toFixed(1) + "," + yp(idx[i]).toFixed(1)).join(" "), fill: "none", stroke: "#5aa2ff", "stroke-width": 1.8 }));
+      let cur = bs[0][1]; bs.forEach((b) => { if (b[0] <= t0) cur = b[1]; });
+      const sp = [x(t0).toFixed(1) + "," + yr(cur).toFixed(1)];
+      bs.forEach((b) => { if (b[0] > t0 && b[0] < t1) { sp.push(x(b[0]).toFixed(1) + "," + yr(cur).toFixed(1)); cur = b[1]; sp.push(x(b[0]).toFixed(1) + "," + yr(cur).toFixed(1)); } });
+      sp.push(x(t1).toFixed(1) + "," + yr(cur).toFixed(1));
+      svg.appendChild(el("polyline", { points: sp.join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 2 }));
+      const y0 = new Date(t0 * 1000).getFullYear(); for (let yy = y0 + 1; yy <= new Date(t1 * 1000).getFullYear(); yy++) { const tx = Date.parse(yy + "-01-01T00:00:00+09:00") / 1000; if (tx > t0 && tx < t1) svg.appendChild(el("text", { x: x(tx), y: H - 7, fill: "#8e98a8", "font-size": 9, "text-anchor": "middle" }, yy + "")); }
+      return svg;
+    }
     // 📈 한국 채권 ETF: 가격(파랑) vs 한국 기준금리(주황 계단) 과거~현재 + 국고채 10년 금리 변화
     function rateCmpSvg(d, m) {
       const NS = "http://www.w3.org/2000/svg", W = 330, H = 250, L = 10, R = 38, T = 34, B = 112, pw = W - L - R, ph = H - T - B;
@@ -2082,7 +2110,8 @@
               const t = kr ? [m.kr[0], m.kr[3]] : [m.us[0]];
               t.filter(Boolean).forEach((x) => sm.appendChild(mk("", "· " + x)));
               const sr = mk("", "금리 기준일 " + m.at + " · 보도 기준 직접 정리 · 참고용"); sr.style.cssText = "font-size:11px;opacity:.7;margin-top:3px"; sm.appendChild(sr);
-              if (kr && m.base && m.base.length) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !gh.isConnected || !d.c || d.c.length < 20) return; gh.appendChild(rateCmpSvg(d, m)); }).catch(() => {});   // 과거·현재 비교 그림
+              if (kr && m.base && m.base.length) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !gh.isConnected || !d.c || d.c.length < 20) return; gh.appendChild(rateCmpSvg(d, m)); }).catch(() => {});
+              if (kr && m.cycles) bbGet(sym, "m").then((d) => { if (!d || !d.ok || !gh.isConnected || !d.c || d.c.length < 24) return; gh.insertBefore(rateHistSvg(d, m), gh.firstChild); }).catch(() => {});   // 과거 5년 비교는 맨 위   // 과거·현재 비교 그림
             }).catch(() => {});
         } }
         if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
