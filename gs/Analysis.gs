@@ -765,7 +765,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
       for (var _k = Math.max(_s0 - 60, 225); _k < len; _k++) {
         var _ix = _k - _s0;
         if (!_pos) {
-          if (slopeBuyNow(dData.closes, _k)) { _pos = true; if (_ix >= 0) _pb[_ix] = Number((chartLows[_ix] - _off).toFixed(2)); }
+          if (slopeBuyNow(dData.closes, _k, dData)) { _pos = true; if (_ix >= 0) _pb[_ix] = Number((chartLows[_ix] - _off).toFixed(2)); }
         } else {
           var _sl = sma20Slope(dData.closes, _k);
           if (_sl != null && _sl < 0) { _pos = false; if (_ix >= 0) _pbs[_ix] = Number((chartHighs[_ix] + _off).toFixed(2)); }

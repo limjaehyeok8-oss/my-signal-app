@@ -34,8 +34,17 @@ function sma20Slope(c, i) {
   for (q = i - 24; q <= i - 5; q++) b += c[q];
   return (a / b - 1) * 100;
 }
-function slopeBuyNow(c, i) {
+// 초이피니스 지수(CHOP, 30일): 높을수록 방향 없이 출렁이는 횡보. 백테스트(128종목): 50 이하만 사면 승률 41.9→43.9%, 평균 +1.85→+2.49%, 신호는 46%만 남음
+function chop30(d, i) {
+  if (!d || !d.highs || !d.lows || i < 31) return null;
+  var tr = 0, hh = -Infinity, ll = Infinity, q;
+  for (q = i - 29; q <= i; q++) { tr += Math.max(d.highs[q] - d.lows[q], Math.abs(d.highs[q] - d.closes[q - 1]), Math.abs(d.lows[q] - d.closes[q - 1])); hh = Math.max(hh, d.highs[q]); ll = Math.min(ll, d.lows[q]); }
+  if (!(hh > ll) || !(tr > 0)) return null;
+  return 100 * Math.log(tr / (hh - ll)) / Math.log(30);
+}
+function slopeBuyNow(c, i, d) {
   if (i < 225) return false;
+  if (d) { var ch = chop30(d, i); if (ch != null && ch > 50) return false; }                 // 횡보(방향 없이 출렁임)면 매수 안 함
   var s1 = sma20Slope(c, i), s0 = sma20Slope(c, i - 1);
   if (s1 == null || s0 == null || s1 < 1 || s0 >= 1) return false;
   var m = 0, m0 = 0, q;
@@ -186,7 +195,7 @@ function botFollowRun(out) {
       try {
         if (cr[j].getResponseCode() !== 200) return;
         var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
-        if (slopeBuyNow(dd.closes, nn - 1) && _haMonthBear({closes: dd.closes, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps}) !== 1) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
+        if (slopeBuyNow(dd.closes, nn - 1, dd) && _haMonthBear({closes: dd.closes, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps}) !== 1) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
       } catch (e) {}
     });
   }
