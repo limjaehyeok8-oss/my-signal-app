@@ -1,0 +1,31 @@
+N 290 win 56.2 avg 27.2 med 5.1 r6avg 25.7 r6up 74.3 bigloss(<=-15) 13.8
+40주선 10주 상승(>0)            KEEP n89 win53 avg+12.0 med+1.6 r6up65 r6avg+18.0 big8 | CUT n201 win58 avg+33.9 med+6.3 r6up79 r6avg+29.3 big16
+40주선 10주 상승(>3)            KEEP n45 win49 avg+9.1 med-1.3 r6up61 r6avg+16.1 big9 | CUT n245 win58 avg+30.5 med+6.0 r6up77 r6avg+27.4 big15
+40주선 10주 하락(<-3) 컷         KEEP n152 win60 avg+28.9 med+6.4 r6up73 r6avg+23.6 big10 | CUT n138 win52 avg+25.3 med+2.7 r6up76 r6avg+28.2 big18
+40주선 4주 상승(>0)             KEEP n127 win57 avg+26.9 med+5.2 r6up70 r6avg+24.0 big11 | CUT n163 win55 avg+27.4 med+3.4 r6up78 r6avg+27.1 big16
+가격 40주선 위(>0)              KEEP n289 win56 avg+27.2 med+5.1 r6up74 r6avg+25.6 big14 | CUT n1 win100 avg+19.1 med+19.1 r6up100 r6avg+58.6 big0
+가격 40주선 +3%이상              KEEP n284 win56 avg+27.4 med+5.1 r6up74 r6avg+25.9 big14 | CUT n6 win67 avg+15.7 med+6.3 r6up100 r6avg+19.3 big0
+1년고점 -20%이내                KEEP n201 win57 avg+26.3 med+5.1 r6up72 r6avg+25.0 big10 | CUT n89 win54 avg+29.1 med+4.9 r6up79 r6avg+27.3 big21
+1년고점 -30%이내                KEEP n260 win57 avg+28.6 med+5.1 r6up73 r6avg+25.7 big13 | CUT n30 win53 avg+14.4 med+4.8 r6up85 r6avg+25.7 big23
+1년고점 -40%이내                KEEP n273 win56 avg+28.0 med+5.1 r6up74 r6avg+26.0 big13 | CUT n17 win59 avg+14.1 med+6.3 r6up76 r6avg+21.1 big24
+200일선 6M 상승(>0)            KEEP n91 win60 avg+22.3 med+6.0 r6up70 r6avg+24.4 big9 | CUT n199 win54 avg+29.4 med+3.1 r6up76 r6avg+26.3 big16
+200일선 6M >-5               KEEP n120 win60 avg+20.8 med+5.8 r6up70 r6avg+22.1 big11 | CUT n170 win54 avg+31.6 med+3.1 r6up77 r6avg+28.4 big16
+200일선 6M >-10              KEEP n162 win57 avg+25.8 med+5.2 r6up71 r6avg+25.2 big12 | CUT n128 win55 avg+28.8 med+4.1 r6up79 r6avg+26.4 big16
+chop<=40                   KEEP n144 win55 avg+31.8 med+4.1 r6up72 r6avg+25.7 big15 | CUT n146 win58 avg+22.6 med+5.5 r6up76 r6avg+25.8 big12
+chop<=45                   KEEP n225 win54 avg+26.6 med+3.0 r6up71 r6avg+24.9 big14 | CUT n65 win65 avg+29.1 med+9.7 r6up84 r6avg+28.5 big12
+박스폭>=70                    KEEP n177 win57 avg+33.6 med+6.3 r6up77 r6avg+32.6 big17 | CUT n113 win55 avg+17.0 med+2.0 r6up70 r6avg+15.3 big9
+박스폭>=100                   KEEP n91 win56 avg+36.6 med+6.3 r6up76 r6avg+35.1 big20 | CUT n199 win56 avg+22.8 med+3.1 r6up74 r6avg+21.5 big11
+최근8주 상승>0                  KEEP n281 win57 avg+28.0 med+5.2 r6up74 r6avg+26.2 big13 | CUT n9 win33 avg+0.9 med-12.2 r6up71 r6avg+7.8 big33
+최근8주 +5%이상                 KEEP n263 win57 avg+28.0 med+5.4 r6up74 r6avg+26.8 big14 | CUT n27 win44 avg+19.0 med-1.5 r6up80 r6avg+15.5 big15
+26주고점대비 -25%이내             KEEP n289 win56 avg+27.3 med+5.1 r6up75 r6avg+25.9 big14 | CUT n1 win0 avg-5.2 med-5.2 r6up0 r6avg-15.7 big0
+year 2016 n 22 win 68 avg 53.9
+year 2017 n 4 win 75 avg 16.6
+year 2018 n 6 win 50 avg 3.9
+year 2019 n 31 win 35 avg 3.5
+year 2020 n 55 win 84 avg 41.5
+year 2021 n 11 win 36 avg 0.9
+year 2022 n 18 win 28 avg 15.1
+year 2023 n 50 win 48 avg 23.1
+year 2024 n 22 win 50 avg 6.2
+year 2025 n 34 win 62 avg 71.0
+year 2026 n 37 win 54 avg 5.8
