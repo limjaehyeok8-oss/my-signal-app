@@ -52,7 +52,11 @@ function trend130(c, i) {
 }
 function slopeBuyNow(c, i, d) {
   if (i < 225) return false;
-  var tr = trend130(c, i); if (tr == null || tr < 20) return false;                         // 6개월 추세가 연 20% 이상 우상향이어야 함 (박스권·하락 종목은 안 삼)
+  var tr = trend130(c, i); if (tr == null || tr < 10) return false;                         // 6개월 추세가 연 10% 이상 우상향이어야 함 (하락 종목은 안 삼)
+  if (!d || !d.highs || !d.lows || i < 249) return false;                                   // 1년(250일) 박스폭 60% 이상: 1년 동안 가격이 거의 안 움직인 장기 횡보 종목은 안 삼
+  var bh = -Infinity, bl = Infinity, bq;
+  for (bq = i - 249; bq <= i; bq++) { if (d.highs[bq] > bh) bh = d.highs[bq]; if (d.lows[bq] < bl) bl = d.lows[bq]; }
+  if (bl <= 0 || (bh / bl - 1) * 100 < 60) return false;
   if (d && !d._noChop) { var ch = chop30(d, i); if (ch != null && ch > 50) return false; }                 // 횡보(방향 없이 출렁임)면 매수 안 함
   var s1 = sma20Slope(c, i), s0 = sma20Slope(c, i - 1);
   if (s1 == null || s0 == null || s1 < 1 || s0 >= 1) return false;

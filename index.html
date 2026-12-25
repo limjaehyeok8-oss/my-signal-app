@@ -2019,7 +2019,7 @@
         if (sig && /매수|매도/.test(sig)) {                                                    // 신호 판단 기준을 짧게 (왜 매수/매도 전환인지)
           const isB = /매수/.test(sig), why = mk("anWhy");
           why.style.cssText = "margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
-          const L = isB ? ["하이킨아시 캔들이 음봉 → 양봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 위에 있음", "눌림 매수(차트의 눌): 20선 기울기가 처음 +1% 넘음 · 200일선 위·우상향 · 횡보(CHOP 50↑) 아님 · 6개월 추세선 연 20%↑ 우상향"]
+          const L = isB ? ["하이킨아시 캔들이 음봉 → 양봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 위에 있음", "눌림 매수(차트의 눌): 20선 기울기가 처음 +1% 넘음 · 200일선 위·우상향 · 횡보(CHOP 50↑) 아님 · 6개월 추세선 연 10%↑ 우상향 · 1년 박스폭 60%↑"]
                           : ["하이킨아시 캔들이 양봉 → 음봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 아래로 내려옴", "눌림 매도(차트의 매): 20선 기울기가 마이너스로 바뀜"];
           why.appendChild(Object.assign(document.createElement("b"), { textContent: "📌 " + (isB ? "매수" : "매도") + " 판단 기준", style: "color:var(--txt)" }));
           L.forEach((t) => { const r = document.createElement("div"); r.textContent = "· " + t; why.appendChild(r); });
@@ -5374,14 +5374,14 @@
       function paint() {
         box.textContent = "";
         const tabs = mkEl("div", "pkChips"); tabs.style.cssText = "flex-wrap:wrap;margin:4px 0";
-        [["ok", "✅ 새 규칙으로 사는 것"], ["no", "⏸ 횡보 보류 (6개월 우상향)"], ["out", "🚫 6개월 추세 약해서 제외"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
+        [["ok", "✅ 새 규칙으로 사는 것"], ["no", "⏸ 횡보 보류 (6개월 우상향)"], ["out", "🚫 추세 약하거나 장기 횡보라 제외"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
         box.appendChild(tabs);
         const S = dat[g], up0 = S.cases.filter((c) => c.r > 0).length, dn0 = S.cases.length - up0;
         const fb = mkEl("div", "pkChips"); fb.style.cssText = "flex-wrap:wrap;margin:4px 0";
         [["all", "전체 " + S.cases.length], ["up", "📈 올랐음 " + up0], ["dn", "📉 내렸음 " + dn0]].forEach(([q, l]) => { const b = mkEl("button", q === fl ? "on" : "", l); b.onclick = () => { fl = q; pg = 0; paint(); }; fb.appendChild(b); });
         box.appendChild(fb);
         const CS = S.cases.filter((c) => fl === "all" || (fl === "up" ? c.r > 0 : c.r <= 0));
-        box.appendChild(mkEl("div", "btNote", (g === "ok" ? "새 규칙 = 20선 기울기 +1% 첫 돌파 · 200일선 위·우상향 · 횡보지수 50 이하 · 6개월 추세선 연 20%↑ 우상향. " : g === "no" ? "6개월은 우상향인데 횡보지수가 50을 넘어 봇이 안 사는 자리(차트엔 '보'로 표시). " : "6개월 추세선이 연 20% 미만(박스권·하락)이라 제외된 자리. ") + "128개 미국 종목 2015~ 전체 " + S.n + "건 · 신호 청산 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙 " + (S.med >= 0 ? "+" : "") + S.med + "% (수수료 포함) · 그냥 250일 들고 갔을 때 평균 " + (S.h250 >= 0 ? "+" : "") + S.h250 + "% · 아래는 2022년 이후 무작위 " + S.cases.length + "건 · 빨간 점=매수 · 파란 점=매도(20선 기울기<0) · 주황선=20일선 · 보라선=200일선 · 흰 점선=매수 전 6개월 추세선 · 매수일 시가=100"));
+        box.appendChild(mkEl("div", "btNote", (g === "ok" ? "새 규칙 = 20선 기울기 +1% 첫 돌파 · 200일선 위·우상향 · 횡보지수 50 이하 · 6개월 추세선 연 10%↑ 우상향 · 1년 박스폭 60%↑. " : g === "no" ? "6개월 추세·1년 박스는 통과했는데 횡보지수가 50을 넘어 봇이 안 사는 자리(차트엔 '보'로 표시). " : "6개월 추세선이 연 10% 미만이거나 1년 박스폭이 60% 미만(장기 횡보)이라 제외된 자리. ") + "128개 미국 종목 2015~ 전체 " + S.n + "건 · 신호 청산 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙 " + (S.med >= 0 ? "+" : "") + S.med + "% (수수료 포함) · 그냥 250일 들고 갔을 때 평균 " + (S.h250 >= 0 ? "+" : "") + S.h250 + "% · 아래는 2022년 이후 무작위 " + S.cases.length + "건 · 빨간 점=매수 · 파란 점=매도(20선 기울기<0) · 주황선=20일선 · 보라선=200일선 · 흰 점선=매수 전 6개월 추세선 · 매수일 시가=100"));
         const list = CS.slice(pg * 4, pg * 4 + 4), grid = mkEl("div"); grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
         list.forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };

@@ -42,7 +42,7 @@ for i in range(0, len(T), 30):
                     if 0 <= ix < len(tl): tl[ix] = round(float(fitv[q]/bs*100), 1)
                 cs = {"s": t, "d": dts[j], "k": e0-a, "x": ex-a, "c": [round(float(v/bs*100), 1) for v in c[a:b+1]], "m": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m20[a:b+1]],
                       "m2": [None if np.isnan(v) else round(float(v/bs*100), 1) for v in m200[a:b+1]], "ch": round(float(chop[j]), 0), "ab": round(float((c[j]/m20[j]-1)*100), 1), "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0), "tr": round(tr130), "tl": tl, "h250": None if h250 is None else round(h250, 1)}
-                cases["out" if tr130 < 20 else ("ok" if chop[j] <= 50 else "no")].append(cs); j = max(k+1, j+1)
+                cases["out" if (tr130 < 10 or (np.nanmax(h[j-249:j+1])/np.nanmin(l[j-249:j+1])-1)*100 < 60) else ("ok" if chop[j] <= 50 else "no")].append(cs); j = max(k+1, j+1)
             else: j += 1
 out = {}
 rng = np.random.default_rng(7)
