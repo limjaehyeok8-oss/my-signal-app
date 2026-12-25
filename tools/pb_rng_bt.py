@@ -25,7 +25,7 @@ for i in range(0, len(T), 30):
         pc = np.r_[c[0], c[:-1]]; tr = np.maximum(h-l, np.maximum(abs(h-pc), abs(l-pc)))
         st = pd.Series(tr).rolling(30).sum().values; hh = pd.Series(h).rolling(30).max().values; ll = pd.Series(l).rolling(30).min().values
         chop = 100*np.log10(st/(hh-ll))/np.log10(30)
-        j = 225
+        j = 255
         while j < n-2:
             if sl[j] >= 1 and sl[j-1] < 1 and c[j] > m200[j] and m200[j] > m200[j-20]:
                 k = j+1
