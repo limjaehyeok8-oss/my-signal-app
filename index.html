@@ -3465,14 +3465,15 @@
       if (dv) { var dl = dv.pts, dEnd = dl[dl.length - 1]; for (var d1 = 0; d1 + 1 < dl.length; d1++) out.push(line(X(dl[d1]), Yp(cd.h[dl[d1]]), X(dl[d1 + 1]), Yp(cd.h[dl[d1 + 1]]), '#ff5252', 1.8)); { var e1 = dl[dl.length - 2], ee = extLn(X(e1), Yp(cd.h[e1]), X(dEnd), Yp(cd.h[dEnd]), ys[0][0], ys[0][1]); out.push(line(X(dEnd), Yp(cd.h[dEnd]), ee[0], ee[1], '#ff5252', 1.3, '5 4')); } out.push(txt(Math.min(X(dEnd), L + pw - 48), Math.max(ys[0][0] + 12, Yp(cd.h[dEnd]) - 10), dl.length >= 3 ? '삼중 하락 다이버' : '하락 다이버', '#ff5252', 11, 'middle', ' font-weight="700"')); }
       if (dvb) { var bl = dvb.pts, bEnd = bl[bl.length - 1]; for (var d4 = 0; d4 + 1 < bl.length; d4++) out.push(line(X(bl[d4]), Yp(cd.l[bl[d4]]), X(bl[d4 + 1]), Yp(cd.l[bl[d4 + 1]]), '#2ecc8f', 1.8)); { var be1 = bl[bl.length - 2], bee = extLn(X(be1), Yp(cd.l[be1]), X(bEnd), Yp(cd.l[bEnd]), ys[0][0], ys[0][1]); out.push(line(X(bEnd), Yp(cd.l[bEnd]), bee[0], bee[1], '#2ecc8f', 1.3, '5 4')); } out.push(txt(Math.min(X(bEnd), L + pw - 48), Math.min(ys[0][1] - 4, Yp(cd.l[bEnd]) + 16), bl.length >= 3 ? '삼중 상승 다이버' : '상승 다이버', '#2ecc8f', 11, 'middle', ' font-weight="700"')); }
       out.push('</g>');
+      var lastBuyI = -1, lastSellI = -1; for (i = 0; i < n; i++) { if (cd.buy && cd.buy[i] != null) lastBuyI = i; if (cd.sell && cd.sell[i] != null) lastSellI = i; }   // 눌림목 점을 그리는 일봉에서도 맨 위 글자 "마지막 신호"의 매수·매도는 표시
       for (i = 0; i < n; i++) {
         var x2 = X(i);
         if (cd.lb[i] != null) out.push(tri(x2, Yp(cd.lb[i]), 8, '#00c853', true, '#ffffff'));
         // (약한 저점 빈 동그라미는 의미 없다고 해서 뺌)
         //         if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
-        if (cd.buy[i] != null && !(cd.pb && cd.u !== "주")) out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true));
-        if (cd.sell[i] != null && !(cd.pb && cd.u !== "주")) out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252'));
+        if (cd.buy[i] != null && (!(cd.pb && cd.u !== "주") || i === lastBuyI)) { out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, '신호 매수', '#00e676', 9, 'middle', ' font-weight="700"')); }
+        if (cd.sell[i] != null && (!(cd.pb && cd.u !== "주") || i === lastSellI)) { out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252')); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.sell[i]) - 12, '신호 매도', '#ff5252', 9, 'middle', ' font-weight="700"')); }
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
         if (cd.u === '주' && cd.hp[i] != null) {                                           // 🔥 주봉 초고점 (RSI 80↑ + 볼린저 상단): 연속 2번째 이상이면 색·문구로 강조
