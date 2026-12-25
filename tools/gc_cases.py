@@ -46,11 +46,12 @@ for i in range(0, len(T), 30):
                 done = k < n-1; ex = min(k+1, n-1)
                 r = (o[ex]/ep*(1-FEE)**2-1)*100 if done else (c[-1]/ep-1)*100
                 qe = int(np.searchsorted(wpos, ex)); qe = min(qe, wn-1)
-                a = max(0, q-PRE); b = min(wn-1, qe+POST)
+                a = max(0, q-PRE); b = min(wn-1, max(qe+POST, q+27))     # 매수 뒤 6개월(26주)은 항상 보이게
                 h250 = float((c[e0+250]/ep-1)*100) if e0+250 < n else None
+                r6 = float((c[e0+126]/ep-1)*100) if e0+126 < n else None
                 cs = {"s": t, "d": dts[j], "k": q-a, "x": qe-a, "c": [round(float(v/ep*100), 1) for v in wc[a:b+1]], "m": [None if np.isnan(v) else round(float(v/ep*100), 1) for v in wm[a:b+1]],
                       "m2": [None if np.isnan(v) else round(float(v/ep*100), 1) for v in w40[a:b+1]], "ch": round(float(chop[j]), 0), "bw": round(float(bx[j]), 0),
-                      "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0) if done else int(n-1-e0), "h250": h250}
+                      "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0) if done else int(n-1-e0), "h250": h250, "r6": None if r6 is None else round(r6, 1)}
                 g = "no" if (chop[j] > 50 or bx[j] < 50) else ("ha" if wdn[q] else "ok")
                 cases[g].append(cs); q = max(q+1, qe+1)
             else: q += 1
@@ -60,6 +61,6 @@ for g in ("ok", "ha", "no"):
     allc = cases[g]; rs = np.array([z["r"] for z in allc if z["dn"]])
     rec = [z for z in allc if z["d"] >= "2022-01-01"]
     idx = rng.choice(len(rec), min(60, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
-    h2 = [z["h250"] for z in allc if z["h250"] is not None]
-    out[g] = {"n": len(allc), "win": round(float((rs > 0).mean()*100), 1), "avg": round(float(rs.mean()), 2), "med": round(float(np.median(rs)), 2), "h250": round(float(np.mean(h2)), 1) if h2 else None, "cases": pick}
+    h2 = [z["h250"] for z in allc if z["h250"] is not None]; r6s = np.array([z["r6"] for z in allc if z["r6"] is not None])
+    out[g] = {"n": len(allc), "win": round(float((rs > 0).mean()*100), 1), "avg": round(float(rs.mean()), 2), "med": round(float(np.median(rs)), 2), "h250": round(float(np.mean(h2)), 1) if h2 else None, "r6n": int(len(r6s)), "r6up": round(float((r6s>0).mean()*100),1) if len(r6s) else None, "r6avg": round(float(r6s.mean()),1) if len(r6s) else None, "r6med": round(float(np.median(r6s)),1) if len(r6s) else None, "cases": pick}
 print(json.dumps(out, separators=(",", ":"), ensure_ascii=False))

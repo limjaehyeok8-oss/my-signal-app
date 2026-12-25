@@ -5436,6 +5436,7 @@
         if (c.tl) { const tp = []; c.tl.forEach((v, i) => { if (v != null) tp.push(X(i).toFixed(1) + "," + Y(v).toFixed(1)); }); if (tp.length > 1) ad("polyline", { points: tp.join(" "), fill: "none", stroke: "#ffffff", "stroke-width": 1.6, "stroke-dasharray": "5 3", opacity: .85 }); }
         ln(c.c, "#8a94a6", 1.4); if (c.m2) ln(c.m2, "#c77dff", 1.2); ln(c.m, "#ffb74d", 1.2);
         const up = c.r > 0, col = up ? "#ff7a85" : "#4da3ff";
+        { const k6 = c.k + 26; if (k6 < n) { ad("line", { x1: X(k6), y1: 2, x2: X(k6), y2: HP - 2, stroke: "#8a94a6", "stroke-width": 1, "stroke-dasharray": "3 3" }); const tx = ad("text", { x: X(k6) + 2, y: 9, fill: "#8a94a6", "font-size": 7 }); tx.textContent = "6개월"; } }   // 매수 뒤 6개월 지점
         ln(c.c, col, 2.2, (i) => i >= c.k && i <= c.x);                                   // 보유 중인 사례도 수익이면 빨강·손실이면 파랑으로 보유 구간을 칠함
         ad("circle", { cx: X(c.k), cy: Y(c.c[c.k]), r: 3.6, fill: "#ff3d57" });
         if (c.dn) ad("circle", { cx: X(c.x), cy: Y(c.c[c.x]), r: 3.6, fill: "#4da3ff", stroke: "#fff", "stroke-width": .8 });
@@ -5452,13 +5453,13 @@
         [["all", "전체 " + S.cases.length], ["up", "📈 올랐음 " + up0], ["dn", "📉 내렸음 " + dn0]].forEach(([q, l]) => { const b = mkEl("button", q === fl ? "on" : "", l); b.onclick = () => { fl = q; pg = 0; paint(); }; fb.appendChild(b); });
         box.appendChild(fb);
         const CS = S.cases.filter((c) => fl === "all" || (fl === "up" ? c.r > 0 : c.r <= 0));
-        box.appendChild(mkEl("div", "btNote", "주봉 차트 (한 점 = 한 주). 매수 = 주봉 7SMMA가 40주선(=200일선)을 위로 뚫은 다음 날 시가, 청산 = 종가가 직전 55일 저가를 깨면 다음 날 시가에 매도. 전체 " + S.n + "건 · 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙값 " + (S.med >= 0 ? "+" : "") + S.med + "%" + (S.h250 != null ? " · 1년 보유 평균 " + (S.h250 >= 0 ? "+" : "") + S.h250 + "%" : "") + ". 주황 = 주봉 7SMMA, 보라 = 40주선, 빨간 점 = 매수, 파란 점 = 매도."));
+        box.appendChild(mkEl("div", "btNote", "주봉 차트 (한 점 = 한 주). 매수 = 주봉 7SMMA가 40주선(=200일선)을 위로 뚫은 다음 날 시가, 청산 = 종가가 직전 55일 저가를 깨면 다음 날 시가에 매도. 전체 " + S.n + "건 · 승률 " + S.win + "% · 평균 " + (S.avg >= 0 ? "+" : "") + S.avg + "% · 중앙값 " + (S.med >= 0 ? "+" : "") + S.med + "%" + (S.h250 != null ? " · 1년 보유 평균 " + (S.h250 >= 0 ? "+" : "") + S.h250 + "%" : "") + (S.r6avg != null ? " · 매수 6개월 뒤: 오른 비율 " + S.r6up + "% · 평균 " + (S.r6avg >= 0 ? "+" : "") + S.r6avg + "% · 중앙값 " + (S.r6med >= 0 ? "+" : "") + S.r6med + "%" : "") + ". 주황 = 주봉 7SMMA, 보라 = 40주선, 빨간 점 = 매수, 파란 점 = 매도."));
         const list = CS.slice(pg * 4, pg * 4 + 4), grid = mkEl("div"); grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
         list.forEach((c) => {
           const cd = mkEl("div", "triCard"), hd = mkEl("div", "triHd"), nm = mkEl("b", null, c.s); nm.style.cursor = "pointer"; nm.onclick = () => { showPage("home"); symbolEl.value = c.s; analyze(c.s); };
           hd.appendChild(nm); hd.appendChild(mkEl("span", null, c.d + " · 횡보지수 " + c.ch + " · 1년 박스폭 " + c.bw + "% · 6개월추세 " + (c.tr >= 0 ? "+" : "") + c.tr + "%/년")); cd.appendChild(hd); cd.appendChild(chart(c));
           const ft = mkEl("div", "triFt"), up = c.r > 0, a = mkEl("b", null, (up ? "📈 +" : "📉 ") + c.r + "%"); a.style.cssText = "font-size:13px;background:none;padding:0;color:" + (up ? "#ff7a85" : "#4da3ff");
-          ft.appendChild(a); ft.appendChild(mkEl("span", null, c.dn ? c.hold + "일 보유 후 매도" : "아직 보유 중 (" + c.hold + "일)")); cd.appendChild(ft); grid.appendChild(cd);
+          ft.appendChild(a); if (c.r6 != null) { const s6 = mkEl("span", null, "6개월 뒤 " + (c.r6 >= 0 ? "+" : "") + c.r6 + "%"); s6.style.cssText = "color:" + (c.r6 >= 0 ? "#ff7a85" : "#4da3ff") + ";font-weight:700"; ft.appendChild(s6); } ft.appendChild(mkEl("span", null, c.dn ? c.hold + "일 보유 후 매도" : "아직 보유 중 (" + c.hold + "일)")); cd.appendChild(ft); grid.appendChild(cd);
         });
         box.appendChild(grid);
         const nav = mkEl("div", "pkChips"); nav.style.cssText = "margin:8px 0;justify-content:space-between";
