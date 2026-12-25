@@ -69,22 +69,31 @@ function slopeBuyNow(c, i, d) {
   return c[i] > m / 200 && m / 200 > m0 / 200;
 }
 
-// 🐢 장기 매수: 일봉 7SMMA(스무딩 이동평균)가 200일선을 아래에서 위로 처음 뚫는 날. 횡보지수 50 이하 · 1년 박스폭 50% 이상 · 그날 일봉 하이킨아시가 음봉이 아님
-// 백테스트(128종목 2015~, tools/ovh_bt.py): 55일 저가 이탈로 청산하면 평균 +17%·보유 약 126일·승률 46%·큰 손실(−15% 이하) 약 25%. 하이킨아시 음봉 날 진입은 평균 +7%로 약해서 제외
+// 🐢 장기 매수 (주봉): 주봉 7SMMA(스무딩 이동평균)가 40주선(=200일선)을 아래에서 위로 처음 뚫은 주. 횡보지수 50 이하 · 1년 박스폭 50% 이상 · 그 주 주봉 하이킨아시가 음봉이 아님
+// 마감된 주봉만 써요 (월~목에는 지난주까지, 금요일부터는 이번 주 포함). 백테스트(128종목 2015~, tools/gc_cases.py): 55일 저가 이탈로 청산하는 장기 보유
 function longBuyNow(c, i, d) {
-  if (!d || !d.highs || !d.lows || !d.opens || i < 249) return false;
-  var q, m = 0, sm = [], a = 0;
-  for (q = 0; q < 7; q++) a += c[q]; a /= 7;
-  for (q = 7; q <= i; q++) { a = (a * 6 + c[q]) / 7; if (q === i - 1) sm[0] = a; if (q === i) sm[1] = a; }
-  for (q = i - 199; q <= i; q++) m += c[q];
-  var m200 = m / 200, m1 = 0; for (q = i - 200; q <= i - 1; q++) m1 += c[q]; m1 /= 200;
-  if (!(sm[1] > m200 && sm[0] <= m1)) return false;                                         // 오늘 처음 7SMMA가 200일선 위로
+  if (!d || !d.highs || !d.lows || !d.opens || !d.timestamps || i < 249) return false;
+  var wk = [], key = -1, q, dow;
+  for (q = 0; q <= i; q++) {
+    var k = Math.floor((d.timestamps[q] / 86400 + 3) / 7);
+    if (k !== key) { wk.push({o: d.opens[q], h: d.highs[q], l: d.lows[q], c: c[q]}); key = k; }
+    else { var w = wk[wk.length - 1]; if (d.highs[q] > w.h) w.h = d.highs[q]; if (d.lows[q] < w.l) w.l = d.lows[q]; w.c = c[q]; }
+  }
+  dow = new Date(d.timestamps[i] * 1000).getUTCDay();
+  if (dow >= 1 && dow <= 4) wk.pop();                                                       // 이번 주가 아직 안 끝났으면 지난주까지만
+  var n = wk.length; if (n < 45) return false;
+  var sm = [], a = 0, m4 = [];
+  for (q = 0; q < 7; q++) a += wk[q].c; a /= 7; sm[6] = a;
+  for (q = 7; q < n; q++) { a = (a * 6 + wk[q].c) / 7; sm[q] = a; }
+  var avg40 = function (e) { var x = 0; for (var y = e - 39; y <= e; y++) x += wk[y].c; return x / 40; };
+  var L = n - 1;
+  if (!(sm[L] > avg40(L) && sm[L - 1] <= avg40(L - 1))) return false;                       // 이번에 처음 7SMMA가 40주선 위로
   var bh = -Infinity, bl = Infinity; for (q = i - 249; q <= i; q++) { if (d.highs[q] > bh) bh = d.highs[q]; if (d.lows[q] < bl) bl = d.lows[q]; }
   if (bl <= 0 || (bh / bl - 1) * 100 < 50) return false;                                    // 1년 박스폭 50% 이상
   var ch = chop30(d, i); if (ch != null && ch > 50) return false;                           // 횡보지수 50 이하
-  var ho = (d.opens[0] + c[0]) / 2, hc = c[0];
-  for (q = 1; q <= i; q++) { var pho = ho, phc = (d.opens[q - 1] + d.highs[q - 1] + d.lows[q - 1] + c[q - 1]) / 4; ho = (pho + phc) / 2; if (q === i) hc = (d.opens[q] + d.highs[q] + d.lows[q] + c[q]) / 4; }
-  return !(hc < ho);                                                                        // 하이킨아시 음봉이면 안 삼
+  var ho = (wk[0].o + wk[0].c) / 2, hc = (wk[0].o + wk[0].h + wk[0].l + wk[0].c) / 4;
+  for (q = 1; q < n; q++) { var pho = ho, phc = (wk[q - 1].o + wk[q - 1].h + wk[q - 1].l + wk[q - 1].c) / 4; ho = (pho + phc) / 2; hc = (wk[q].o + wk[q].h + wk[q].l + wk[q].c) / 4; }
+  return !(hc < ho);                                                                        // 주봉 하이킨아시 음봉이면 안 삼
 }
 // 산 날 이후 종가가 직전 55일 저가 아래로 처음 내려간 인덱스 (없으면 -1)
 function longExit(c, lo, i0) {
@@ -274,7 +283,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "long", "7SMMA가 200일선을 오늘 처음 위로 뚫음 (횡보지수 50 이하 · 1년 박스폭 50% 이상 · 하이킨아시 음봉 아님). 55일 저가를 깨면 정리 · 약 4개월 보유"); (hold[d] = hold[d] || {})[s] = 1; addedL++; nL++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🐢 " + s + " 장기 매수 편입 · 7SMMA가 200일선 돌파 ($" + x.p.toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "long", "주봉 7SMMA가 40주선(=200일선)을 이번 주 처음 위로 뚫음 (횡보지수 50 이하 · 1년 박스폭 50% 이상 · 주봉 하이킨아시 음봉 아님). 55일 저가를 깨면 정리 · 약 4개월 보유"); (hold[d] = hold[d] || {})[s] = 1; addedL++; nL++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🐢 " + s + " 장기 매수 편입 · 주봉 7SMMA가 40주선 돌파 ($" + x.p.toFixed(2) + ")"); }
       } catch (e) {}
     }
   });
