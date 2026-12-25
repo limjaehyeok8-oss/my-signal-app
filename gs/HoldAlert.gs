@@ -64,6 +64,7 @@ function _haSession() {
 function checkHoldAlerts(force) {
   var sess = _haSession();
   if (!sess && force !== true) return "휴장";
+  if (force !== true && _usHoliday(_FD(new Date(), "America/New_York", "yyyy-MM-dd"))) return "미국 휴장일";
   var sh = _haSheet(), rows = _haRows(), todo = [], set = {};
   rows.forEach(function (r, i) {
     if (!r[0] || !r[1]) return;

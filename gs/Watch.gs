@@ -528,7 +528,15 @@ function _extTtl() {
   try {
     var now = new Date(), hm = Number(_FD(now, "America/New_York", "HHmm")), d = Number(_FD(now, "America/New_York", "u"));   // 1=월 … 7=일
     if (d === 6 || (d === 5 && hm >= 2000) || (d === 7 && hm < 2000)) return 1800;     // 주말 휴장
+    var ymd = _FD(now, "America/New_York", "yyyy-MM-dd");                                // 미국 휴장일(공휴일)은 새 시세가 없으니 주말처럼 오래 저장
+    if (_usHoliday(ymd) && hm < 2000) return 1800;
     if (hm >= 930 && hm < 1600) return 120;                                              // 정규장
   } catch (e) {}
   return 45;
+}
+
+
+// 미국 증시 휴장일 (2026~2027, 정규장 전체 휴장만). 해마다 한 번 목록만 이어서 적으면 돼요
+function _usHoliday(ymd) {
+  return {"2026-12-25": 1, "2027-01-01": 1, "2027-01-18": 1, "2027-02-15": 1, "2027-03-26": 1, "2027-05-31": 1, "2027-06-18": 1, "2027-07-05": 1, "2027-09-06": 1, "2027-11-25": 1, "2027-12-24": 1}[ymd] === 1;
 }
