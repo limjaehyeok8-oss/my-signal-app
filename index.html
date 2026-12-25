@@ -2354,14 +2354,22 @@
           hold.appendChild(mkEl("div", "alertHint frSwipeHint", "← 옆으로 넘겨서 다음 친구 보기 →"));
         }
         const cb = lsGet("sigFBadges");
-        if (cb) hold.querySelectorAll("[data-fsym]").forEach((el) => { el.textContent = cb[el.dataset.fsym] || ""; });
+        if (cb) hold.querySelectorAll("[data-fsym]").forEach((el) => { paintFBadge(el, cb[el.dataset.fsym]); });
         api({ action: "friendStates", token: myToken }).then((sr) => {
           const m = (sr && sr.ok && sr.map) || {};
           lsSet("sigFBadges", m);
-          hold.querySelectorAll("[data-fsym]").forEach((el) => { el.textContent = m[el.dataset.fsym] || ""; });
+          hold.querySelectorAll("[data-fsym]").forEach((el) => { paintFBadge(el, m[el.dataset.fsym]); });
         }).catch(() => {});
       }
       loadExt();
+    }
+    function paintFBadge(el, t) {                                                   // 친구 종목 상태를 기호 + 일수로 짧게 (▲ 매수 유지 8일째 → ▲ 8일)
+      t = String(t || ""); el.style.cssText = ""; el.title = t;
+      const d = (/(오늘|\d+일째)/.exec(t) || [])[1] || "", dd = d === "오늘" ? "오늘" : d.replace("일째", "일");
+      if (/매수 유지/.test(t)) { el.textContent = "▲ " + dd; el.style.cssText = "color:#ff5a67;font-weight:800;font-size:13px"; }
+      else if (/매도 유지/.test(t)) { el.textContent = "▼ " + dd; el.style.cssText = "color:#4d8bff;font-weight:800;font-size:13px"; }
+      else if (/저점매수/.test(t)) { el.textContent = "☘ " + dd; el.style.cssText = "color:#64dd17;font-weight:800;font-size:13px"; }
+      else el.textContent = t.indexOf("신호 없음") >= 0 ? "" : t;
     }
     async function loadFriends() {
       if (!myToken) return;
