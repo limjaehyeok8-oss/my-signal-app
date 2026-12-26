@@ -3357,16 +3357,13 @@
       o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주</text></svg>';
       return o;
     }
-    function algInit(symbol, seq) {
-      const box = $("anAlg"); box.textContent = ""; box.style.display = "";
-      const b = mkEl("button", "algBtn", "🔮 과거 비슷한 모양 이후 보기"); box.appendChild(b);
-      b.onclick = async () => {
-        b.disabled = true; b.textContent = "불러오는 중…";
-        try {
+    async function algFill(box, symbol, seq) {                                       // 예상 차트를 box 안에 그림 (🔮 예상 칩이 일봉·주봉 차트 자리를 바꿔 보여줌)
+      box.textContent = "예상 계산 중…";
+      try {
           if (!algLib) { const q = await fetch("data/analog_lib2.py.txt?t=" + Math.floor(Date.now() / 86400000)); algLib = await q.json(); }
           const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
-          if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
-          const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
+          if (!wd || !wd.ok || wd.c.length < 54) { box.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
+          const res = algRun(wd, algLib); if (!res) { box.textContent = "계산하지 못했어요"; return; }
           const NMS = ["하락", "횡보", "상승"], ICO = ["📉", "➡️", "📈"], B26 = [.24, .34, .42], last = wd.c[wd.c.length - 1], kr = /\.(KS|KQ)$/.test(symbol);
           const fp = (v) => (kr ? Math.round(v).toLocaleString() + "원" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2)));
           box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 예상 (26주 뒤)"));
@@ -3375,9 +3372,10 @@
             rw.appendChild(mkEl("span", null, ICO[k] + " " + NMS[k] + " " + Math.round(res.sh[26][k] * 100) + "% (평소 " + Math.round(B26[k] * 100) + "%)"));
             rw.appendChild(mkEl("span", null, e == null ? "-" : fp(last * (1 + e)) + " (" + (e >= 0 ? "+" : "") + Math.round(e * 100) + "%)")); box.appendChild(rw); });
           box.appendChild(mkEl("div", "ovNote", "노란색 = 평소보다 가장 두드러진 쪽 · 과거 적중 43% (무조건 '상승'만 찍어도 42%)"));
-        } catch (e) { b.disabled = false; b.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
-      };
+      } catch (e) { box.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
     }
+    function algInit(symbol, seq) { const box = $("anAlg"); box.textContent = ""; box.style.display = "none"; algSym = symbol; algSeq = seq; }
+    let algSym = "", algSeq = 0;
     function paintOversold(box, o) {                                              // 과매수(RSI 70↑)·과매도(RSI 30↓) — 첫눈에 보이게: 제목 한 줄 + 기간별 칸 4개만, 나머지는 접어둠
       box.textContent = ""; box.style.display = "none";
       if (!o || !o.ok || !o.show) return;
@@ -3791,11 +3789,11 @@
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
             bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
-              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); { const bX = mkEl("button", "", "🔮 예상"); bX.onclick = () => { const ab = $("anAlg"); if (!ab) return; ab.scrollIntoView({ behavior: "smooth", block: "center" }); const bt = ab.querySelector(".algBtn"); if (bt && !bt.disabled) bt.click(); }; tfb.appendChild(bX); } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
-              bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
-              bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
+              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); { const bX = mkEl("button", "", "🔮 예상"), xbox = mkEl("div", "bbChartBox"); xbox.style.display = "none"; xbox.style.padding = "6px 2px"; bX.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bX)); hold.style.display = "none"; wbox.style.display = "none"; xbox.style.display = "block"; if (!xbox.dataset.ok) { xbox.dataset.ok = "1"; algFill(xbox, symbol, seq); } }; tfb.appendChild(bX); window.__algX = xbox; } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
+              bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
+              bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
                 bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, symbol), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
-              q.appendChild(tfb); q.appendChild(wbox); }
+              q.appendChild(tfb); q.appendChild(wbox); if (window.__algX) q.appendChild(window.__algX); }
             bbGet(symbol, "w").then((wd) => { if (!wd || !wd.ok || !hold.isConnected || hold.style.display === "none") return; const pts = weeklyDiv(wd), pb = weeklyDiv(wd, true); try { if (wd.c.length >= 40) { const wc = weeklyCd(wd, symbol); aiO.wtop = []; wc.hp.forEach((v, i) => { if (v != null) aiO.wtop.push({ h: wc.h[i], n: wc.hpn[i], s: wc.hps[i] }); }); } } catch (e) {} if (!pts && !pb && !(aiO.wtop && aiO.wtop.length)) return; aiO.wdiv = (pts ? pts.map((k) => ({ h: wd.h[k], n: pts.length })) : []).concat(pb ? pb.map((k) => ({ h: wd.l[k], n: pb.length, bull: 1 })) : []); hold.innerHTML = drawAiChartSvg(r.cd, aiO); }).catch(() => {});   // 주봉 다이버 피크를 일봉 차트에 위험 표시
             { const lg = mkEl("details", "btNote"); lg.style.cssText = "margin:6px 2px"; lg.appendChild(mkEl("summary", null, "ℹ️ 차트 표시 뜻 보기"));
               [["🟢 동그라미", "저점 반등 후보"],
@@ -7126,8 +7124,8 @@
             const q = mkEl("div"), hold = mkEl("div"), wbox = mkEl("div", "bbChartBox"), tfb = mkEl("div", "pkChips tfBar"); wbox.style.display = "none";
             hold.innerHTML = drawAiChartSvg(cdv, aiO);
             const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = cdv; ichiApply(aiO, tk, hold, wbox);
-            bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
-            bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
+            bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
+            bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
               bbGet(tk, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, tk), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
             q.appendChild(tfb); q.appendChild(wbox); q.appendChild(hold); card.insertBefore(q, img);
             bbGet(tk, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= cdv.d.length) { aiO.zone = bd.zn; hold.innerHTML = drawAiChartSvg(cdv, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= cdv.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(cdv, aiO); } }).catch(() => {});
