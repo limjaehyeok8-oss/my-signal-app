@@ -1,0 +1,29 @@
+N 1112 win 48.6 avg 15.8 med -1.5 r6avg 16.1 r6up 66.2 bigloss(<=-15) 19.8
+== 현재 규칙 + 40주선 10주 기울기 -3%~0%
+  기존 128                   KEEP n45 win69 avg+50.5 med+17.8 r6up91 r6avg+29.6 big11 | CUT n1067 win48 avg+14.3 med-1.8 r6up65 r6avg+15.6 big20
+  새 종목                     KEEP n108 win46 avg+15.4 med-3.1 r6up64 r6avg+14.1 big17 | CUT n1004 win49 avg+15.8 med-1.5 r6up66 r6avg+16.4 big20
+  전체                       KEEP n153 win53 avg+25.7 med+1.0 r6up72 r6avg+18.7 big15 | CUT n959 win48 avg+14.2 med-1.8 r6up65 r6avg+15.7 big21
+== 현재 규칙 + 기울기 0~+3%
+  기존 128                   KEEP n21 win57 avg+22.2 med+6.7 r6up62 r6avg+22.5 big5 | CUT n1091 win48 avg+15.6 med-1.5 r6up66 r6avg+16.0 big20
+  새 종목                     KEEP n60 win53 avg+21.1 med+3.7 r6up74 r6avg+21.3 big18 | CUT n1052 win48 avg+15.4 med-1.6 r6up66 r6avg+15.8 big20
+  전체                       KEEP n81 win54 avg+21.3 med+5.1 r6up71 r6avg+21.6 big15 | CUT n1031 win48 avg+15.3 med-1.6 r6up66 r6avg+15.7 big20
+== 현재 규칙 + 기울기 +3~+8%
+  기존 128                   KEEP n3 win67 avg+45.0 med+8.6 r6up67 r6avg+12.8 big0 | CUT n1109 win49 avg+15.7 med-1.5 r6up66 r6avg+16.1 big20
+  새 종목                     KEEP n11 win55 avg+13.8 med+0.8 r6up70 r6avg+1.1 big18 | CUT n1101 win49 avg+15.8 med-1.5 r6up66 r6avg+16.3 big20
+  전체                       KEEP n14 win57 avg+20.5 med+3.6 r6up69 r6avg+3.8 big14 | CUT n1098 win48 avg+15.7 med-1.5 r6up66 r6avg+16.3 big20
+== 현재 규칙 + 기울기 +8% 이상 (이미 크게 오른 채)
+  기존 128                   KEEP n0 winnan avg+nan med+nan r6up0 r6avg+0.0 bignan | CUT n1112 win49 avg+15.8 med-1.5 r6up66 r6avg+16.1 big20
+  새 종목                     KEEP n2 win0 avg-25.5 med-25.5 r6up0 r6avg-44.5 big100 | CUT n1110 win49 avg+15.8 med-1.5 r6up66 r6avg+16.3 big20
+  전체                       KEEP n2 win0 avg-25.5 med-25.5 r6up0 r6avg-44.5 big100 | CUT n1110 win49 avg+15.8 med-1.5 r6up66 r6avg+16.3 big20
+== 현재 규칙 + 기울기 -3%~+3% (평평)
+  기존 128                   KEEP n66 win65 avg+41.5 med+14.6 r6up81 r6avg+27.3 big9 | CUT n1046 win48 avg+14.1 med-1.9 r6up65 r6avg+15.4 big20
+  새 종목                     KEEP n168 win49 avg+17.4 med-1.3 r6up68 r6avg+16.7 big17 | CUT n944 win49 avg+15.5 med-1.5 r6up66 r6avg+16.0 big20
+  전체                       KEEP n234 win53 avg+24.2 med+3.0 r6up71 r6avg+19.7 big15 | CUT n878 win47 avg+13.5 med-2.0 r6up65 r6avg+15.2 big21
+== 현재 규칙 + 이전 26주 기울기 +2%↑ (위로 오른 채 시작)
+  기존 128                   KEEP n20 win65 avg+16.7 med+7.7 r6up63 r6avg+17.1 big5 | CUT n1092 win48 avg+15.7 med-1.6 r6up66 r6avg+16.1 big20
+  새 종목                     KEEP n61 win52 avg+11.2 med+0.8 r6up71 r6avg+8.4 big20 | CUT n1051 win48 avg+16.0 med-1.6 r6up66 r6avg+16.6 big20
+  전체                       KEEP n81 win56 avg+12.6 med+5.1 r6up69 r6avg+10.6 big16 | CUT n1031 win48 avg+16.0 med-1.6 r6up66 r6avg+16.6 big20
+== 현재 규칙 + 이전 26주 기울기 +2% 이하
+  기존 128                   KEEP n49 win65 avg+51.8 med+19.1 r6up88 r6avg+30.4 big10 | CUT n1063 win48 avg+14.1 med-1.8 r6up65 r6avg+15.4 big20
+  새 종목                     KEEP n120 win47 avg+19.5 med-2.7 r6up65 r6avg+18.2 big18 | CUT n992 win49 avg+15.3 med-1.4 r6up66 r6avg+15.9 big20
+  전체                       KEEP n169 win52 avg+28.9 med+0.9 r6up72 r6avg+21.8 big15 | CUT n943 win48 avg+13.4 med-1.7 r6up65 r6avg+15.1 big21
