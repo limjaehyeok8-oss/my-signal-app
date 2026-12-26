@@ -1,0 +1,27 @@
+N 290 win 56.2 avg 27.2 med 5.1 r6avg 25.7 r6up 74.3 bigloss(<=-15) 13.8
+ll13 저점 안 낮아짐(>=-2)        KEEP n155 win52 avg+23.2 med+1.6 r6up75 r6avg+24.9 big17 | CUT n135 win61 avg+31.7 med+6.7 r6up74 r6avg+26.6 big10
+ll13 저점 높아짐(>=3)           KEEP n110 win54 avg+28.0 med+5.2 r6up75 r6avg+30.1 big14 | CUT n180 win58 avg+26.6 med+5.0 r6up74 r6avg+23.1 big14
+ll13 저점 높아짐(>=10)          KEEP n60 win53 avg+30.5 med+5.3 r6up77 r6avg+33.8 big18 | CUT n230 win57 avg+26.3 med+5.0 r6up74 r6avg+23.8 big13
+ll26 저점 안 낮아짐(>=-2)        KEEP n127 win60 avg+19.1 med+5.7 r6up72 r6avg+21.8 big10 | CUT n163 win53 avg+33.4 med+2.8 r6up76 r6avg+28.9 big17
+ll26 저점 높아짐(>=3)           KEEP n108 win61 avg+16.5 med+5.4 r6up75 r6avg+21.4 big8 | CUT n182 win53 avg+33.5 med+3.0 r6up74 r6avg+28.4 big17
+ll26 저점 높아짐(>=10)          KEEP n76 win61 avg+16.4 med+3.4 r6up74 r6avg+20.8 big11 | CUT n214 win55 avg+31.0 med+5.5 r6up75 r6avg+27.5 big15
+ll52 저점 안 낮아짐(>=-2)        KEEP n132 win50 avg+27.4 med-0.2 r6up64 r6avg+21.3 big14 | CUT n158 win61 avg+26.9 med+11.6 r6up83 r6avg+29.2 big13
+ll52 저점 높아짐(>=3)           KEEP n118 win50 avg+21.9 med-0.2 r6up63 r6avg+20.2 big15 | CUT n172 win60 avg+30.8 med+10.6 r6up82 r6avg+29.4 big13
+ll52 저점 높아짐(>=10)          KEEP n93 win53 avg+19.9 med+2.5 r6up65 r6avg+21.8 big13 | CUT n197 win58 avg+30.6 med+5.4 r6up78 r6avg+27.5 big14
+ll26>=-2 & 40주선 하락컷        KEEP n81 win53 avg+11.1 med+0.3 r6up67 r6avg+16.7 big12 | CUT n209 win57 avg+33.4 med+6.3 r6up77 r6avg+29.3 big14
+ll26>=3 & 40주선 하락컷         KEEP n70 win56 avg+12.0 med+1.7 r6up70 r6avg+17.9 big10 | CUT n220 win56 avg+32.0 med+5.9 r6up76 r6avg+28.3 big15
+year 2016 n 10 win 90 avg 91.1
+year 2017 n 3 win 67 avg 14.6
+year 2018 n 2 win 50 avg -7.9
+year 2019 n 15 win 40 avg 4.3
+year 2020 n 23 win 83 avg 26.0
+year 2021 n 10 win 30 avg -2.3
+year 2022 n 3 win 33 avg 8.7
+year 2023 n 19 win 47 avg 14.5
+year 2024 n 13 win 54 avg 12.6
+year 2025 n 11 win 55 avg 7.9
+year 2026 n 18 win 72 avg 16.4
+로블록스류(RBLX) 사례:
+       yr      r    r6  ll26  s40
+222  2023  -17.9 -18.2  -1.7 -0.0
+223  2024  137.0  37.2  18.8  5.2
