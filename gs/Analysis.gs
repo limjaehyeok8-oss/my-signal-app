@@ -458,6 +458,16 @@ function bondEtfView(ticker, dData) {
     }
     out += "• 최근 흐름: 1개월 " + sg(r(21)) + " · 3개월 " + sg(r(63)) + " · 1년 " + sg(r(Math.min(n - 1, 250))) + " · 1년 고점 대비 " + dd + "%\n";
     if (dur >= 4 && dd >= -2) out += "• 1년 고점 근처예요. 많이 오른 뒤라서 금리가 다시 오르면 되돌림이 클 수 있어요.\n";
+    if (dur >= 4 && n >= 125) {
+      var st = true, hh = function (e, w) { var m = 0; for (var q = e - w + 1; q <= e; q++) if (c[q] > m) m = c[q]; return m; };
+      for (var e2 = 60; e2 < n; e2++) {
+        if (st && c[e2] < hh(e2, 60) * 0.97) st = false;
+        else if (!st && c[e2] > hh(e2 - 1, 40)) st = true;
+      }
+      var s120 = 0; for (j = n - 120; j < n; j++) s120 += c[j]; s120 /= 120;
+      out += "• 지금 상태(참고): " + (st ? "✅ 보유 구간 (최근 고점에서 -3% 안쪽, 이탈 후엔 40일 고점 돌파 때 재진입)" : "⏸ 쉬는 구간 (고점 -3% 이탈 뒤 아직 40일 고점을 못 넘었어요)") + " · 120일선 " + (p > s120 ? "위" : "아래") + "\n";
+      out += "• 과거 약 3년·한국 채권 ETF 시험에서 장기채는 이 규칙이 계속 보유보다 낙폭이 작았어요. 앞으로도 같다는 보장은 없어요.\n";
+    }
     return out + "※ 앞으로 금리 방향은 아무도 몰라요. 위 숫자는 대략값이고 참고용이에요.\n";
   } catch (e) { return ""; }
 }
