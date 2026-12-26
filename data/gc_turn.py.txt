@@ -1,0 +1,22 @@
+N 1112 win 48.7 avg 15.8 med -1.5 r6avg 16.1 r6up 66.2 bigloss(<=-15) 19.8
+== 현재 규칙(새 규칙) 전체
+  기존 128                   KEEP n73 win66 avg+47.1 med+16.5 r6up80 r6avg+28.0 big10 | CUT n1039 win47 avg+13.6 med-1.9 r6up65 r6avg+15.3 big21
+  새 종목                     KEEP n193 win48 avg+15.5 med-1.8 r6up67 r6avg+14.2 big19 | CUT n919 win49 avg+15.9 med-1.5 r6up66 r6avg+16.5 big20
+  전체                       KEEP n266 win53 avg+24.2 med+2.0 r6up71 r6avg+18.1 big17 | CUT n846 win47 avg+13.2 med-2.0 r6up65 r6avg+15.5 big21
+== 새 규칙 중 '올랐다 꺾인 200선' 제외(30주)
+  기존 128                   KEEP n68 win65 avg+42.0 med+14.6 r6up81 r6avg+26.8 big10 | CUT n1044 win48 avg+14.1 med-1.8 r6up65 r6avg+15.4 big20
+  새 종목                     KEEP n171 win45 avg+15.2 med-3.1 r6up66 r6avg+14.5 big19 | CUT n941 win49 avg+15.9 med-1.2 r6up66 r6avg+16.4 big20
+  전체                       KEEP n239 win51 avg+22.8 med+0.3 r6up71 r6avg+18.1 big17 | CUT n873 win48 avg+13.9 med-1.6 r6up65 r6avg+15.6 big21
+== 새 규칙 중 '올랐다 꺾인 200선'(30주)만
+  기존 128                   KEEP n5 win80 avg+116.0 med+22.4 r6up75 r6avg+48.8 big0 | CUT n1107 win49 avg+15.4 med-1.5 r6up66 r6avg+16.0 big20
+  새 종목                     KEEP n22 win73 avg+17.9 med+9.0 r6up70 r6avg+11.3 big18 | CUT n1090 win48 avg+15.8 med-1.6 r6up66 r6avg+16.2 big20
+  전체                       KEEP n27 win74 avg+36.0 med+11.5 r6up71 r6avg+17.6 big15 | CUT n1085 win48 avg+15.3 med-1.6 r6up66 r6avg+16.1 big20
+== 새 규칙 중 '올랐다 꺾인 200선' 제외(52주)
+  기존 128                   KEEP n45 win69 avg+27.4 med+16.5 r6up80 r6avg+23.2 big9 | CUT n1067 win48 avg+15.3 med-1.7 r6up66 r6avg+15.8 big20
+  새 종목                     KEEP n123 win42 avg+10.9 med-4.7 r6up63 r6avg+11.5 big22 | CUT n989 win49 avg+16.4 med-0.9 r6up67 r6avg+16.7 big20
+  전체                       KEEP n168 win49 avg+15.3 med-1.3 r6up67 r6avg+14.7 big18 | CUT n944 win49 avg+15.9 med-1.5 r6up66 r6avg+16.4 big20
+== 새 규칙 아님: 꺾인 것 제외만(30주)
+  기존 128                   KEEP n279 win56 avg+24.6 med+3.5 r6up74 r6avg+24.2 big14 | CUT n833 win46 avg+12.9 med-2.3 r6up64 r6avg+13.5 big22
+  새 종목                     KEEP n773 win45 avg+11.7 med-2.8 r6up63 r6avg+12.9 big22 | CUT n339 win56 avg+25.2 med+4.9 r6up74 r6avg+23.7 big15
+  전체                       KEEP n1052 win48 avg+15.1 med-1.6 r6up66 r6avg+15.9 big20 | CUT n60 win60 avg+27.8 med+5.8 r6up73 r6avg+21.3 big23
+꺾인 것 비중 5 30
