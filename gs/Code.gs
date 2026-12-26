@@ -250,18 +250,39 @@ function _sendPushNow(title, body) {
 }
 
 // 특정 기기 한 곳에만 발송
-function sendToToken(token, title, body, link) {
+function sendToToken(token, title, body, link, img) {
   if (_isQuiet()) { _pushQPut(token, title, body, link || ""); return; }
-  _sendToTokenNow(token, title, body, link);
+  _sendToTokenNow(token, title, body, link, img);
 }
-function _sendToTokenNow(token, title, body, link) {
+
+// 알림에 붙일 차트 그림 주소 (최근 60거래일 종가 + 20일선, 선택: 목표·손절선). QuickChart 그림을 알림 서버가 가져가 큰 사진으로 보여줌. 6시간 캐시
+function _alertChartUrl(sym, lines) {
+  try {
+    var key = "ach1_" + sym + "_" + (lines || []).map(function (l) { return l[1]; }).join("_"), cache = CacheService.getScriptCache(), hit = cache.get(key);
+    if (hit) return hit;
+    var r = JSON.parse(_UF("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=6mo&interval=1d", {muteHttpExceptions: true}).getContentText()).chart.result[0];
+    var ts = r.timestamp || [], cl = r.indicators.quote[0].close || [], c = [], t = [];
+    for (var i = 0; i < cl.length; i++) if (cl[i] != null) { c.push(cl[i]); t.push(ts[i]); }
+    if (c.length < 30) return "";
+    var ma = c.map(function (_, i) { if (i < 19) return null; var s = 0; for (var j = i - 19; j <= i; j++) s += c[j]; return Math.round(s / 20 * 100) / 100; });
+    var n = Math.min(60, c.length), from = c.length - n, lab = [], px = [], mm = [];
+    for (var k = from; k < c.length; k++) { lab.push(Utilities.formatDate(new Date(t[k] * 1000), "Asia/Seoul", "MM-dd")); px.push(Math.round(c[k] * 100) / 100); mm.push(ma[k]); }
+    var ds = [{label: sym, data: px, borderColor: "#e8edf5", borderWidth: 3, pointRadius: 0, fill: false}, {label: "20일선", data: mm, borderColor: "#f5a623", borderWidth: 2, pointRadius: 0, fill: false}];
+    (lines || []).forEach(function (l) { ds.push({label: l[0], data: px.map(function () { return l[1]; }), borderColor: l[2], borderWidth: 2, borderDash: [8, 6], pointRadius: 0, fill: false}); });
+    var cfg = {type: "line", data: {labels: lab, datasets: ds}, options: {legend: {labels: {fontColor: "#c9d1e0", fontSize: 18}}, title: {display: true, text: sym + " 최근 60일", fontColor: "#fff", fontSize: 24}, scales: {xAxes: [{ticks: {fontColor: "#8a94a6", maxTicksLimit: 6, fontSize: 16}, gridLines: {color: "#222a3a"}}], yAxes: [{ticks: {fontColor: "#8a94a6", fontSize: 16}, gridLines: {color: "#222a3a"}}]}}};
+    var url = "https://quickchart.io/chart?bkg=%23141a26&w=800&h=400&f=png&c=" + encodeURIComponent(JSON.stringify(cfg));
+    if (url.length > 7000) return "";
+    cache.put(key, url, 21600); return url;
+  } catch (e) { return ""; }
+}
+function _sendToTokenNow(token, title, body, link, img) {
   try { logAlert(token, title, body); } catch (e) {}
   var projectId = PropertiesService.getScriptProperties().getProperty("PROJECT_ID");
   var res = _UF("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send", {
     method: "post",
     contentType: "application/json",
     headers: {Authorization: "Bearer " + getAccessToken()},
-    payload: JSON.stringify({message: {token: token, notification: {title: title, body: body}, data: {url: link || HOME_LINK}, webpush: {fcm_options: {link: link || HOME_LINK}}}}),
+    payload: JSON.stringify({message: {token: token, notification: img ? {title: title, body: body, image: img} : {title: title, body: body}, data: {url: link || HOME_LINK}, webpush: {fcm_options: {link: link || HOME_LINK}}}}),
     muteHttpExceptions: true
   });
   var code = res.getResponseCode();

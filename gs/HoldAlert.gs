@@ -86,11 +86,11 @@ function checkHoldAlerts(force) {
     var c = cur[_dev(r[0])] || {t: String(r[0]), paused: false};
     if (t > 0 && !r[4] && p >= t) {
       sh.getRange(i + 2, 5).setValue(new Date());
-      if (!c.paused) { sendToToken(c.t, "🎯 목표가 도달: " + s, s + " 현재 $" + Number(p).toFixed(2) + tag + " · 내 목표 $" + t + "\n(목표가를 다시 저장하면 또 알려드려요)"); sent++; }
+      if (!c.paused) { sendToToken(c.t, "🎯 목표가 도달: " + s, s + " 현재 $" + Number(p).toFixed(2) + tag + " · 내 목표 $" + t + "\n(목표가를 다시 저장하면 또 알려드려요)", undefined, _alertChartUrl(s, [["내 목표", t, "#3cb371"]])); sent++; }
     }
     if (st > 0 && !r[5] && p <= st) {
       sh.getRange(i + 2, 6).setValue(new Date());
-      if (!c.paused) { sendToToken(c.t, "🛑 손절가 도달: " + s, s + " 현재 $" + Number(p).toFixed(2) + tag + " · 내 손절가 $" + st + "\n(손절가를 다시 저장하면 또 알려드려요)"); sent++; }
+      if (!c.paused) { sendToToken(c.t, "🛑 손절가 도달: " + s, s + " 현재 $" + Number(p).toFixed(2) + tag + " · 내 손절가 $" + st + "\n(손절가를 다시 저장하면 또 알려드려요)", undefined, _alertChartUrl(s, [["내 손절가", st, "#ff5a5f"]])); sent++; }
     }
   });
   return "가격 알림 " + sent + "건" + tag;

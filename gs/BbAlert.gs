@@ -196,7 +196,7 @@ function checkBbAlerts(force) {
         var below = b.px < b.lower, lv = now - 1;
         sendToToken(c.t, "📉 " + BB_NAME[kd] + " 볼린저 하단 " + (lv >= 1 ? "괴리율 -" + (lv * BB_STEP) + "% 돌파: " : below ? "이탈: " : "터치: ") + s,
           s + " 현재 $" + b.px.toFixed(2) + " · " + BB_NAME[kd] + " 하단 $" + b.lower.toFixed(2) + " · 괴리율 " + _bbGap(b) + " (" + BB_NAME[kd] + " 20선 $" + b.ma.toFixed(2) + " 대비 " + ((b.px / b.ma - 1) * 100).toFixed(1) + "%)\n" +
-          "많이 빠진 자리예요. 반등할 수도, 더 빠질 수도 있어서 추세 확인 후 판단하세요.");
+          "많이 빠진 자리예요. 반등할 수도, 더 빠질 수도 있어서 추세 확인 후 판단하세요.", undefined, _alertChartUrl(s));
         sent++;
       }
     } else if (now === 0 && state > 0) {

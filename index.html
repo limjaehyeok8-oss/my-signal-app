@@ -3523,7 +3523,7 @@
       const lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
-      b.appendChild(mkEl("b", null, nm[0] + " " + nm[1] + " " + got + "/" + tot + (tot === 5 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
+      b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 5 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;

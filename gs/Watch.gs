@@ -99,7 +99,7 @@ function checkWatchTargets(force) {
     sh.getRange(i + 2, 6).setValue(new Date());                            // 한 번만 울리게 표시
     var c = cur[_dev(r[0])] || {t: String(r[0]), paused: false};
     if (c.paused) return;
-    sendToToken(c.t, "🎯 목표가 도달: " + s, s + " 현재 $" + Number(p).toFixed(2) + " · 목표 $" + t + " " + _watchDir(r[3]) + "\n(관심 종목에서 목표가를 바꾸면 다시 알려드려요)");
+    sendToToken(c.t, "🎯 목표가 도달: " + s, s + " 현재 $" + Number(p).toFixed(2) + " · 목표 $" + t + " " + _watchDir(r[3]) + "\n(관심 종목에서 목표가를 바꾸면 다시 알려드려요)", undefined, _alertChartUrl(s, [["목표", t, "#3cb371"]]));
     sent++;
   });
   return "알림 " + sent + "건";
