@@ -3370,13 +3370,16 @@
           const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
           if (!wd || !wd.ok || wd.c.length < 54) { box.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib, /-USD$|-KRW$|^KRW-|-USDT$/.test(symbol)); if (!res) { box.textContent = "계산하지 못했어요"; return; }
+          let mbear = false; try { const md = await bbGet(symbol, "m"); if (md && md.ok && md.c.length >= 3) { let po = (md.o[0] + md.c[0]) / 2, pc = (md.o[0] + md.h[0] + md.l[0] + md.c[0]) / 4; for (let i = 1; i < md.c.length; i++) { po = (po + pc) / 2; pc = (md.o[i] + md.h[i] + md.l[i] + md.c[i]) / 4; } mbear = pc < po; } } catch (e) {}
+          if (mbear) { res.cp[2] = null; const lf2 = [0, 1].map((c) => res.sh[26][c] / res.base[c]); res.top = lf2[0] >= lf2[1] ? 0 : 1; }
           const NMS = ["하락", "횡보", "상승"], ICO = ["📉", "➡️", "📈"], B26 = res.base, last = wd.c[wd.c.length - 1], kr = /\.(KS|KQ)$/.test(symbol);
           const fp = (v) => (kr ? Math.round(v).toLocaleString() + "원" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2)));
           box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 예상 (26주 뒤)"));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
-          [2, 1, 0].forEach((k) => { const p = res.cp[k], e = p ? p[p.length - 1].v : null; const rw = mkEl("div", "algRow"); rw.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:6px 2px;font-size:13.5px;border-top:1px solid var(--line)" + (k === res.top ? ";font-weight:800;color:#ffd166" : "");
+          [2, 1, 0].forEach((k) => { if (k === 2 && mbear) return; const p = res.cp[k], e = p ? p[p.length - 1].v : null; const rw = mkEl("div", "algRow"); rw.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:6px 2px;font-size:13.5px;border-top:1px solid var(--line)" + (k === res.top ? ";font-weight:800;color:#ffd166" : "");
             rw.appendChild(mkEl("span", null, ICO[k] + " " + NMS[k] + " " + Math.round(res.sh[26][k] * 100) + "% (평소 " + Math.round(B26[k] * 100) + "%)"));
             rw.appendChild(mkEl("span", null, e == null ? "-" : fp(last * (1 + e)) + " (" + (e >= 0 ? "+" : "") + Math.round(e * 100) + "%)")); box.appendChild(rw); });
+          if (mbear) { const mn = mkEl("div", "ovNote", "🕯️ 월봉 하이킨아시가 음봉이라 상승 시나리오는 숨겼어요 (양봉으로 바뀌면 다시 보여요)"); mn.style.cssText = "color:#6ea8ff;margin-top:6px"; box.appendChild(mn); }
           box.appendChild(mkEl("div", "ovNote", res.coin ? "코인 기준: 비트·이더·코인주 사례만 사용, 횡보는 ±" + (10 * res.mul) + "% · 자료가 적어 검증 안 됨(참고용)" : "노란색 = 평소보다 가장 두드러진 쪽 · 과거 적중 43% (무조건 '상승'만 찍어도 42%)"));
       } catch (e) { box.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
     }
