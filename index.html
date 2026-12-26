@@ -3332,7 +3332,12 @@
       const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅(주간)": "주간 비율(5일)", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
       const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
       if (main.length) box.appendChild(grid(main));
-      if (bet.length) { box.appendChild(mkEl("div", "afSub", "📉 하락 베팅 (공매도)")); box.appendChild(grid(bet)); }
+      if (bet.length) {                                                       // 공매도 4줄 → 한 줄 (나쁜 게 많을수록 '높음')
+        const nb = bet.filter((x) => x[2][1] === "bad").length, ng = bet.filter((x) => x[2][1] === "good").length;
+        const lab = nb >= 2 ? ["높음", "bad"] : nb === 1 ? ["조금 높음", "bad"] : ng === bet.length ? ["낮음", "good"] : ["보통", "mid"];
+        const pick = bet.find((x) => /주간/.test(x[0])) || bet[0];
+        box.appendChild(grid([["📉 하락 베팅(공매도)", pick[1], lab]]));
+      }
       if (f.sig) { const sg = mkEl("div", "afSig " + f.sig.k, f.sig.t); box.appendChild(sg); }   // 숏 커버링 반등 등 한 줄 해석
       box.style.display = "block";
     }
