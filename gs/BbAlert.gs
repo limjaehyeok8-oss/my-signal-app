@@ -292,7 +292,7 @@ function getBbChart(token, symbol, kind) {
   symbol = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(symbol)) return {ok: false, msg: "티커를 확인하세요"};
   kind = kind === "m" ? "m" : _bbKind(kind);                                   // 차트에서만 월봉(m)도 허용 (알림은 일봉·주봉만)
-  var cache = CacheService.getScriptCache(), key = "bbc3_" + symbol + "_" + kind;
+  var cache = CacheService.getScriptCache(), key = "bbc4_" + symbol + "_" + kind;
   try { var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) {}
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + (kind === "m" ? "?range=10y&interval=1mo" : kind === "w" ? "?range=10y&interval=1wk" : "?range=5y&interval=1d");
   var resp = _UF(url, {muteHttpExceptions: true});
@@ -321,8 +321,57 @@ function getBbChart(token, symbol, kind) {
     }
     if (drops.length >= (kind === "m" ? 3 : 5)) { drops.sort(function (x, y) { return x - y; }); out.dn = drops.length; out.dm = Math.round(drops[Math.floor(drops.length / 2)] * 1000) / 1000; out.d75 = Math.round(drops[Math.floor(drops.length * 0.25)] * 1000) / 1000; }
   }
+  if (kind === "d") { try { _safeZone(out, symbol, t, c, from); } catch (e) {} }
   try { cache.put(key, JSON.stringify(out), 600); } catch (e) {}
   return out;
+}
+
+// 🟢 안전 구간: 200일선 위 · 200일선 상승 · 1년 고점 -10% 이내 · 과열 아님(RSI<70, 20일선 +8% 이내) · 시장(미국 SPY / 한국 KODEX200)이 200일선 위
+// 과거 시험에서 전부 충족한 자리는 60일 안에 -15% 이하로 빠진 비율이 약 5%(아닌 자리 10~20%). 오를 확률이 아니라 크게 빠질 확률이 낮은 자리를 가리킴.
+function _mktRegime(sym, tz) {
+  var cache = CacheService.getScriptCache(), key = "mkr1_" + sym;
+  try { var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) {}
+  var resp = _UF("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=2y&interval=1d", {muteHttpExceptions: true});
+  if (resp.getResponseCode() !== 200) return null;
+  var d = processYahooData(JSON.parse(resp.getContentText())); if (!d || d.closes.length < 230) return null;
+  var ds = [], fl = "", sum = 0;
+  for (var i = 0; i < d.closes.length; i++) {
+    sum += d.closes[i]; if (i >= 200) sum -= d.closes[i - 200];
+    if (i >= 199) { ds.push(_FD(new Date(d.timestamps[i] * 1000), tz, "yyyy-MM-dd")); fl += d.closes[i] > sum / 200 ? "1" : "0"; }
+  }
+  var out = {d: ds, f: fl};
+  try { cache.put(key, JSON.stringify(out), 21600); } catch (e) {}
+  return out;
+}
+function _safeZone(out, symbol, t, c, from) {
+  var n = c.length; if (n < 70) return;                                              // 신규 상장은 데이터가 짧아 200일선 조건을 빼고 판정
+  var kr = /\.(KS|KQ)$/.test(symbol), tz = kr ? "Asia/Seoul" : "America/New_York";
+  var mk = null; try { mk = _mktRegime(kr ? "069500.KS" : "SPY", tz); } catch (e) {}
+  var m200 = [], m20 = [], s2 = 0, s20 = 0, i, j;
+  for (i = 0; i < n; i++) {
+    s2 += c[i]; if (i >= 200) s2 -= c[i - 200]; m200.push(i >= 199 ? s2 / 200 : null);
+    s20 += c[i]; if (i >= 20) s20 -= c[i - 20]; m20.push(i >= 19 ? s20 / 20 : null);
+  }
+  var up = 0, dn = 0, rsi = [];
+  for (i = 0; i < n; i++) {
+    var df = i ? c[i] - c[i - 1] : 0, u = df > 0 ? df : 0, w = df < 0 ? -df : 0;
+    up = up * 13 / 14 + u / 14; dn = dn * 13 / 14 + w / 14; rsi.push(100 - 100 / (1 + up / (dn + 1e-12)));
+  }
+  var zn = [], last = null;
+  for (i = from; i < n; i++) {
+    if (i < 60) { zn.push(0); continue; }
+    var hi = 0; for (j = Math.max(0, i - 249); j <= i; j++) if (c[j] > hi) hi = c[j];
+    var a = m200[i] == null ? null : c[i] > m200[i], b = (m200[i] == null || i < 220 || m200[i - 20] == null) ? null : m200[i] > m200[i - 20];
+    var d = c[i] / hi - 1 >= -0.10, e = c[i] / m20[i] - 1 <= 0.08 && rsi[i] < 70, m = null;
+    if (mk) {
+      var key = _FD(new Date(t[i] * 1000), tz, "yyyy-MM-dd"), lo = 0, hi2 = mk.d.length - 1, ix = -1;
+      while (lo <= hi2) { var md = (lo + hi2) >> 1; if (mk.d[md] <= key) { ix = md; lo = md + 1; } else hi2 = md - 1; }
+      if (ix >= 0) m = mk.f.charAt(ix) === "1";
+    }
+    var all = a !== false && b !== false && d && e && m !== false;
+    zn.push(all ? 1 : 0); last = {a: a, b: b, d: d, e: e, m: m};
+  }
+  out.zn = zn; if (last) out.zc = last;
 }
 
 

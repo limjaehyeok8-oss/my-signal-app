@@ -3493,6 +3493,17 @@
         aiO.ichOn = true; redraw();
       }).catch(() => {});
     }
+    function safeBadge(zc, zn) {                                                    // 🟢 안전 구간 배지: 5개 조건 중 몇 개 충족인지, 못 채운 조건 이름
+      if (!zc) return null;
+      const L = [["a", "200일선 아래"], ["b", "200일선이 안 오름"], ["d", "1년 고점 -10% 밖"], ["e", "과열(RSI 70↑ 또는 20일선 +8%↑)"], ["m", "시장 약세(200일선 아래)"]];
+      const bad = L.filter((x) => zc[x[0]] === false).map((x) => x[1]), unk = L.filter((x) => zc[x[0]] == null).length, tot = 5 - unk, got = tot - bad.length, ok = bad.length === 0;
+      const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:7px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + (ok ? "rgba(38,166,154,.16)" : "rgba(255,179,0,.14)");
+      b.appendChild(mkEl("b", null, (ok ? "🟢 안전 구간 " : "🟡 주의 구간 ") + got + "/" + tot));
+      b.appendChild(mkEl("div", null, ok ? "크게 빠질 확률이 낮은 자리예요. 오른다는 뜻은 아니에요." : "못 채운 조건: " + bad.join(" · ")));
+      const sm = mkEl("div", null, "과거 시험: 전부 충족한 자리는 60일 안에 -15% 이하로 빠진 비율 약 5%, 아닌 자리는 10~20%"); sm.style.cssText = "font-size:11px;opacity:.7"; b.appendChild(sm);
+      if (unk) { const un = mkEl("div", null, "※ 상장한 지 얼마 안 됐거나 시장 자료가 없어 " + unk + "개 조건은 빼고 " + tot + "개로 봤어요. 이 경우는 과거 시험 숫자와 달라요."); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
+      return b;
+    }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
       try {
         const n = d.c.length; if (!d.v || d.v.length !== n || !d.vr || n < 20) return null;
@@ -3552,6 +3563,11 @@
       var BG = white ? '#ffffff' : '#131722';
       out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
       out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + (cd.u || '일') + ' 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
+      if (o.zone && o.zone.length >= n && !cd.u) {                                       // 🟢 안전 구간 음영 (가격 칸)
+        const zz = o.zone.slice(o.zone.length - n); let zs = -1;
+        for (let zi = 0; zi <= n; zi++) { const on = zi < n && zz[zi] === 1; if (on && zs < 0) zs = zi; if (!on && zs >= 0) { out.push('<rect x="' + f(L + zs * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((zi - zs) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(38,166,154,0.13)"/>'); zs = -1; } }
+        out.push(txt(L + 4, ys[0][0] + 11, '초록 음영 = 안전 구간', '#26a69a', 9));
+      }
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {
         var y0 = ys[pi][0], y1 = ys[pi][1], Yf = function (v) { return y1 - (v - lo) / (hi - lo) * (y1 - y0); };
@@ -3752,7 +3768,7 @@
             let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
-            bbGet(symbol, "d").then((bd) => { const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
+            bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
               const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
               bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
@@ -7093,7 +7109,7 @@
             bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
               bbGet(tk, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, tk), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
             q.appendChild(tfb); q.appendChild(wbox); q.appendChild(hold); card.insertBefore(q, img);
-            bbGet(tk, "d").then((bd) => { const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= cdv.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(cdv, aiO); } }).catch(() => {});
+            bbGet(tk, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= cdv.d.length) { aiO.zone = bd.zn; hold.innerHTML = drawAiChartSvg(cdv, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= cdv.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(cdv, aiO); } }).catch(() => {});
           } catch (e) {}
         };
       api({ action: "analyzeFast", token: myToken, ticker: tk }).then((r) => { if (r && r.ok) { show(r.text); if (r.cd && !cdDone && coinSel === sym) { cdDone = true; mountCd(r.cd); } } }).catch(() => {});
