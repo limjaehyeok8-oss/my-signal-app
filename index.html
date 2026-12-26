@@ -4746,6 +4746,12 @@
         else if (!cached) paint(r);
       } catch (e) { if (!cached) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); } }
     }
+    function bigImg(src) {                                                                     // 사진 크게 보기 (앱 안에서 전체 화면으로, 확대·이동 가능. 탭하면 닫힘)
+      const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pinch-zoom pan-x pan-y";
+      const im = document.createElement("img"); im.src = src; im.style.cssText = "max-width:100%;max-height:100%;object-fit:contain";
+      const x = document.createElement("div"); x.textContent = "✕"; x.style.cssText = "position:fixed;top:14px;right:16px;font-size:26px;color:#fff;background:rgba(255,255,255,.15);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center";
+      ov.appendChild(im); ov.appendChild(x); ov.onclick = () => ov.remove(); document.body.appendChild(ov);
+    }
     const cmImgMemo = {};
     const cmDb = new Promise((ok) => { try { const q = indexedDB.open("sigImg", 1); q.onupgradeneeded = () => q.result.createObjectStore("i"); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
     const cmIdb = async (mode, id, val) => { const db = await cmDb; if (!db) return ""; return new Promise((ok) => { try { const st = db.transaction("i", mode === "r" ? "readonly" : "readwrite").objectStore("i"); const q = mode === "r" ? st.get(id) : st.put(val, id); q.onsuccess = () => ok(mode === "r" ? (q.result || "") : ""); q.onerror = () => ok(""); } catch (e) { ok(""); } }); };
@@ -4768,13 +4774,13 @@
         const ph = document.createElement("img"); ph.className = "cmImg"; ph.style.minHeight = "180px"; c.appendChild(ph);
         cmImgLoad(p.id).then((src) => {
           if (!src) { ph.remove(); return; }
-          ph.style.minHeight = ""; ph.src = src; ph.onclick = () => window.open(src, "_blank");
+          ph.style.minHeight = ""; ph.src = src; ph.onclick = () => bigImg(src);
         }).catch(() => { delete cmImgMemo[p.id]; ph.remove(); });
       }
       if (p.image) {
         const im = document.createElement("img"); im.className = "cmImg"; im.loading = "lazy";
         im.src = p.image.indexOf("data:") === 0 ? p.image : "https://lh3.googleusercontent.com/d/" + p.image + "=w1000";
-        im.onclick = () => window.open(p.image.indexOf("data:") === 0 ? p.image : "https://lh3.googleusercontent.com/d/" + p.image, "_blank");
+        im.onclick = () => bigImg(p.image.indexOf("data:") === 0 ? p.image : "https://lh3.googleusercontent.com/d/" + p.image);
         c.appendChild(im);
       }
       if (p.ticker) { const t = mkEl("span", "cmTick", "$" + p.ticker); t.onclick = () => { showPage("home"); symbolEl.value = p.ticker; analyze(p.ticker); window.scrollTo({ top: 0, behavior: "smooth" }); }; c.appendChild(t); }
