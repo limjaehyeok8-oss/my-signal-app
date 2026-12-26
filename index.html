@@ -3315,31 +3315,30 @@
       const rs = []; for (let j = i - 25; j <= i; j++) rs.push((c[j] - c[j - 1]) / c[j - 1]); const mu = rs.reduce((a, b) => a + b, 0) / rs.length;
       f.push(Math.sqrt(rs.reduce((a, b) => a + (b - mu) * (b - mu), 0) / rs.length) * Math.sqrt(52)); return f;
     }
+    const ALG_TH = { 4: [1, .03], 12: [5, .06], 26: [12, .10] }, ALG_CL = (v, t) => (v > t ? 2 : v < -t ? 0 : 1);
     function algRun(wd, lib) {
       const x = algFeat(wd); if (!x) return null; const W = [.6, .6, .6, .6, .6, .6, .6, .6, 1.5, 1.5, 1.5, 1.5], rows = lib.rows, sc = [];
       for (let q = 0; q < rows.length; q++) { const r = rows[q]; let d = 0; for (let j = 0; j < 12; j++) { const z = (x[j] - r[2 + j]) / lib.sd[j]; d += W[j] * z * z; } sc.push([d, q]); }
       sc.sort((a, b) => a[0] - b[0]); const pick = [], K = 40, mo = (ym) => Math.floor(ym / 100) * 12 + (ym % 100);
       for (let q = 0; q < sc.length && pick.length < K; q++) { const r = rows[sc[q][1]]; if (pick.some((p) => p[0] === r[0] && Math.abs(mo(p[1]) - mo(r[1])) < 4)) continue; pick.push(r); }
-      const nf = lib.fk.length, pc = (a, p) => { const b = a.slice().sort((u, v) => u - v), k = (b.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k); return b[lo] + (b[hi] - b[lo]) * (k - lo); };
-      const col = (k) => pick.map((r) => r[14 + k] / 1000), band = [];
-      for (let k = 0; k < nf; k++) { const a = col(k); band.push({ w: lib.fk[k], p10: pc(a, .1), p25: pc(a, .25), p50: pc(a, .5), p75: pc(a, .75), p90: pc(a, .9), up: a.filter((v) => v > 0).length / a.length }); }
-      const dip = pick.filter((r) => { for (let k = 0; k < nf; k++) if (r[14 + k] / 1000 <= -0.1) return true; return false; }).length / pick.length;
-      return { band, n: pick.length, dip, paths: pick.slice(0, 8).map((r) => band.map((_, k) => r[14 + k] / 1000)), names: pick.slice(0, 40).map((r) => lib.names[r[0]]) };
+      const nf = lib.fk.length, med = (a) => { const b = a.slice().sort((u, v) => u - v), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+      const sh = {}; Object.keys(ALG_TH).forEach((w) => { const [k, t] = ALG_TH[w], c = [0, 0, 0]; pick.forEach((r) => { c[ALG_CL(r[14 + k] / 1000, t)]++; }); sh[w] = c.map((v) => v / pick.length); });
+      const cp = [0, 1, 2].map((c) => { const m = pick.filter((r) => ALG_CL(r[14 + 12] / 1000, .10) === c); return m.length ? lib.fk.map((w, k) => ({ w: w, v: med(m.map((r) => r[14 + k] / 1000)) })) : null; });
+      const top = sh[26].indexOf(Math.max.apply(null, sh[26]));
+      return { n: pick.length, sh, cp, top };
     }
     function algSvg(wd, res) {
-      const c = wd.c.slice(-40), last = c[c.length - 1], W = 330, H = 170, L = 6, R = 6, T = 8, B = 20, nf = res.band.length, tot = c.length + res.band[nf - 1].w;
-      const vals = c.concat(res.band.map((b) => last * (1 + b.p10)), res.band.map((b) => last * (1 + b.p90)), [].concat.apply([], res.paths.map((p) => p.map((v) => last * (1 + v))))), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      const c = wd.c.slice(-40), last = c[c.length - 1], W = 330, H = 170, L = 6, R = 6, T = 8, B = 20, tot = c.length + 26;
+      const vals = c.slice(); res.cp.forEach((p) => { if (p) p.forEach((q) => vals.push(last * (1 + q.v))); }); const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
       const X = (k) => L + (W - L - R) * k / (tot - 1), Y = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn || 1)), x0 = c.length - 1;
-      const pts = (key) => [[x0, last]].concat(res.band.map((b) => [x0 + b.w, last * (1 + b[key])]));
       const ln = (a) => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
-      const area = (hi, lo) => ln(pts(hi)) + " " + pts(lo).reverse().map((p) => "L" + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ") + " Z";
+      const COL = ["#ff6b6b", "#9aa4b5", "#3ddc97"], NM = ["하락", "횡보", "상승"];
       let o = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block">';
-      o += '<path d="' + area("p75", "p25") + '" fill="#4da3ff" opacity=".12"/>';
       o += '<line x1="' + X(x0) + '" x2="' + X(x0) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#8a94a6" stroke-dasharray="3 3" opacity=".6"/>';
       o += '<path d="' + ln(c.map((v, i) => [i, v])) + '" fill="none" stroke="#e8edf5" stroke-width="1.8"/>';
-      res.paths.forEach((p) => { o += '<path d="' + ln([[x0, last]].concat(p.map((v, k) => [x0 + res.band[k].w, last * (1 + v)]))) + '" fill="none" stroke="#8fb8ff" stroke-width="1" opacity=".55"/>'; });
-      o += '<path d="' + ln(pts("p50")) + '" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="5 3"/>';
-      { const e = res.band[nf - 1], ex = X(x0 + e.w), ey = Y(last * (1 + e.p50)); o += '<text x="' + (ex - 3) + '" y="' + (ey - 5) + '" font-size="10" fill="#ffd166" text-anchor="end">예상 ' + (e.p50 >= 0 ? "+" : "") + (e.p50 * 100).toFixed(0) + '%</text>'; }
+      [0, 1, 2].forEach((k) => { const p = res.cp[k]; if (!p) return; const pts = [[x0, last]].concat(p.map((q) => [x0 + q.w, last * (1 + q.v)])), top = k === res.top;
+        o += '<path d="' + ln(pts) + '" fill="none" stroke="' + COL[k] + '" stroke-width="' + (top ? 2.6 : 1.3) + '"' + (top ? "" : ' stroke-dasharray="4 3" opacity=".6"') + '/>';
+        const e = pts[pts.length - 1]; o += '<text x="' + (X(e[0]) - 2) + '" y="' + (Y(e[1]) - 4) + '" font-size="10" fill="' + COL[k] + '" text-anchor="end">' + NM[k] + " " + Math.round(res.sh[26][k] * 100) + "%</text>"; });
       o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주</text></svg>';
       return o;
     }
@@ -3349,16 +3348,16 @@
       b.onclick = async () => {
         b.disabled = true; b.textContent = "불러오는 중…";
         try {
-          if (!algLib) { const q = await fetch("data/analog_lib.py.txt?t=" + Math.floor(Date.now() / 86400000)); algLib = await q.json(); }
+          if (!algLib) { const q = await fetch("data/analog_lib2.py.txt?t=" + Math.floor(Date.now() / 86400000)); algLib = await q.json(); }
           const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
           if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
-          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 예상"));
+          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 예상 · " + ["하락", "횡보", "상승"][res.top] + " 시나리오가 가장 많아요"));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
-          const HIT = { 4: 55, 12: 58, 26: 64 }, tb = mkEl("table"), hd = mkEl("tr"); ["", "예상", "오를 확률", "과거 적중"].forEach((t) => hd.appendChild(mkEl("th", null, t))); tb.appendChild(hd);
-          [4, 12, 26].forEach((w) => { const x = res.band.find((q) => q.w === w); if (!x) return; const tr = mkEl("tr"); tr.appendChild(mkEl("td", null, w + "주 뒤")); tr.appendChild(mkEl("td", null, (x.p50 >= 0 ? "+" : "") + (x.p50 * 100).toFixed(0) + "%")); tr.appendChild(mkEl("td", null, Math.round(x.up * 100) + "%")); tr.appendChild(mkEl("td", null, HIT[w] + "%")); tb.appendChild(tr); });
+          const HIT = { 4: 41, 12: 43, 26: 46 }, tb = mkEl("table"), hd = mkEl("tr"); ["", "📉하락", "➡️횡보", "📈상승", "과거 적중"].forEach((t) => hd.appendChild(mkEl("th", null, t))); tb.appendChild(hd);
+          [4, 12, 26].forEach((w) => { const v = res.sh[w], mx = Math.max.apply(null, v), tr = mkEl("tr"); tr.appendChild(mkEl("td", null, w + "주 뒤")); v.forEach((p) => { const td = mkEl("td", null, Math.round(p * 100) + "%"); if (p === mx) td.style.cssText = "font-weight:800;color:#ffd166"; tr.appendChild(td); }); tr.appendChild(mkEl("td", null, HIT[w] + "%")); tb.appendChild(tr); });
           box.appendChild(tb);
-          box.appendChild(mkEl("div", "ovNote", "과거 적중 = 방향 맞힌 비율. '무조건 오른다'고 찍어도 57·60·65%라 이 예상이 더 낫지 않아요."));
+          box.appendChild(mkEl("div", "ovNote", "기준: 4주 ±3% · 12주 ±6% · 26주 ±10% 안이면 횡보. 과거 적중 = 가장 높은 쪽이 맞은 비율(3개 중 찍기 33%, 늘 '상승'만 찍으면 39·41·42%)."));
         } catch (e) { b.disabled = false; b.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
       };
     }
