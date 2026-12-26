@@ -3494,15 +3494,25 @@
         aiO.ichOn = true; redraw();
       }).catch(() => {});
     }
-    function safeBadge(zc, zn) {                                                    // 🟢 안전 구간 배지: 5개 조건 중 몇 개 충족인지, 못 채운 조건 이름
+    const SAFE_TB = [[[47, 14.8], [45, 21.6], [42, 23.6], [40, 24.1]], [[45, 11.6], [42, 16.2], [40, 18.3], [40, 19.6]], [[44, 8.3], [42, 13.3], [40, 15.7], [39, 17.2]], [[44, 7.6], [41, 12.2], [40, 15], [39, 16.8]], [[43, 5.6], [41, 10], [40, 12.8], [38, 14.7]], [[42, 3.7], [40, 7], [38, 9.2], [36, 10.7]]];   // 과거 시험: 점수(0~5)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
+    function safeBadge(zc, zn) {                                                    // "지금 사도 되나요?" 배지: 조건 충족 점수 + 못 채운 조건 + 과거에 같은 점수에서 산 뒤 얼마나 빠졌는지
       if (!zc) return null;
       const L = [["a", "200일선 아래"], ["b", "200일선이 안 오름"], ["d", "1년 고점 -10% 밖"], ["e", "과열(RSI 70↑ 또는 20일선 +8%↑)"], ["m", "시장 약세(200일선 아래)"]];
-      const bad = L.filter((x) => zc[x[0]] === false).map((x) => x[1]), unk = L.filter((x) => zc[x[0]] == null).length, tot = 5 - unk, got = tot - bad.length, ok = bad.length === 0;
-      const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:7px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + (ok ? "rgba(38,166,154,.16)" : "rgba(255,179,0,.14)");
-      b.appendChild(mkEl("b", null, (ok ? "🟢 안전 구간 " : "🟡 주의 구간 ") + got + "/" + tot));
-      b.appendChild(mkEl("div", null, ok ? "크게 빠질 확률이 낮은 자리예요. 오른다는 뜻은 아니에요." : "못 채운 조건: " + bad.join(" · ")));
-      const sm = mkEl("div", null, "과거 시험: 전부 충족한 자리는 60일 안에 -15% 이하로 빠진 비율 약 5%, 아닌 자리는 10~20%"); sm.style.cssText = "font-size:11px;opacity:.7"; b.appendChild(sm);
-      if (unk) { const un = mkEl("div", null, "※ 상장한 지 얼마 안 됐거나 시장 자료가 없어 " + unk + "개 조건은 빼고 " + tot + "개로 봤어요. 이 경우는 과거 시험 숫자와 달라요."); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
+      const bad = L.filter((x) => zc[x[0]] === false).map((x) => x[1]), unk = L.filter((x) => zc[x[0]] == null).length, tot = 5 - unk, got = tot - bad.length;
+      const lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
+      const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
+      const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
+      b.appendChild(mkEl("div", null, "지금 사도 되나요?")).style.cssText = "font-size:12px;opacity:.8";
+      b.appendChild(mkEl("b", null, nm[0] + " " + nm[1] + " " + got + "/" + tot + "점"));
+      b.appendChild(mkEl("div", null, bad.length ? "못 채운 조건: " + bad.join(" · ") : "다 채웠어요. 크게 빠질 확률이 낮은 자리예요. 오른다는 뜻은 아니에요."));
+      if (tot === 5) {
+        const tb = SAFE_TB[got], bx = mkEl("div"); bx.style.cssText = "margin-top:5px;font-size:12px";
+        bx.appendChild(mkEl("div", null, "📉 과거에 이 점수(" + got + "/5)에서 산 뒤:")).style.cssText = "font-weight:600";
+        [15, 30, 45, 60].forEach((d, k) => bx.appendChild(mkEl("div", null, d + "일 뒤 · 내려 있던 비율 " + tb[k][0] + "% · -10% 넘게 빠진 비율 " + tb[k][1] + "%")));
+        b.appendChild(bx);
+      }
+      const sm = mkEl("div", null, "미국 주식·한국 ETF 약 23만 건 시험. 지금 살아 있는 종목만 포함돼 실제보다 좋게 나왔을 수 있고, 앞으로도 같다는 보장은 없어요."); sm.style.cssText = "font-size:11px;opacity:.7;margin-top:3px"; b.appendChild(sm);
+      if (unk) { const un = mkEl("div", null, "※ 상장한 지 얼마 안 됐거나 시장 자료가 없어 " + unk + "개 조건은 빼고 " + tot + "개로 봤어요. 이 경우는 과거 시험 숫자를 안 보여줘요."); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
