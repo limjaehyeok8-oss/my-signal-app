@@ -88,6 +88,7 @@ function longBuyNow(c, i, d) {
   var avg40 = function (e) { var x = 0; for (var y = e - 39; y <= e; y++) x += wk[y].c; return x / 40; };
   var L = n - 1;
   if (!(sm[L] > avg40(L) && sm[L - 1] <= avg40(L - 1))) return false;                       // 이번에 처음 7SMMA가 40주선 위로
+  if (n >= 52 && avg40(L) / avg40(L - 10) - 1 < -0.03) return false;                       // 40주선이 10주간 3%↓ 계속 내려가는 종목은 제외 (백테스트: 승률 60% 대 52%, 큰 손실 10% 대 18%)
   var bh = -Infinity, bl = Infinity; for (q = i - 249; q <= i; q++) { if (d.highs[q] > bh) bh = d.highs[q]; if (d.lows[q] < bl) bl = d.lows[q]; }
   if (bl <= 0 || (bh / bl - 1) * 100 < 50) return false;                                    // 1년 박스폭 50% 이상
   var ch = chop30(d, i); if (ch != null && ch > 50) return false;                           // 횡보지수 50 이하
