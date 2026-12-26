@@ -1,0 +1,29 @@
+N 1112 win 48.6 avg 15.8 med -1.5 r6avg 16.1 r6up 66.2 bigloss(<=-15) 19.8
+== 40주선 내리다가 오름 (이전26주 -2%↓ → 최근10주 0↑)
+  기존 128                   KEEP n9 win44 avg+16.2 med-1.5 r6up78 r6avg+27.5 big0 | CUT n1103 win49 avg+15.8 med-1.5 r6up66 r6avg+16.0 big20
+  새 종목                     KEEP n30 win43 avg+29.2 med-3.8 r6up60 r6avg+20.6 big27 | CUT n1082 win49 avg+15.4 med-1.5 r6up66 r6avg+16.0 big20
+  전체                       KEEP n39 win44 avg+26.2 med-3.1 r6up64 r6avg+22.2 big21 | CUT n1073 win49 avg+15.4 med-1.5 r6up66 r6avg+15.9 big20
+== 40주선 오르다가 내림 (이전 +2%↑ → 최근 -1%↓)
+  기존 128                   KEEP n14 win57 avg+75.8 med+14.3 r6up90 r6avg+68.1 big29 | CUT n1098 win48 avg+15.0 med-1.5 r6up66 r6avg+15.6 big20
+  새 종목                     KEEP n35 win34 avg+2.1 med-11.0 r6up55 r6avg+5.0 big37 | CUT n1077 win49 avg+16.2 med-1.3 r6up67 r6avg+16.5 big19
+  전체                       KEEP n49 win41 avg+23.2 med-7.5 r6up64 r6avg+21.1 big35 | CUT n1063 win49 avg+15.4 med-1.3 r6up66 r6avg+15.9 big19
+== 계속 오름 (+2↑ → 0↑)
+  기존 128                   KEEP n75 win53 avg+10.6 med+2.3 r6up65 r6avg+18.4 big9 | CUT n1037 win48 avg+16.1 med-1.6 r6up66 r6avg+16.0 big21
+  새 종목                     KEEP n192 win47 avg+9.9 med-1.6 r6up65 r6avg+10.4 big21 | CUT n920 win49 avg+17.0 med-1.5 r6up67 r6avg+17.3 big20
+  전체                       KEEP n267 win49 avg+10.1 med-1.2 r6up65 r6avg+12.7 big18 | CUT n845 win49 avg+17.5 med-1.6 r6up67 r6avg+17.2 big20
+== 계속 내림 (-2↓ → -1↓)
+  기존 128                   KEEP n141 win55 avg+29.9 med+4.9 r6up76 r6avg+27.4 big16 | CUT n971 win48 avg+13.7 med-1.8 r6up65 r6avg+14.5 big20
+  새 종목                     KEEP n429 win45 avg+9.2 med-3.0 r6up64 r6avg+13.7 big22 | CUT n683 win51 avg+19.9 med+0.3 r6up67 r6avg+17.7 big18
+  전체                       KEEP n570 win48 avg+14.3 med-1.9 r6up67 r6avg+17.0 big21 | CUT n542 win49 avg+17.2 med-0.8 r6up65 r6avg+15.2 big19
+== 그 외(평평)
+  기존 128                   KEEP n51 win65 avg+32.6 med+11.5 r6up80 r6avg+22.9 big12 | CUT n1061 win48 avg+14.9 med-1.8 r6up65 r6avg+15.8 big20
+  새 종목                     KEEP n136 win50 avg+20.8 med-0.3 r6up61 r6avg+13.3 big18 | CUT n976 win48 avg+15.1 med-1.5 r6up67 r6avg+16.5 big20
+  전체                       KEEP n187 win54 avg+24.0 med+1.9 r6up66 r6avg+16.0 big17 | CUT n925 win47 avg+14.1 med-1.8 r6up66 r6avg+16.2 big20
+== 내리다 오름 + 13주↑ 아래
+  기존 128                   KEEP n4 win50 avg+37.7 med+11.8 r6up75 r6avg+41.0 big0 | CUT n1108 win49 avg+15.7 med-1.5 r6up66 r6avg+16.0 big20
+  새 종목                     KEEP n16 win56 avg+53.3 med+0.8 r6up69 r6avg+40.5 big12 | CUT n1096 win48 avg+15.2 med-1.5 r6up66 r6avg+15.8 big20
+  전체                       KEEP n20 win55 avg+50.2 med+0.8 r6up70 r6avg+40.6 big10 | CUT n1092 win48 avg+15.1 med-1.5 r6up66 r6avg+15.7 big20
+== 오르다 내림 제외 (나머지 전부)
+  기존 128                   KEEP n276 win56 avg+24.7 med+5.0 r6up74 r6avg+24.1 big13 | CUT n836 win46 avg+12.8 med-2.5 r6up64 r6avg+13.5 big22
+  새 종목                     KEEP n787 win46 avg+12.2 med-2.2 r6up64 r6avg+13.1 big21 | CUT n325 win54 avg+24.5 med+3.0 r6up72 r6avg+23.7 big16
+  전체                       KEEP n1063 win49 avg+15.4 med-1.3 r6up66 r6avg+15.9 big19 | CUT n49 win41 avg+23.2 med-7.5 r6up64 r6avg+21.1 big35
