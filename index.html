@@ -3324,7 +3324,7 @@
       const nf = lib.fk.length, med = (a) => { const b = a.slice().sort((u, v) => u - v), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
       const sh = {}; Object.keys(ALG_TH).forEach((w) => { const [k, t] = ALG_TH[w], c = [0, 0, 0]; pick.forEach((r) => { c[ALG_CL(r[14 + k] / 1000, t)]++; }); sh[w] = c.map((v) => v / pick.length); });
       const cp = [0, 1, 2].map((c) => { const m = pick.filter((r) => ALG_CL(r[14 + 12] / 1000, .10) === c); return m.length ? lib.fk.map((w, k) => ({ w: w, v: med(m.map((r) => r[14 + k] / 1000)) })) : null; });
-      const top = sh[26].indexOf(Math.max.apply(null, sh[26]));
+      const B26 = [.24, .34, .42], lf = sh[26].map((v, c) => v / B26[c]), top = lf.indexOf(Math.max.apply(null, lf));
       return { n: pick.length, sh, cp, top };
     }
     function algSvg(wd, res) {
@@ -3353,9 +3353,9 @@
           if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
           const NMS = ["하락", "횡보", "상승"], pp = Math.round(res.sh[26][res.top] * 100), e26 = res.cp[res.top] ? res.cp[res.top][res.cp[res.top].length - 1].v : 0;
-          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 " + (res.top === 2 ? "📈 " : res.top === 0 ? "📉 " : "➡️ ") + NMS[res.top] + " 시나리오 " + pp + "%"));
+          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 " + (res.top === 2 ? "📈 " : res.top === 0 ? "📉 " : "➡️ ") + NMS[res.top] + " 시나리오 " + pp + "% (평소 " + Math.round([.24, .34, .42][res.top] * 100) + "%)"));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
-          box.appendChild(mkEl("div", "ovNote", "26주 뒤 " + (e26 >= 0 ? "+" : "") + Math.round(e26 * 100) + "% · 과거 적중 46%"));
+          box.appendChild(mkEl("div", "ovNote", "26주 뒤 " + (e26 >= 0 ? "+" : "") + Math.round(e26 * 100) + "% · 과거 적중 43%"));
         } catch (e) { b.disabled = false; b.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
       };
     }

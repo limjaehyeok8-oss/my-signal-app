@@ -30,3 +30,9 @@ for k,t in TH.items():
         m=pr==c
         if m.sum()>30: print(f"   '{nm}' 예측 n={m.sum():4d} 적중 {(ac[m]==c).mean()*100:4.1f}%")
     print()
+
+print("=== 평소 비율 대비(상대) 1등으로 고르면 ===")
+for k,t in TH.items():
+    sh=np.array([r[k][0] for r in rec]);ac=np.array([r[k][1] for r in rec]);base=np.bincount(ac,minlength=3)/len(ac)
+    pr=(sh/base).argmax(1)
+    print(f"{names[k]}: 예측 분포 하락 {(pr==0).mean()*100:.0f}% 횡보 {(pr==1).mean()*100:.0f}% 상승 {(pr==2).mean()*100:.0f}% | 적중 {(pr==ac).mean()*100:.1f}%", " | ".join(f"'{n}'예측 적중 {(ac[pr==c]==c).mean()*100:.0f}%" for c,n in enumerate(["하락","횡보","상승"])))
