@@ -2744,15 +2744,16 @@
       const lw = d.lo[last], gp = d.gap;
       const sum = mkEl("div", "bbSum"); sum.appendChild(document.createTextNode((d.kind === "w" ? "주봉" : d.kind === "m" ? "월봉" : "일봉") + " 하단 " + pf(d.s, lw) + " · 현재 " + pf(d.s, d.c[last]) + " · 괴리율 "));
       const gb = document.createElement("b"); gb.textContent = (gp != null ? (gp >= 0 ? "+" : "") + gp.toFixed(1) + "%" : "-"); sum.appendChild(gb);
-      if (d.ma && d.ma[last] > 0 && d.up && d.up[last] > 0 && d.c[last] > 0) {         // 중심선·상단 기준으로도 몇 % 내려갈 수 있는지
-        const cc = d.c[last], mid = (d.ma[last] / cc - 1) * 100, upr = (cc / d.up[last] - 1) * 100;
-        const m1 = mkEl("div", null, "📉 20선(중심)까지 " + (mid < 0 ? Math.abs(mid).toFixed(1) + "% 내려가면 닿아요" : mid.toFixed(1) + "% 올라가야 닿아요") + " · 상단 " + (upr >= 0 ? "위로 +" + upr.toFixed(1) + "%" : "까지 " + (-upr).toFixed(1) + "%")); m1.style.marginTop = "2px"; sum.appendChild(m1);
-        if (d.kind !== "w" && d.kind !== "m" && upr >= -1) { const m2 = mkEl("div", null, "상단 뚫은 날 산 뒤 30일 안 최저점: 보통 -4.7%, -10% 넘게 빠진 비율 23% (아무 날 24%와 같아요)"); m2.style.cssText = "margin-top:1px;font-size:11px;opacity:.75"; sum.appendChild(m2); }
-      }
-      if (lw != null && d.c[last] > 0) {                                           // 하단에 아직 안 닿았으면: 얼마나 더 내려가야 닿는지(%)
-        const rem = (1 - lw / d.c[last]) * 100;
-        if (rem > 0) { const rb = mkEl("div", null, "📏 하단까지 " + rem.toFixed(1) + "% 더 내려가면 닿아요 (하단 " + pf(d.s, lw) + ")"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
-        else { const rb = mkEl("div", null, "📏 하단 아래로 " + Math.abs(rem).toFixed(1) + "% 내려와 있어요"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
+      if (d.ma && d.ma[last] > 0 && d.up && d.up[last] > 0 && lw > 0 && d.c[last] > 0) {         // 하단·20선·상단까지 거리를 그림으로
+        const px = d.c[last], lv = [["하단", lw, "#4da3ff"], ["20선", d.ma[last], "#f5a623"], ["상단", d.up[last], "#ff5a6a"]], vmin = Math.min(lw, px) * 0.995, vmax = Math.max(d.up[last], px) * 1.005, pos = (v) => ((v - vmin) / (vmax - vmin) * 100).toFixed(1) + "%";
+        const g = mkEl("div"); g.style.cssText = "position:relative;height:74px;margin:14px 8px 6px";
+        const bar = mkEl("div"); bar.style.cssText = "position:absolute;left:0;right:0;top:34px;height:10px;border-radius:6px;background:linear-gradient(90deg,rgba(77,163,255,.55) " + pos(lw) + ",rgba(77,163,255,.25) " + pos(d.ma[last]) + ",rgba(255,90,106,.25) " + pos(d.ma[last]) + ",rgba(255,90,106,.55) " + pos(d.up[last]) + ",rgba(127,127,127,.15) " + pos(d.up[last]) + ")"; g.appendChild(bar);
+        lv.forEach((q) => { const pc = (q[1] / px - 1) * 100, t = mkEl("div"); t.style.cssText = "position:absolute;left:" + pos(q[1]) + ";top:0;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.25;white-space:nowrap;color:" + q[2];
+          t.innerHTML = "<b style='font-size:13px'>" + (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%</b><br>" + q[0]; g.appendChild(t); const tk = mkEl("div"); tk.style.cssText = "position:absolute;left:" + pos(q[1]) + ";top:30px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:" + q[2]; g.appendChild(tk); });
+        const me = mkEl("div"); me.style.cssText = "position:absolute;left:" + pos(px) + ";top:29px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid #141a26;box-shadow:0 0 0 2px #fff"; g.appendChild(me);
+        const ml = mkEl("div", null, "현재"); ml.style.cssText = "position:absolute;left:" + pos(px) + ";top:52px;transform:translateX(-50%);font-size:11px;font-weight:800"; g.appendChild(ml);
+        sum.appendChild(g);
+        if (d.kind !== "w" && d.kind !== "m" && d.c[last] >= d.up[last] * 0.99) { const m2 = mkEl("div", null, "상단 뚫은 날 산 뒤 30일 안 최저점: 보통 -4.7%, -10% 넘게 빠진 비율 23% (아무 날 24%와 같아요)"); m2.style.cssText = "margin-top:1px;font-size:11px;opacity:.75"; sum.appendChild(m2); }
       }
       if (d.kind !== "w" && d.kind !== "m" && n >= 30) {                          // 일봉: 7SMMA 상태 한 줄 (위/아래 · 며칠째 · 지지 터치/첫 이탈) + 과거 기록
         let p7 = 0; for (let i = 0; i < 7; i++) p7 += d.c[i]; p7 /= 7; const s7 = new Array(n).fill(null); s7[6] = p7; for (let i = 7; i < n; i++) { p7 = (p7 * 6 + d.c[i]) / 7; s7[i] = p7; }
