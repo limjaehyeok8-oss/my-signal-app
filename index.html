@@ -3382,14 +3382,16 @@
       o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주</text></svg>';
       return o;
     }
+    let algLibP = null;
+    function algLoad() { if (algLib) return Promise.resolve(algLib); return algLibP || (algLibP = fetch("data/analog_lib2.py.txt?t=" + Math.floor(Date.now() / 86400000)).then((q) => q.json()).then((j) => (algLib = j)).catch((e) => { algLibP = null; throw e; })); }
     async function algFill(box, symbol, seq) {                                       // 예상 차트를 box 안에 그림 (🔮 예상 칩이 일봉·주봉 차트 자리를 바꿔 보여줌)
       box.textContent = "예상 계산 중…";
       try {
-          if (!algLib) { const q = await fetch("data/analog_lib2.py.txt?t=" + Math.floor(Date.now() / 86400000)); algLib = await q.json(); }
-          const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
+          const mdP = bbGet(symbol, "m").catch(() => null), libP = algLoad();                  // 라이브러리·주봉·월봉을 동시에 받음
+          const wd = await bbGet(symbol, "w"); await libP; if (seq !== analyzeSeq) return;
           if (!wd || !wd.ok || wd.c.length < 54) { box.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib, /-USD$|-KRW$|^KRW-|-USDT$/.test(symbol)); if (!res) { box.textContent = "계산하지 못했어요"; return; }
-          let mbear = false; try { const md = await bbGet(symbol, "m"); if (md && md.ok && md.c.length >= 3) { let po = (md.o[0] + md.c[0]) / 2, pc = (md.o[0] + md.h[0] + md.l[0] + md.c[0]) / 4; for (let i = 1; i < md.c.length; i++) { po = (po + pc) / 2; pc = (md.o[i] + md.h[i] + md.l[i] + md.c[i]) / 4; } mbear = pc < po; } } catch (e) {}
+          let mbear = false; try { const md = await mdP; if (md && md.ok && md.c.length >= 3) { let po = (md.o[0] + md.c[0]) / 2, pc = (md.o[0] + md.h[0] + md.l[0] + md.c[0]) / 4; for (let i = 1; i < md.c.length; i++) { po = (po + pc) / 2; pc = (md.o[i] + md.h[i] + md.l[i] + md.c[i]) / 4; } mbear = pc < po; } } catch (e) {}
           if (mbear) { res.cp[2] = null; const lf2 = [0, 1].map((c) => res.sh[26][c] / res.base[c]); res.top = lf2[0] >= lf2[1] ? 0 : 1; }
           const NMS = ["하락", "횡보", "상승"], ICO = ["📉", "➡️", "📈"], B26 = res.base, last = wd.c[wd.c.length - 1], kr = /\.(KS|KQ)$/.test(symbol);
           const fp = (v) => (kr ? Math.round(v).toLocaleString() + "원" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2)));
@@ -3400,7 +3402,7 @@
             rw.appendChild(mkEl("span", null, e == null ? "-" : fp(last * (1 + e)) + " (" + (e >= 0 ? "+" : "") + Math.round(e * 100) + "%)")); box.appendChild(rw); });
       } catch (e) { box.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
     }
-    function algInit(symbol, seq) { const box = $("anAlg"); box.textContent = ""; box.style.display = "none"; algSym = symbol; algSeq = seq; }
+    function algInit(symbol, seq) { try { algLoad().catch(() => {}); } catch (e) {} const box = $("anAlg"); box.textContent = ""; box.style.display = "none"; algSym = symbol; algSeq = seq; }
     let algSym = "", algSeq = 0;
     function paintOversold(box, o) {                                              // 과매수(RSI 70↑)·과매도(RSI 30↓) — 첫눈에 보이게: 제목 한 줄 + 기간별 칸 4개만, 나머지는 접어둠
       box.textContent = ""; box.style.display = "none";
