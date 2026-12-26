@@ -2116,7 +2116,7 @@
               if (kr && m.cycles) bbGet(sym, "m").then((d) => { if (!d || !d.ok || !gh.isConnected || !d.c || d.c.length < 24) return; gh.insertBefore(rateHistSvg(d, m), gh.firstChild); }).catch(() => {});   // 과거 5년 비교는 맨 위   // 과거·현재 비교 그림
             }).catch(() => {});
         } }
-        if (sig) pre.appendChild(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
+        if (sig) top.after(mk("anSig " + (/매수/.test(sig) ? "buy" : /매도/.test(sig) ? "sell" : ""), (sigIcon ? sigIcon + " " : "") + "마지막 신호 " + sig + (ago ? " · " + ago : "")));
         if (sig && /매수|매도/.test(sig)) {                                                    // 신호 판단 기준을 짧게 (왜 매수/매도 전환인지)
           const isB = /매수/.test(sig), why = mk("anWhy");
           why.style.cssText = "margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
