@@ -133,6 +133,12 @@ var KR_ETFS = [
   ["0117L0", "KODEX 26-12 금융채(AA-이상)액티브", "🛡️ 채권·안전자산"],
   ["0162M0", "KODEX 금융채1~2년(AA-이상)PLUS액티브", "🛡️ 채권·안전자산"],
   ["481050", "KODEX CD1년금리플러스액티브(합성)", "🛡️ 채권·안전자산"],
+  ["423160", "KODEX KOFR금리액티브(합성)", "🛡️ 채권·안전자산"],
+  ["456610", "TIGER 미국달러SOFR금리액티브(합성)", "🛡️ 채권·안전자산"],
+  ["455030", "KODEX 미국달러SOFR금리액티브(합성)", "🛡️ 채권·안전자산"],
+  ["0072R0", "TIGER KRX금현물", "채권·금"],
+  ["466940", "TIGER 은행고배당플러스TOP10", "배당·커버드콜"],
+  ["140700", "KODEX 보험", "한국"],
   ["488770", "KODEX 머니마켓액티브", "🛡️ 채권·안전자산"],
   ["0043B0", "TIGER 머니마켓액티브", "🛡️ 채권·안전자산"],
   ["487340", "ACE 머니마켓액티브", "🛡️ 채권·안전자산"],
@@ -177,7 +183,7 @@ function _krEtfUsOnly() {
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v12");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v13");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -206,6 +212,6 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v12", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v13", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }

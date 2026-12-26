@@ -433,7 +433,7 @@ function bondEtfView(ticker, dData) {
     if (/\.KS$/.test(t) && typeof KR_ETFS !== "undefined") {
       for (var i = 0; i < KR_ETFS.length; i++) if (KR_ETFS[i][0] === code && /채권|안전/.test(KR_ETFS[i][2])) { nm = KR_ETFS[i][1]; break; }
       if (!nm) return "";
-      if (/머니마켓|CD금리|KOFR|초단기|단기통안|단기금융채|26-12 금융채/.test(nm)) { dur = 0.3; kind = "금리연동·초단기"; }
+      if (/머니마켓|CD금리|KOFR|SOFR|초단기|단기통안|단기금융채|26-12 금융채/.test(nm)) { dur = 0.3; kind = "금리연동·초단기"; }
       else if (/단기채|금융채1~2년|27-12|국고채3년|중단기/.test(nm)) { dur = 1.5; kind = "단기채"; }
       else if (/28-12|우량회사채/.test(nm)) { dur = 2.5; kind = "중단기 회사채"; }
       else if (/종합채권/.test(nm)) { dur = 5; kind = "종합채권(중기)"; }

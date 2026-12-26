@@ -6600,7 +6600,7 @@
       try { const x = await api({ action: "getKrEtf", token: myToken }); if (x && x.ok) { krData = x; lsSet("sigKr", x); draw(x); } } catch (e) {}
     }
     // 🛡️ 안전 ETF (홈): 금리가 올라도 가격이 거의 안 흔들리는 단기·금리연동 ETF
-    const SAFE_HOME = ["459580", "357870", "449170", "0117L0", "0162M0", "481050", "0007F0", "488770"];
+    const SAFE_HOME = ["459580", "357870", "449170", "423160", "456610", "0117L0", "0162M0", "481050", "0007F0", "488770"];
     async function paintSafeHome(box) {
       let r = krData || lsGet("sigKr");
       const draw = (r) => {
