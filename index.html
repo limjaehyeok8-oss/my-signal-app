@@ -2821,7 +2821,7 @@
       }
       let bx = null;
       const dmv = d.dm != null ? d.dm : (d.kind === "w" ? -0.12 : d.kind === "m" ? -0.2 : null);   // 과거 하단 이탈 표본이 적은 종목은 주봉 -12%·월봉 -20%를 기본 폭으로 씀
-      if (false && d.vr && dmv != null) {                                                   // 거래량 터진 하단 이탈 구간(마지막 1곳) → 박스: 위=그 봉의 저가, 아래=이 종목의 과거 '하단 대비 추가 하락' 중앙값
+      if (d.vr && dmv != null) {                                                   // 거래량 터진 하단 이탈 구간(마지막 1곳) → 박스: 위=그 봉의 저가, 아래=이 종목의 과거 '하단 대비 추가 하락' 중앙값
         let bi = -1; for (let i = Math.max(0, n - 40); i < n; i++) if (spike[i] && d.lo[i] > 0 && d.l[i] <= d.lo[i] && (bi < 0 || d.v[i] > d.v[bi])) bi = i;   // 최근 40봉 중 하단을 건드린(저가≤하단) 봉 가운데 거래량이 가장 큰 봉이 기준
         if (bi >= 0) {
           const top = d.l[bi], bot = top * (1 + dmv), x0 = X(bi) - bw, x1 = W - R;
