@@ -2104,6 +2104,8 @@
             const sm = mk("", ""); sm.style.cssText = "margin-top:6px"; bx.appendChild(sm);
             sm.appendChild(mk("", "· " + kd.trim() + " · 듀레이션 약 " + (dur || "-") + (mv ? " · 금리 0.5%p↑ → 가격 약 " + mv + "%↓" : " · 금리에 거의 안 흔들려요")));
             if (flow) sm.appendChild(mk("", "· " + flow));
+            const stl = (L2.find((x) => x.indexOf("지금 상태") === 0) || "").replace("지금 상태(참고): ", "");
+            if (stl) { const se = mk("", "· 지금 상태: " + stl); se.style.cssText = "font-weight:600;margin-top:3px"; sm.appendChild(se); }
             const rb = mk("", ""); bx.appendChild(rb); pre.appendChild(bx);
             fetch("data/rates.json?v=" + Date.now()).then((r) => r.json()).then((m) => {
               if (!rb.isConnected) return; const kr = /\.KS$/i.test(sym);
