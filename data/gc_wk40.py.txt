@@ -1,0 +1,17 @@
+주봉 종가가 40주선 위로(필터 없음) n1619 win47 avg+11.7 med-1.2 r6up68 r6med+8.9 big11
+  + 횡보지수·박스폭 필터 n554 win49 avg+21.3 med-0.7 r6up70 r6med+12.2 big18
+  + 필터 + 200일선 20일 상승 n236 win47 avg+8.8 med-1.5 r6up68 r6med+11.5 big14
+  + 필터 + 200일선 20일 하락 n318 win50 avg+30.6 med+1.0 r6up72 r6med+13.0 big20
+현재 규칙(주봉 7SMMA×40주선)과 같은 시기(5일 이내) + 필터 n30 win43 avg+7.8 med-2.3 r6up68 r6med+13.6 big10
+현재 규칙과 다른 것 + 필터 n524 win49 avg+22.1 med-0.6 r6up70 r6med+12.2 big18
+year 2016 n 39 win 51 avg 34.8
+year 2017 n 8 win 50 avg 4.6
+year 2018 n 23 win 17 avg -3.6
+year 2019 n 40 win 52 avg 9.8
+year 2020 n 83 win 73 avg 37.6
+year 2021 n 38 win 39 avg 2.8
+year 2022 n 57 win 30 avg -1.1
+year 2023 n 83 win 43 avg 34.8
+year 2024 n 42 win 43 avg 5.1
+year 2025 n 74 win 61 avg 47.5
+year 2026 n 67 win 43 avg 5.0
