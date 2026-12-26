@@ -3328,7 +3328,7 @@
       return { n: pick.length, sh, cp, top };
     }
     function algSvg(wd, res) {
-      const c = wd.c.slice(-40), last = c[c.length - 1], W = 330, H = 170, L = 6, R = 6, T = 8, B = 20, tot = c.length + 26;
+      const c = wd.c.slice(-40), last = c[c.length - 1], W = 330, H = 170, L = 6, R = 6, T = 22, B = 20, tot = c.length + 26;
       const vals = c.slice(); { const p = res.cp[res.top]; if (p) p.forEach((q) => vals.push(last * (1 + q.v))); } const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
       const X = (k) => L + (W - L - R) * k / (tot - 1), Y = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn || 1)), x0 = c.length - 1;
       const ln = (a) => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
