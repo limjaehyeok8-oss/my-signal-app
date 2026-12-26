@@ -7600,7 +7600,7 @@
           });
         };
         const init = () => {
-          const hv = document.getElementById("homeView"); if (!hv) return;
+          const hv = document.querySelector("#pgSlider > .pg") || document.getElementById("homeView"); if (!hv) return;      // 내 종목 페이지 맨 아래에만 (관심·추천·친구에는 안 보임)
           if (!box) { box = document.createElement("div"); box.id = "pcSec"; hv.appendChild(box); }
           if (!secData) { try { const c = lsGet("sigSec"); if (c && c.rows) secData = c; } catch (e) {} }
           paint();
