@@ -3516,15 +3516,21 @@
       }).catch(() => {});
     }
     const SAFE_TB = [[[47, 14.8], [45, 21.6], [42, 23.6], [40, 24.1]], [[45, 11.6], [42, 16.2], [40, 18.3], [40, 19.6]], [[44, 8.3], [42, 13.3], [40, 15.7], [39, 17.2]], [[44, 7.6], [41, 12.2], [40, 15], [39, 16.8]], [[43, 5.6], [41, 10], [40, 12.8], [38, 14.7]], [[42, 3.7], [40, 7], [38, 9.2], [36, 10.7]]];   // 과거 시험: 점수(0~5)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
-    function safeBadge(zc, zn) {                                                    // "지금 사도 되나요?" 배지: 조건 충족 점수 + 못 채운 조건 + 과거에 같은 점수에서 산 뒤 얼마나 빠졌는지
+    function superHot(wd, sym) {                                                    // 주봉 초고점(RSI 80↑+볼린저 상단)이 최근 3주 안에 떠 있으면 {g: 40주선 대비 위치}
+      try { if (!wd || !wd.ok || wd.c.length < 40) return null; const wc = weeklyCd(wd, sym), nn = wc.c.length; let hot = false; for (let q = nn - 3; q < nn; q++) if (q >= 0 && wc.hp[q] != null && wc.hpn && wc.hpn[q] > 0) hot = true;
+        if (!hot) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; return { g: g, r: g >= .6 ? [73, 50] : g >= .3 ? [62, 35] : [24, 4] }; } catch (e) { return null; }
+    }
+    function safeBadge(zc, zn, hot) {                                                    // "지금 사도 되나요?" 배지: 조건 충족 점수 + 못 채운 조건 + 과거에 같은 점수에서 산 뒤 얼마나 빠졌는지
       if (!zc) return null;
       const L = [["a", "200일선 아래"], ["b", "200일선이 안 오름"], ["d", "1년 고점 -10% 밖"], ["e", "과열(RSI 70↑ 또는 20일선 +8%↑)"], ["m", "시장 약세(200일선 아래)"]];
       const bad = L.filter((x) => zc[x[0]] === false).map((x) => x[1]), unk = L.filter((x) => zc[x[0]] == null).length, tot = 5 - unk, got = tot - bad.length;
-      const lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
+      let lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
+      if (hot) lvl = Math.max(lvl, hot.g >= .6 ? 2 : 1);                              // 주봉 초고점이면 최소 주의(많이 오른 뒤면 위험)
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
       b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 5 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
+      if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
       if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
     }
@@ -3794,7 +3800,7 @@
             let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
-            bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
+            bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); bbGet(symbol, "w").then((wd2) => { const ht = superHot(wd2, symbol); if (!ht) return; const nb = safeBadge(bd.zc, bd.zn, ht); if (nb && sb && sb.parentNode) sb.replaceWith(nb); }).catch(() => {}); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
               const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); { const bX = mkEl("button", "", "🔮 예상"), xbox = mkEl("div", "bbChartBox"); xbox.style.display = "none"; xbox.style.padding = "6px 2px"; bX.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bX)); hold.style.display = "none"; wbox.style.display = "none"; xbox.style.display = "block"; if (!xbox.dataset.ok) { xbox.dataset.ok = "1"; algFill(xbox, symbol, seq); } }; tfb.appendChild(bX); window.__algX = xbox; } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
               bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
