@@ -5615,7 +5615,7 @@
       function paint() {
         box.textContent = "";
         const tabs = mkEl("div", "pkChips"); tabs.style.cssText = "flex-wrap:wrap;margin:4px 0";
-        [["ok", "✅ 장기 봇이 사는 것"], ["ha", "🕯️ 주봉 하이킨아시 음봉이라 제외"], ["no", "🚫 횡보지수 50↑ 또는 1년 박스폭 50%↓ 제외"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
+        [["ok", "✅ 장기 봇이 사는 것"], ["ha", "🕯️ 주봉 하이킨아시 음봉이라 제외"], ["no", "🚫 횡보지수 50↑ 또는 1년 박스폭 50%↓ 제외"], ["cut", "📉 40주선 하락·아래 기간 짧아 제외"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
         box.appendChild(tabs);
         const S = dat[g], up0 = S.cases.filter((c) => c.r > 0).length, dn0 = S.cases.length - up0;
         const fb = mkEl("div", "pkChips"); fb.style.cssText = "flex-wrap:wrap;margin:4px 0";

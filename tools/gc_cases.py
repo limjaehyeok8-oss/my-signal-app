@@ -13,7 +13,7 @@ def smma(a, p=7):
     o = np.full(len(a), np.nan); o[p-1] = a[:p].mean()
     for i in range(p, len(a)): o[i] = (o[i-1]*(p-1)+a[i])/p
     return o
-cases = {"ok": [], "ha": [], "no": []}
+cases = {"ok": [], "ha": [], "no": [], "cut": []}
 for i in range(0, len(T), 30):
     part = T[i:i+30]
     try: df = yf.download(part, period="max", interval="1d", auto_adjust=True, progress=False, group_by="ticker", threads=True)
@@ -52,12 +52,14 @@ for i in range(0, len(T), 30):
                 cs = {"s": t, "d": dts[j], "k": q-a, "x": qe-a, "c": [round(float(v/ep*100), 1) for v in wc[a:b+1]], "m": [None if np.isnan(v) else round(float(v/ep*100), 1) for v in wm[a:b+1]],
                       "m2": [None if np.isnan(v) else round(float(v/ep*100), 1) for v in w40[a:b+1]], "ch": round(float(chop[j]), 0), "bw": round(float(bx[j]), 0),
                       "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0) if done else int(n-1-e0), "h250": h250, "r6": None if r6 is None else round(r6, 1)}
-                g = "no" if (chop[j] > 50 or bx[j] < 50) else ("ha" if wdn[q] else "ok")
+                below = next((bb for bb in range(1, q) if not (wm[q-bb] < w40[q-bb])), q) - 1
+                weak = (w40[q]/w40[q-10]-1)*100 < -3 or below < 13                       # 40주선 계속 하락 / 7SMMA가 아래 있던 기간 13주 미만
+                g = "no" if (chop[j] > 50 or bx[j] < 50) else ("ha" if wdn[q] else ("cut" if weak else "ok"))
                 cases[g].append(cs); q = max(q+1, qe+1)
             else: q += 1
 out = {}
 rng = np.random.default_rng(7)
-for g in ("ok", "ha", "no"):
+for g in ("ok", "ha", "no", "cut"):
     allc = cases[g]; rs = np.array([z["r"] for z in allc if z["dn"]])
     rec = [z for z in allc if z["d"] >= "2022-01-01"]
     idx = rng.choice(len(rec), min(60, len(rec)), replace=False); pick = sorted([rec[q] for q in idx], key=lambda z: z["d"], reverse=True)
