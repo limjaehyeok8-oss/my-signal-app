@@ -2744,6 +2744,11 @@
       const lw = d.lo[last], gp = d.gap;
       const sum = mkEl("div", "bbSum"); sum.appendChild(document.createTextNode((d.kind === "w" ? "주봉" : d.kind === "m" ? "월봉" : "일봉") + " 하단 " + pf(d.s, lw) + " · 현재 " + pf(d.s, d.c[last]) + " · 괴리율 "));
       const gb = document.createElement("b"); gb.textContent = (gp != null ? (gp >= 0 ? "+" : "") + gp.toFixed(1) + "%" : "-"); sum.appendChild(gb);
+      if (d.ma && d.ma[last] > 0 && d.up && d.up[last] > 0 && d.c[last] > 0) {         // 중심선·상단 기준으로도 몇 % 내려갈 수 있는지
+        const cc = d.c[last], mid = (d.ma[last] / cc - 1) * 100, upr = (cc / d.up[last] - 1) * 100;
+        const m1 = mkEl("div", null, "📉 20선(중심)까지 " + (mid < 0 ? Math.abs(mid).toFixed(1) + "% 내려가면 닿아요" : mid.toFixed(1) + "% 올라가야 닿아요") + " · 상단 " + (upr >= 0 ? "위로 +" + upr.toFixed(1) + "%" : "까지 " + (-upr).toFixed(1) + "%")); m1.style.marginTop = "2px"; sum.appendChild(m1);
+        if (d.kind !== "w" && d.kind !== "m" && upr >= -1) { const m2 = mkEl("div", null, "상단 뚫은 날 산 뒤 30일 안 최저점: 보통 -4.7%, -10% 넘게 빠진 비율 23% (아무 날 24%와 같아요)"); m2.style.cssText = "margin-top:1px;font-size:11px;opacity:.75"; sum.appendChild(m2); }
+      }
       if (lw != null && d.c[last] > 0) {                                           // 하단에 아직 안 닿았으면: 얼마나 더 내려가야 닿는지(%)
         const rem = (1 - lw / d.c[last]) * 100;
         if (rem > 0) { const rb = mkEl("div", null, "📏 하단까지 " + rem.toFixed(1) + "% 더 내려가면 닿아요 (하단 " + pf(d.s, lw) + ")"); rb.style.marginTop = "2px"; sum.appendChild(rb); }
