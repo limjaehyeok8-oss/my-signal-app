@@ -3501,7 +3501,7 @@
       const lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
-      b.appendChild(mkEl("b", null, nm[0] + " " + nm[1] + " " + got + "/" + tot + (tot === 5 ? " · 30일 안에 -10% 넘게 빠진 비율 " + SAFE_TB[got][1][1] + "%" : "")));
+      b.appendChild(mkEl("b", null, nm[0] + " " + nm[1] + " " + got + "/" + tot + (tot === 5 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
@@ -3568,8 +3568,9 @@
       if (o.zone && o.zone.length >= n && !cd.u) {                                       // 🟢 안전 구간 음영 (가격 칸)
         const zz = o.zone.slice(o.zone.length - n); let zs = -1, zb = -1;
         for (let zq = 0; zq < n; zq++) if (cd.buy && cd.buy[zq] != null) zb = zq;                   // 마지막 '신호 매수' 이후만 칠함 (전체에 칠하면 지저분)
-        for (let zi = Math.max(zb, 0); zb >= 0 && zi <= n; zi++) { const on = zi < n && zz[zi] === 1; if (on && zs < 0) zs = zi; if (!on && zs >= 0) { out.push('<rect x="' + f(L + zs * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((zi - zs) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(38,166,154,0.13)"/>'); zs = -1; } }
-        if (zb >= 0) out.push(txt(L + 4, ys[0][0] + 11, '초록 음영 = 마지막 매수 이후 안전 구간', '#26a69a', 9));
+        const ZC = { 1: "rgba(38,166,154,0.16)", 2: "rgba(255,193,7,0.16)", 0: "rgba(239,83,80,0.13)" };
+        for (let zi = Math.max(zb, 0); zb >= 0 && zi < n; zi++) { let ze = zi; while (ze + 1 < n && zz[ze + 1] === zz[zi]) ze++; out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="' + (ZC[zz[zi]] || ZC[0]) + '"/>'); zi = ze; }
+        if (zb >= 0) out.push(txt(L + 4, ys[0][0] + 11, '🟢안전 🟡주의 🔴위험 (마지막 매수 이후)', '#9aa4b5', 9));
       }
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {

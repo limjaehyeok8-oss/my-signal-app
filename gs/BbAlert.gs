@@ -292,7 +292,7 @@ function getBbChart(token, symbol, kind) {
   symbol = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(symbol)) return {ok: false, msg: "티커를 확인하세요"};
   kind = kind === "m" ? "m" : _bbKind(kind);                                   // 차트에서만 월봉(m)도 허용 (알림은 일봉·주봉만)
-  var cache = CacheService.getScriptCache(), key = "bbc4_" + symbol + "_" + kind;
+  var cache = CacheService.getScriptCache(), key = "bbc5_" + symbol + "_" + kind;
   try { var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) {}
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + (kind === "m" ? "?range=10y&interval=1mo" : kind === "w" ? "?range=10y&interval=1wk" : "?range=5y&interval=1d");
   var resp = _UF(url, {muteHttpExceptions: true});
@@ -368,8 +368,9 @@ function _safeZone(out, symbol, t, c, from) {
       while (lo <= hi2) { var md = (lo + hi2) >> 1; if (mk.d[md] <= key) { ix = md; lo = md + 1; } else hi2 = md - 1; }
       if (ix >= 0) m = mk.f.charAt(ix) === "1";
     }
-    var all = a !== false && b !== false && d && e && m !== false;
-    zn.push(all ? 1 : 0); last = {a: a, b: b, d: d, e: e, m: m};
+    var cs = [a, b, d, e, m], bad = 0, kn = 0, q;
+    for (q = 0; q < 5; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
+    zn.push(bad === 0 ? 1 : (bad <= 2 && kn - bad >= 3 ? 2 : 0)); last = {a: a, b: b, d: d, e: e, m: m};     // 1=안전 2=주의 0=위험
   }
   out.zn = zn; if (last) out.zc = last;
 }
