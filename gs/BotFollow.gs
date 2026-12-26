@@ -89,6 +89,7 @@ function longBuyNow(c, i, d) {
   var L = n - 1;
   if (!(sm[L] > avg40(L) && sm[L - 1] <= avg40(L - 1))) return false;                       // 이번에 처음 7SMMA가 40주선 위로
   if (n >= 52 && avg40(L) / avg40(L - 10) - 1 < -0.03) return false;
+  if (n >= 52 && avg40(L - 10) / avg40(L - 36) - 1 > 0.02 && avg40(L) / avg40(L - 10) - 1 < -0.01) return false;   // 40주선이 오르다가 꺾여 내려가는 중이면 제외 (백테스트: 큰 손실 35%)
   var bel = 0; for (q = L - 1; q >= 7 && sm[q] < avg40(q); q--) bel++;
   if (bel < 13) return false;                                                                  // 7SMMA가 40주선 아래에 13주 이상 있다가 올라온 것만 (짧으면 가짜 돌파)                       // 40주선이 10주간 3%↓ 계속 내려가는 종목은 제외 (백테스트: 승률 60% 대 52%, 큰 손실 10% 대 18%)
   var bh = -Infinity, bl = Infinity; for (q = i - 249; q <= i; q++) { if (d.highs[q] > bh) bh = d.highs[q]; if (d.lows[q] < bl) bl = d.lows[q]; }

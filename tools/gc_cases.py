@@ -53,7 +53,7 @@ for i in range(0, len(T), 30):
                       "m2": [None if np.isnan(v) else round(float(v/ep*100), 1) for v in w40[a:b+1]], "ch": round(float(chop[j]), 0), "bw": round(float(bx[j]), 0),
                       "r": round(float(r), 1), "dn": 1 if done else 0, "hold": int(ex-e0) if done else int(n-1-e0), "h250": h250, "r6": None if r6 is None else round(r6, 1)}
                 below = next((bb for bb in range(1, q) if not (wm[q-bb] < w40[q-bb])), q) - 1
-                weak = (w40[q]/w40[q-10]-1)*100 < -3 or below < 13                       # 40주선 계속 하락 / 7SMMA가 아래 있던 기간 13주 미만
+                weak = (w40[q]/w40[q-10]-1)*100 < -3 or below < 13 or ((w40[q-10]/w40[q-36]-1)*100 > 2 and (w40[q]/w40[q-10]-1)*100 < -1)                       # 40주선 계속 하락 / 7SMMA가 아래 있던 기간 13주 미만
                 g = "no" if (chop[j] > 50 or bx[j] < 50) else ("ha" if wdn[q] else ("cut" if weak else "ok"))
                 cases[g].append(cs); q = max(q+1, qe+1)
             else: q += 1
