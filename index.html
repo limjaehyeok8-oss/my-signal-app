@@ -2120,9 +2120,9 @@
         if (sig && /매수|매도/.test(sig)) {                                                    // 신호 판단 기준을 짧게 (왜 매수/매도 전환인지)
           const isB = /매수/.test(sig), why = mk("anWhy");
           why.style.cssText = "margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
-          const L = isB ? ["하이킨아시 캔들이 음봉 → 양봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 위에 있음", "눌림 매수(차트의 눌): 20선 기울기가 처음 +1% 넘음 · 200일선 위·우상향 · 횡보(CHOP 50↑) 아님 · 6개월 추세선 연 10%↑ 우상향 · 1년 박스폭 60%↑"]
-                          : ["하이킨아시 캔들이 양봉 → 음봉으로 바뀜" + (ago ? " (" + ago + ")" : ""), "종가가 20일선 아래로 내려옴", "눌림 매도(차트의 매): 20선 기울기가 마이너스로 바뀜"];
-          why.appendChild(Object.assign(document.createElement("b"), { textContent: "📌 " + (isB ? "매수" : "매도") + " 판단 기준", style: "color:var(--txt)" }));
+          const L = isB ? ["하이킨아시 음봉→양봉" + (ago ? " (" + ago + ")" : "") + " · 종가 20일선 위", "눌림 매수: 20선 상승 전환 · 200일선 위 · 횡보 아님"]
+                          : ["하이킨아시 양봉→음봉" + (ago ? " (" + ago + ")" : "") + " · 종가 20일선 아래", "눌림 매도: 20선 하락 전환"];
+          why.appendChild(Object.assign(document.createElement("b"), { textContent: "📌 " + (isB ? "매수" : "매도") + " 이유", style: "color:var(--txt)" }));
           L.forEach((t) => { const r = document.createElement("div"); r.textContent = "· " + t; why.appendChild(r); });
           pre.appendChild(why);
         }
@@ -3334,11 +3334,12 @@
       const ln = (a) => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
       const area = (hi, lo) => ln(pts(hi)) + " " + pts(lo).reverse().map((p) => "L" + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ") + " Z";
       let o = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block">';
-      o += '<path d="' + area("p90", "p10") + '" fill="#4da3ff" opacity=".13"/><path d="' + area("p75", "p25") + '" fill="#4da3ff" opacity=".22"/>';
+      o += '<path d="' + area("p75", "p25") + '" fill="#4da3ff" opacity=".12"/>';
       o += '<line x1="' + X(x0) + '" x2="' + X(x0) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#8a94a6" stroke-dasharray="3 3" opacity=".6"/>';
       o += '<path d="' + ln(c.map((v, i) => [i, v])) + '" fill="none" stroke="#e8edf5" stroke-width="1.8"/>';
-      
-      o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주 (과거 사례 범위)</text></svg>';
+      o += '<path d="' + ln(pts("p50")) + '" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="5 3"/>';
+      { const e = res.band[nf - 1], ex = X(x0 + e.w), ey = Y(last * (1 + e.p50)); o += '<text x="' + (ex - 3) + '" y="' + (ey - 5) + '" font-size="10" fill="#ffd166" text-anchor="end">예상 ' + (e.p50 >= 0 ? "+" : "") + (e.p50 * 100).toFixed(0) + '%</text>'; }
+      o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주 (노란 점선 = 예상, 파란 띠 = 중간 50%)</text></svg>';
       return o;
     }
     function algInit(symbol, seq) {
@@ -3351,8 +3352,8 @@
           const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
           if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
-          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 과거 비슷한 모양의 흔들림 범위"));
-          box.appendChild(mkEl("div", "algS", "지금과 비슷했던 과거 " + res.n + "번(여러 종목·시기)의 그 뒤 26주 범위예요. 오를지 내릴지는 검증에서 못 맞혔고, 얼마나 흔들릴지만 어느 정도 맞았어요."));
+          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 차트 예상 (과거 비슷한 모양 40번의 중간 경로)"));
+          box.appendChild(mkEl("div", "algS", "노란 점선이 지금과 비슷했던 과거 " + res.n + "번의 그 뒤 26주 중간 경로예요. ⚠️ 과거 검증(2015년 이후 4,000건): 이 예상선이 '그냥 평균적으로 오른다'보다 실제에 더 가까웠던 비율 46% (동전 던지기 수준) — 방향은 거의 못 맞혔어요."));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
           const tb = mkEl("table"), hd = mkEl("tr"); ["", "아래쪽 25%", "위쪽 25%", "하위10% ~ 상위10%"].forEach((t) => hd.appendChild(mkEl("th", null, t))); tb.appendChild(hd);
           [4, 12, 26].forEach((w) => { const x = res.band.find((q) => q.w === w); if (!x) return; const tr = mkEl("tr"); tr.appendChild(mkEl("td", null, w + "주 뒤")); tr.appendChild(mkEl("td", null, (x.p25 * 100).toFixed(0) + "%")); tr.appendChild(mkEl("td", null, "+" + (x.p75 * 100).toFixed(0) + "%"));
