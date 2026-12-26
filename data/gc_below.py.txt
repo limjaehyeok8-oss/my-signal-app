@@ -1,0 +1,24 @@
+N 290 win 56.2 avg 27.2 med 5.1 r6avg 25.7 r6up 74.3 bigloss(<=-15) 13.8
+below 분포 {'count': 290.0, 'mean': 29.4, 'std': 23.3, 'min': 1.0, '25%': 11.0, '50%': 27.0, '75%': 39.0, 'max': 126.0}
+아래 있던 기간 0~4주 (KEEP)       KEEP n22 win45 avg+15.0 med-1.9 r6up55 r6avg+19.3 big14 | CUT n268 win57 avg+28.2 med+5.5 r6up76 r6avg+26.2 big14
+아래 있던 기간 4~8주 (KEEP)       KEEP n27 win63 avg+18.3 med+8.4 r6up80 r6avg+36.1 big4 | CUT n263 win56 avg+28.1 med+4.9 r6up74 r6avg+24.7 big15
+아래 있던 기간 8~13주 (KEEP)      KEEP n38 win53 avg+11.8 med+0.9 r6up70 r6avg+14.6 big13 | CUT n252 win57 avg+29.5 med+5.9 r6up75 r6avg+27.5 big14
+아래 있던 기간 13~26주 (KEEP)     KEEP n52 win69 avg+39.2 med+18.8 r6up76 r6avg+34.0 big10 | CUT n238 win53 avg+24.5 med+2.2 r6up74 r6avg+23.8 big15
+아래 있던 기간 26~52주 (KEEP)     KEEP n108 win53 avg+35.0 med+1.8 r6up73 r6avg+24.9 big15 | CUT n182 win58 avg+22.5 med+5.8 r6up75 r6avg+26.2 big13
+아래 있던 기간 52~999주 (KEEP)    KEEP n43 win53 avg+18.1 med+3.4 r6up85 r6avg+24.2 big23 | CUT n247 win57 avg+28.7 med+5.1 r6up73 r6avg+26.0 big12
+아래 4주 이상                   KEEP n268 win57 avg+28.2 med+5.5 r6up76 r6avg+26.2 big14 | CUT n22 win45 avg+15.0 med-1.9 r6up55 r6avg+19.3 big14
+아래 8주 이상                   KEEP n241 win56 avg+29.3 med+5.2 r6up75 r6avg+25.1 big15 | CUT n49 win55 avg+16.8 med+3.5 r6up69 r6avg+28.7 big8
+아래 13주 이상                  KEEP n203 win57 avg+32.5 med+6.3 r6up76 r6avg+27.2 big15 | CUT n87 win54 avg+14.6 med+1.8 r6up70 r6avg+22.3 big10
+아래 26주 이상                  KEEP n151 win53 avg+30.2 med+2.6 r6up76 r6avg+24.7 big17 | CUT n139 win60 avg+23.8 med+6.2 r6up72 r6avg+26.8 big10
+13주↑ & 40주선 하락컷            KEEP n73 win66 avg+47.1 med+16.5 r6up80 r6avg+28.0 big10 | CUT n217 win53 avg+20.5 med+2.3 r6up72 r6avg+24.9 big15
+year 2016 n 20 win 65 avg 42.0
+year 2017 n 3 win 67 avg 16.1
+year 2018 n 4 win 50 avg 9.8
+year 2019 n 19 win 37 avg 4.5
+year 2020 n 35 win 83 avg 42.7
+year 2021 n 3 win 67 avg 19.3
+year 2022 n 16 win 31 avg 17.6
+year 2023 n 39 win 51 avg 30.0
+year 2024 n 14 win 64 avg 10.9
+year 2025 n 24 win 62 avg 100.0
+year 2026 n 26 win 46 avg 1.3
