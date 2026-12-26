@@ -3565,9 +3565,10 @@
       out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
       out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + (cd.u || '일') + ' 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
       if (o.zone && o.zone.length >= n && !cd.u) {                                       // 🟢 안전 구간 음영 (가격 칸)
-        const zz = o.zone.slice(o.zone.length - n); let zs = -1;
-        for (let zi = 0; zi <= n; zi++) { const on = zi < n && zz[zi] === 1; if (on && zs < 0) zs = zi; if (!on && zs >= 0) { out.push('<rect x="' + f(L + zs * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((zi - zs) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(38,166,154,0.13)"/>'); zs = -1; } }
-        out.push(txt(L + 4, ys[0][0] + 11, '초록 음영 = 안전 구간', '#26a69a', 9));
+        const zz = o.zone.slice(o.zone.length - n); let zs = -1, zb = -1;
+        for (let zq = 0; zq < n; zq++) if (cd.buy && cd.buy[zq] != null) zb = zq;                   // 마지막 '신호 매수' 이후만 칠함 (전체에 칠하면 지저분)
+        for (let zi = Math.max(zb, 0); zb >= 0 && zi <= n; zi++) { const on = zi < n && zz[zi] === 1; if (on && zs < 0) zs = zi; if (!on && zs >= 0) { out.push('<rect x="' + f(L + zs * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((zi - zs) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(38,166,154,0.13)"/>'); zs = -1; } }
+        if (zb >= 0) out.push(txt(L + 4, ys[0][0] + 11, '초록 음영 = 마지막 매수 이후 안전 구간', '#26a69a', 9));
       }
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {
