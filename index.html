@@ -3329,14 +3329,14 @@
     }
     function algSvg(wd, res) {
       const c = wd.c.slice(-40), last = c[c.length - 1], W = 330, H = 170, L = 6, R = 6, T = 22, B = 20, tot = c.length + 26;
-      const vals = c.slice(); { const p = res.cp[res.top]; if (p) p.forEach((q) => vals.push(last * (1 + q.v))); } const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      const vals = c.slice(); res.cp.forEach((p) => { if (p) p.forEach((q) => vals.push(last * (1 + q.v))); }); const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
       const X = (k) => L + (W - L - R) * k / (tot - 1), Y = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn || 1)), x0 = c.length - 1;
       const ln = (a) => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
       const COL = ["#ff6b6b", "#9aa4b5", "#3ddc97"], NM = ["하락", "횡보", "상승"];
       let o = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block">';
       o += '<line x1="' + X(x0) + '" x2="' + X(x0) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#8a94a6" stroke-dasharray="3 3" opacity=".6"/>';
       o += '<path d="' + ln(c.map((v, i) => [i, v])) + '" fill="none" stroke="#e8edf5" stroke-width="1.8"/>';
-      [res.top].forEach((k) => { const p = res.cp[k]; if (!p) return; const pts = [[x0, last]].concat(p.map((q) => [x0 + q.w, last * (1 + q.v)])), top = k === res.top;
+      [0, 1, 2].forEach((k) => { const p = res.cp[k]; if (!p) return; const pts = [[x0, last]].concat(p.map((q) => [x0 + q.w, last * (1 + q.v)])), top = k === res.top;
         o += '<path d="' + ln(pts) + '" fill="none" stroke="' + COL[k] + '" stroke-width="' + (top ? 2.6 : 1.3) + '"' + (top ? "" : ' stroke-dasharray="4 3" opacity=".6"') + '/>';
         const e = pts[pts.length - 1]; o += '<text x="' + (X(e[0]) - 2) + '" y="' + (Y(e[1]) - 4) + '" font-size="10" fill="' + COL[k] + '" text-anchor="end">' + NM[k] + " " + Math.round(res.sh[26][k] * 100) + "%</text>"; });
       o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주</text></svg>';
@@ -3352,10 +3352,14 @@
           const wd = await bbGet(symbol, "w"); if (seq !== analyzeSeq) return;
           if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
-          const NMS = ["하락", "횡보", "상승"], pp = Math.round(res.sh[26][res.top] * 100), e26 = res.cp[res.top] ? res.cp[res.top][res.cp[res.top].length - 1].v : 0;
-          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 " + (res.top === 2 ? "📈 " : res.top === 0 ? "📉 " : "➡️ ") + NMS[res.top] + " 시나리오 " + pp + "% (평소 " + Math.round([.24, .34, .42][res.top] * 100) + "%)"));
+          const NMS = ["하락", "횡보", "상승"], ICO = ["📉", "➡️", "📈"], B26 = [.24, .34, .42], last = wd.c[wd.c.length - 1], kr = /\.(KS|KQ)$/.test(symbol);
+          const fp = (v) => (kr ? Math.round(v).toLocaleString() + "원" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2)));
+          box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 예상 (26주 뒤)"));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
-          box.appendChild(mkEl("div", "ovNote", "26주 뒤 " + (e26 >= 0 ? "+" : "") + Math.round(e26 * 100) + "% · 과거 적중 43%"));
+          [2, 1, 0].forEach((k) => { const p = res.cp[k], e = p ? p[p.length - 1].v : null; const rw = mkEl("div", "algRow"); rw.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:6px 2px;font-size:13.5px;border-top:1px solid var(--line)" + (k === res.top ? ";font-weight:800;color:#ffd166" : "");
+            rw.appendChild(mkEl("span", null, ICO[k] + " " + NMS[k] + " " + Math.round(res.sh[26][k] * 100) + "% (평소 " + Math.round(B26[k] * 100) + "%)"));
+            rw.appendChild(mkEl("span", null, e == null ? "-" : fp(last * (1 + e)) + " (" + (e >= 0 ? "+" : "") + Math.round(e * 100) + "%)")); box.appendChild(rw); });
+          box.appendChild(mkEl("div", "ovNote", "노란색 = 평소보다 가장 두드러진 쪽 · 과거 적중 43% (무조건 '상승'만 찍어도 42%)"));
         } catch (e) { b.disabled = false; b.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
       };
     }
@@ -3772,7 +3776,7 @@
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
             bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
-              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
+              const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); { const bX = mkEl("button", "", "🔮 예상"); bX.onclick = () => { const ab = $("anAlg"); if (!ab) return; ab.scrollIntoView({ behavior: "smooth", block: "center" }); const bt = ab.querySelector(".algBtn"); if (bt && !bt.disabled) bt.click(); }; tfb.appendChild(bX); } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
               bAi.onclick = () => { bAi.classList.add("on"); bW.classList.remove("on"); hold.style.display = ""; wbox.style.display = "none"; };
               bW.onclick = () => { bW.classList.add("on"); bAi.classList.remove("on"); hold.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
                 bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, symbol), aiO); wbox.dataset.ok = "1"; } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
