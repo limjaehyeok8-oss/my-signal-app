@@ -3324,11 +3324,11 @@
       const col = (k) => pick.map((r) => r[14 + k] / 1000), band = [];
       for (let k = 0; k < nf; k++) { const a = col(k); band.push({ w: lib.fk[k], p10: pc(a, .1), p25: pc(a, .25), p50: pc(a, .5), p75: pc(a, .75), p90: pc(a, .9), up: a.filter((v) => v > 0).length / a.length }); }
       const dip = pick.filter((r) => { for (let k = 0; k < nf; k++) if (r[14 + k] / 1000 <= -0.1) return true; return false; }).length / pick.length;
-      return { band, n: pick.length, dip, names: pick.slice(0, 40).map((r) => lib.names[r[0]]) };
+      return { band, n: pick.length, dip, paths: pick.slice(0, 8).map((r) => band.map((_, k) => r[14 + k] / 1000)), names: pick.slice(0, 40).map((r) => lib.names[r[0]]) };
     }
     function algSvg(wd, res) {
       const c = wd.c.slice(-40), last = c[c.length - 1], W = 330, H = 170, L = 6, R = 6, T = 8, B = 20, nf = res.band.length, tot = c.length + res.band[nf - 1].w;
-      const vals = c.concat(res.band.map((b) => last * (1 + b.p10)), res.band.map((b) => last * (1 + b.p90))), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      const vals = c.concat(res.band.map((b) => last * (1 + b.p10)), res.band.map((b) => last * (1 + b.p90)), [].concat.apply([], res.paths.map((p) => p.map((v) => last * (1 + v))))), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
       const X = (k) => L + (W - L - R) * k / (tot - 1), Y = (v) => T + (H - T - B) * (1 - (v - mn) / (mx - mn || 1)), x0 = c.length - 1;
       const pts = (key) => [[x0, last]].concat(res.band.map((b) => [x0 + b.w, last * (1 + b[key])]));
       const ln = (a) => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
@@ -3337,6 +3337,7 @@
       o += '<path d="' + area("p75", "p25") + '" fill="#4da3ff" opacity=".12"/>';
       o += '<line x1="' + X(x0) + '" x2="' + X(x0) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#8a94a6" stroke-dasharray="3 3" opacity=".6"/>';
       o += '<path d="' + ln(c.map((v, i) => [i, v])) + '" fill="none" stroke="#e8edf5" stroke-width="1.8"/>';
+      res.paths.forEach((p) => { o += '<path d="' + ln([[x0, last]].concat(p.map((v, k) => [x0 + res.band[k].w, last * (1 + v)]))) + '" fill="none" stroke="#8fb8ff" stroke-width="1" opacity=".55"/>'; });
       o += '<path d="' + ln(pts("p50")) + '" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="5 3"/>';
       { const e = res.band[nf - 1], ex = X(x0 + e.w), ey = Y(last * (1 + e.p50)); o += '<text x="' + (ex - 3) + '" y="' + (ey - 5) + '" font-size="10" fill="#ffd166" text-anchor="end">예상 ' + (e.p50 >= 0 ? "+" : "") + (e.p50 * 100).toFixed(0) + '%</text>'; }
       o += '<text x="' + (X(x0) - 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6" text-anchor="end">지난 40주</text><text x="' + (X(x0) + 4) + '" y="' + (H - 5) + '" font-size="10" fill="#8a94a6">앞으로 26주</text></svg>';
