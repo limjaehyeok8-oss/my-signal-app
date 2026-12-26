@@ -3318,7 +3318,7 @@
       const sv = f.sva != null ? f.sva : f.svr; if (sv != null) part.push([20, sv >= 60 ? -1 : sv >= 50 ? -0.5 : sv < 35 ? 0.3 : 0]);
       if (f.pbr != null) part.push([10, f.pbr < 1.5 ? 1 : f.pbr <= 5 ? 0 : f.pbr <= 10 ? -0.5 : -1]);
       const wsum = part.reduce((a, p) => a + p[0], 0), vscore = wsum ? Math.round(50 + 50 * part.reduce((a, p) => a + p[0] * p[1], 0) / wsum) : null;
-      const vd = vscore == null ? ["적정 수준", "mid"] : vscore >= 62 ? ["저평가 쪽 " + vscore + "점", "good"] : vscore <= 38 ? ["고평가 쪽 " + vscore + "점", "bad"] : ["적정 수준 " + vscore + "점", "mid"];
+      const vd = vscore == null ? ["적정 수준", "mid"] : vscore >= 62 ? ["저평가 쪽", "good"] : vscore <= 38 ? ["고평가 쪽", "bad"] : ["적정 수준", "mid"];
       const tt = mkEl("div", "afT", "기업 가치");
       if (hasVal) tt.appendChild(mkEl("span", "afV " + vd[1], vd[0]));
       box.appendChild(tt);
