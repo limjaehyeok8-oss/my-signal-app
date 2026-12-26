@@ -1,0 +1,32 @@
+N 1112 win 48.6 avg 15.8 med -1.5 r6avg 16.1 r6up 66.2 bigloss(<=-15) 19.8
+== 현재(필터 전, 7SMMA 돌파)
+  기존 128종목                 KEEP n290 win56 avg+27.2 med+5.1 r6up74 r6avg+25.7 big14 | CUT n822 win46 avg+11.7 med-2.6 r6up63 r6avg+12.8 big22
+  새 종목(검증용)                KEEP n822 win46 avg+11.7 med-2.6 r6up63 r6avg+12.8 big22 | CUT n290 win56 avg+27.2 med+5.1 r6up74 r6avg+25.7 big14
+  전체                       KEEP n1112 win49 avg+15.8 med-1.5 r6up66 r6avg+16.1 big20 | CUT n0 winnan avg+nan med+nan r6up0 r6avg+0.0 bignan
+== 40주선 하락 제외
+  기존 128종목                 KEEP n152 win60 avg+28.9 med+6.4 r6up73 r6avg+23.6 big10 | CUT n960 win47 avg+13.7 med-2.2 r6up65 r6avg+14.9 big21
+  새 종목(검증용)                KEEP n401 win48 avg+13.2 med-1.6 r6up64 r6avg+12.7 big21 | CUT n711 win49 avg+17.2 med-1.5 r6up67 r6avg+18.1 big19
+  전체                       KEEP n553 win51 avg+17.5 med+0.8 r6up67 r6avg+15.8 big18 | CUT n559 win46 avg+14.0 med-2.8 r6up66 r6avg+16.5 big22
+== 13주↑ 아래 있던 것만
+  기존 128종목                 KEEP n203 win57 avg+32.5 med+6.3 r6up76 r6avg+27.2 big15 | CUT n909 win47 avg+12.0 med-2.2 r6up64 r6avg+13.7 big21
+  새 종목(검증용)                KEEP n595 win45 avg+12.1 med-3.0 r6up64 r6avg+13.1 big22 | CUT n517 win52 avg+20.0 med+1.7 r6up69 r6avg+19.7 big18
+  전체                       KEEP n798 win48 avg+17.3 med-1.7 r6up67 r6avg+16.6 big20 | CUT n314 win49 avg+11.9 med-0.5 r6up65 r6avg+14.9 big19
+== 40주선 하락 제외 + 13주↑ (새 규칙)
+  기존 128종목                 KEEP n73 win66 avg+47.1 med+16.5 r6up80 r6avg+28.0 big10 | CUT n1039 win47 avg+13.6 med-2.0 r6up65 r6avg+15.3 big21
+  새 종목(검증용)                KEEP n193 win48 avg+15.5 med-1.8 r6up67 r6avg+14.2 big19 | CUT n919 win49 avg+15.8 med-1.5 r6up66 r6avg+16.5 big20
+  전체                       KEEP n266 win53 avg+24.2 med+2.0 r6up71 r6avg+18.1 big17 | CUT n846 win47 avg+13.1 med-2.1 r6up65 r6avg+15.5 big21
+== 새 규칙 반대(제외된 것)
+  기존 128종목                 KEEP n217 win53 avg+20.5 med+2.3 r6up72 r6avg+24.9 big15 | CUT n895 win47 avg+14.6 med-1.9 r6up65 r6avg+14.1 big21
+  새 종목(검증용)                KEEP n629 win45 avg+10.6 med-2.8 r6up62 r6avg+12.4 big23 | CUT n483 win53 avg+22.5 med+2.3 r6up71 r6avg+21.1 big16
+  전체                       KEEP n846 win47 avg+13.1 med-2.1 r6up65 r6avg+15.5 big21 | CUT n266 win53 avg+24.2 med+2.0 r6up71 r6avg+18.1 big17
+year 2016 n 18 win 72 avg 29.2
+year 2017 n 11 win 64 avg 43.2
+year 2018 n 4 win 75 avg 43.3
+year 2019 n 28 win 21 avg -4.1
+year 2020 n 55 win 65 avg 25.6
+year 2021 n 5 win 40 avg 1.5
+year 2022 n 10 win 60 avg 43.6
+year 2023 n 23 win 43 avg 10.5
+year 2024 n 29 win 48 avg 34.3
+year 2025 n 55 win 53 avg 40.3
+year 2026 n 28 win 54 avg 2.6
