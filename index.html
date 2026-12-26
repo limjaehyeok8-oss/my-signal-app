@@ -3353,7 +3353,7 @@
           if (!wd || !wd.ok || wd.c.length < 54) { b.textContent = "주봉 데이터가 부족해요 (1년 이상 필요)"; return; }
           const res = algRun(wd, algLib); if (!res) { b.textContent = "계산하지 못했어요"; return; }
           box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 차트 예상 (과거 비슷한 모양 40번의 중간 경로)"));
-          box.appendChild(mkEl("div", "algS", "노란 점선이 지금과 비슷했던 과거 " + res.n + "번의 그 뒤 26주 중간 경로예요. ⚠️ 과거 검증(2015년 이후 4,000건): 이 예상선이 '그냥 평균적으로 오른다'보다 실제에 더 가까웠던 비율 46% (동전 던지기 수준) — 방향은 거의 못 맞혔어요."));
+          box.appendChild(mkEl("div", "algS", "노란 점선 = 과거 비슷한 " + res.n + "번의 26주 뒤 중간 경로. 검증상 방향은 동전 던지기 수준(46%)이에요."));
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
           const tb = mkEl("table"), hd = mkEl("tr"); ["", "아래쪽 25%", "위쪽 25%", "하위10% ~ 상위10%"].forEach((t) => hd.appendChild(mkEl("th", null, t))); tb.appendChild(hd);
           [4, 12, 26].forEach((w) => { const x = res.band.find((q) => q.w === w); if (!x) return; const tr = mkEl("tr"); tr.appendChild(mkEl("td", null, w + "주 뒤")); tr.appendChild(mkEl("td", null, (x.p25 * 100).toFixed(0) + "%")); tr.appendChild(mkEl("td", null, "+" + (x.p75 * 100).toFixed(0) + "%"));
@@ -3782,14 +3782,14 @@
               q.appendChild(tfb); q.appendChild(wbox); }
             bbGet(symbol, "w").then((wd) => { if (!wd || !wd.ok || !hold.isConnected || hold.style.display === "none") return; const pts = weeklyDiv(wd), pb = weeklyDiv(wd, true); try { if (wd.c.length >= 40) { const wc = weeklyCd(wd, symbol); aiO.wtop = []; wc.hp.forEach((v, i) => { if (v != null) aiO.wtop.push({ h: wc.h[i], n: wc.hpn[i], s: wc.hps[i] }); }); } } catch (e) {} if (!pts && !pb && !(aiO.wtop && aiO.wtop.length)) return; aiO.wdiv = (pts ? pts.map((k) => ({ h: wd.h[k], n: pts.length })) : []).concat(pb ? pb.map((k) => ({ h: wd.l[k], n: pb.length, bull: 1 })) : []); hold.innerHTML = drawAiChartSvg(r.cd, aiO); }).catch(() => {});   // 주봉 다이버 피크를 일봉 차트에 위험 표시
             { const lg = mkEl("details", "btNote"); lg.style.cssText = "margin:6px 2px"; lg.appendChild(mkEl("summary", null, "ℹ️ 차트 표시 뜻 보기"));
-              [["🟢 연두 동그라미", "저점매수 — 최근 5일 안에 '저가가 볼린저 하단 아래 + RSI 30 이하'가 있었고, 오늘 하이킨아시 봉이 빨강→초록으로 바뀐 날. 떨어지는 중에도 반복해서 뜰 수 있어요(바닥 확인이 아니라 '반등 후보')."],
-               ["▲ 초록 삼각형", "일봉 신호 매수 — 하이킨아시 빨강→초록 + 종가가 20일선 위. 맨 위 '마지막 신호'와 같은 기준이에요."],
-               ["◆ 빨강 마름모", "일봉 신호 매도 — 하이킨아시 초록→빨강 + 종가가 20일선 아래."],
-               ["🟢/💎 주봉 상승", "주봉에서 하락 다이버(가격은 낮아지는데 지표는 높아짐)의 반대인 상승 다이버가 뜬 저점."],
-               ["⚠️/🚨 주봉 하락", "주봉 하락 다이버가 뜬 고점. 🚨는 3번 연속(삼중)."],
-               ["🔥 초고점", "주봉이 과열된 고점. 🔥🔥는 연속 2번째 이상."],
-               ["⭘ 파란 빈 점선 동그라미 '보'", "횡보 보류 — 20선 기울기 매수 조건은 맞는데 횡보지수 50 초과라 봇이 안 사는 자리. 차트에만 표시하니 직접 판단하세요."],
-               ["점선 박스", "단기 매수구간 — 거래량이 튄 봉 기준 박스. 아래로 이탈하면 '무효'로 표시."]].forEach(([k, v]) => { const d = mkEl("div"); d.style.cssText = "margin:4px 0;line-height:1.5"; d.appendChild(mkEl("b", null, k + " ")); d.appendChild(document.createTextNode(v)); lg.appendChild(d); });
+              [["🟢 동그라미", "저점 반등 후보"],
+               ["▲ 초록", "신호 매수"],
+               ["◆ 빨강", "신호 매도"],
+               ["🟢/💎", "주봉 상승 다이버(저점)"],
+               ["⚠️/🚨", "주봉 하락 다이버(고점), 🚨=3연속"],
+               ["🔥", "주봉 과열 고점"],
+               ["⭘ 보", "횡보라 봇이 안 사는 자리"],
+               ["점선 박스", "단기 매수구간 (이탈하면 무효)"]].forEach(([k, v]) => { const d = mkEl("div"); d.style.cssText = "margin:4px 0;line-height:1.5"; d.appendChild(mkEl("b", null, k + " ")); d.appendChild(document.createTextNode(v)); lg.appendChild(d); });
               q.appendChild(lg); }
             q.appendChild(hold); imgDone = true;
             // (서버 이미지로 보기 버튼과 소요시간 안내는 뺌: 앱이 같은 데이터로 직접 그려서 필요 없음)
