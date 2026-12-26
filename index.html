@@ -3379,8 +3379,6 @@
           [2, 1, 0].forEach((k) => { if (k === 2 && mbear) return; const p = res.cp[k], e = p ? p[p.length - 1].v : null; const rw = mkEl("div", "algRow"); rw.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:6px 2px;font-size:13.5px;border-top:1px solid var(--line)" + (k === res.top ? ";font-weight:800;color:#ffd166" : "");
             rw.appendChild(mkEl("span", null, ICO[k] + " " + NMS[k] + " " + Math.round(res.sh[26][k] * 100) + "% (평소 " + Math.round(B26[k] * 100) + "%)"));
             rw.appendChild(mkEl("span", null, e == null ? "-" : fp(last * (1 + e)) + " (" + (e >= 0 ? "+" : "") + Math.round(e * 100) + "%)")); box.appendChild(rw); });
-          if (mbear) { const mn = mkEl("div", "ovNote", "🕯️ 월봉 하이킨아시가 음봉이라 상승 시나리오는 숨겼어요 (양봉으로 바뀌면 다시 보여요)"); mn.style.cssText = "color:#6ea8ff;margin-top:6px"; box.appendChild(mn); }
-          box.appendChild(mkEl("div", "ovNote", res.coin ? "코인 기준: 비트·이더·코인주 사례만 사용, 횡보는 ±" + (10 * res.mul) + "% · 자료가 적어 검증 안 됨(참고용)" : "노란색 = 평소보다 가장 두드러진 쪽 · 과거 적중 43% (무조건 '상승'만 찍어도 42%)"));
       } catch (e) { box.textContent = "불러오지 못했어요. 다시 눌러 보세요"; }
     }
     function algInit(symbol, seq) { const box = $("anAlg"); box.textContent = ""; box.style.display = "none"; algSym = symbol; algSeq = seq; }
