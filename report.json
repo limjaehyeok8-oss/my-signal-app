@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T11:43:46+09:00",
+  "updated": "2026-12-26T11:31:47+09:00",
   "sentiment": {
     "score": 54,
     "rating": "neutral",
@@ -73,7 +73,8 @@
   },
   "insider": [
     "마이크로칩(MCHP): Pres, CEO, Chair of Bd / +$1,977,600 매수",
-    "TSMC(TSM): VP / +$107,700 매수"
+    "TSMC(TSM): VP / +$107,700 매수",
+    "TSMC(TSM): VP / +$62,850 매수"
   ],
   "weeklyHA": null,
   "earnings": [],
