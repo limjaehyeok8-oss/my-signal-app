@@ -1743,7 +1743,7 @@
     <div class="secHead"><h3>🧪 눌림 매수 규칙 백테스트</h3></div>
     <button id="pbBtn" class="btMenu">🧪 눌림 매수 규칙 백테스트 (과거 사례 4개씩)</button>
     <div id="pbBox" style="display:none"></div>
-    <button id="gcBtn" class="btMenu">🐢 장기 매수 규칙 백테스트 (주봉 7SMMA×40주선 돌파 · 과거 사례 4개씩)</button>
+    <button id="gcBtn" class="btMenu">🐢 장기 매수 규칙 백테스트 (과거 사례 4개씩)</button>
     <div id="gcBox" style="display:none"></div>
     <div style="display:none">
     <div class="row">
@@ -5562,7 +5562,7 @@
         if (g === "ok" && dat.ok && dat.ok.n) {                                          // 전체 성적 요약 (타일)
           const o = dat.ok, sg = (v) => (v >= 0 ? "+" : "") + v, tl = mkEl("div"); tl.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0";
           [["승률", Math.round(o.win) + "%", ""], ["평균", sg(Math.round(o.avg)) + "%", o.avg >= 0 ? "#ff7a85" : "#4da3ff"], ["중앙값", sg(Math.round(o.med)) + "%", o.med >= 0 ? "#ff7a85" : "#4da3ff"], ["6개월 뒤 오른", Math.round(o.r6up) + "%", ""]].forEach(([k, v, col]) => { const t = mkEl("div"); t.style.cssText = "background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center"; const b = mkEl("b", null, v); b.style.cssText = "display:block;font-size:16px" + (col ? ";color:" + col : ""); const sm = mkEl("span", null, k); sm.style.cssText = "font-size:11px;color:var(--sub)"; t.appendChild(b); t.appendChild(sm); tl.appendChild(t); });
-          box.appendChild(tl); box.appendChild(mkEl("div", "btNote", "전체 " + o.n + "건 · 평균이 중앙값보다 큰 건 몇 건의 큰 수익 때문 · 다른 종목 193건으로 따로 확인하면 승률 48%·중앙값 −2%로 더 낮아요"));
+          box.appendChild(tl); box.appendChild(mkEl("div", "btNote", "전체 " + o.n + "건 · 평균이 중앙값보다 큰 건 몇 건의 큰 수익 때문 · 더 넓은 종목(약 250건)으로 확인하면 승률 52%·중앙값 +1%로 더 낮아요"));
         }
         const S = dat[g], up0 = S.cases.filter((c) => c.r > 0).length, dn0 = S.cases.length - up0;
         const fb = mkEl("div", "pkChips"); fb.style.cssText = "flex-wrap:wrap;margin:4px 0";
@@ -5614,9 +5614,7 @@
       }
       function paint() {
         box.textContent = "";
-        const tabs = mkEl("div", "pkChips"); tabs.style.cssText = "flex-wrap:wrap;margin:4px 0";
-        [["ok", "✅ 장기 봇이 사는 것"], ["ha", "🕯️ 주봉 하이킨아시 음봉이라 제외"], ["no", "🚫 횡보지수 50↑ 또는 1년 박스폭 50%↓ 제외"], ["cut", "📉 40주선 하락·아래 기간 짧아 제외"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
-        box.appendChild(tabs);
+        g = "ok";
         const S = dat[g], up0 = S.cases.filter((c) => c.r > 0).length, dn0 = S.cases.length - up0;
         const fb = mkEl("div", "pkChips"); fb.style.cssText = "flex-wrap:wrap;margin:4px 0";
         [["all", "전체 " + S.cases.length], ["up", "📈 올랐음 " + up0], ["dn", "📉 내렸음 " + dn0]].forEach(([q, l]) => { const b = mkEl("button", q === fl ? "on" : "", l); b.onclick = () => { fl = q; pg = 0; paint(); }; fb.appendChild(b); });
@@ -5638,7 +5636,7 @@
         box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없습니다. 생존 종목 위주라 실제보다 좋게 보일 수 있어요."));
       }
       $("gcBtn").onclick = async () => {
-        if (box.style.display !== "none") { box.style.display = "none"; $("gcBtn").textContent = "🐢 장기 매수 규칙 백테스트 (주봉 7SMMA×40주선 돌파 · 과거 사례 4개씩)"; return; }
+        if (box.style.display !== "none") { box.style.display = "none"; $("gcBtn").textContent = "🐢 장기 매수 규칙 백테스트 (과거 사례 4개씩)"; return; }
         box.style.display = "block"; $("gcBtn").textContent = "접기";
         if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/gc_cases.py.txt?t=" + Math.floor(Date.now() / 600000), { cache: "no-cache" }); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
         paint();
