@@ -5559,6 +5559,11 @@
         const tabs = mkEl("div", "pkChips"); tabs.style.cssText = "flex-wrap:wrap;margin:4px 0";
         [["ok", "✅ 새 규칙으로 사는 것"], ["no", "⏸ 횡보 보류 (6개월 우상향)"], ["out", "🚫 추세 약하거나 장기 횡보라 제외"]].forEach(([q, l]) => { const b = mkEl("button", q === g ? "on" : "", l); b.onclick = () => { g = q; pg = 0; paint(); }; tabs.appendChild(b); });
         box.appendChild(tabs);
+        if (g === "ok" && dat.ok && dat.ok.n) {                                          // 전체 성적 요약 (타일)
+          const o = dat.ok, sg = (v) => (v >= 0 ? "+" : "") + v, tl = mkEl("div"); tl.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0";
+          [["승률", Math.round(o.win) + "%", ""], ["평균", sg(Math.round(o.avg)) + "%", o.avg >= 0 ? "#ff7a85" : "#4da3ff"], ["중앙값", sg(Math.round(o.med)) + "%", o.med >= 0 ? "#ff7a85" : "#4da3ff"], ["6개월 뒤 오른", Math.round(o.r6up) + "%", ""]].forEach(([k, v, col]) => { const t = mkEl("div"); t.style.cssText = "background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center"; const b = mkEl("b", null, v); b.style.cssText = "display:block;font-size:16px" + (col ? ";color:" + col : ""); const sm = mkEl("span", null, k); sm.style.cssText = "font-size:11px;color:var(--sub)"; t.appendChild(b); t.appendChild(sm); tl.appendChild(t); });
+          box.appendChild(tl); box.appendChild(mkEl("div", "btNote", "전체 " + o.n + "건 · 평균이 중앙값보다 큰 건 몇 건의 큰 수익 때문"));
+        }
         const S = dat[g], up0 = S.cases.filter((c) => c.r > 0).length, dn0 = S.cases.length - up0;
         const fb = mkEl("div", "pkChips"); fb.style.cssText = "flex-wrap:wrap;margin:4px 0";
         [["all", "전체 " + S.cases.length], ["up", "📈 올랐음 " + up0], ["dn", "📉 내렸음 " + dn0]].forEach(([q, l]) => { const b = mkEl("button", q === fl ? "on" : "", l); b.onclick = () => { fl = q; pg = 0; paint(); }; fb.appendChild(b); });
