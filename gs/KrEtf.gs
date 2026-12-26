@@ -183,7 +183,7 @@ function _krEtfUsOnly() {
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v14");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v15");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -202,6 +202,10 @@ function getKrEtf(token) {
         c.push(q.close[k]); v.push(q.volume[k] || 0); t.push(ts[k]);
         if (q.open[k] != null && q.high[k] != null && q.low[k] != null) { A.opens.push(q.open[k]); A.highs.push(q.high[k]); A.lows.push(q.low[k]); A.closes.push(q.close[k]); A.ts.push(ts[k]); }
       }
+      var sgAge = -1, sgHold = 0;                                                  // 하이킨아시 일봉 매수 신호: 마지막 매수가 며칠 전인지(거래일), 지금 보유 구간인지
+      try { var dd0 = {closes: A.closes, opens: A.opens, highs: A.highs, lows: A.lows}, fl0 = haSignalFlags(dd0, calculateHeikinAshi_GAS(dd0)), nA = A.closes.length, lb = -1;
+        for (var q0 = 0; q0 < nA; q0++) if (fl0.buy[q0]) lb = q0;
+        sgHold = fl0.holding ? 1 : 0; if (lb >= 0 && fl0.holding) sgAge = nA - 1 - lb; } catch (e0) {}
       var mbv = _haMonthBear(A);                                                  // 월봉 하이킨아시 음봉이면 1 (모든 추천에서 제외하는 기준)
       if (c.length > 252) { c = c.slice(-252); v = v.slice(-252); t = t.slice(-252); }
       var n = c.length; if (n < 70) return;
@@ -211,12 +215,12 @@ function getKrEtf(token) {
       var div = 0, cut = t[n - 1] - 365 * 86400, dv = (res.events && res.events.dividends) || {};
       Object.keys(dv).forEach(function (kk) { if (dv[kk].date >= cut) div += dv[kk].amount; });
       var tv = 0; for (j = n - 20; j < n; j++) tv += c[j] * v[j];
-      rows.push({s: e[0] + ".KS", n: e[1], g: e[2], mb: mbv, p: Math.round(p), m1: r(21), m3: r(63), y1: r(Math.min(n - 1, 250)), v200: vs200, dd: Number(((p / hi - 1) * 100).toFixed(1)),
+      rows.push({s: e[0] + ".KS", n: e[1], g: e[2], mb: mbv, sa: sgAge, p: Math.round(p), m1: r(21), m3: r(63), y1: r(Math.min(n - 1, 250)), v200: vs200, dd: Number(((p / hi - 1) * 100).toFixed(1)),
         dy: Number((div / p * 100).toFixed(1)), tv: Math.round(tv / 20 / 1e8)});
     } catch (err) {}
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v14", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v15", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }

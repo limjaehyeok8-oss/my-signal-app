@@ -6636,24 +6636,29 @@
       const draw = (r) => {
         if (!r || !r.rows || !box.isConnected) return;
         box.querySelectorAll(":scope > .recBox.krRec").forEach((e) => e.remove());
-        const list = r.rows.filter((x) => !mbOut(x) && (x.v200 == null || x.v200 >= 0)).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)).slice(0, 8); if (!list.length) return;
-        const wrap = mkEl("div", "recBox krRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
-        const h3 = mkEl("h3", null, "🇰🇷 한국 ETF " + list.length); h3.style.margin = "0";
-        const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
-        more.onclick = () => { showPick(); pickFilter = "kr"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "kr")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-        hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
-        wrap.appendChild(mkEl("div", "alertHint", "한국 상장 ETF 중 200일선 위에서 최근 1개월 많이 오른 순 (이미 오른 상태일 수 있어요)"));
-        list.forEach((x) => {
-          const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.n.length > 12 ? x.n.slice(0, 12) + "…" : x.n);
-          sy.onclick = () => goAnalyze(x.s);
-          const m = mkEl("div", "rm"), b = mkEl("b", null, x.p.toLocaleString() + "원 "); b.appendChild(mkEl("span", x.m1 >= 0 ? "up" : "down", "1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
-          if (x.v200 != null && x.v200 < 0) b.appendChild(mkEl("span", "pkBadge side", "200일선 아래"));
-          m.appendChild(b); m.appendChild(mkEl("div", null, x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%")));
-          const bt = mkEl("button", null, "👀 관심");
-          bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const rr = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (rr && rr.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
-          recGridAdd(wrap, row, sy, m, bt, x.s);
-        });
-        box.appendChild(wrap);
+        const mk = (list, title, hint) => {
+        if (!list.length) return;
+          const wrap = mkEl("div", "recBox krRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
+          const h3 = mkEl("h3", null, title + " " + list.length); h3.style.margin = "0";
+          const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
+          more.onclick = () => { showPick(); pickFilter = "kr"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "kr")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
+          wrap.appendChild(mkEl("div", "alertHint", hint));
+          list.forEach((x) => {
+            const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.n.length > 12 ? x.n.slice(0, 12) + "…" : x.n);
+            sy.onclick = () => goAnalyze(x.s);
+            const m = mkEl("div", "rm"), b = mkEl("b", null, x.p.toLocaleString() + "원 "); b.appendChild(mkEl("span", x.m1 >= 0 ? "up" : "down", "1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+            if (x.v200 != null && x.v200 < 0) b.appendChild(mkEl("span", "pkBadge side", "200일선 아래"));
+            m.appendChild(b); m.appendChild(mkEl("div", null, x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%")));
+            const bt = mkEl("button", null, "👀 관심");
+            bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const rr = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (rr && rr.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
+            recGridAdd(wrap, row, sy, m, bt, x.s);
+          });
+          box.appendChild(wrap);
+          };
+        const base = r.rows.filter((x) => !mbOut(x) && (x.v200 == null || x.v200 >= 0) && x.g !== "🛡️ 채권·안전자산");
+        mk(base.filter((x) => x.sa != null && x.sa >= 0 && x.sa <= 3).sort((a, b) => a.sa - b.sa || (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)).slice(0, 8), "🇰🇷 한국 ETF · 신호 매수", "하이킨아시 매수 신호가 3거래일 안에 뜬 ETF (200일선 위 · 월봉 음봉 제외)");
+        mk(r.rows.filter((x) => !mbOut(x) && (x.v200 == null || x.v200 >= 0)).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)).slice(0, 8), "🇰🇷 한국 ETF", "한국 상장 ETF 중 200일선 위에서 최근 1개월 많이 오른 순 (이미 오른 상태일 수 있어요)");
       };
       if (r) draw(r);
       try { const x = await api({ action: "getKrEtf", token: myToken }); if (x && x.ok) { krData = x; lsSet("sigKr", x); draw(x); } } catch (e) {}
