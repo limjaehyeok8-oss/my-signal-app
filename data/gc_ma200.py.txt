@@ -1,0 +1,17 @@
+가격이 200일선 위로(필터 없음) n1902 win43 avg+10.0 med-2.8 r6up69 r6med+9.1 big10
+  + 횡보지수·박스폭 필터 n665 win44 avg+18.5 med-3.3 r6up69 r6med+13.2 big17
+  + 필터 + 200일선 20일 상승 n345 win40 avg+8.6 med-4.2 r6up69 r6med+13.0 big11
+  + 필터 + 200일선 20일 하락 n320 win49 avg+29.1 med-1.3 r6up70 r6med+13.8 big23
+현재 규칙(주봉 7SMMA×40주선)과 같은 시기(5일 이내) + 필터 n15 win53 avg+7.7 med+11.3 r6up77 r6med+25.1 big27
+현재 규칙과 다른 것 + 필터 n650 win44 avg+18.7 med-3.4 r6up69 r6med+13.0 big17
+year 2016 n 44 win 50 avg 29.0
+year 2017 n 7 win 57 avg 11.0
+year 2018 n 32 win 22 avg 0.3
+year 2019 n 42 win 52 avg 5.6
+year 2020 n 92 win 64 avg 35.8
+year 2021 n 43 win 44 avg 8.1
+year 2022 n 80 win 26 avg 4.1
+year 2023 n 92 win 43 avg 26.2
+year 2024 n 56 win 41 avg 7.2
+year 2025 n 90 win 48 avg 40.8
+year 2026 n 87 win 40 avg 2.6
