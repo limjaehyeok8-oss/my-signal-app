@@ -12,7 +12,7 @@ FEE = 0.0025; PRE = 40; POST = 6
 import re
 txt = open("gs/KrEtf.gs", encoding="utf8").read()
 kr = [c + ".KS" for c, n, g in re.findall(r'\["([0-9A-Z]{6})",\s*"([^"]+)",\s*"([^"]+)"\]', txt) if not re.search(r"채권|금현물|머니마켓|CD|KOFR|SOFR|초단기|국고채|회사채|금융채", n)]
-us = T.split()
+us = list(T)
 FWD = 60; rows = []
 def rsi(c, p=14):
     d = np.diff(c, prepend=c[0]); up = pd.Series(np.where(d > 0, d, 0)).ewm(alpha=1/p, adjust=False).mean(); dn = pd.Series(np.where(d < 0, -d, 0)).ewm(alpha=1/p, adjust=False).mean()
