@@ -1442,6 +1442,21 @@
     #maBox .triFt { font-size: 12.5px; gap: 6px; } #maBox .triHd b { font-size: 16px; }
     @media (min-width: 1000px) { #maBox[style*="block"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } #maBox > .triCard { padding: 10px 12px 8px; } }
     @media (min-width: 1000px) { #coinList { gap: 14px; } #coinList .coinCard .recSpark { height: 130px; } }
+
+    /* ===== 코인 탭 꾸미기 ===== */
+    #coinView .secHead { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 10px; }
+    #coinView .secHead h3 { font-size: 22px; letter-spacing: -.3px; margin: 0; }
+    #coinView .secHead .sub { font-size: 12px; color: var(--sub); opacity: .85; }
+    #coinView #coinQ { height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--card) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a94a6' stroke-width='2.2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>") no-repeat 14px center; padding: 0 14px 0 42px; font-size: 14.5px; transition: border-color .15s, box-shadow .15s; }
+    #coinView #coinQ:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61,220,151,.15); }
+    #coinList > .coinCard { position: relative; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(180deg, var(--card) 0%, var(--card) 70%, var(--card2) 100%); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+    #coinList > .coinCard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--line); }
+    #coinList > .coinCard:has(.coinChg.up)::before { background: linear-gradient(90deg, #ff5a6a, rgba(255,90,106,0)); }
+    #coinList > .coinCard:has(.coinChg.down)::before { background: linear-gradient(90deg, #4da3ff, rgba(77,163,255,0)); }
+    #coinList .coinCard .recSpark { border-radius: 12px; background: rgba(127,127,127,.07); }
+    #coinList .cChip { background: rgba(127,127,127,.09); border-radius: 12px; }
+    #coinList .cChip small { letter-spacing: .2px; }
+    #coinList .coinNm b { letter-spacing: -.2px; }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -1751,7 +1766,7 @@
   <div id="coinView" style="display:none">
     <div class="secHead"><h3>🪙 코인</h3><span class="sub" id="coinUpd"></span></div>
     <div style="position:relative;margin:0 0 10px">
-      <input id="coinQ" placeholder="🔎 코인 검색 (업비트·빗썸) — 이름이나 심볼" autocomplete="off" style="width:100%;box-sizing:border-box">
+      <input id="coinQ" placeholder="코인 검색 (업비트·빗썸) 이름이나 심볼" autocomplete="off" style="width:100%;box-sizing:border-box">
       <div id="coinSug" class="coinSug"></div>
     </div>
     <div class="pkChips" id="coinFav" style="margin:0 0 10px"></div>
