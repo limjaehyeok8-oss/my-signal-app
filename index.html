@@ -2178,7 +2178,8 @@
         return out;
       })();
       const panel = indPanel(anaSym, blk2.join("\n\n"));
-      if (rest.length || panel) {
+      { const lv = rest.find((x) => x.indexOf("📍") === 0); if (lv) { const le = mk("anBlock", lv); const ov0 = document.getElementById("anOvs"); if (ov0) pre.appendChild(ov0); pre.appendChild(le); } }   // 자세한 분석 칸은 없애고 저항·지지선 한 줄만
+      if (false && (rest.length || panel)) {
         const det = document.createElement("details");
         det.className = "anMore";
         const sm = document.createElement("summary");
