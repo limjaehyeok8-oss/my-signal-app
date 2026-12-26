@@ -3503,17 +3503,10 @@
       const lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
-      b.appendChild(mkEl("div", null, "지금 사도 되나요?")).style.cssText = "font-size:12px;opacity:.8";
-      b.appendChild(mkEl("b", null, nm[0] + " " + nm[1] + " " + got + "/" + tot + "점"));
-      b.appendChild(mkEl("div", null, bad.length ? "못 채운 조건: " + bad.join(" · ") : "다 채웠어요. 크게 빠질 확률이 낮은 자리예요. 오른다는 뜻은 아니에요."));
-      if (tot === 5) {
-        const tb = SAFE_TB[got], bx = mkEl("div"); bx.style.cssText = "margin-top:5px;font-size:12px";
-        bx.appendChild(mkEl("div", null, "📉 과거에 이 점수(" + got + "/5)에서 산 뒤:")).style.cssText = "font-weight:600";
-        [15, 30, 45, 60].forEach((d, k) => bx.appendChild(mkEl("div", null, d + "일 뒤 · 내려 있던 비율 " + tb[k][0] + "% · -10% 넘게 빠진 비율 " + tb[k][1] + "%")));
-        b.appendChild(bx);
-      }
-      const sm = mkEl("div", null, "미국 주식·한국 ETF 약 23만 건 시험. 지금 살아 있는 종목만 포함돼 실제보다 좋게 나왔을 수 있고, 앞으로도 같다는 보장은 없어요."); sm.style.cssText = "font-size:11px;opacity:.7;margin-top:3px"; b.appendChild(sm);
-      if (unk) { const un = mkEl("div", null, "※ 상장한 지 얼마 안 됐거나 시장 자료가 없어 " + unk + "개 조건은 빼고 " + tot + "개로 봤어요. 이 경우는 과거 시험 숫자를 안 보여줘요."); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
+      b.appendChild(mkEl("b", null, "지금 사도 되나요? " + nm[0] + " " + nm[1] + " " + got + "/" + tot));
+      if (bad.length) b.appendChild(mkEl("div", null, "✗ " + bad.join(" · ")));
+      if (tot === 5) { const t = SAFE_TB[got][1]; const x = mkEl("div", null, "과거 같은 점수에서 산 뒤 30일 안에 -10% 넘게 빠진 비율 " + t[1] + "% (생존 종목 기준)"); x.style.cssText = "font-size:12px;opacity:.85;margin-top:2px"; b.appendChild(x); }
+      if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
     }
     function bbBoxOf(d) {                                                          // 볼린저 일봉 데이터에서 '단기 매수구간' 박스 계산 (볼린저 차트와 같은 기준)
