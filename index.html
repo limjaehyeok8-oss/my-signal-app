@@ -6591,6 +6591,28 @@
       }
       return !!(_ovlSet && _ovlSet.has(String(sym).toUpperCase()));
     }
+    // 추천 첫 화면: 길게 내려가지 않게 위쪽 탭으로 구간을 골라 봄 (구간 = #todayRec 바로 아래 박스들)
+    let todaySel = "";
+    const todayLabel = (t) => { t = String(t || ""); const m = [["추천 종목", "💡 추천"], ["AI 점수", "🤖 AI"], ["강한 업종", "🏭 업종"], ["유망", "🌟 유망"], ["한국 ETF · 신호", "🇰🇷 ETF 신호"], ["한국 ETF", "🇰🇷 ETF"], ["안전 ETF", "🛡️ 안전"]]; for (const [k, v] of m) if (t.indexOf(k) !== -1) return v; return t.replace(/\s*\d+.*$/, "").slice(0, 8) || "기타"; };
+    function todayTabsBuild() {
+      const box = $("todayRec"); if (!box) return;
+      let bar = $("todayTabs"); if (!bar) { bar = document.createElement("div"); bar.id = "todayTabs"; bar.className = "pkChips"; bar.style.cssText = "flex-wrap:nowrap;overflow-x:auto;margin:6px 0 8px"; box.parentNode.insertBefore(bar, box); }
+      const secs = [...box.children].map((el) => { const h = el.querySelector && el.querySelector("h3"); return h ? { el, label: todayLabel(h.textContent) } : null; }).filter(Boolean);
+      const labels = []; secs.forEach((x) => { if (labels.indexOf(x.label) === -1) labels.push(x.label); });
+      if (labels.length < 2) { bar.style.display = "none"; secs.forEach((x) => { x.el.style.display = ""; }); return; }
+      bar.style.display = "flex";
+      const opts = labels.concat(["전체"]); if (opts.indexOf(todaySel) === -1) todaySel = labels[0];
+      secs.forEach((x) => { x.el.style.display = (todaySel === "전체" || x.label === todaySel) ? "" : "none"; });
+      const sig = opts.join("|") + "#" + todaySel;
+      if (bar.dataset.sig === sig) return; bar.dataset.sig = sig; bar.textContent = "";
+      opts.forEach((k) => { const bt = mkEl("button", k === todaySel ? "on" : "", k); bt.style.whiteSpace = "nowrap"; bt.onclick = () => { todaySel = k; todayTabsBuild(); }; bar.appendChild(bt); });
+    }
+    let todayObs = null, todayTm = 0;
+    function todayTabsInit() {
+      const box = $("todayRec"); if (!box) return;
+      if (!todayObs) { todayObs = new MutationObserver(() => { clearTimeout(todayTm); todayTm = setTimeout(todayTabsBuild, 60); }); todayObs.observe(box, { childList: true }); }
+      todayTabsBuild();
+    }
     function paintTodayRec() {
       const box = $("todayRec"); if (!box) return; box.textContent = "";
       if (!recData) return;
@@ -6641,6 +6663,7 @@
       paintBestPick(box, have);
     }
     // 🌟 이건 어떤가요? — 후보 중 가장 괜찮은 1종목 (조건을 모두 만족한 '매수 추천'이 있으면 그중, 없으면 오늘 신호 중 건강한 눌림·상승 흐름 순)
+    { const _ptr0 = paintTodayRec; paintTodayRec = function () { _ptr0.apply(this, arguments); try { todayTabsInit(); } catch (e) {} }; }
     function paintBestPick(box, have) {
       const hb = $("bestHome"); if (!hb) return; hb.textContent = "";
       const today0 = new Date().toLocaleDateString("sv-SE"); let hid = ""; try { hid = localStorage.getItem("bestHide") || ""; } catch (e) {}
