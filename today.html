@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오늘 살 후보 (ETF)</title>
+<style>body{font:16px/1.6 sans-serif;margin:16px;max-width:640px}h1{font-size:20px}.big{font-size:28px;font-weight:800;margin:24px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left}small{color:#666}</style></head>
+<body>
+<h1>오늘 살 후보 · 한국 ETF</h1>
+<div id="out">불러오는 중…</div>
+<script>
+// 주소 뒤에 #t=내토큰 을 붙이면 그 토큰으로, 없으면 이 브라우저에 저장된 토큰으로 읽어요 (#은 서버로 안 보내져요)
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
+const out = document.getElementById("out");
+let tok = (location.hash.match(/t=([^&]+)/) || [])[1]; if (tok) tok = decodeURIComponent(tok);
+if (!tok) { try { tok = JSON.parse(localStorage.getItem("sigTok") || "null"); } catch (e) {} }
+(async () => {
+  if (!tok) { out.textContent = "토큰이 없어요. 주소 끝에 #t=토큰 을 붙이거나, 앱을 연 브라우저에서 열어주세요."; return; }
+  try {
+    const r = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getKrEtf", token: tok }) })).json();
+    if (!r || !r.ok) { out.textContent = "데이터를 못 불러왔어요: " + ((r && r.msg) || "등록 안 된 토큰"); return; }
+    const rows = r.rows.filter((x) => !(x.mb === 1 || x.hm === 1) && (x.v200 == null || x.v200 >= 0) && x.g !== "🛡️ 채권·안전자산" && x.sa != null && x.sa >= 0 && x.sa <= 3)
+      .sort((a, b) => a.sa - b.sa || (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)).slice(0, 8);
+    const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
+    let h = "<small>기준 " + (r.at || "") + " · 하이킨아시 매수 신호 3거래일 이내 · 200일선 위 · 월봉 음봉 제외</small>";
+    if (!rows.length) h += '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
+    else h += '<table><tr><th>종목</th><th>가격</th><th>이유</th></tr>' + rows.map((x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>매수 신호 " + (x.sa === 0 ? "오늘" : x.sa + "거래일 전") + " · 1개월 " + f(x.m1) + " · 200일선 " + f(x.v200) + "</td></tr>").join("") + "</table>";
+    out.innerHTML = h;
+  } catch (e) { out.textContent = "불러오기 실패: " + e; }
+})();
+</script></body></html>
