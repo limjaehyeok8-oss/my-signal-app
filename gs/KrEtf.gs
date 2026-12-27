@@ -258,7 +258,7 @@ function _krEtfUsOnly() {
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v17");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v18");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -267,6 +267,11 @@ function getKrEtf(token) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + e[0] + ".KS?range=5y&interval=1d&events=div", muteHttpExceptions: true};
     }));
   } catch (e) { return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"}; }
+  var caps = {};   // 시가총액(억): 네이버 ETF 목록 한 번 호출
+  try {
+    var nr = UrlFetchApp.fetch("https://finance.naver.com/api/sise/etfItemList.nhn", {muteHttpExceptions: true, headers: {"User-Agent": "Mozilla/5.0"}});
+    JSON.parse(nr.getBlob().getDataAsString("EUC-KR")).result.etfItemList.forEach(function (z) { caps[z.itemcode] = Math.round(z.marketSum || 0); });
+  } catch (e) {}
   var rows = [];
   LIST.forEach(function (e, i) {
     try {
@@ -290,13 +295,13 @@ function getKrEtf(token) {
       var div = 0, cut = t[n - 1] - 365 * 86400, dv = (res.events && res.events.dividends) || {};
       Object.keys(dv).forEach(function (kk) { if (dv[kk].date >= cut) div += dv[kk].amount; });
       var tv = 0; for (j = n - 20; j < n; j++) tv += c[j] * v[j];
-      rows.push({s: e[0] + ".KS", n: e[1], g: e[2], mb: mbv, sa: sgAge, p: Math.round(p), m1: r(21), m3: r(63), y1: r(Math.min(n - 1, 250)), v200: vs200, dd: Number(((p / hi - 1) * 100).toFixed(1)),
+      rows.push({s: e[0] + ".KS", n: e[1], g: e[2], cap: caps[e[0]] || 0, mb: mbv, sa: sgAge, p: Math.round(p), m1: r(21), m3: r(63), y1: r(Math.min(n - 1, 250)), v200: vs200, dd: Number(((p / hi - 1) * 100).toFixed(1)),
         dy: Number((div / p * 100).toFixed(1)), tv: Math.round(tv / 20 / 1e8)});
     } catch (err) {}
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v17", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v18", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
