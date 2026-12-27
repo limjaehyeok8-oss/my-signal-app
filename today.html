@@ -40,7 +40,22 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       h += "<h2>🇰🇷 한국 ETF (추천)</h2>";
       h += kr.length ? tbl(kr) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
     }
-    out.innerHTML = h;
+    let sellHtml = "";   // 팔 후보: 내 종목(보유) 중 매도 조건에 걸린 것 — 아빠가 "예" 하면 팔았음 기록 링크로 포트폴리오에서 빠짐
+    try {
+      const post = async (b) => (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) })).json();
+      const hl = await post({ action: "listHoldings", token: tok }), hs = (hl && hl.holdings) || [], nm = {}; r.rows.forEach((x) => { nm[x.s] = x.n; });
+      const hsp = hs.length ? await post({ action: "getSparks", token: tok, symbols: hs.map((x) => x.symbol) }) : null, sells = [];
+      hs.forEach((x) => {
+        const d = hsp && hsp.map && hsp.map[x.symbol], why = [], n = d && d.c ? d.c.length : 0, bond = /채권|국고채|금리|CD|KOFR|머니마켓|통안채/.test(nm[x.symbol] || "");
+        if (n > 2 && d.m2 && d.m2[n - 1] != null && d.m2[n - 2] != null && d.c[n - 1] < d.m2[n - 1] && d.c[n - 2] < d.m2[n - 2]) why.push("200일선 아래 2일 연속");
+        if (x.pnl != null && x.pnl <= (bond ? -3 : -5)) why.push("평단 대비 " + x.pnl.toFixed(1) + "%");
+        const sg = d && (d.hs || d.bs || []).filter((q) => q[1] !== 1 && q[0] >= n - 3).pop(); if (sg) why.push("매도 신호 " + (n - 1 - sg[0] === 0 ? "오늘" : (n - 1 - sg[0]) + "일 전"));
+        if (why.length) sells.push({ x, why });
+      });
+      if (sells.length) sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><table><tr><th>종목</th><th>이유</th><th>기록</th></tr>" + sells.map((s) => "<tr><td>" + (nm[s.x.symbol] || s.x.symbol) + "</td><td>" + s.why.join(" · ") + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(s.x.symbol) + '">팔았음 기록</a></td></tr>').join("") + "</table>";
+      else if (hs.length) sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><div class=\"big\">오늘 팔 종목 없음</div>";
+    } catch (e) {}
+    out.innerHTML = sellHtml + h;
     if (all.length) try {
       const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
       document.querySelectorAll(".ch").forEach((el) => {
@@ -49,7 +64,6 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
         const X = (i) => 4 + (W - 8) * (i + 0.5) / n, Y = (v) => 4 + (H - 8) * (1 - (v - lo) / (hi - lo));
         let g = "";
         for (let i = 0; i < n; i++) { const c = d.c[i] >= d.o[i] ? "#e53935" : "#1e6fe8", x = X(i); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(d.h[i]) + '" y2="' + Y(d.l[i]) + '" stroke="' + c + '"/><rect x="' + (x - 1.2) + '" y="' + Y(Math.max(d.o[i], d.c[i])) + '" width="2.4" height="' + Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i]))) + '" fill="' + c + '"/>'; }
-        el.dataset.dbg = JSON.stringify([d.hs, d.bs, Object.keys(d).join(",")]);
         (d.hs || d.bs || []).forEach(([i, ty]) => { if (i < 0 || i >= n) return;   // 추천 카드와 같은 매수(▲ 초록)·매도(▼ 빨강) 신호
           const x = X(i); g += ty === 1 ? '<path d="M' + x + " " + (Y(d.l[i]) + 2) + ' l-5 8 h10 z" fill="#00e676" stroke="#fff" stroke-width="0.6"/>' : '<path d="M' + x + " " + (Y(d.h[i]) - 2) + ' l-5 -8 h10 z" fill="#ff5252" stroke="#fff" stroke-width="0.6"/>'; });
         const pl = (arr, col) => { const p = (arr || []).map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); return p.length > 1 ? '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.5"/>' : ""; };
