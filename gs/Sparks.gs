@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk16_" + s);
+    var hit = cache.get("spk17_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -26,6 +26,7 @@ function getSparks(token, symbols) {
         v.m2 = _sma(c, 200).slice(-K);
         try { var dvv = _sparkDiv(h, c, off); if (dvv) v.dv = dvv; } catch (e) {}                 // 하락 다이버 피크 번호 (화면 봉 기준)                                              // 200일선 (3개월 보기에서도 같이 그림)
         v.bs = /\.KS$/.test(s) ? _sparkSignals(all, off, true) : _sparkSignalsHA(o, h, l, c, off);
+        try { v.hs = _sparkSignalsHA(o, h, l, c, off); } catch (e) {}                // 종목 분석 차트와 같은 하이킨아시 신호 (오늘 살 후보 페이지용)
         try { v.tr = trendParts({closes: c}).join("|"); } catch (e) {}
         try { var tt = _sparkTops(dts, c, h, off); v.tp = tt.out; v.wr = tt.rsi; v.hot = tt.hot; } catch (e) { v.tp = []; }
         try {                                                                  // 1년6개월 보기용: 종목 분석 저점봇 차트와 같은 모양 — 일봉 약 390개 + 200일선
@@ -33,7 +34,7 @@ function getSparks(token, symbols) {
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk16_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk17_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
