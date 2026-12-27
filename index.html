@@ -2108,8 +2108,8 @@
         const aiLine = (ai.split("\n")[1] || "").trim();
         let stopTxt = ""; const one = aiLine;
         const nmTxt = (/이름:\s*([^\n]+)/.exec(head) || [])[1] || "";
-        const top = mk("anTop"), symEl = mk("anSym", sym); top.appendChild(symEl); top.appendChild(mk("anPx", px)); pre.appendChild(top);
-        if (nmTxt) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
+        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); top.appendChild(mk("anPx", px)); pre.appendChild(top);
+        if (nmTxt && symLabel(sym) === sym) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
         if (sym) api({ action: "getBbChart", token: myToken, symbol: sym, kind: "m" }).then((d) => {          // 하이킨아시 월봉이 음봉이면 종목 이름 옆에 바로 표시
           if (!d || !d.ok || !symEl.isConnected || d.c.length < 3) return;
           const n = d.c.length; let po = (d.o[0] + d.c[0]) / 2, pc = (d.o[0] + d.h[0] + d.l[0] + d.c[0]) / 4;
@@ -2449,7 +2449,7 @@
     // ===== 친구: 종목·평단 보기 =====
     let _krNmMap = null, _krNmSrc = null;
     function symLabel(sym) {                                         // 한국 ETF는 숫자 대신 이름으로 표시 (못 찾으면 그대로)
-      sym = String(sym || ""); if (!/^\d{6}\.(KS|KQ)$/.test(sym)) return sym;
+      sym = String(sym || ""); if (!/^[0-9A-Z]{6}\.(KS|KQ)$/.test(sym)) return sym;
       const d = (typeof krData !== "undefined" && krData) || lsGet("sigKr");
       if (d !== _krNmSrc) { _krNmSrc = d; _krNmMap = {}; ((d && d.rows) || []).forEach((r) => { if (r && r.s && r.n) _krNmMap[r.s] = r.n; }); }
       const nm = _krNmMap && _krNmMap[sym];
