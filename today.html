@@ -44,12 +44,10 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     try {
       const post = async (b) => (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) })).json();
       const hl = await post({ action: "listHoldings", token: tok }), hs = (hl && hl.holdings) || [], nm = {}; r.rows.forEach((x) => { nm[x.s] = x.n; });
-      const hsp = hs.length ? await post({ action: "getSparks", token: tok, symbols: hs.map((x) => x.symbol) }) : null, sells = [];
+      const sells = [];
       hs.forEach((x) => {
-        const d = hsp && hsp.map && hsp.map[x.symbol], why = [], n = d && d.c ? d.c.length : 0, bond = /채권|국고채|금리|CD|KOFR|머니마켓|통안채/.test(nm[x.symbol] || "");
-        if (n > 2 && d.m2 && d.m2[n - 1] != null && d.m2[n - 2] != null && d.c[n - 1] < d.m2[n - 1] && d.c[n - 2] < d.m2[n - 2]) why.push("200일선 아래 2일 연속");
-        if (x.pnl != null && x.pnl <= (bond ? -3 : -5)) why.push("평단 대비 " + x.pnl.toFixed(1) + "%");
-        const sg = d && (d.hs || d.bs || []).filter((q) => q[1] !== 1 && q[0] >= n - 3).pop(); if (sg) why.push("매도 신호 " + (n - 1 - sg[0] === 0 ? "오늘" : (n - 1 - sg[0]) + "일 전"));
+        const why = [], bond = /채권|국고채|금리|CD|KOFR|머니마켓|통안채/.test(nm[x.symbol] || "");
+        if (x.pnl != null && x.pnl <= (bond ? -3 : -10)) why.push("평단 대비 " + x.pnl.toFixed(1) + "% (큰 손실)");   // 계속 들고 가는 방식: 큰 손실일 때만 팔 후보
         if (why.length) sells.push({ x, why });
       });
       if (sells.length) sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><table><tr><th>종목</th><th>이유</th><th>기록</th></tr>" + sells.map((s) => "<tr><td>" + (nm[s.x.symbol] || s.x.symbol) + "</td><td>" + s.why.join(" · ") + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(s.x.symbol) + '">팔았음 기록</a></td></tr>').join("") + "</table>";
