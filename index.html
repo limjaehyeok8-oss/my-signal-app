@@ -3147,11 +3147,9 @@
       const gOf = (x) => (x.g === "나스닥 커버드콜" ? "배당·커버드콜" : x.g);   // 비슷한 분야는 하나로 합침
       { const cnt = {}; r.rows.forEach((x) => { if (x.g !== BOND_G && !mbOut(x) && (x.v200 == null || x.v200 >= 0)) cnt[gOf(x)] = (cnt[gOf(x)] || 0) + 1; });
         const gs = [["전체 분야", ""], [KR_NEXT_G, KR_NEXT_G]]; const seen = {}; r.rows.forEach((x) => { const g = gOf(x); if (!seen[g]) { seen[g] = 1; gs.push([g + (cnt[g] ? " " + cnt[g] : ""), g]); } });
-        const cur = (gs.find((q) => q[1] === krRecGrp) || gs[0])[0], box = mkEl("div", "pkGrpBox"); box.style.cssText = "display:block;margin:4px 0 8px";
-        const btn = mkEl("button", "pkGrpBtn" + (krGrpOpen ? " open" : "")); btn.appendChild(mkEl("span", null, "분야 · " + cur)); btn.appendChild(mkEl("span", "arr", "▾"));
-        const menu = mkEl("div", "pkGrpMenu"); menu.style.display = krGrpOpen ? "block" : "none";
-        gs.forEach(([n, k]) => { const bt = mkEl("button", k === krRecGrp ? "on" : "", n); bt.onclick = () => { krRecGrp = k; krGrpOpen = false; paintKrRec(); }; menu.appendChild(bt); });
-        btn.onclick = () => { krGrpOpen = !krGrpOpen; paintKrRec(); }; box.appendChild(btn); box.appendChild(menu); list.appendChild(box); }
+        const sel = document.createElement("select"); sel.style.cssText = "width:100%;margin:4px 0 8px;padding:13px 14px;font-size:15px;font-weight:700;border-radius:14px;border:none;background:var(--card);color:var(--text,#e8ecf3)";
+        gs.forEach(([n, k]) => { const o = document.createElement("option"); o.value = k; o.textContent = "분야 · " + n; if (k === krRecGrp) o.selected = true; sel.appendChild(o); });
+        sel.onchange = () => { krRecGrp = sel.value; paintKrRec(); }; list.appendChild(sel); }
       if (krRecGrp === KR_NEXT_G) rows = rows.filter((x) => KR_NEXT[String(x.s).replace(/\.KS$/, "")]);   // 유망 ETF: 1개월 상승률 순 (위에서 이미 정렬됨)
       else if (krRecGrp === BOND_G) rows = r.rows.filter((x) => x.g === BOND_G);   // 채권·안전자산: 안전한 순서(머니마켓→단기채→회사채→국채→장기채) 그대로, 200일선 상관없이 전부
       else if (krRecGrp) rows = rows.filter((x) => gOf(x) === krRecGrp);
