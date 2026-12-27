@@ -1,36 +1,62 @@
-===== 069500
-https://m.stock.naver.com/api/stock/069500/etfAnalysis 200 4407
-    {"itemCode":"069500","itemName":"KODEX 200","etfSummary":"1좌당 순자산가치의 변동률을 기초지수인 KOSPI200의 변동률과 유사하도록 투자신탁재산을 운용하는 것을 목표로 합니다.한국거래소가 산출하는 KOSPI200 지수는 한국을 대표하는 200개 종목의 시가총액을 지수화한 것입니다. 200개 종목은 시장 대표성, 유동성, 업종 대표성을 고려하여 선정하는데, 전체 종목을 9개업 군으로 분류하여 시가총액과 거래량 비중이 높은 종목들을 우선 선정합니다.","listedDate":"20021014","issuerName":"삼성자산운용(ETF)","etfBaseIndex":"코스피 200","marketValue":"21조 3,028억","totalNav":"21조 1
-https://api.stock.naver.com/etf/069500/basic ERR 24
-    HTTP Error 409: Conflict
-https://api.stock.naver.com/etf/069500/portfolio ERR 25
-    HTTP Error 404: Not Found
-https://m.stock.naver.com/api/etf/069500/portfolio ERR 19
-    HTTP Error 404: 404
-https://finance.naver.com/api/sise/etfItemList.nhn 200 254280
-    {"resultCode":"success","result":{"etfItemList":[{"itemcode":"069500","etfTabCode":1,"itemname":"KODEX 200","nowVal":81495,"risefall":"2","changeVal":710,"changeRate":0.88,"nav":81513.0,"threeMonthEarnRate":-27.8712,"quant":16505909,"amonut":1347977,"marketSum":213028},{"itemcode":"360750","etfTabCode":4,"itemname":"TIGER ̱S&P500","nowVal":24500,"risefall":"2","changeVal":245,"changeRate":1.01,"na
-yahoo err 069500.KS: No Fund data found.
-===== 0102A0
-https://m.stock.naver.com/api/stock/0102A0/etfAnalysis 200 4345
-    {"itemCode":"0102A0","itemName":"TIGER 미국AI소프트웨어TOP4Plus","etfSummary":"- 이 ETF는 미국 주식을 주된 투자대상으로 하며, “Akros 미국AI소프트웨어Top4Plus 지수(Price Return)(원화환산)”의 수익률 추종을 목적으로 하는 ETF입니다.<br><br>- “Akros 미국AI소프트웨어Top4Plus 지수(Price Return)(원화환산)”는 미국 상장 기업 중 AI 소프트웨어 산업 관련도를 기준으로 상위 10개 종목을 선별합니다. <br><br>- 10개 종목 중 관련도 상위 4개 종목에 70% 비중을 집중 적용합니다. : 1위 종목 25%, 2~4위 종목 각 15%<br>(※ 단, 10개 종목 중 유동시총 하위 3개는 제외)","
-https://api.stock.naver.com/etf/0102A0/basic ERR 24
-    HTTP Error 409: Conflict
-https://api.stock.naver.com/etf/0102A0/portfolio ERR 25
-    HTTP Error 404: Not Found
-https://m.stock.naver.com/api/etf/0102A0/portfolio ERR 19
-    HTTP Error 404: 404
-https://finance.naver.com/api/sise/etfItemList.nhn 200 254280
-    {"resultCode":"success","result":{"etfItemList":[{"itemcode":"069500","etfTabCode":1,"itemname":"KODEX 200","nowVal":81495,"risefall":"2","changeVal":710,"changeRate":0.88,"nav":81513.0,"threeMonthEarnRate":-27.8712,"quant":16505909,"amonut":1347977,"marketSum":213028},{"itemcode":"360750","etfTabCode":4,"itemname":"TIGER ̱S&P500","nowVal":24500,"risefall":"2","changeVal":245,"changeRate":1.01,"na
-yahoo err 0102A0.KS: No Fund data found.
-===== 365780
-https://m.stock.naver.com/api/stock/365780/etfAnalysis 200 3916
-    {"itemCode":"365780","itemName":"ACE 국고채10년","etfSummary":"· 이 투자신탁은 KIS채권평가가 발표하는 “KIS 10년국고채 지수”를 기초지수로 하여 1좌당 순자산가치의 변동률을 기초지수와 유사하도록 투자신탁재산을 운용함을 목적으로 합니다.<br><br>· KIS채권평가가 산출·발표하는 KIS 10년국고채 지수는 KIS 10Y KTB Index는 한국 장기 국고채 시장을 대표하는 지수로, 10년국채 선물 결제기준 채권 2종목을 포함한 3종목의 국고채권으로 구성되어 있으며, 2010년 9월 1일을 10,000pt기준으로 산출·발표한 지수입니다.","listedDate":"20201015","issuerName":"한국투신운용(ETF)","etfBaseIndex":"
-https://api.stock.naver.com/etf/365780/basic ERR 24
-    HTTP Error 409: Conflict
-https://api.stock.naver.com/etf/365780/portfolio ERR 25
-    HTTP Error 404: Not Found
-https://m.stock.naver.com/api/etf/365780/portfolio ERR 19
-    HTTP Error 404: 404
-https://finance.naver.com/api/sise/etfItemList.nhn 200 254280
-    {"resultCode":"success","result":{"etfItemList":[{"itemcode":"069500","etfTabCode":1,"itemname":"KODEX 200","nowVal":81495,"risefall":"2","changeVal":710,"changeRate":0.88,"nav":81513.0,"threeMonthEarnRate":-27.8712,"quant":16505909,"amonut":1347977,"marketSum":213028},{"itemcode":"360750","etfTabCode":4,"itemname":"TIGER ̱S&P500","nowVal":24500,"risefall":"2","changeVal":245,"changeRate":1.01,"na
-yahoo err 365780.KS: No Fund data found.
+===== 0102A0 ['itemCode', 'itemName', 'etfSummary', 'listedDate', 'issuerName', 'etfBaseIndex', 'marketValue', 'totalNav', 'nav', 'etfChaseEarningRateSymbol', 'etfChaseEarningRate', 'deviationSign', 'deviationRate', 'totalFee', 'chaseErrorRate', 'taxationTypeCode', 'themeReturns', 'returnPerformanceReferenceDate', 'returnPerformanceList', 'navPerformanceReferenceDate', 'navPerformanceList', 'cumulativeNetInflowList', 'assetPortfolioTotalWeight', 'assetPortfolioList', 'countryPortfolioTotalWeight', 'countryPortfolioList', 'sectorPortfolioTotalWeight', 'sectorPortfolioList', 'etfTop10MajorConstituentAssets', 'dividend', 'marketValueRaw']
+  itemCode "0102A0"
+  itemName "TIGER 미국AI소프트웨어TOP4Plus"
+  listedDate "20250909"
+  issuerName "미래에셋자산운용"
+  etfBaseIndex "Akros U.S. AI Software TOP4 Plus 지수 (Price Return)"
+  marketValue "676억"
+  totalNav "656억"
+  nav 8467.68
+  etfChaseEarningRateSymbol "+"
+  etfChaseEarningRate 1.0
+  deviationSign "-"
+  deviationRate 0.15
+  totalFee 0.49
+  chaseErrorRate 0.34
+  taxationTypeCode "2"
+  themeReturns {"themeId": 152, "themeLargeCode": "0601", "themeLargeCodeDesc": "혁신기술", "themeMiddleCode": "0601014", "themeMiddleCodeDesc": "소프트웨어", "todayChangeRate": 2.04, "returnRate1d": -0.89, "returnRate1w": 4.96, "returnRate1m": 16.35, "returnRate3m": -4.33, "returnRate6m": -2.47, "returnRateYtd": -4.87, "returnRate1y": -7.52, "returnRate3y": -3.73, "returnRate5y": -13.1, "returnRate10y": 3.72}
+  returnPerformanceReferenceDate "2026.12.23"
+  returnPerformanceList [{"periodTypeCode": "D1", "value": -1.0}, {"periodTypeCode": "W1", "value": 7.64}, {"periodTypeCode": "M1", "value": 27.82}, {"periodTypeCode": "M3", "value": -4.46}, {"periodTypeCode": "M6", "value": 7.16}, {"periodTypeCode": "YTD", "value": -20.16}, {"periodTypeCode": "Y1", "value": -25.1}]
+  navPerformanceReferenceDate "2026.12.23"
+  navPerformanceList [{"periodTypeCode": "D1", "value": -2.23}, {"periodTypeCode": "W1", "value": 9.58}, {"periodTypeCode": "M1", "value": 31.87}, {"periodTypeCode": "M3", "value": -4.4}, {"periodTypeCode": "M6", "value": 5.06}, {"periodTypeCode": "YTD", "value": -20.12}, {"periodTypeCode": "Y1", "value": -25.37}]
+  cumulativeNetInflowList {"referenceDate": "2026.12.23", "cumulativeNetInflow1d": "-8.47억", "cumulativeNetInflow1w": "-16.9억", "cumulativeNetInflow1m": "-8.07억", "cumulativeNetInflow3m": "-26.7억", "cumulativeNetInflow6m": "-134억", "cumulativeNetInflowYtd": "-352억", "cumulativeNetInflow1y": "-363억"}
+  assetPortfolioTotalWeight 99.94
+  assetPortfolioList [{"detailTypeCode": "EQUITY", "weight": 99.59}, {"detailTypeCode": "CASH", "weight": 0.35}, {"detailTypeCode": "BOND", "weight": 0.0}, {"detailTypeCode": "OTHERS", "weight": 0.0}, {"detailTypeCode": "DERIVATIVES", "weight": 0.0}]
+  countryPortfolioTotalWeight 99.94
+  countryPortfolioList [{"detailTypeCode": "US", "weight": 99.59}, {"detailTypeCode": "KR", "weight": 0.35}, {"detailTypeCode": "MISC", "weight": 0.0}, {"detailTypeCode": "JP", "weight": 0.0}, {"detailTypeCode": "HK", "weight": 0.0}, {"detailTypeCode": "CN", "weight": 0.0}]
+  sectorPortfolioTotalWeight 99.94
+  sectorPortfolioList [{"detailTypeCode": "IT", "weight": 75.72}, {"detailTypeCode": "UNCLASSIFIED", "weight": 17.69}, {"detailTypeCode": "HEALTHCARE", "weight": 6.53}, {"detailTypeCode": "UTILITIES", "weight": 0.0}, {"detailTypeCode": "REAL_ESTATE", "weight": 0.0}, {"detailTypeCode": "MATERIALS", "weight": 0.0}, {"detailTypeCode": "INDUSTRIALS", "weight": 0.0}, {"detailTypeCode": "FINANCIALS", "weight": 0.0}, {"detailTypeCode": "ENERGY", "weight": 0.0}, {"detailTypeCode": "CONSUMER_STAPLES", "weight": 0.0}, {"detailTypeCode": "CONSUMER_DISCRETIONARY", "weight": 0.0}, {"detailTypeCode": "COMMUNICATION", "weight": 0
+  etfTop10MajorConstituentAssets [{"seq": 1, "itemCode": "", "itemName": "FASTLY INC - CLASS A", "stockCount": "459", "etfWeight": "-"}, {"seq": 2, "itemCode": "", "itemName": "PALANTIR TECHNOLOGIES INC-A", "stockCount": "419", "etfWeight": "-"}, {"seq": 3, "itemCode": "", "itemName": "ANTHROPIC PBC-CL A", "stockCount": "398", "etfWeight": "-"}, {"seq": 4, "itemCode": "", "itemName": "ORACLE CORP", "stockCount": "350", "etfWeight": "-"}, {"seq": 5, "itemCode": "", "itemName": "TEMPUS AI INC-CL A", "stockCount": "303", "etfWeight": "-"}, {"seq": 6, "itemCode": "", "itemName": "PALO ALTO NETWORKS INC", "stockCount": "107", "etf
+  dividend {"dividendYieldTtm": 0.08, "dividendPerShareTtm": 7, "dividendCountThisYear": 0, "dividendMonthThisYear": ""}
+  marketValueRaw "67626000000"
+===== 069500 ['itemCode', 'itemName', 'etfSummary', 'listedDate', 'issuerName', 'etfBaseIndex', 'marketValue', 'totalNav', 'nav', 'etfChaseEarningRateSymbol', 'etfChaseEarningRate', 'deviationSign', 'deviationRate', 'totalFee', 'chaseErrorRate', 'taxationTypeCode', 'themeReturns', 'returnPerformanceReferenceDate', 'returnPerformanceList', 'navPerformanceReferenceDate', 'navPerformanceList', 'cumulativeNetInflowList', 'assetPortfolioTotalWeight', 'assetPortfolioList', 'countryPortfolioTotalWeight', 'countryPortfolioList', 'sectorPortfolioTotalWeight', 'sectorPortfolioList', 'etfTop10MajorConstituentAssets', 'dividend', 'marketValueRaw']
+  itemCode "069500"
+  itemName "KODEX 200"
+  listedDate "20021014"
+  issuerName "삼성자산운용(ETF)"
+  etfBaseIndex "코스피 200"
+  marketValue "21조 3,028억"
+  totalNav "21조 1,739억"
+  nav 81001.74
+  etfChaseEarningRateSymbol "+"
+  etfChaseEarningRate 1.0
+  deviationSign "-"
+  deviationRate 0.27
+  totalFee 0.15
+  chaseErrorRate 0.84
+  taxationTypeCode "1"
+  themeReturns {"themeId": 89, "themeLargeCode": "0301", "themeLargeCodeDesc": "배율", "themeMiddleCode": "0301001", "themeMiddleCodeDesc": "정방향", "todayChangeRate": 0.59, "returnRate1d": -0.11, "returnRate1w": 2.38, "returnRate1m": 7.49, "returnRate3m": -11.82, "returnRate6m": -17.74, "returnRateYtd": 3.48, "returnRate1y": 3.2, "returnRate3y": 14.73, "returnRate5y": 6.92, "returnRate10y": 7.66}
+  returnPerformanceReferenceDate "2026.12.23"
+  returnPerformanceList [{"periodTypeCode": "D1", "value": 0.78}, {"periodTypeCode": "W1", "value": 3.17}, {"periodTypeCode": "M1", "value": 9.51}, {"periodTypeCode": "M3", "value": -28.5}, {"periodTypeCode": "M6", "value": -38.97}, {"periodTypeCode": "YTD", "value": 33.85}, {"periodTypeCode": "Y1", "value": 39.11}, {"periodTypeCode": "Y3", "value": 34.47}, {"periodTypeCode": "Y5", "value": 17.45}, {"periodTypeCode": "Y10", "value": 14.2}]
+  navPerformanceReferenceDate "2026.12.23"
+  navPerformanceList [{"periodTypeCode": "D1", "value": 0.82}, {"periodTypeCode": "W1", "value": 3.43}, {"periodTypeCode": "M1", "value": 9.71}, {"periodTypeCode": "M3", "value": -28.35}, {"periodTypeCode": "M6", "value": -38.89}, {"periodTypeCode": "YTD", "value": 34.05}, {"periodTypeCode": "Y1", "value": 39.27}, {"periodTypeCode": "Y3", "value": 34.6}, {"periodTypeCode": "Y5", "value": 17.48}, {"periodTypeCode": "Y10", "value": 14.22}]
+  cumulativeNetInflowList {"referenceDate": "2026.12.23", "cumulativeNetInflow1d": "567억", "cumulativeNetInflow1w": "4,662억", "cumulativeNetInflow1m": "3,166억", "cumulativeNetInflow3m": "2조 8,273억", "cumulativeNetInflow6m": "3조 5,878억", "cumulativeNetInflowYtd": "5조 8,186억", "cumulativeNetInflow1y": "6조 279억"}
+  assetPortfolioTotalWeight 98.95
+  assetPortfolioList [{"detailTypeCode": "EQUITY", "weight": 98.46}, {"detailTypeCode": "CASH", "weight": 0.49}, {"detailTypeCode": "OTHERS", "weight": 0.0}, {"detailTypeCode": "DERIVATIVES", "weight": 0.0}, {"detailTypeCode": "BOND", "weight": 0.0}]
+  countryPortfolioTotalWeight 98.95
+  countryPortfolioList [{"detailTypeCode": "KR", "weight": 98.95}, {"detailTypeCode": "US", "weight": 0.0}, {"detailTypeCode": "MISC", "weight": 0.0}, {"detailTypeCode": "JP", "weight": 0.0}, {"detailTypeCode": "HK", "weight": 0.0}, {"detailTypeCode": "CN", "weight": 0.0}]
+  sectorPortfolioTotalWeight 98.95
+  sectorPortfolioList [{"detailTypeCode": "IT", "weight": 59.63}, {"detailTypeCode": "INDUSTRIALS", "weight": 14.6}, {"detailTypeCode": "FINANCIALS", "weight": 8.63}, {"detailTypeCode": "CONSUMER_DISCRETIONARY", "weight": 5.42}, {"detailTypeCode": "COMMUNICATION", "weight": 2.67}, {"detailTypeCode": "HEALTHCARE", "weight": 2.36}, {"detailTypeCode": "MATERIALS", "weight": 2.22}, {"detailTypeCode": "CONSUMER_STAPLES", "weight": 1.77}, {"detailTypeCode": "ENERGY", "weight": 0.67}, {"detailTypeCode": "UNCLASSIFIED", "weight": 0.62}, {"detailTypeCode": "UTILITIES", "weight": 0.36}, {"detailTypeCode": "REAL_ESTATE", "wei
+  etfTop10MajorConstituentAssets [{"seq": 1, "itemCode": "005930", "itemName": "삼성전자", "stockCount": "6,993", "etfWeight": "31.52%"}, {"seq": 2, "itemCode": "000660", "itemName": "SK하이닉스", "stockCount": "824", "etfWeight": "23.82%"}, {"seq": 3, "itemCode": "402340", "itemName": "SK스퀘어", "stockCount": "138", "etfWeight": "2.42%"}, {"seq": 4, "itemCode": "009150", "itemName": "삼성전기", "stockCount": "84", "etfWeight": "1.94%"}, {"seq": 5, "itemCode": "005380", "itemName": "현대차", "stockCount": "203", "etfWeight": "1.63%"}, {"seq": 6, "itemCode": "105560", "itemName": "KB금융", "stockCount": "456", "etfWeight": "1.61%"}, {"seq": 7, "
+  dividend {"dividendYieldTtm": 1.05, "dividendPerShareTtm": 845, "dividendCountThisYear": 4, "dividendMonthThisYear": "1,4,7,10"}
+  marketValueRaw "21302793000000"
