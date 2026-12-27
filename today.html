@@ -17,7 +17,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     const r = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getKrEtf", token: tok }) })).json();
     if (!r || !r.ok) { out.textContent = "데이터를 못 불러왔어요: " + ((r && r.msg) || "등록 안 된 토큰"); return; }
     const BOND = "🛡️ 채권·안전자산", okMb = (x) => !(x.mb === 1 || x.hm === 1);
-    const rows = r.rows.filter((x) => x.g === BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3) && !/금리/.test(x.n))
+    const rows = r.rows.filter((x) => x.g === BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3) && !/금리/.test(x.n) && /국고채\s*10년/.test(x.n))   // 오늘만: 국고채 10년만
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
     const rate = r.rows.filter((x) => x.g === BOND && okMb(x) && /금리|CD|KOFR/.test(x.n) && !/SOFR|미국달러/.test(x.n) && (x.v200 == null || x.v200 >= 0) && x.dd > -2)
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
