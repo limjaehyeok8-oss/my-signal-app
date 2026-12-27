@@ -224,3 +224,23 @@ function getKrEtf(token) {
   try { cache.put("kretf_v15", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
+
+
+// ETF 구성종목 상위 10개 (네이버 증권 etfAnalysis). 6시간 저장
+function getEtfHold(token, sym) {
+  if (!isRegistered(token)) return {ok: false};
+  var code = String(sym || "").toUpperCase().replace(/\.(KS|KQ)$/, "");
+  if (!/^[0-9A-Z]{6}$/.test(code)) return {ok: false, msg: "코드 형식 아님"};
+  var cache = CacheService.getScriptCache(), key = "etfh1_" + code, hit = cache.get(key);
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var out = {ok: false};
+  try {
+    var r = UrlFetchApp.fetch("https://m.stock.naver.com/api/stock/" + code + "/etfAnalysis", {muteHttpExceptions: true, headers: {"User-Agent": "Mozilla/5.0"}});
+    if (r.getResponseCode() === 200) {
+      var j = JSON.parse(r.getContentText()), top = (j.etfTop10MajorConstituentAssets || []).map(function (x) { return {n: x.itemName, w: x.etfWeight, c: x.itemCode}; });
+      if (top.length) out = {ok: true, name: j.itemName, idx: j.etfBaseIndex || "", fee: j.totalFee, top: top};
+    }
+  } catch (e) {}
+  try { cache.put(key, JSON.stringify(out), out.ok ? 21600 : 600); } catch (e) {}
+  return out;
+}

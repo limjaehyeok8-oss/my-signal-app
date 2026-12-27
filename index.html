@@ -1535,6 +1535,7 @@
         <div id="anOvs" style="display:none"></div>
         <div id="anAlg" style="display:none"></div>
         <pre id="analysisText"></pre>
+        <div id="anEtfHold" style="display:none"></div>
         <div id="anFund" style="display:none"></div>
         <div id="anaStrat" class="btRec" style="display:none"></div>
       </div>
@@ -3552,7 +3553,16 @@
       } catch (e) {}
       return null;
     }
+    function wkClean(d) {                                            // 장 시작 전 야후가 주는 0·이상값 마지막 봉(바닥까지 뚝 떨어지는 봉)을 버림
+      if (!d || !d.c || d.c.length < 12) return d;
+      const N0 = d.c.length, bad = (i) => !(d.o[i] > 0 && d.h[i] > 0 && d.l[i] > 0 && d.c[i] > 0) || d.l[i] < d.c[i] * 0.6 || d.h[i] > d.c[i] * 1.6;
+      let cut = 0; while (cut < 3 && bad(N0 - 1 - cut)) cut++;
+      if (!cut) return d;
+      const nd = Object.assign({}, d); Object.keys(d).forEach((k) => { if (Array.isArray(d[k]) && d[k].length === N0) nd[k] = d[k].slice(0, N0 - cut); });
+      return nd;
+    }
     function weeklyCd(d, sym) {                                                      // 주봉 AI 타점 차트용 데이터: 볼린저 주봉 데이터로 이동평균·RSI·MACD·스토캐스틱RSI를 앱에서 계산 (추세선은 없고, 매수·매도 마커는 주봉 하이킨아시+40주선 기준)
+      d = wkClean(d);
       const N = d.c.length, V = Math.min(90, N), s0 = N - V, ema = (a, p) => { const k = 2 / (p + 1), o = [a[0]]; for (let i = 1; i < a.length; i++) o.push(a[i] * k + o[i - 1] * (1 - k)); return o; };
       const rsiW = (c, L) => { const r = new Array(c.length).fill(50); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const df = c[i] - c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0; if (i <= L) { g += up; l += dn; if (i < L) continue; g /= L; l /= L; } else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; } r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } return r; };
       const r14 = rsiW(d.c, 14), r9 = rsiW(d.c, 9), e12 = ema(d.c, 12), e26 = ema(d.c, 26), ml = e12.map((v, i) => v - e26[i]), sg = ema(ml, 9), osc = ml.map((v, i) => v - sg[i]);
@@ -3787,6 +3797,18 @@
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;font-family:-apple-system,\'Noto Sans KR\',sans-serif">' + out.join('') + '</svg>';
     }
     
+    async function paintEtfHold(sym) {                               // ETF 구성종목 상위 10개 (한국 ETF만)
+      const box = $("anEtfHold"); if (!box) return; box.style.display = "none"; box.textContent = "";
+      if (!isKr(sym)) return;
+      try {
+        const r = await api({ action: "getEtfHold", token: myToken, symbol: sym });
+        if (!r || !r.ok || !r.top || !r.top.length || anaSym !== sym) return;
+        box.style.cssText = "display:block;margin:10px 0;padding:12px;border-radius:12px;background:var(--card)";
+        box.appendChild(mkEl("b", null, "📦 구성종목 TOP " + r.top.length + (r.idx ? " · " + r.idx : "")));
+        r.top.forEach((x, i) => { const row = mkEl("div", null, ""); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px"; row.appendChild(mkEl("span", null, (i + 1) + ". " + x.n)); row.appendChild(mkEl("b", null, x.w && x.w !== "-" ? x.w : "")); box.appendChild(row); });
+        if (r.fee != null) box.appendChild(mkEl("small", "alertHint", "총보수 연 " + r.fee + "% · 네이버 증권 기준"));
+      } catch (e) {}
+    }
     async function analyze(symbol) {
       symbol = normSym(symbol);
       if (!symbol) return log("종목을 입력하거나 검색해서 선택하세요");
@@ -3796,7 +3818,7 @@
       const box = $("analysis"), img = $("chartImg"), pre = $("analysisText");
       box.style.display = "block";
       { const q2 = $("chartQuick"); if (q2) { q2.style.display = "none"; q2.textContent = ""; } }
-      img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; bbPrefetch(symbol); $("chartBb").style.display = "none"; $("chartTabs").style.display = "grid";
+      img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; bbPrefetch(symbol); try { paintEtfHold(symbol); } catch (e) {} $("chartBb").style.display = "none"; $("chartTabs").style.display = "grid";
       [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai")); anaGrp = "ai"; anaTf = "d"; $("chartSub").style.display = "none"; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x.dataset.f === "d"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
