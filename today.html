@@ -54,7 +54,8 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       });
       if (sells.length) sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><table><tr><th>종목</th><th>이유</th><th>기록</th></tr>" + sells.map((s) => "<tr><td>" + (nm[s.x.symbol] || s.x.symbol) + "</td><td>" + s.why.join(" · ") + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(s.x.symbol) + '">팔았음 기록</a></td></tr>').join("") + "</table>";
       else if (hs.length) sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><div class=\"big\">오늘 팔 종목 없음</div>";
-    } catch (e) {}
+      else sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><small>" + (hl && hl.ok ? "이 계정에 담은 종목이 없어요" : "내 종목을 못 불러왔어요") + "</small>";
+    } catch (e) { sellHtml = "<h2>📤 팔 후보 (내 종목)</h2><small>내 종목을 못 불러왔어요</small>"; }
     out.innerHTML = sellHtml + h;
     if (all.length) try {
       const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
