@@ -1,0 +1,34 @@
+종목 수 423
+N 1112 win 48.7 avg 15.8 med -1.5 r6avg 16.1 r6up 66.2 bigloss(<=-15) 19.8
+== 현재 서버 규칙
+  기존 128                   KEEP n69 win65 avg+41.6 med+12.8 r6up81 r6avg+26.7 big9 | CUT n1043 win48 avg+14.1 med-1.9 r6up65 r6avg+15.4 big21
+  새 종목                     KEEP n181 win49 avg+16.7 med-1.5 r6up67 r6avg+15.1 big18 | CUT n931 win49 avg+15.6 med-1.5 r6up66 r6avg+16.3 big20
+  전체                       KEEP n250 win53 avg+23.6 med+2.0 r6up71 r6avg+18.3 big16 | CUT n862 win47 avg+13.6 med-2.0 r6up65 r6avg+15.5 big21
+== + 50일선·200일선 위
+  기존 128                   KEEP n69 win65 avg+41.6 med+12.8 r6up81 r6avg+26.7 big9 | CUT n1043 win48 avg+14.1 med-1.9 r6up65 r6avg+15.4 big21
+  새 종목                     KEEP n180 win49 avg+16.9 med-1.3 r6up67 r6avg+15.2 big18 | CUT n932 win49 avg+15.6 med-1.5 r6up66 r6avg+16.3 big20
+  전체                       KEEP n249 win53 avg+23.7 med+2.7 r6up71 r6avg+18.4 big16 | CUT n863 win47 avg+13.5 med-2.0 r6up65 r6avg+15.5 big21
+== + 6개월 상승률 상위 30%
+  기존 128                   KEEP n22 win64 avg+85.1 med+17.4 r6up76 r6avg+35.8 big18 | CUT n1090 win48 avg+14.4 med-1.6 r6up66 r6avg+15.7 big20
+  새 종목                     KEEP n55 win49 avg+25.1 med-0.9 r6up64 r6avg+26.8 big27 | CUT n1057 win49 avg+15.3 med-1.5 r6up66 r6avg+15.6 big19
+  전체                       KEEP n77 win53 avg+42.2 med+6.5 r6up68 r6avg+29.4 big25 | CUT n1035 win48 avg+13.9 med-1.6 r6up66 r6avg+15.1 big19
+== + 6개월 상승률 상위 20%
+  기존 128                   KEEP n8 win25 avg+10.2 med-12.4 r6up57 r6avg+6.6 big38 | CUT n1104 win49 avg+15.9 med-1.4 r6up66 r6avg+16.2 big20
+  새 종목                     KEEP n36 win50 avg+32.1 med-0.1 r6up60 r6avg+22.9 big28 | CUT n1076 win49 avg+15.3 med-1.5 r6up66 r6avg+15.9 big20
+  전체                       KEEP n44 win45 avg+28.1 med-5.3 r6up60 r6avg+20.2 big30 | CUT n1068 win49 avg+15.3 med-1.5 r6up66 r6avg+16.0 big19
+== + 6개월 상승률 상위 10%
+  기존 128                   KEEP n1 win0 avg-10.7 med-10.7 r6up0 r6avg-5.6 big0 | CUT n1111 win49 avg+15.8 med-1.5 r6up66 r6avg+16.2 big20
+  새 종목                     KEEP n14 win57 avg+76.8 med+8.0 r6up57 r6avg+40.0 big29 | CUT n1098 win49 avg+15.0 med-1.5 r6up66 r6avg+15.8 big20
+  전체                       KEEP n15 win53 avg+71.0 med+0.8 r6up53 r6avg+37.0 big27 | CUT n1097 win49 avg+15.1 med-1.5 r6up66 r6avg+15.8 big20
+== + 6개월 상승률 상위 10% + 50·200선 위 (모멘텀 봇 1~5위 근사)
+  기존 128                   KEEP n1 win0 avg-10.7 med-10.7 r6up0 r6avg-5.6 big0 | CUT n1111 win49 avg+15.8 med-1.5 r6up66 r6avg+16.2 big20
+  새 종목                     KEEP n14 win57 avg+76.8 med+8.0 r6up57 r6avg+40.0 big29 | CUT n1098 win49 avg+15.0 med-1.5 r6up66 r6avg+15.8 big20
+  전체                       KEEP n15 win53 avg+71.0 med+0.8 r6up53 r6avg+37.0 big27 | CUT n1097 win49 avg+15.1 med-1.5 r6up66 r6avg+15.8 big20
+== + 6개월 상승률 하위 50% (모멘텀 약한 것)
+  기존 128                   KEEP n29 win59 avg+10.9 med+5.2 r6up83 r6avg+14.8 big3 | CUT n1083 win48 avg+16.0 med-1.6 r6up66 r6avg+16.2 big20
+  새 종목                     KEEP n62 win47 avg+9.3 med-2.2 r6up66 r6avg+9.5 big18 | CUT n1050 win49 avg+16.2 med-1.5 r6up66 r6avg+16.5 big20
+  전체                       KEEP n91 win51 avg+9.8 med+0.2 r6up72 r6avg+11.2 big13 | CUT n1021 win48 avg+16.4 med-1.5 r6up66 r6avg+16.6 big20
+== 모멘텀만(7SMMA 돌파 전체 중 상위 10% + 선 위)
+  기존 128                   KEEP n22 win59 avg+46.1 med+14.9 r6up74 r6avg+51.2 big23 | CUT n1090 win48 avg+15.2 med-1.6 r6up66 r6avg+15.5 big20
+  새 종목                     KEEP n83 win40 avg+25.3 med-5.7 r6up61 r6avg+16.9 big35 | CUT n1029 win49 avg+15.1 med-1.0 r6up67 r6avg+16.1 big19
+  전체                       KEEP n105 win44 avg+29.6 med-3.2 r6up64 r6avg+23.5 big32 | CUT n1007 win49 avg+14.4 med-1.2 r6up66 r6avg+15.4 big18
