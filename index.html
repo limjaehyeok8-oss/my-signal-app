@@ -6581,8 +6581,8 @@
         for (let i = 0; i < l.length; i += 20) { const part = l.slice(i, i + 20);
           api({ action: "getSparks", token: myToken, symbols: part }).then((r) => { if (!r || !r.ok) return; part.forEach((x) => { const v = r.map[x]; hotCache[x] = v && v.hot ? v.hot : { n: 0, age: 999 }; }); paintHot(); }).catch(() => {}); } }, 250);
     }
-    function queueHm(sym, el) {                                                     // 월봉 하이킨아시 미니 차트 (종목 분석과 같은 방식으로 서버가 계산)
-      const hc = sparkRange === "hw" ? hwCache : hmCache, ivp = sparkRange === "hw" ? "w" : "m";
+    function queueHm(sym, el, kind) {                                                     // 월봉 하이킨아시 미니 차트 (종목 분석과 같은 방식으로 서버가 계산)
+      const kd = kind || sparkRange, hc = kd === "hw" ? hwCache : hmCache, ivp = kd === "hw" ? "w" : "m";
       if (hc[sym]) { drawSpark(el, hc[sym], ""); return; }
       (hmWait[sym] = hmWait[sym] || []).push(el); clearTimeout(hmTimer);
       hmTimer = setTimeout(() => {
@@ -6594,6 +6594,7 @@
       }, 30);
     }
     function queueSpark(sym, el) {
+      if (el.dataset.rng === "hw") { queueHm(sym, el, "hw"); return; }                  // 주봉 음봉→양봉 전환 칸은 항상 주봉 하이킨 차트
       if (sparkRange === "hm" || sparkRange === "hw") { queueHm(sym, el); return; }
       if (sparkCache[sym] && sparkOk(sparkCache[sym])) { drawSpark(el, sparkCache[sym], el.dataset.mk); return; }
       const st = sparkStore()[sym];
@@ -6618,11 +6619,11 @@
       }, 30);
     }
     const sparkTry = {};
-    function recGridAdd(wrap, row, sy, m, bt, sym) {
+    function recGridAdd(wrap, row, sy, m, bt, sym, rng) {
       row.classList.add("recCard");
       if (isOvl(sym)) { row.classList.add("ovl"); row.title = "추천 신호 + AI 점수 상위가 겹친 종목"; }
       let grid = wrap.querySelector(":scope > .recGrid"); if (!grid) { grid = mkEl("div", "recGrid"); wrap.appendChild(grid); }
-      const sp = mkEl("div", "recSpark"), txt = m.textContent || "";
+      const sp = mkEl("div", "recSpark"), txt = m.textContent || ""; if (rng) sp.dataset.rng = rng;
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
       { const tm = mkEl("span", "trMark"); tm.dataset.tr = sym; sy.appendChild(tm); }          // 티커 바로 옆에 추세 표시
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
@@ -6962,7 +6963,7 @@
         m.appendChild(b); m.appendChild(mkEl("div", null, (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 음봉 " + (x.rn || 1) + "주 뒤 양봉" + (x.m3 != null ? " · 3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "")));
         const bt = mkEl("button", null, "👀 관심");
         bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
-        recGridAdd(wrap, row, sy, m, bt, x.s);
+        recGridAdd(wrap, row, sy, m, bt, x.s, "hw");
       });
       box.appendChild(wrap);
     }
