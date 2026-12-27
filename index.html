@@ -6604,6 +6604,7 @@
       try { paintFlipRec(box, have); } catch (e) {}
       paintSecRec(box, have);
       try { paintNextHome(box, have); } catch (e) {}
+      try { paintKrHome(box); } catch (e) {}
       try { paintSafeHome(box); } catch (e) {}
       if (!list.length) {
         const cut = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && !trOk(x)).length;
@@ -6719,12 +6720,14 @@
       const draw = (r) => {
         if (!r || !r.rows || !box.isConnected) return;
         box.querySelectorAll(":scope > .recBox.safeRec").forEach((e) => e.remove());
-        const by = {}; r.rows.forEach((x) => { by[String(x.s).replace(/\.KS$/, "")] = x; });
-        const list = SAFE_HOME.map((c) => by[c]).filter((x) => x && !mbOut(x)); if (!list.length) return;
+        const BOND = "🛡️ 채권·안전자산";
+        const la = r.rows.filter((x) => x.g === BOND && !mbOut(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3) && !/금리/.test(x.n)).sort((p, q) => q.m3 - p.m3).slice(0, 4);
+        const lb = r.rows.filter((x) => x.g === BOND && !mbOut(x) && /금리|CD|KOFR/.test(x.n) && !/SOFR|미국달러/.test(x.n) && (x.v200 == null || x.v200 >= 0) && x.dd > -2).sort((p, q) => (q.m3 == null ? -9 : q.m3) - (p.m3 == null ? -9 : p.m3)).slice(0, 4);
+        const list = la.concat(lb); if (!list.length) return;
         const wrap = mkEl("div", "recBox safeRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between";
         const h3 = mkEl("h3", null, "🛡️ 안전 ETF " + list.length); h3.style.margin = "0";
         const more = mkEl("button", null, "전체 ›"); more.style.cssText = "font-size:12px;padding:6px 10px";
-        more.onclick = () => { showPick(); pickFilter = "kr"; krRecGrp = "🛡️ 채권·안전자산"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "kr")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        more.onclick = () => { showPick(); pickFilter = "safe"; document.querySelectorAll("#pickChips button").forEach((b) => b.classList.toggle("on", b.dataset.f === "safe")); renderPicks(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         hd.appendChild(h3); hd.appendChild(more); wrap.appendChild(hd);
         wrap.appendChild(mkEl("div", "alertHint", "금리가 올라도 가격이 거의 안 흔들리는 CD금리·KOFR·단기채 ETF예요. 큰 수익은 아니고 예금 대용이에요. 원금 보장은 아니에요."));
         list.forEach((x) => {
