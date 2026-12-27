@@ -10,6 +10,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6Wn
 const out = document.getElementById("out");
 let tok = (location.hash.match(/t=([^&]+)/) || [])[1]; if (tok) tok = decodeURIComponent(tok);
 if (!tok) { try { tok = JSON.parse(localStorage.getItem("sigTok") || "null"); } catch (e) {} }
+if (tok && !location.hash) { const u = location.origin + location.pathname + "#t=" + encodeURIComponent(tok), b = document.createElement("button"); b.textContent = "📋 피클용 링크 복사 (남에게 주지 마세요)"; b.style.cssText = "font-size:16px;padding:10px 14px;margin:0 0 14px"; b.onclick = async () => { try { await navigator.clipboard.writeText(u); b.textContent = "✅ 복사됨 — 피클에 붙여넣기"; } catch (e) { prompt("복사하세요", u); } }; document.getElementById("out").before(b); }
 (async () => {
   if (!tok) { out.textContent = "토큰이 없어요. 주소 끝에 #t=토큰 을 붙이거나, 앱을 연 브라우저에서 열어주세요."; return; }
   try {
