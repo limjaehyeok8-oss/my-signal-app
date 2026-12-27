@@ -43,6 +43,8 @@ var KR_ETFS = [
   ["489250", "KODEX 미국배당다우존스", "배당·커버드콜"],
   ["402970", "ACE 미국배당다우존스", "배당·커버드콜"],
   ["483290", "KODEX 미국배당다우존스타겟커버드콜", "배당·커버드콜"],
+  ["458750", "TIGER 미국배당다우존스타겟커버드콜1호", "배당·커버드콜"],
+  ["276970", "KODEX 미국S&P500배당귀족커버드콜(합성 H)", "배당·커버드콜"],
   ["0008S0", "TIGER 미국배당다우존스타겟데일리커버드콜", "배당·커버드콜"],
   ["490600", "RISE 미국배당100데일리고정커버드콜", "배당·커버드콜"],
   ["469070", "RISE AI&로봇", "피지컬AI·로봇"],
@@ -183,7 +185,7 @@ function _krEtfUsOnly() {
 
 function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
-  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v15");
+  var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v16");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var resps;
   try {
@@ -221,7 +223,7 @@ function getKrEtf(token) {
   });
   if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("kretf_v15", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("kretf_v16", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 
