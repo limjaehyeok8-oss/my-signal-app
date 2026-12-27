@@ -6370,7 +6370,7 @@
       }
       return out;
     }
-    let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
+    let sparkRange = "3m";   // 앱을 열 때마다 3개월로 시작 (눌러서 바꾸는 건 그 세션에서만)   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
     const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
     function sparkClean(d) {                                         // 장 시작 전·휴장일에 야후가 주는 0·이상값 마지막 봉(바닥까지 뚝 떨어지는 파란 봉)을 버림
       if (!d || !d.c || d.c.length < 12) return d;
