@@ -2938,15 +2938,19 @@
     const lgOk = (x) => { if (!x || mbOut(x)) return false; if (x.bw != null && x.bw < 50) return false; if (!x.tr) return true; const t = trParts(x); return !t[2] || t[2] === "상승"; };
     const trTop = (x) => (trParts(x)[0] === "상승" ? 1 : 0);
     const perSort = (a, b) => trTop(b) - trTop(a) || perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
+    function sparkRangeRow(onChange) {                                           // 📊 차트 기간 줄 (다른 추천 칸에서도 같은 걸 씀)
+      const row2 = mkEl("div", "perRow"); row2.appendChild(mkEl("span", "perLb", "📊 차트 기간")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
+      [["3m", "3개월"], ["18m", "1년6개월"], ["hw", "주봉 하이킨"], ["hm", "월봉 하이킨"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
+      row2.appendChild(sg2);
+      return row2;
+    }
     function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치
       const row = mkEl("div", "perRow");
       row.appendChild(mkEl("span", "perLb", "📈 상승률 순"));
       const seg = mkEl("div", "perSeg");
       [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; seg.appendChild(b); });
       row.appendChild(seg);
-      const row2 = mkEl("div", "perRow"); row2.appendChild(mkEl("span", "perLb", "📊 차트 기간")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
-      [["3m", "3개월"], ["18m", "1년6개월"], ["hw", "주봉 하이킨"], ["hm", "월봉 하이킨"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
-      row2.appendChild(sg2);
+      const row2 = sparkRangeRow(onChange);
       const wrap = mkEl("div"); wrap.appendChild(row); wrap.appendChild(row2);
       return wrap;
     }
@@ -3119,6 +3123,7 @@
     // 🛡️ 안전 ETF: 오늘 살 후보 페이지(today.html)와 같은 기준 — 안전 채권 / 금리 액티브(현금 대용)
     async function renderSafeEtf() {
       const list = $("pickList"); list.textContent = "";
+      list.appendChild(sparkRangeRow(renderSafeEtf));
       let r = krData || lsGet("sigKr");
       if (r) krData = r; else skelFill(list, 4, 90);
       if (!r || !r.rows) { try { const x = await api({ action: "getKrEtf", token: myToken }); if (x && x.ok) { krData = r = x; lsSet("sigKr", x); } } catch (e) {} }
@@ -3133,6 +3138,7 @@
     }
     function paintKrRec() {
       const list = $("pickList"); list.textContent = ""; const r = krData; if (!r || !r.rows) return;
+      list.appendChild(sparkRangeRow(paintKrRec));
       const BOND_G = "🛡️ 채권·안전자산";
       let rows = r.rows.filter((x) => x.g !== BOND_G && !mbOut(x) && (x.v200 == null || x.v200 >= 0)).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 200일선 아래는 숨김, 나머지는 1개월 상승률 순
       { const fr = mkEl("div", "perRow"), sg = mkEl("div", "perSeg"); [["", "전체"], ["top", "🏆 성적 좋은 것만"]].forEach(([k, n]) => { const bt = mkEl("button", k === krFilt ? "on" : "", n); bt.onclick = () => { krFilt = k; paintKrRec(); }; sg.appendChild(bt); }); fr.appendChild(sg); list.appendChild(fr); }
@@ -6370,7 +6376,7 @@
       }
       return out;
     }
-    let sparkRange = "3m";   // 앱을 열 때마다 3개월로 시작 (눌러서 바꾸는 건 그 세션에서만)   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
+    let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
     const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
     function sparkClean(d) {                                         // 장 시작 전·휴장일에 야후가 주는 0·이상값 마지막 봉(바닥까지 뚝 떨어지는 파란 봉)을 버림
       if (!d || !d.c || d.c.length < 12) return d;
