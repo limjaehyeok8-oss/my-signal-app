@@ -49,6 +49,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
         const X = (i) => 4 + (W - 8) * (i + 0.5) / n, Y = (v) => 4 + (H - 8) * (1 - (v - lo) / (hi - lo));
         let g = "";
         for (let i = 0; i < n; i++) { const c = d.c[i] >= d.o[i] ? "#e53935" : "#1e6fe8", x = X(i); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(d.h[i]) + '" y2="' + Y(d.l[i]) + '" stroke="' + c + '"/><rect x="' + (x - 1.2) + '" y="' + Y(Math.max(d.o[i], d.c[i])) + '" width="2.4" height="' + Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i]))) + '" fill="' + c + '"/>'; }
+        el.dataset.bs = JSON.stringify(d.bs || []);
         (d.bs || []).forEach(([i, ty]) => { if (i < 0 || i >= n) return;   // 추천 카드와 같은 매수(▲ 초록)·매도(▼ 빨강) 신호
           const x = X(i); g += ty === 1 ? '<path d="M' + x + " " + (Y(d.l[i]) + 2) + ' l-5 8 h10 z" fill="#00e676" stroke="#fff" stroke-width="0.6"/>' : '<path d="M' + x + " " + (Y(d.h[i]) - 2) + ' l-5 -8 h10 z" fill="#ff5252" stroke="#fff" stroke-width="0.6"/>'; });
         const pl = (arr, col) => { const p = (arr || []).map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); return p.length > 1 ? '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.5"/>' : ""; };
