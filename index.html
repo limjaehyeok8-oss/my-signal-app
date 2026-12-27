@@ -2451,7 +2451,16 @@
       sym = String(sym || ""); if (!/^\d{6}\.(KS|KQ)$/.test(sym)) return sym;
       const d = (typeof krData !== "undefined" && krData) || lsGet("sigKr");
       if (d !== _krNmSrc) { _krNmSrc = d; _krNmMap = {}; ((d && d.rows) || []).forEach((r) => { if (r && r.s && r.n) _krNmMap[r.s] = r.n; }); }
-      return (_krNmMap && _krNmMap[sym]) || sym;
+      const nm = _krNmMap && _krNmMap[sym];
+      if (!nm && !_krNmLoading) { _krNmLoading = true; api({ action: "getKrEtf", token: myToken }).then((x) => { if (x && x.ok) { krData = x; lsSet("sigKr", x); relabelKr(); } }).catch(() => {}); }
+      return nm || sym;
+    }
+    let _krNmLoading = false;
+    function relabelKr() {                                           // 이름 목록이 늦게 도착하면 이미 그려진 숫자를 이름으로 바꿈
+      document.querySelectorAll(".frRow[data-xsym]").forEach((row) => {
+        const sy = row.dataset.xsym, nm = symLabel(sy); if (nm === sy) return;
+        const sp = row.querySelector(".sym"); if (sp && sp.firstChild && sp.firstChild.nodeType === 3 && sp.firstChild.nodeValue === sy) sp.firstChild.nodeValue = nm;
+      });
     }
     function paintFriendsAndMe(fh, sr0) {
       const hold = $("frHold");
