@@ -6329,7 +6329,7 @@
       const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
       const X = (i) => 3 + (W - 6) * (i + 0.5) / n, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), cw = Math.max(1.4, (W - 6) / n * 0.7);
       const cUp = cvar("--up"), cDn = cvar("--down"), ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", hid ? "100%" : W); svg.setAttribute("height", H); svg.style.display = "block"; if (hid) { svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); }   // 숨겨진 탭(코인 등)에서 그리면 폭을 몰라 왼쪽에만 그려지던 문제: 칸 폭에 맞춰 늘림
+      const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", hid ? "100%" : W); svg.setAttribute("height", hid && getComputedStyle(el).aspectRatio !== "auto" ? "100%" : H); svg.style.display = "block"; if (hid) { svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); }   // 숨겨진 탭(코인 등)에서 그리면 폭을 몰라 왼쪽에만 그려지던 문제: 칸 폭에 맞춰 늘림
       const add = (tag, at) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
       for (let i = 0; i < n; i++) {
         const col = d.c[i] >= d.o[i] ? cUp : cDn, x = X(i);
