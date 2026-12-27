@@ -84,6 +84,7 @@ def run(LIST, title):
                 if c[i] >= 0.90 * hi250[i]: sigs["7SMMA 눌림 + 52주 고점 10% 안쪽"] = sw
                 if broke[i] == 1 or max(c[i-60:i] / np.maximum(hi55[i-60:i], 1e-9)) > 1: sigs["7SMMA 눌림 + 55일 고점 돌파 이력"] = sw
             for a, l1 in sigs.items():
+                if a not in ENT: continue
                 if i - last.get(a, -99) < 8: continue
                 last[a] = i
                 k0 = i + 1; ent = o[k0] * (1 + FEE); entry_px = o[k0]; risk = max(entry_px - l1, entry_px * 0.04)
