@@ -6372,7 +6372,16 @@
     }
     let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
     const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
+    function sparkClean(d) {                                         // 장 시작 전·휴장일에 야후가 주는 0·이상값 마지막 봉(바닥까지 뚝 떨어지는 파란 봉)을 버림
+      if (!d || !d.c || d.c.length < 12) return d;
+      const bad = (i) => !(d.o[i] > 0 && d.h[i] > 0 && d.l[i] > 0 && d.c[i] > 0) || d.l[i] < d.c[i] * 0.6 || d.h[i] > d.c[i] * 1.6;
+      let cut = 0; while (cut < 3 && bad(d.c.length - 1 - cut)) cut++;
+      if (!cut) return d;
+      const nd = Object.assign({}, d); ["o", "h", "l", "c", "m", "m2"].forEach((k) => { if (Array.isArray(d[k])) nd[k] = d[k].slice(0, d[k].length - cut); });
+      return nd;
+    }
     function drawSpark(el, d, mark) {
+      d = sparkClean(d);
       if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       const n = d.c.length, hid = !el.clientWidth, W = Math.max(120, el.clientWidth || (el.closest && el.closest(".coinCard") ? 330 : 150)), H = Math.max(104, Math.min(el.clientHeight || 104, 320)), T = 6, B = 8;   // 칸이 더 높으면(PC 4:3) 그 높이까지 채움

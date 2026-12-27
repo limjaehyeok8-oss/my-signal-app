@@ -59,7 +59,8 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
       document.querySelectorAll(".ch").forEach((el) => {
         let d = sp && sp.map && sp.map[el.dataset.s];
-        if (d && d.w && d.w.c && d.w.c.length >= 60) {   // 90일 차트: 긴 일봉(약 390개)으로 앱과 같은 하이킨아시 신호를 계산해서, 마지막 90개만 그림
+        if (d && d.w && d.w.c && d.w.c.length >= 60) {
+          { const w0 = d.w, bad = (i) => !(w0.o[i] > 0 && w0.h[i] > 0 && w0.l[i] > 0 && w0.c[i] > 0) || w0.l[i] < w0.c[i] * 0.6 || w0.h[i] > w0.c[i] * 1.6; let cut = 0; while (cut < 3 && bad(w0.c.length - 1 - cut)) cut++; if (cut) { const nw = {}; Object.keys(w0).forEach((k) => { nw[k] = Array.isArray(w0[k]) ? w0[k].slice(0, w0[k].length - cut) : w0[k]; }); d = Object.assign({}, d, { w: nw }); } }   // 90일 차트: 긴 일봉(약 390개)으로 앱과 같은 하이킨아시 신호를 계산해서, 마지막 90개만 그림
           const w = d.w, N = w.c.length, K = Math.min(90, N), s0 = N - K, hc = [], ho = [], bs = [];
           for (let i = 0; i < N; i++) { hc[i] = (w.o[i] + w.h[i] + w.l[i] + w.c[i]) / 4; ho[i] = i ? (ho[i - 1] + hc[i - 1]) / 2 : (w.o[i] + w.c[i]) / 2; }
           let hold = false, sum = 0;

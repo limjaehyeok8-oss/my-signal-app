@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk18_" + s);
+    var hit = cache.get("spk19_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -19,7 +19,7 @@ function getSparks(token, symbols) {
       try {
         if (!resps[i] || resps[i].getResponseCode() !== 200) return;
         var rr = JSON.parse(resps[i].getContentText()).chart.result[0], qq = rr.indicators.quote[0], tsa = rr.timestamp || [], goff = (rr.meta && rr.meta.gmtoffset) || 0, dts = [], o = [], h = [], l = [], c = [], r2 = function (v) { return Number(v.toFixed(2)); };
-        for (var k = 0; k < qq.close.length; k++) if (qq.close[k] != null && qq.open[k] != null && qq.high[k] != null && qq.low[k] != null) { dts.push(new Date((tsa[k] + goff) * 1000).toISOString().slice(0, 10)); o.push(r2(qq.open[k])); h.push(r2(qq.high[k])); l.push(r2(qq.low[k])); c.push(r2(qq.close[k])); }
+        for (var k = 0; k < qq.close.length; k++) if (qq.close[k] != null && qq.open[k] != null && qq.high[k] != null && qq.low[k] != null && qq.low[k] > 0 && qq.close[k] > 0 && qq.open[k] > 0) { dts.push(new Date((tsa[k] + goff) * 1000).toISOString().slice(0, 10)); o.push(r2(qq.open[k])); h.push(r2(qq.high[k])); l.push(r2(qq.low[k])); c.push(r2(qq.close[k])); }
         if (c.length < 30) return;
         var all = {o: o, h: h, l: l, c: c, m: _sma(c, 20)}, K = 64, off = Math.max(0, c.length - K);
         var v = {o: o.slice(-K), h: h.slice(-K), l: l.slice(-K), c: c.slice(-K), m: all.m.slice(-K)};
@@ -35,7 +35,7 @@ function getSparks(token, symbols) {
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk18_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk19_" + s, JSON.stringify(v), 1800); } catch (e) {}
       } catch (e) {}
     });
   }
