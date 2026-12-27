@@ -20,5 +20,5 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p data && mv entry_bt.txt data/${{ inputs.script }}.txt && git add data/${{ inputs.script }}.txt
+          mkdir -p data && mv entry_bt.txt data/${{ inputs.script }}.txt && git add data/${{ inputs.script }}.txt $(ls data/*.png 2>/dev/null)
           git diff --cached --quiet || (git commit -m "entry backtest result" && git pull -q --rebase && git push)
