@@ -35,12 +35,12 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
       document.querySelectorAll(".ch").forEach((el) => {
         const d = sp && sp.map && sp.map[el.dataset.s]; if (!d || !d.c || d.c.length < 10) { el.textContent = "(차트 없음)"; return; }
-        const n = d.c.length, W = 600, H = 140, lo0 = Math.min(...d.l, ...(d.m2 || []).filter((v) => v != null)), hi0 = Math.max(...d.h), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
+        const n = d.c.length, W = 600, H = 140, lo0 = Math.min(...d.l), hi0 = Math.max(...d.h), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
         const X = (i) => 4 + (W - 8) * (i + 0.5) / n, Y = (v) => 4 + (H - 8) * (1 - (v - lo) / (hi - lo));
         let g = "";
         for (let i = 0; i < n; i++) { const c = d.c[i] >= d.o[i] ? "#e53935" : "#1e6fe8", x = X(i); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(d.h[i]) + '" y2="' + Y(d.l[i]) + '" stroke="' + c + '"/><rect x="' + (x - 1.2) + '" y="' + Y(Math.max(d.o[i], d.c[i])) + '" width="2.4" height="' + Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i]))) + '" fill="' + c + '"/>'; }
         const pl = (arr, col) => { const p = (arr || []).map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); return p.length > 1 ? '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.5"/>' : ""; };
-        el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' + g + pl(d.m, "#ffa63c") + pl(d.m2, "#8e44ad") + "</svg>";
+        el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' + g + "</svg>";
       });
     } catch (e) {}
   } catch (e) { out.textContent = "불러오기 실패: " + e; }
