@@ -5372,7 +5372,12 @@
       let n = 0; const iv = setInterval(() => { n++; const q = $("chartQuick"); const bs = q ? [...q.querySelectorAll(".tfBar button")] : []; const w = bs.find((b) => b.textContent.trim() === "주봉");
         if (w && anaSym === sy) { clearInterval(iv); w.click(); } else if (n > 80) clearInterval(iv); }, 500);
     }
-    window.addEventListener("hashchange", () => { openLevFromHash(); openAiwFromHash(); }); setTimeout(openAiwFromHash, 600); setTimeout(openLevFromHash, 600);
+    function openSymFromHash() {                                    // 오늘 살 후보 → 자세히 보기: 종목 분석으로 바로 열기
+      const m = /^#sym=([A-Za-z0-9.\-]{1,12})$/.exec(location.hash); if (!m) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      const sy = m[1].toUpperCase(); symbolEl.value = sy; analyze(sy); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.addEventListener("hashchange", () => { openLevFromHash(); openAiwFromHash(); openSymFromHash(); }); setTimeout(openAiwFromHash, 600); setTimeout(openLevFromHash, 600); setTimeout(openSymFromHash, 600);
     if (location.hash === "#heat") showHeat();
 
 
