@@ -30,7 +30,7 @@ var BOT_D_LIST = ["SPY","QQQ","IWM","DIA","SMH","XLF","XLE","XLV","XLK","XLI","G
 
 var BOT_DEFS = {
   w: {name: "주봉봇", desc: "주봉 하이킨아시 양봉이면 보유, 음봉이 되면 매도", max: BOT_W_MAX},
-  d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수", max: BOT_D_MAX},
+  d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수 · 이익이 위험폭(매수가−손절선)의 2배(2R)가 되면 절반 팔고, 나머지는 종가가 20일선 아래로 내려가면 매도", max: BOT_D_MAX},
   m: {name: "모멘텀봇", desc: "200일·50일선 위에서 최근 6개월 상승률이 가장 강한 종목 5개를 들고, 50일선을 깨거나 순위가 15위 밖으로 밀리면 매도", max: BOT_M_MAX},
   v: {name: "레버리지봇 (200일선)", desc: "TQQQ·SOXL 중 200일선 +5% 위로 올라선 종목을 3개월 상승률 순으로 최대 2개 보유하고, 200일선 −5% 아래로 내려가면 매도, 월봉 하이킨아시 음봉이 마감되면 무조건 매도 (선 근처 횡보 구간에서는 사고팔지 않아요). 추가로 주봉 초저점(🍀)이 뜨면 200일선 아래라도 사서 주봉 RSI가 60을 넘을 때까지 들고 가요. 신호가 뜰 때마다 알림 (2010~2026 백테스트에서 VIDYA·선 하나 기준보다 좋았던 규칙)", max: BOT_V_MAX}
 };
@@ -174,12 +174,18 @@ function botGrade(d) {
 }
 function _botDecideDaily(st, data, day) {
   var orders = [], selling = 0;
-  st.pos.forEach(function (p) {
+  st.pos.forEach(function (p) {                                       // 매도: 손절선 이탈 → 전량 / 2R 도달 → 절반 익절 / 절반 익절 뒤엔 종가가 20일선 아래면 나머지 전량 (백테스트: 승률 49%, 거래당 +5.4%)
     var d = data[p.s];
     if (!d || d.dates[d.dates.length - 1] !== day) return;
-    var n = d.c.length, g = botHaGreen(d.o, d.h, d.l, d.c), why = "";
-    if (p.l1 && d.c[n - 1] < p.l1) why = "손절 (첫 바닥 " + p.l1.toFixed(2) + " 이탈)";
-    else if (p.d !== day && !g[n - 1] && !g[n - 2]) why = "하이킨아시 음봉 2연속";
+    var n = d.c.length, c = d.c[n - 1], why = "";
+    if (!p.t2 && p.l1) { var e0 = p.avg / (1 + BOT_FEE), rk0 = Math.max(e0 - p.l1, e0 * 0.04); p.t2 = e0 + 2 * rk0; }   // 예전에 산 종목은 지금 계산해서 채움
+    if (!p.half) {
+      if (p.l1 && c < p.l1) why = "손절 (첫 바닥 " + p.l1.toFixed(2) + " 이탈)";
+      else if (p.t2 && c >= p.t2) { orders.push({act: "sell", s: p.s, part: 0.5, why: "2R 도달 (" + p.t2.toFixed(2) + ") · 절반 익절"}); return; }
+    } else if (n >= 20) {
+      var m20 = 0, q; for (q = n - 20; q < n; q++) m20 += d.c[q]; m20 /= 20;
+      if (c < m20) why = "20일선 이탈 (절반 익절 뒤 나머지 매도)";
+    }
     if (why) { orders.push({act: "sell", s: p.s, why: why}); selling++; }
   });
   var slots = BOT_D_MAX - st.pos.length + selling, cands = [];
@@ -356,8 +362,14 @@ function botRun() {
             var idx = -1; st.pos.forEach(function (p, i) { if (p.s === o.s) idx = i; });
             if (idx < 0) return;
             var p = st.pos[idx], px = b.open * (1 - BOT_FEE), pct = (px / p.avg - 1) * 100;
+            if (o.part && !p.half) {                                          // 절반 익절: 보유는 남기고 반만 판 뒤 손절선은 없애고 20일선 이탈로만 매도
+              var sq = p.qty * o.part; st.cash += sq * px * fx; p.qty -= sq; p.half = true; p.hr = pct;
+              log.push({d: day, t: "sell", q: Number(sq.toFixed(2)), s: p.s, px: Number(b.open.toFixed(2)), why: o.why + " · " + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"});
+              return;
+            }
             st.cash += p.qty * px * fx;
             st.pos.splice(idx, 1);
+            if (p.half && p.hr != null) pct = 0.5 * p.hr + 0.5 * pct;         // 절반 익절 수익과 나머지 수익을 합쳐 한 거래로 기록
             closed.push({s: p.s, i: p.d, o: day, r: Number(pct.toFixed(1))});
             log.push({d: day, t: "sell", q: Number(p.qty.toFixed(2)), s: p.s, px: Number(b.open.toFixed(2)), why: o.why + " · " + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"});
           } else {
@@ -366,7 +378,8 @@ function botRun() {
             var qty = Math.floor(budget / (cost * fx) * 10000) / 10000;      // 소수점 주식 허용
             if (qty * cost * fx < 50000) return;
             st.cash -= qty * cost * fx;
-            st.pos.push({s: o.s, qty: qty, avg: cost, d: day, why: o.why, px: b.close, l1: o.l1 || null, low: o.low || null});
+            var t2 = null; if (o.l1) { var rk = Math.max(b.open - o.l1, b.open * 0.04); t2 = b.open + 2 * rk; }
+            st.pos.push({s: o.s, qty: qty, avg: cost, d: day, why: o.why, px: b.close, l1: o.l1 || null, low: o.low || null, t2: t2, half: false});
             log.push({d: day, t: "buy", q: Number(qty.toFixed(2)), s: o.s, px: Number(b.open.toFixed(2)), why: o.why});
           }
         });
@@ -432,7 +445,7 @@ function _botView(id, m) {
   var eq = m[id + "_eq"] || [], closed = m[id + "_closed"] || [], fx = st.fx || st.fx0, total = st.cash;
   var pos = st.pos.map(function (p) {
     total += p.qty * p.px * fx;
-    return {s: p.s, q: Number(p.qty.toFixed(2)), avg: Number(p.avg.toFixed(2)), px: Number(p.px.toFixed(2)), pnl: Number(((p.px / p.avg - 1) * 100).toFixed(1)), d: p.d, why: p.why, l1: p.l1 || null, low: p.low ? 1 : 0};
+    return {s: p.s, q: Number(p.qty.toFixed(2)), avg: Number(p.avg.toFixed(2)), px: Number(p.px.toFixed(2)), pnl: Number(((p.px / p.avg - 1) * 100).toFixed(1)), d: p.d, why: p.why, l1: p.l1 || null, low: p.low ? 1 : 0, t2: p.t2 ? Number(p.t2.toFixed(2)) : null, half: p.half ? 1 : 0};
   });
   var peak = 0, mdd = 0;
   eq.forEach(function (e) { if (e.v > peak) peak = e.v; if (peak) mdd = Math.max(mdd, (1 - e.v / peak) * 100); });
@@ -496,7 +509,8 @@ function _botAttachCharts(bots, m) {
       var marks = (b.log || []).filter(function (x) { return x.s === s && d.t.indexOf(x.d) >= 0; }).map(function (x) { return {d: x.d, t: x.t, px: x.px}; });
       var line = def.n ? d["s" + def.n] : null;
       var o = {heat: d.heat, s: s, t: d.t, o: d.o, h: d.h, l: d.l, c: d.c, line: line, lineLabel: def.label, marks: marks};
-      if (b.id === "d" && pos && pos.l1) o.flat = pos.l1;
+      if (b.id === "d" && pos && pos.l1 && !pos.half) o.flat = pos.l1;
+      if (b.id === "d" && pos && pos.t2 && !pos.half) o.t2 = pos.t2;
       if (pos) o.pos = pos;
       return o;
     });

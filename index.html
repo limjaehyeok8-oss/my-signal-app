@@ -7417,7 +7417,7 @@
       const W = 360, H = 135, L = 6, R = 44, T = 8, B = 15, svg = svgBox(W, H), cSub = cvar("--sub"), cLine = cvar("--line"), cUp = cvar("--up"), cDn = cvar("--down");
       const idx = []; for (let i = k0; i < n; i++) idx.push(i);
       const lineArr = ch.line ? idx.map((i) => ch.line[i]) : [];
-      const extra = []; if (p) extra.push(p.avg); if (ch.flat) extra.push(ch.flat);
+      const extra = []; if (p) extra.push(p.avg); if (ch.flat) extra.push(ch.flat); if (ch.t2) extra.push(ch.t2);
       let lo = Infinity, hi = -Infinity;
       idx.forEach((i) => { lo = Math.min(lo, ch.l[i]); hi = Math.max(hi, ch.h[i]); });
       lineArr.concat(extra).forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
@@ -7457,6 +7457,7 @@
       }
       if (ch.line) { const pts = idx.map((i, j) => ch.line[i] == null ? null : X(j).toFixed(1) + "," + Y(ch.line[i]).toFixed(1)).filter(Boolean); if (pts.length > 1) svg.add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 1.6 }); }
       if (p) { const y = Y(p.avg); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#4da3ff", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); svg.add("text", { x: L + 2, y: y - 3, fill: "#4da3ff", "font-size": 9 }, "평단 " + pf(ch.s, p.avg)); }
+      if (ch.t2) { const y = Y(ch.t2); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#2fd37c", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); svg.add("text", { x: L + 2, y: y - 3, fill: "#2fd37c", "font-size": 9 }, "2R 목표 " + pf(ch.s, ch.t2) + " (절반 익절)"); }
       if (ch.flat) { const y = Y(ch.flat); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#ffb020", "stroke-width": 1.2, "stroke-dasharray": "2 3" }); svg.add("text", { x: L + 2, y: y + 10, fill: "#ffb020", "font-size": 9 }, "손절 " + pf(ch.s, ch.flat)); }
       ch.marks.forEach((mk) => { const i = ch.t.indexOf(mk.d); if (i < k0) return; const x = X(i - k0), buy = mk.t === "buy", col = buy ? "#2ecc71" : "#ff5d73";
         const y = buy ? Y(ch.l[i]) + 5 : Y(ch.h[i]) - 5;
@@ -7505,6 +7506,8 @@
         chips.push(["평단 → 현재", pf(ch.s, p.avg) + " → " + pf(ch.s, last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
         else if (ch.flat) chips.push(["손절선 대비", sg((last / ch.flat - 1) * 100), cc(last - ch.flat)]);
+        if (ch.t2) chips.push(["2R 목표까지", sg((ch.t2 / last - 1) * 100), "var(--sub)"]);
+        else if (p.half) chips.push(["상태", "절반 익절함 · 20일선 이탈 시 매도", "var(--sub)"]);
       } else {
         chips.push(["현재가", pf(ch.s, last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
