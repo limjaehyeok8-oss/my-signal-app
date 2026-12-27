@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기록</title>
+<style>body{font:18px/1.6 sans-serif;margin:16px;max-width:640px}.big{font-size:26px;font-weight:800;margin:20px 0}</style></head>
+<body><div id="out" class="big">기록 중…</div>
+<script>
+// 주소 뒤 #t=토큰&buy=종목&p=가격 → 내 종목에 매수 기록 / #t=토큰&sell=종목 → 내 종목에서 제거(매도 기록)
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
+const out = document.getElementById("out"), q = new URLSearchParams(location.hash.slice(1));
+let tok = q.get("t"); if (!tok) { try { tok = JSON.parse(localStorage.getItem("sigTok") || "null"); } catch (e) {} }
+const buy = q.get("buy"), sell = q.get("sell");
+const call = async (b) => (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) })).json();
+(async () => {
+  if (!tok || (!buy && !sell)) { out.textContent = "토큰이나 종목이 없어요"; return; }
+  try {
+    if (buy) { const r = await call({ action: "addHolding", token: tok, symbol: buy, avgPrice: String(q.get("p") || "") }); out.textContent = r && r.ok ? "✅ 매수 기록됨: " + buy + (q.get("p") ? " (" + q.get("p") + "원)" : "") : "❌ 실패: " + ((r && r.msg) || "알 수 없음"); }
+    else { const r = await call({ action: "removeHolding", token: tok, symbol: sell, quiet: true }); out.textContent = r && r.ok ? "✅ 매도 기록됨: " + sell : "❌ 실패: " + ((r && r.msg) || "알 수 없음"); }
+  } catch (e) { out.textContent = "❌ 실패: " + e; }
+})();
+</script></body></html>
