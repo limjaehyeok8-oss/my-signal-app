@@ -2616,7 +2616,7 @@
     $("frBox").addEventListener("toggle", () => { if ($("frBox").open) loadFriends(); });
 
     // ===== 추천 탭: 오늘 신호 뜬 종목 =====
-    let pickNext = [], krFilt = "", krRecGrp = "", pickGroupList = [], pickGroupOrder = {}, pickData = [], pickFilter = "today", pickGroup = "", pickBbs = null, pickAi = null, bbKind = "w", bbSort = "sc";
+    let krGrpOpen = false, pickNext = [], krFilt = "", krRecGrp = "", pickGroupList = [], pickGroupOrder = {}, pickData = [], pickFilter = "today", pickGroup = "", pickBbs = null, pickAi = null, bbKind = "w", bbSort = "sc";
     function renderGroups() {
       const box = $("pickGroups"); box.textContent = "";
       const cnt = {};
@@ -3143,11 +3143,17 @@
       const BOND_G = "🛡️ 채권·안전자산";
       let rows = r.rows.filter((x) => x.g !== BOND_G && !mbOut(x) && (x.v200 == null || x.v200 >= 0)).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 200일선 아래는 숨김, 나머지는 1개월 상승률 순
       { const fr = mkEl("div", "perRow"), sg = mkEl("div", "perSeg"); [["", "전체"], ["top", "🏆 성적 좋은 것만"]].forEach(([k, n]) => { const bt = mkEl("button", k === krFilt ? "on" : "", n); bt.onclick = () => { krFilt = k; paintKrRec(); }; sg.appendChild(bt); }); fr.appendChild(sg); list.appendChild(fr); }
-      { const gs = [KR_NEXT_G]; r.rows.forEach((x) => { if (gs.indexOf(x.g) === -1) gs.push(x.g); }); const gr = mkEl("div", "pkChips"); gr.style.margin = "4px 0 8px";
-        [["", "전체 분야"]].concat(gs.map((g) => [g, g])).forEach(([k, n]) => { const bt = mkEl("button", k === krRecGrp ? "on" : "", n); bt.onclick = () => { krRecGrp = k; paintKrRec(); }; gr.appendChild(bt); }); list.appendChild(gr); }
+      const gOf = (x) => (x.g === "나스닥 커버드콜" ? "배당·커버드콜" : x.g);   // 비슷한 분야는 하나로 합침
+      { const cnt = {}; r.rows.forEach((x) => { if (x.g !== BOND_G && !mbOut(x) && (x.v200 == null || x.v200 >= 0)) cnt[gOf(x)] = (cnt[gOf(x)] || 0) + 1; });
+        const gs = [["전체 분야", ""], [KR_NEXT_G, KR_NEXT_G]]; const seen = {}; r.rows.forEach((x) => { const g = gOf(x); if (!seen[g]) { seen[g] = 1; gs.push([g + (cnt[g] ? " " + cnt[g] : ""), g]); } });
+        const cur = (gs.find((q) => q[1] === krRecGrp) || gs[0])[0], box = mkEl("div", "pkGrpBox"); box.style.cssText = "display:block;margin:4px 0 8px";
+        const btn = mkEl("button", "pkGrpBtn" + (krGrpOpen ? " open" : "")); btn.appendChild(mkEl("span", null, "분야 · " + cur)); btn.appendChild(mkEl("span", "arr", "▾"));
+        const menu = mkEl("div", "pkGrpMenu"); menu.style.display = krGrpOpen ? "block" : "none";
+        gs.forEach(([n, k]) => { const bt = mkEl("button", k === krRecGrp ? "on" : "", n); bt.onclick = () => { krRecGrp = k; krGrpOpen = false; paintKrRec(); }; menu.appendChild(bt); });
+        btn.onclick = () => { krGrpOpen = !krGrpOpen; paintKrRec(); }; box.appendChild(btn); box.appendChild(menu); list.appendChild(box); }
       if (krRecGrp === KR_NEXT_G) rows = rows.filter((x) => KR_NEXT[String(x.s).replace(/\.KS$/, "")]);   // 유망 ETF: 1개월 상승률 순 (위에서 이미 정렬됨)
       else if (krRecGrp === BOND_G) rows = r.rows.filter((x) => x.g === BOND_G);   // 채권·안전자산: 안전한 순서(머니마켓→단기채→회사채→국채→장기채) 그대로, 200일선 상관없이 전부
-      else if (krRecGrp) rows = rows.filter((x) => x.g === krRecGrp);
+      else if (krRecGrp) rows = rows.filter((x) => gOf(x) === krRecGrp);
       { const BR = /^(TIGER|KODEX|ACE|RISE|SOL|PLUS|KIWOOM|HANARO|1Q|WON|TIME|KoAct|FOCUS|마이티|파워|히어로즈|BNK|DAISHIN343|UNICORN|VITA)\s*/, dk = (x) => (x.n || "").replace(BR, "").replace(/\s+/g, ""), best = {};   // 같은 종목 구성(브랜드만 다른 ETF)은 시가총액 큰 것 하나만
         const pick = (arr) => { const b = {}; arr.forEach((x) => { const k = x.g + "|" + dk(x); if (!b[k] || (x.cap || 0) > (b[k].cap || 0)) b[k] = x; }); return arr.filter((x) => b[x.g + "|" + dk(x)] === x); };
         if (krRecGrp !== BOND_G) rows = pick(rows); window._krPick = pick; }
@@ -3155,7 +3161,7 @@
       list.appendChild(mkEl("div", "alertHint", "200일선 아래에 있는 한국 상장 ETF는 빼고, 나머지를 1개월 상승률 순으로 보여줘요. 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (rows.length) appendLimited(list, rows, false, "krrec", true, krRecCard);
       if (krRecGrp && krRecGrp !== KR_NEXT_G && krRecGrp !== BOND_G) {     // 숨기지 않고 보여줌: 200일선 아래·월봉 약세는 따로 표시
-        const hid = window._krPick(r.rows.filter((x) => x.g === krRecGrp && (mbOut(x) || (x.v200 != null && x.v200 < 0))));
+        const hid = window._krPick(r.rows.filter((x) => gOf(x) === krRecGrp && (mbOut(x) || (x.v200 != null && x.v200 < 0))));
         if (hid.length) {
           list.appendChild(mkEl("div", "alertHint", (rows.length ? "" : "추천할 종목이 없어요. ") + "⚠️ 아래는 200일선 아래(또는 월봉 약세)라 추천은 아니에요. 참고만 하세요."));
           appendLimited(list, hid.sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)), false, "krrechid", true, krRecCard);
