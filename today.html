@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오늘 살 후보 (ETF)</title>
-<style>body{font:16px/1.6 sans-serif;margin:16px;max-width:640px}h1{font-size:20px}.big{font-size:28px;font-weight:800;margin:24px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left}small{color:#666}.ch svg{width:100%;height:140px;display:block;background:#f6f6f6}</style></head>
+<style>body{font:16px/1.6 sans-serif;margin:16px;max-width:640px}h1{font-size:20px}.big{font-size:28px;font-weight:800;margin:24px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left}small{color:#666}h2{font-size:17px;margin:22px 0 4px}.ch svg{width:100%;height:140px;display:block;background:#f6f6f6}</style></head>
 <body>
 <h1>오늘 살 후보 · 한국 안전 ETF (채권·안전자산)</h1>
 <div id="out">불러오는 중…</div>
@@ -16,15 +16,23 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
   try {
     const r = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getKrEtf", token: tok }) })).json();
     if (!r || !r.ok) { out.textContent = "데이터를 못 불러왔어요: " + ((r && r.msg) || "등록 안 된 토큰"); return; }
-    const rows = r.rows.filter((x) => x.g === "🛡️ 채권·안전자산" && !(x.mb === 1 || x.hm === 1) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3))
+    const BOND = "🛡️ 채권·안전자산", okMb = (x) => !(x.mb === 1 || x.hm === 1);
+    const rows = r.rows.filter((x) => x.g === BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3) && !/금리/.test(x.n))
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
+    const rate = r.rows.filter((x) => x.g === BOND && okMb(x) && /금리|CD|KOFR/.test(x.n) && !/SOFR|미국달러/.test(x.n) && (x.v200 == null || x.v200 >= 0) && x.dd > -2)
+      .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
+    const all = rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
-    let h = "<small>기준 " + (r.at || "") + " · 200일선 위 · 3개월 상승 · 고점 대비 -5% 안쪽 · 최근 1개월 -1% 이상 · 1년 -3% 이상</small>";
-    if (!rows.length) h += '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
-    else h += '<table><tr><th>종목</th><th>가격</th><th>이유</th><th>기록</th></tr>' + rows.map((x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>3개월 " + f(x.m3) + " · 1년 " + f(x.y1) + " · 1개월 " + f(x.m1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr><tr><td colspan="4"><div class="ch" data-s="' + x.s + '"></div></td></tr>').join("") + "</table>";
+    const tr = (x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>3개월 " + f(x.m3) + " · 1년 " + f(x.y1) + " · 1개월 " + f(x.m1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr><tr><td colspan="4"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
+    const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>이유</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
+    let h = "<small>기준 " + (r.at || "") + "</small>";
+    h += "<h2>🛡️ 안전 채권 ETF</h2><small>200일선 위 · 3개월 상승 · 고점 대비 -5% 안쪽 · 최근 1개월 -1% 이상 · 1년 -3% 이상</small>";
+    h += rows.length ? tbl(rows) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
+    h += "<h2>💵 금리 액티브 (현금 대용)</h2><small>CD금리·KOFR 등 · 200일선 위 · 고점 대비 -2% 안쪽 · 수익은 작지만 가격이 안정적이에요</small>";
+    h += rate.length ? tbl(rate) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
     out.innerHTML = h;
-    if (rows.length) try {
-      const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: rows.map((x) => x.s) }) })).json();
+    if (all.length) try {
+      const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
       document.querySelectorAll(".ch").forEach((el) => {
         const d = sp && sp.map && sp.map[el.dataset.s]; if (!d || !d.c || d.c.length < 10) { el.textContent = "(차트 없음)"; return; }
         const n = d.c.length, W = 600, H = 140, lo0 = Math.min(...d.l, ...(d.m2 || []).filter((v) => v != null)), hi0 = Math.max(...d.h), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
