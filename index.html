@@ -7510,7 +7510,9 @@
       }
       const tb = mkEl("div", "bpChips");
       chips.forEach((r) => { const c = mkEl("div", "bpChip"); c.appendChild(mkEl("small", null, r[0])); const v = mkEl("b", null, r[1]); if (r[2]) v.style.color = r[2]; c.appendChild(v); tb.appendChild(c); });
-      box.appendChild(tb); return box;
+      box.appendChild(tb);
+      if (ch.s) { box.style.cursor = "pointer"; box.onclick = (e) => { if (e.target.closest("button, a, input, select")) return; goAnalyze(ch.s); }; }   // 카드를 누르면 종목 분석
+      return box;
     }
     // 🍀 과거 초저점이 뜬 뒤 13주 성적을 막대로 (위=오름, 아래=내림)
     function lowBars(lr) {
