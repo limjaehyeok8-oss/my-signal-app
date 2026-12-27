@@ -2446,6 +2446,13 @@
     window.addEventListener("popstate", () => { alViewOpen = false; });
 
     // ===== 친구: 종목·평단 보기 =====
+    let _krNmMap = null, _krNmSrc = null;
+    function symLabel(sym) {                                         // 한국 ETF는 숫자 대신 이름으로 표시 (못 찾으면 그대로)
+      sym = String(sym || ""); if (!/^\d{6}\.(KS|KQ)$/.test(sym)) return sym;
+      const d = (typeof krData !== "undefined" && krData) || lsGet("sigKr");
+      if (d !== _krNmSrc) { _krNmSrc = d; _krNmMap = {}; ((d && d.rows) || []).forEach((r) => { if (r && r.s && r.n) _krNmMap[r.s] = r.n; }); }
+      return (_krNmMap && _krNmMap[sym]) || sym;
+    }
     function paintFriendsAndMe(fh, sr0) {
       const hold = $("frHold");
       if (fh && fh.ok && fh.me && fh.me.length) {              // 친구 목록과 같은 경로로 내 종목도 받아서 그림
@@ -2472,7 +2479,7 @@
           f.holdings.slice().sort((a, b) => (b.pnl == null ? -999 : b.pnl) - (a.pnl == null ? -999 : a.pnl)).forEach((x) => {                 // 수익률 높은 순 (신호 상태가 오면 상태별로 다시 묶음)
             const item = mkEl("div", "frItem"); item.dataset.pnl = x.pnl == null ? "-999" : x.pnl;
             const row = mkEl("div", "frRow"); row.dataset.xsym = x.symbol; if (x.avgPrice != null) row.dataset.avg = x.avgPrice; row.dataset.px = x.price;
-            const sym = mkEl("span", "sym", x.symbol);
+            const sym = mkEl("span", "sym", symLabel(x.symbol));
             sym.onclick = () => { symbolEl.value = x.symbol; analyze(x.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); };
             row.appendChild(sym);
             { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.symbol; sym.appendChild(tm); needTrend(x.symbol); }   // 내 종목처럼 추세·과매수·다이버 표시
@@ -4103,7 +4110,7 @@
           bh.appendChild(cp); card.appendChild(bh); }
         if (botSet && botSet[h.symbol] === "long" && !botHdrL) { botHdrL = true; const bh2 = mkEl("div", "botGrp"); bh2.appendChild(mkEl("span", null, "🐢 장기 매수 봇 편입 종목 (최대 3개 · 55일 저가 깨면 정리)")); card.appendChild(bh2); }
         const row = mkEl("div", "frRow"); row.dataset.xsym = h.symbol; if (h.avgPrice != null) row.dataset.avg = h.avgPrice; row.dataset.px = h.price; row.dataset.cur = h.price;
-        const sym = mkEl("span", "sym", h.symbol);
+        const sym = mkEl("span", "sym", symLabel(h.symbol));
         sym.onclick = (e) => { e.stopPropagation(); symbolEl.value = h.symbol; analyze(h.symbol); };
         row.appendChild(sym);
         { const sb = mkEl("span", "sub", (h.avgPrice != null ? "평단 " + fmt(h.avgPrice) + " · " : "") + "현재 " + fmt(h.price)); const tg = secTagOf(h.symbol); if (tg) sb.dataset.tag = tg; row.appendChild(sb); }
