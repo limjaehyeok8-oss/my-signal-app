@@ -1,0 +1,36 @@
+===== 069500
+https://m.stock.naver.com/api/stock/069500/etfAnalysis 200 4407
+    {"itemCode":"069500","itemName":"KODEX 200","etfSummary":"1좌당 순자산가치의 변동률을 기초지수인 KOSPI200의 변동률과 유사하도록 투자신탁재산을 운용하는 것을 목표로 합니다.한국거래소가 산출하는 KOSPI200 지수는 한국을 대표하는 200개 종목의 시가총액을 지수화한 것입니다. 200개 종목은 시장 대표성, 유동성, 업종 대표성을 고려하여 선정하는데, 전체 종목을 9개업 군으로 분류하여 시가총액과 거래량 비중이 높은 종목들을 우선 선정합니다.","listedDate":"20021014","issuerName":"삼성자산운용(ETF)","etfBaseIndex":"코스피 200","marketValue":"21조 3,028억","totalNav":"21조 1
+https://api.stock.naver.com/etf/069500/basic ERR 24
+    HTTP Error 409: Conflict
+https://api.stock.naver.com/etf/069500/portfolio ERR 25
+    HTTP Error 404: Not Found
+https://m.stock.naver.com/api/etf/069500/portfolio ERR 19
+    HTTP Error 404: 404
+https://finance.naver.com/api/sise/etfItemList.nhn 200 254280
+    {"resultCode":"success","result":{"etfItemList":[{"itemcode":"069500","etfTabCode":1,"itemname":"KODEX 200","nowVal":81495,"risefall":"2","changeVal":710,"changeRate":0.88,"nav":81513.0,"threeMonthEarnRate":-27.8712,"quant":16505909,"amonut":1347977,"marketSum":213028},{"itemcode":"360750","etfTabCode":4,"itemname":"TIGER ̱S&P500","nowVal":24500,"risefall":"2","changeVal":245,"changeRate":1.01,"na
+yahoo err 069500.KS: No Fund data found.
+===== 0102A0
+https://m.stock.naver.com/api/stock/0102A0/etfAnalysis 200 4345
+    {"itemCode":"0102A0","itemName":"TIGER 미국AI소프트웨어TOP4Plus","etfSummary":"- 이 ETF는 미국 주식을 주된 투자대상으로 하며, “Akros 미국AI소프트웨어Top4Plus 지수(Price Return)(원화환산)”의 수익률 추종을 목적으로 하는 ETF입니다.<br><br>- “Akros 미국AI소프트웨어Top4Plus 지수(Price Return)(원화환산)”는 미국 상장 기업 중 AI 소프트웨어 산업 관련도를 기준으로 상위 10개 종목을 선별합니다. <br><br>- 10개 종목 중 관련도 상위 4개 종목에 70% 비중을 집중 적용합니다. : 1위 종목 25%, 2~4위 종목 각 15%<br>(※ 단, 10개 종목 중 유동시총 하위 3개는 제외)","
+https://api.stock.naver.com/etf/0102A0/basic ERR 24
+    HTTP Error 409: Conflict
+https://api.stock.naver.com/etf/0102A0/portfolio ERR 25
+    HTTP Error 404: Not Found
+https://m.stock.naver.com/api/etf/0102A0/portfolio ERR 19
+    HTTP Error 404: 404
+https://finance.naver.com/api/sise/etfItemList.nhn 200 254280
+    {"resultCode":"success","result":{"etfItemList":[{"itemcode":"069500","etfTabCode":1,"itemname":"KODEX 200","nowVal":81495,"risefall":"2","changeVal":710,"changeRate":0.88,"nav":81513.0,"threeMonthEarnRate":-27.8712,"quant":16505909,"amonut":1347977,"marketSum":213028},{"itemcode":"360750","etfTabCode":4,"itemname":"TIGER ̱S&P500","nowVal":24500,"risefall":"2","changeVal":245,"changeRate":1.01,"na
+yahoo err 0102A0.KS: No Fund data found.
+===== 365780
+https://m.stock.naver.com/api/stock/365780/etfAnalysis 200 3916
+    {"itemCode":"365780","itemName":"ACE 국고채10년","etfSummary":"· 이 투자신탁은 KIS채권평가가 발표하는 “KIS 10년국고채 지수”를 기초지수로 하여 1좌당 순자산가치의 변동률을 기초지수와 유사하도록 투자신탁재산을 운용함을 목적으로 합니다.<br><br>· KIS채권평가가 산출·발표하는 KIS 10년국고채 지수는 KIS 10Y KTB Index는 한국 장기 국고채 시장을 대표하는 지수로, 10년국채 선물 결제기준 채권 2종목을 포함한 3종목의 국고채권으로 구성되어 있으며, 2010년 9월 1일을 10,000pt기준으로 산출·발표한 지수입니다.","listedDate":"20201015","issuerName":"한국투신운용(ETF)","etfBaseIndex":"
+https://api.stock.naver.com/etf/365780/basic ERR 24
+    HTTP Error 409: Conflict
+https://api.stock.naver.com/etf/365780/portfolio ERR 25
+    HTTP Error 404: Not Found
+https://m.stock.naver.com/api/etf/365780/portfolio ERR 19
+    HTTP Error 404: 404
+https://finance.naver.com/api/sise/etfItemList.nhn 200 254280
+    {"resultCode":"success","result":{"etfItemList":[{"itemcode":"069500","etfTabCode":1,"itemname":"KODEX 200","nowVal":81495,"risefall":"2","changeVal":710,"changeRate":0.88,"nav":81513.0,"threeMonthEarnRate":-27.8712,"quant":16505909,"amonut":1347977,"marketSum":213028},{"itemcode":"360750","etfTabCode":4,"itemname":"TIGER ̱S&P500","nowVal":24500,"risefall":"2","changeVal":245,"changeRate":1.01,"na
+yahoo err 365780.KS: No Fund data found.
