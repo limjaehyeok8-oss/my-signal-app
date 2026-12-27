@@ -60,7 +60,8 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     if (all.length) try {
       const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
       document.querySelectorAll(".ch").forEach((el) => {
-        const d = sp && sp.map && sp.map[el.dataset.s]; if (!d || !d.c || d.c.length < 10) { el.textContent = "(차트 없음)"; return; }
+        let d = sp && sp.map && sp.map[el.dataset.s]; if (d && d.n90) d = Object.assign({}, d.n90, { bs: d.n90.hs });   // 90일 차트
+        if (!d || !d.c || d.c.length < 10) { el.textContent = "(차트 없음)"; return; }
         const n = d.c.length, W = 600, H = 140, lo0 = Math.min(...d.l, ...(d.m2 || []).filter((v) => v != null)), hi0 = Math.max(...d.h), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
         const X = (i) => 4 + (W - 8) * (i + 0.5) / n, Y = (v) => 4 + (H - 8) * (1 - (v - lo) / (hi - lo));
         let g = "";
