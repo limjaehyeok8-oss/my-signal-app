@@ -153,6 +153,25 @@ function _botDecideWeekly(st, data, day, weekDone) {
   cands.slice(0, Math.max(0, slots)).forEach(function (c) { orders.push({act: "buy", s: c.s, why: "주봉 하이킨아시 양봉 (최근 3개월 강한 순)"}); });
   return orders;
 }
+// 1234(W자) 타점 등급 (백테스트: 우량주 86개 · 2R 절반 익절+20일선 매도 기준)
+//  레어 = 최근 10일 안에 55일 고점 돌파 (승률 60% · 평균 +10.8%, 14년 734건)
+//  좋음 = 52주 고점 5% 안쪽(승률 54%) 또는 60일 수익 +10% 이상(승률 55%)
+//  일반 = W자만 (승률 49%, 평균 +5.4%)
+function botGrade(d) {
+  var n = d.c.length, k, j;
+  if (n < 120) return {rank: 0, name: "일반"};
+  var lb = Math.min(250, n - 1), hi250 = 0;
+  for (k = n - 1 - lb; k < n - 1; k++) hi250 = Math.max(hi250, d.h[k]);
+  var rare = false;
+  for (k = n - 10; k < n && !rare; k++) {
+    if (k < 56) continue;
+    var hi55 = 0; for (j = k - 55; j < k; j++) hi55 = Math.max(hi55, d.h[j]);
+    if (d.c[k] > hi55) rare = true;
+  }
+  if (rare) return {rank: 2, name: "레어"};
+  if (d.c[n - 1] >= 0.95 * hi250 || (n > 61 && d.c[n - 1] / d.c[n - 61] - 1 >= 0.10)) return {rank: 1, name: "좋음"};
+  return {rank: 0, name: "일반"};
+}
 function _botDecideDaily(st, data, day) {
   var orders = [], selling = 0;
   st.pos.forEach(function (p) {
@@ -170,11 +189,11 @@ function _botDecideDaily(st, data, day) {
     if (!d || d.c.length < 60 || d.dates[d.dates.length - 1] !== day) return;
     var n = d.c.length, w = botW1234(botHaGreen(d.o, d.h, d.l, d.c), d.l, n - 1);
     if (!w) return;
-    cands.push({s: s, l1: w.l1, risk: (d.c[n - 1] / w.l1 - 1) * 100});
+    cands.push({s: s, l1: w.l1, risk: (d.c[n - 1] / w.l1 - 1) * 100, gr: botGrade(d)});
   });
-  cands.sort(function (a, b) { return a.risk - b.risk; });          // 손절선이 가까운(잃을 폭이 작은) 순
+  cands.sort(function (a, b) { return (b.gr.rank - a.gr.rank) || (a.risk - b.risk); });          // 등급 높은 순(레어→좋음→일반), 같으면 손절선이 가까운(잃을 폭이 작은) 순
   cands.slice(0, Math.max(0, slots)).forEach(function (c) {
-    orders.push({act: "buy", s: c.s, l1: c.l1, why: "1234(W자) 4번 양봉 · 손절선 " + c.l1.toFixed(2) + " (-" + c.risk.toFixed(1) + "%)"});
+    orders.push({act: "buy", s: c.s, l1: c.l1, grade: c.gr.name, why: "[" + c.gr.name + " 타점] 1234(W자) 4번 양봉 · 손절선 " + c.l1.toFixed(2) + " (-" + c.risk.toFixed(1) + "%)"});
   });
   return orders;
 }
