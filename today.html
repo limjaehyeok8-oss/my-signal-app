@@ -23,8 +23,8 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
     const all = rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
-    const tr = (x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>3개월 " + f(x.m3) + " · 1년 " + f(x.y1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr><tr><td colspan="4"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
-    const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>이유</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
+    const tr = (x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td>" + '<td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr><tr><td colspan="3"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
+    const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
     let h = "<small>기준 " + (r.at || "") + "</small>";
     h += "<h2>🛡️ 안전 채권 ETF</h2>";
     h += rows.length ? tbl(rows) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
