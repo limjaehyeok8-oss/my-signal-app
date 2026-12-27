@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오늘 살 후보 (ETF)</title>
 <style>body{font:16px/1.6 sans-serif;margin:16px;max-width:640px}h1{font-size:20px}.big{font-size:28px;font-weight:800;margin:24px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left}small{color:#666}h2{font-size:17px;margin:22px 0 4px}.ch svg{width:100%;height:140px;display:block;background:#f6f6f6}</style></head>
 <body>
-<h1>오늘 살 후보 · 한국 안전 ETF (채권·안전자산)</h1>
+<h1>오늘 살 후보 · 한국 ETF</h1>
 <div id="out">불러오는 중…</div>
 <script>
 // 주소 뒤에 #t=내토큰 을 붙이면 그 토큰으로, 없으면 이 브라우저에 저장된 토큰으로 읽어요 (#은 서버로 안 보내져요)
@@ -23,15 +23,18 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
     const kr = r.rows.filter((x) => x.g !== BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && x.dd > -10 && !/레버리지|인버스|곱버스|2X|선물/.test(x.n))
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
-    const all = rows.concat(rate, kr);
+    const kd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), krOnly = kd >= "2026-12-29";   // 12/29부터는 한국 ETF 추천만
+    const all = krOnly ? kr : rows.concat(rate, kr);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
     const tr = (x) => "<tr><td>" + x.n + "</td><td>" + x.p.toLocaleString() + "원</td>" + '<td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a> · <a href="index.html#sym=' + encodeURIComponent(x.s) + '">자세히 보기</a></td></tr><tr><td colspan="3"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
     const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
     let h = "<small>기준 " + (r.at || "") + "</small>";
-    h += "<h2>🛡️ 안전 채권 ETF</h2>";
-    h += rows.length ? tbl(rows) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
-    h += "<h2>💵 금리 액티브 (현금 대용)</h2>";
-    h += rate.length ? tbl(rate) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
+    if (!krOnly) {
+      h += "<h2>🛡️ 안전 채권 ETF</h2>";
+      h += rows.length ? tbl(rows) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
+      h += "<h2>💵 금리 액티브 (현금 대용)</h2>";
+      h += rate.length ? tbl(rate) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
+    }
     h += "<h2>🇰🇷 한국 ETF (추천)</h2>";
     h += kr.length ? tbl(kr) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
     out.innerHTML = h;
