@@ -23,12 +23,12 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
     const all = rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
-    const tr = (x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>3개월 " + f(x.m3) + " · 1년 " + f(x.y1) + " · 1개월 " + f(x.m1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr><tr><td colspan="4"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
+    const tr = (x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>3개월 " + f(x.m3) + " · 1년 " + f(x.y1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr><tr><td colspan="4"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
     const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>이유</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
     let h = "<small>기준 " + (r.at || "") + "</small>";
-    h += "<h2>🛡️ 안전 채권 ETF</h2><small>200일선 위 · 3개월 상승 · 고점 대비 -5% 안쪽 · 최근 1개월 -1% 이상 · 1년 -3% 이상</small>";
+    h += "<h2>🛡️ 안전 채권 ETF</h2>";
     h += rows.length ? tbl(rows) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
-    h += "<h2>💵 금리 액티브 (현금 대용)</h2><small>CD금리·KOFR 등 · 200일선 위 · 고점 대비 -2% 안쪽 · 수익은 작지만 가격이 안정적이에요</small>";
+    h += "<h2>💵 금리 액티브 (현금 대용)</h2>";
     h += rate.length ? tbl(rate) : '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
     out.innerHTML = h;
     if (all.length) try {
@@ -40,7 +40,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
         let g = "";
         for (let i = 0; i < n; i++) { const c = d.c[i] >= d.o[i] ? "#e53935" : "#1e6fe8", x = X(i); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(d.h[i]) + '" y2="' + Y(d.l[i]) + '" stroke="' + c + '"/><rect x="' + (x - 1.2) + '" y="' + Y(Math.max(d.o[i], d.c[i])) + '" width="2.4" height="' + Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i]))) + '" fill="' + c + '"/>'; }
         const pl = (arr, col) => { const p = (arr || []).map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); return p.length > 1 ? '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.5"/>' : ""; };
-        el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' + g + pl(d.m, "#ffa63c") + pl(d.m2, "#8e44ad") + "</svg><small>주황 = 20일선 · 보라 = 200일선</small>";
+        el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' + g + pl(d.m, "#ffa63c") + pl(d.m2, "#8e44ad") + "</svg>";
       });
     } catch (e) {}
   } catch (e) { out.textContent = "불러오기 실패: " + e; }
