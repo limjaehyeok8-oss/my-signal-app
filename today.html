@@ -21,7 +21,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
     let h = "<small>기준 " + (r.at || "") + " · 하이킨아시 매수 신호 3거래일 이내 · 200일선 위 · 월봉 음봉 제외</small>";
     if (!rows.length) h += '<div class="big">오늘 후보 없음 — 사지 마세요</div>';
-    else h += '<table><tr><th>종목</th><th>가격</th><th>이유</th><th>기록</th></tr>' + rows.map((x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>매수 신호 " + (x.sa === 0 ? "오늘" : x.sa + "거래일 전") + " · 1개월 " + f(x.m1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr>").join("") + "</table>";
+    else h += '<table><tr><th>종목</th><th>가격</th><th>이유</th><th>기록</th></tr>' + rows.map((x) => "<tr><td>" + x.n + " (" + x.s.replace(".KS", "") + ")</td><td>" + x.p.toLocaleString() + "원</td><td>매수 신호 " + (x.sa === 0 ? "오늘" : x.sa + "거래일 전") + " · 1개월 " + f(x.m1) + " · 200일선 " + f(x.v200) + '</td><td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a></td></tr>').join("") + "</table>";
     out.innerHTML = h;
   } catch (e) { out.textContent = "불러오기 실패: " + e; }
 })();
