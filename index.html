@@ -7412,8 +7412,8 @@
           lastLab = i; });
       }
       if (ch.line) { const pts = idx.map((i, j) => ch.line[i] == null ? null : X(j).toFixed(1) + "," + Y(ch.line[i]).toFixed(1)).filter(Boolean); if (pts.length > 1) svg.add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 1.6 }); }
-      if (p) { const y = Y(p.avg); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#4da3ff", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); svg.add("text", { x: L + 2, y: y - 3, fill: "#4da3ff", "font-size": 9 }, "평단 " + pf(b.s, p.avg)); }
-      if (ch.flat) { const y = Y(ch.flat); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#ffb020", "stroke-width": 1.2, "stroke-dasharray": "2 3" }); svg.add("text", { x: L + 2, y: y + 10, fill: "#ffb020", "font-size": 9 }, "손절 " + pf(b.s, ch.flat)); }
+      if (p) { const y = Y(p.avg); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#4da3ff", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); svg.add("text", { x: L + 2, y: y - 3, fill: "#4da3ff", "font-size": 9 }, "평단 " + pf(ch.s, p.avg)); }
+      if (ch.flat) { const y = Y(ch.flat); svg.add("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#ffb020", "stroke-width": 1.2, "stroke-dasharray": "2 3" }); svg.add("text", { x: L + 2, y: y + 10, fill: "#ffb020", "font-size": 9 }, "손절 " + pf(ch.s, ch.flat)); }
       ch.marks.forEach((mk) => { const i = ch.t.indexOf(mk.d); if (i < k0) return; const x = X(i - k0), buy = mk.t === "buy", col = buy ? "#2ecc71" : "#ff5d73";
         const y = buy ? Y(ch.l[i]) + 5 : Y(ch.h[i]) - 5;
         svg.add("path", { d: buy ? "M" + x + " " + (y - 1) + " l-4 7 h8 z" : "M" + x + " " + (y + 1) + " l-4 -7 h8 z", fill: col });
@@ -7421,8 +7421,8 @@
       const last = ch.c[n - 1], lv = ch.line ? ch.line[n - 1] : null;
       const sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cc = (v) => (v >= 0 ? cUp : cDn);
       const head = mkEl("div", "bpHd");
-      const hl = mkEl("div", "bpHdL"); hl.appendChild(mkEl("b", "bpSym", ch.s));
-      const subTxt = p ? (b.noQty ? "내 평단 " + pf(b.s, p.avg) : (p.low ? "🍀초저점 · " : "") + shr(p.q) + " 보유 · 평가 " + won(p.q * p.px * fx)) : "미보유";
+      const hl = mkEl("div", "bpHdL"); hl.appendChild(mkEl("b", "bpSym", symLabel(ch.s)));
+      const subTxt = p ? (b.noQty ? "내 평단 " + pf(ch.s, p.avg) : (p.low ? "🍀초저점 · " : "") + shr(p.q) + " 보유 · 평가 " + won(p.q * p.px * fx)) : "미보유";
       hl.appendChild(mkEl("div", "bpSub", subTxt + (ch.line ? " · 주황 " + ch.lineLabel.replace(/\(.*\)/, "") : ""))); head.appendChild(hl);
       if (p) { const up = p.pnl >= 0, col = up ? cUp : cDn, pl = p.q * (p.px - p.avg) * fx, hr = mkEl("div", "bpHdR");
         const pill = mkEl("span", "bpPill", (up ? "▲ " : "▼ ") + Math.abs(p.pnl).toFixed(1) + "%"); pill.style.background = col; hr.appendChild(pill);
@@ -7458,11 +7458,11 @@
       }
       const chips = [];
       if (p) {
-        chips.push(["평단 → 현재", pf(b.s, p.avg) + " → " + pf(b.s, last)]);
+        chips.push(["평단 → 현재", pf(ch.s, p.avg) + " → " + pf(ch.s, last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
         else if (ch.flat) chips.push(["손절선 대비", sg((last / ch.flat - 1) * 100), cc(last - ch.flat)]);
       } else {
-        chips.push(["현재가", pf(b.s, last)]);
+        chips.push(["현재가", pf(ch.s, last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
       }
       const tb = mkEl("div", "bpChips");
