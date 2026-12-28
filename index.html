@@ -5574,7 +5574,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!myToken) return;
       loadHeatSide();
       const c = lsGet("sigHeat"); if (c) { heatQ = c; paintHeat(); }
-      if (c && Date.now() - (lsGet("sigHeatT") || 0) < 5 * 60 * 1000) return;          // 5분 안이면 서버에 안 물음
+      const nyClosed = (ms) => { try { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date(ms)), g = (t) => (p.find((x) => x.type === t) || {}).value, hm = (Number(g("hour")) % 24) * 60 + Number(g("minute")); return /Sat|Sun/.test(g("weekday")) || hm < 9 * 60 + 30 || hm >= 16 * 60; } catch (e) { return false; } };
+      const lastT = lsGet("sigHeatT") || 0, ttl = nyClosed(lastT) && nyClosed(Date.now()) ? 4 * 3600 * 1000 : 5 * 60 * 1000;   // 장이 닫힌 동안 받은 값이면 4시간, 장중이면 5분 (앱을 켤 때마다 30건씩 쓰던 것 줄임)
+      if (c && Date.now() - lastT < ttl) return;          // 시간 안이면 서버에 안 물음
       lsSet("sigHeatT", Date.now());
       api({ action: "getHeat", token: myToken, symbols: HEAT.map((h) => h[0]) }).then((r) => { if (r && r.ok && r.q) { heatQ = r.q; lsSet("sigHeat", r.q); paintHeat(); } }).catch(() => {});
     }
