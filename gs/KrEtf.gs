@@ -260,13 +260,14 @@ function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
   var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v18");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  if (cache.get("kretf_fail")) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};   // 실패했으면 10분 동안 다시 안 부름 (열 때마다 149개를 또 불러 구글 사용량이 급히 차던 문제)
   var resps;
   try {
     var LIST = _krEtfUsOnly();
     resps = _UFA(LIST.map(function (e) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + e[0] + ".KS?range=5y&interval=1d&events=div", muteHttpExceptions: true};
     }));
-  } catch (e) { return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"}; }
+  } catch (e) { try { cache.put("kretf_fail", "1", 600); } catch (e2) {} return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"}; }
   var caps = {};   // 시가총액(억): 네이버 ETF 목록 한 번 호출
   try {
     var nr = UrlFetchApp.fetch("https://finance.naver.com/api/sise/etfItemList.nhn", {muteHttpExceptions: true, headers: {"User-Agent": "Mozilla/5.0"}});
@@ -299,7 +300,7 @@ function getKrEtf(token) {
         dy: Number((div / p * 100).toFixed(1)), tv: Math.round(tv / 20 / 1e8)});
     } catch (err) {}
   });
-  if (!rows.length) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};
+  if (!rows.length) { try { cache.put("kretf_fail", "1", 600); } catch (e) {} return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"}; }
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
   try { cache.put("kretf_v18", JSON.stringify(out), _quietTtl(7200, true)); } catch (e) {}
   return out;
