@@ -329,10 +329,21 @@ function getUserStats(token) {
 }
 
 // ── 서버 등록 사용자 관리 (설정 화면에서 비밀번호 입력 후) ──
-var ADMIN_PW = "1234";
-function adminListUsers(token, pw) {
-  if (!isRegistered(token)) return {ok: false, msg: "등록되지 않았어요"};
-  if (String(pw) !== ADMIN_PW) return {ok: false, msg: "비밀번호가 달라요"};
+// 비밀번호는 코드에 적지 않아요 (이 저장소는 공개). Apps Script 프로젝트 설정 → 스크립트 속성의 APP_ADMIN_PW 값을 씀 (6자 이상). 없으면 관리자 기능은 잠김
+function _adminKey(token, real) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature("adm|" + _dev(token), real)); }   // 이 기기 전용 열쇠. 비밀번호를 바꾸면 저절로 못 쓰게 됨
+function _adminErr(token, pw, key) {                                   // 통과면 "", 아니면 이유. 계정마다 10분에 5번, 전체 30번 틀리면 잠깐 막음
+  if (!isRegistered(token)) return "등록되지 않았어요";
+  var real = String(PropertiesService.getScriptProperties().getProperty("APP_ADMIN_PW") || "").trim();
+  if (real.length < 6) return "관리자 비밀번호가 아직 없어요. Apps Script 설정에서 APP_ADMIN_PW를 6자 이상으로 넣어주세요";
+  if (!pw && key) return String(key) === _adminKey(token, real) ? "" : "관리자 모드를 다시 켜주세요";
+  var c = CacheService.getScriptCache(), k = "admF_" + _dev(token), n = Number(c.get(k) || 0), a = Number(c.get("admF_all") || 0);
+  if (n >= 5 || a >= 30) return "여러 번 틀려서 잠깐 막았어요. 10분 뒤에 다시 해주세요";
+  if (String(pw || "").trim() !== real) { c.put(k, String(n + 1), 600); c.put("admF_all", String(a + 1), 600); return "비밀번호가 달라요"; }
+  c.remove(k); return "";
+}
+function adminCheck(token, pw) { var e = _adminErr(token, pw); return e ? {ok: false, msg: e} : {ok: true, key: _adminKey(token, String(PropertiesService.getScriptProperties().getProperty("APP_ADMIN_PW")).trim())}; }
+function adminListUsers(token, pw, key) {
+  var ae = _adminErr(token, pw, key); if (ae) return {ok: false, msg: ae};
   var sh = getSheet(), last = sh.getLastRow(), m = {}, names = _devNames();
   if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().forEach(function (r) {
     if (!r[0]) return;
@@ -350,9 +361,8 @@ function adminListUsers(token, pw) {
   out.sort(function (a, b) { return a.since < b.since ? 1 : -1; });
   return {ok: true, users: out};
 }
-function adminRemoveUser(token, pw, dev) {
-  if (!isRegistered(token)) return {ok: false, msg: "등록되지 않았어요"};
-  if (String(pw) !== ADMIN_PW) return {ok: false, msg: "비밀번호가 달라요"};
+function adminRemoveUser(token, pw, dev, key) {
+  var ae = _adminErr(token, pw, key); if (ae) return {ok: false, msg: ae};
   dev = String(dev || "");
   if (!dev) return {ok: false, msg: "대상이 없어요"};
   if (dev === _dev(token)) return {ok: false, msg: "내 기기는 지울 수 없어요"};
@@ -368,5 +378,6 @@ function adminRemoveUser(token, pw, dev) {
   delRows(getProfilesSheet(), [1]);
   delRows(getLinksSheet(), [1, 2]);
   try { delRows(_bfSheet(), [1]); } catch (e) {}
+  try { delRows(getMoneySheet(), [1]); } catch (e) {}
   return {ok: true, removed: cnt};
 }

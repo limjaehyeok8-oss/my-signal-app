@@ -8,7 +8,7 @@ function deleteAccount(token, confirm) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     // [시트 이름, 토큰이 들어 있는 칸(0부터)…]
-    [["holdings", 0], ["watch", 0], ["holdAlert", 0], ["bbAlert", 0], ["profiles", 0], ["links", 0, 1], ["alerts", 1], ["tokens", 0]].forEach(function (def) {
+    [["holdings", 0], ["watch", 0], ["holdAlert", 0], ["bbAlert", 0], ["profiles", 0], ["links", 0, 1], ["alerts", 1], ["money", 0], ["tokens", 0]].forEach(function (def) {
       var sh = ss.getSheetByName(def[0]); if (!sh) return;
       var last = sh.getLastRow(); if (last < 2) return;
       var vals = sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 2)).getValues(), n = 0;

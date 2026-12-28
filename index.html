@@ -489,6 +489,7 @@
     .frCard { border: none; border-radius: 18px; padding: 14px 16px 6px; margin-top: 10px; }
     .frCard .frName { display: flex; align-items: center; justify-content: space-between; font-size: 16px; margin-bottom: 6px; }
     .qtyLn { font-size: 12px; color: var(--accent2); padding: 3px 0; line-height: 1.5; cursor: pointer; } .qtyLn.none { display: none; } .qtyEdit .qtyLn.none { display: block; }
+    html:not(.adm) .admOnly { display: none !important; }   /* 다른 사람 돈: 관리자 모드를 켠 폰에서만 */
     .qtyBtn { font-size: 12px; padding: 6px 10px; margin: 2px 0 6px; }
     .frOn { background: none; padding: 0; font-size: 12px; font-weight: 700; color: var(--accent); }
     .frOn.off { color: #ffb44d; }
@@ -739,13 +740,14 @@
     .mmHd { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 14px; font-size: 14px; text-align: left; }
     .mmHd .l { flex: 1; min-width: 0; } .mmHd .l b { display: block; font-size: 18px; font-weight: 800; } .mmHd small { font-size: 12px; color: var(--sub); }
     .mmHd .p { font-size: 16px; font-weight: 800; } .mmHd .p.up { color: var(--up); } .mmHd .p.down { color: var(--down); }
+    .mmDet { padding: 0 0 14px; } .mmDet .mmHd { background: var(--card); } .mmMove { width: 100%; margin-top: 8px; padding: 11px; font-size: 13px; color: var(--accent2); } #mmOthers { margin-top: 10px; } #mmOthers > .mmMsg { font-size: 13px; color: var(--sub); }
     .mmMOpen { margin-top: 8px !important; }
     .mmBox, .mmMonths { margin-top: 8px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
     .mmBox .mmT { font-size: 13px; color: var(--sub); } .mmBox .mmV { font-size: 26px; font-weight: 800; margin-top: 2px; }
     :is(.mmBox, .mmMonths) .up { color: var(--up); } :is(.mmBox, .mmMonths) .down { color: var(--down); }
-    .mmMonths .mmRow { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
-    .mmMonths .mmRow .l { flex: 1; min-width: 0; } .mmMonths .mmRow .l b { font-size: 15px; } .mmMonths .mmRow small { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .mmMonths .mmRow .r { text-align: right; } .mmMonths .mmRow .r b { font-size: 18px; font-weight: 800; }
+    .mmRow { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+    .mmRow .l { flex: 1; min-width: 0; } .mmRow .l b { font-size: 15px; } .mmRow small { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .mmRow .r { text-align: right; } .mmRow .r b { font-size: 18px; font-weight: 800; }
     .mmBox .mmF label { display: block; font-size: 12px; color: var(--sub); margin-top: 10px; }
     .mmBox .mmF input, .mmBox textarea { width: 100%; box-sizing: border-box; font-size: 16px; padding: 11px 12px; margin-top: 4px; }
     .mmBox textarea { background: var(--card2); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
@@ -1507,7 +1509,12 @@
     #anFund .afT { font-size: 13px !important; margin-bottom: 2px !important; } #anFund .afV { font-size: 11.5px !important; padding: 2px 8px !important; } #anFund .afW { font-size: 12px !important; margin: 0 0 4px !important; }
 .tossBtn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;margin-top:7px;min-height:30px;padding:5px 11px;border-radius:10px;background:rgba(49,130,246,.16);color:#7db4ff;font-size:12.5px;font-weight:700;line-height:1.25;text-decoration:none;transition:background .15s,transform .1s}
 .tossBtn::after{content:"";flex:none;width:5px;height:5px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg);opacity:.75}
-.recCard .tossBtn{margin-top:0;min-height:36px}#bestHome .recCard .tossBtn{grid-column:2;justify-self:start;min-height:30px}.pkCard.pkChart .tossBtn{margin:0 0 0 auto}
+.recAct{display:flex;gap:6px;margin-top:auto}#bestHome .recCard .recAct{grid-area:bt;justify-self:start;margin-top:8px}
+:is(#todayRec,#bestHome) .recCard .recAct>*{flex:1 1 0;width:auto;min-width:0;min-height:34px;margin:0;padding:6px 8px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;box-sizing:border-box}
+#bestHome .recCard .recAct>*{flex:0 1 auto;padding:6px 14px}
+.recCard .recAct .tossBtn{background:#3182f6!important;color:#fff!important}.recCard .recAct .tossBtn.ok{background:#1f9d6b!important}
+.recAct:has(.tossBtn.ok)>button{display:none}
+.pkCard.pkChart .tossBtn{margin:0 0 0 auto}
 .tossBtn:active{transform:scale(.96);background:rgba(49,130,246,.28)}
 .tossBtn.ok{background:rgba(61,220,151,.16);color:#3ddc97}.tossBtn.ok::after{display:none}
 .tossBtn.big{margin:2px 0 10px;min-height:40px;padding:9px 18px;border-radius:12px;font-size:14.5px;background:#3182f6;color:#fff}
@@ -1593,12 +1600,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
       </div>
 
-      <div class="blk" id="mmCardDad" style="display:none"></div>
+      <div class="blk admOnly">
+      <button id="mmOthersBtn" class="mmHd" type="button" style="margin-top:0"><span class="l"><small>🔐 관리자만 보여요</small><b>👥 다른 사람 자산</b></span><small>▾</small></button>
+      <div id="mmOthers" style="display:none"></div>
+      </div>
       <div class="blk" id="mmCardMe"></div>
 
       <div class="blk">
       <div class="secHead secDiv">
-        <h3 id="holdTitle">내 보유 종목</h3>
+        <h3>내 보유 종목</h3>
         <button id="pfBtn" class="pfMini">📋 포트폴리오</button>
         <button id="sortBtn" class="sortBtn" aria-label="정렬">정렬: 기본</button>
       </div>
@@ -1715,7 +1725,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       <div class="setOpts" id="udOpts"><button data-v="kr">🇰🇷 상승 빨강 · 하락 파랑</button><button data-v="us">🇺🇸 상승 초록 · 하락 빨강</button><button data-v="cb">👁 색약 모드 · 상승 노랑 · 하락 파랑</button></div>
     </div>
     <div class="setRow"><h4>👥 서버 등록 사용자</h4><div id="userStats" class="alertHint" style="margin:4px 0 0">설정을 열면 불러와요</div>
-      <div style="display:flex;gap:6px;margin-top:8px"><input id="admPw" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="off" style="flex:1;min-width:0"><button id="admGo" type="button">사용자 관리</button></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="admPw" type="password" placeholder="비밀번호" autocomplete="off" style="flex:1;min-width:0"><button id="admGo" class="admOnly" type="button" style="flex:1">👥 사용자 관리</button></div>
+      <button id="admMode" type="button" style="width:100%;margin-top:8px;padding:11px"></button><div class="alertHint" id="admMsg"></div>
       <div id="admList" style="margin-top:8px"></div></div>
     <div class="setRow"><h4>차트 배경</h4>
       <div class="setOpts" id="chartBgOpts"><button data-v="dark">⬛ 검정</button><button data-v="white">⬜ 하양</button></div>
@@ -2598,7 +2609,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           nmR.appendChild(mkEl("span", "frOn" + (f.on === false ? " off" : ""), f.on === false ? "○ 알림 꺼짐" : "● 알림 켜짐"));
           nm.appendChild(nmR);
           card.appendChild(nm);
-          if (f.code) { const qb = mkEl("button", "qtyBtn", "📦 산 수량 적기 (나만 보임)"); qb.type = "button"; qb.onclick = (e) => { e.stopPropagation(); qb.textContent = card.classList.toggle("qtyEdit") ? "완료" : "📦 산 수량 적기 (나만 보임)"; }; card.appendChild(qb); }
+          if (f.code) { const qb = mkEl("button", "qtyBtn admOnly", "📦 산 수량 적기 (나만 보임)"); qb.type = "button"; qb.onclick = (e) => { e.stopPropagation(); qb.textContent = card.classList.toggle("qtyEdit") ? "완료" : "📦 산 수량 적기 (나만 보임)"; }; card.appendChild(qb); }
           f.holdings.slice().sort((a, b) => (b.pnl == null ? -999 : b.pnl) - (a.pnl == null ? -999 : a.pnl)).forEach((x) => {                 // 수익률 높은 순 (신호 상태가 오면 상태별로 다시 묶음)
             const item = mkEl("div", "frItem"); item.dataset.pnl = x.pnl == null ? "-999" : x.pnl;
             const row = mkEl("div", "frRow"); row.dataset.xsym = x.symbol; if (x.avgPrice != null) row.dataset.avg = x.avgPrice; row.dataset.px = x.price;
@@ -2611,7 +2622,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             row.appendChild(mkEl("span", "sub", (x.avgPrice != null ? "평단 " + fmt(x.avgPrice) + " · " : "") + "현재 " + fmt(x.price)));
             row.appendChild(mkEl("span", "pnl " + (x.pnl == null ? "" : (x.pnl >= 0 ? "up" : "down")), x.pnl != null ? (x.pnl >= 0 ? "+" : "") + x.pnl.toFixed(1) + "%" : "-"));
             item.appendChild(row);
-            if (f.code) item.appendChild(qtyLine("f:" + f.code, x.symbol, x.avgPrice));
+            if (f.code) { const ql = qtyLine("f:" + f.code, x.symbol, x.avgPrice); ql.classList.add("admOnly"); item.appendChild(ql); }
             const bd = mkEl("div", "alertHint", "");
             bd.dataset.fsym = x.symbol;
             item.appendChild(bd); card.appendChild(item);
@@ -4424,21 +4435,34 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return { rows: rows, sum: sum, pct: ok && ks.length > 1 ? (acc - 1) * 100 : null };
     }
     function mmLoadOf(who) { try { return mmClean(JSON.parse(localStorage.getItem(MM_KEYS[who]) || "{}")); } catch (e) { return {}; } }
-    function mmSaveOf(who, d) { try { const t = JSON.stringify(d); localStorage.setItem(MM_KEYS[who], t); return localStorage.getItem(MM_KEYS[who]) === t; } catch (e) { return false; } }
+    function mmLocal(who, d) { try { const t = JSON.stringify(d); localStorage.setItem(MM_KEYS[who], t); return localStorage.getItem(MM_KEYS[who]) === t; } catch (e) { return false; } }
     try { if (localStorage.getItem("sigMoneyWho") === "me" && localStorage.getItem("sigMoney") && !localStorage.getItem("sigMoneyMe")) { localStorage.setItem("sigMoneyMe", localStorage.getItem("sigMoney")); localStorage.removeItem("sigMoney"); } } catch (e) {}   // 잠깐 있던 [나] 이름표로 적은 기록은 내 자산으로
     const mmSg = (n) => n > 0 ? "up" : n < 0 ? "down" : "", mmPc = (n) => (n > 0 ? "+" : "") + n.toFixed(1) + "%", mmPlus = (n) => (n > 0 ? "+" : "") + mmWon(n), mmMon = (k) => k.slice(0, 4) + "년 " + Number(k.slice(5)) + "월";
-    // 카드는 켠 폰에서만 보임 (다른 사람 화면에는 흔적도 안 나옴): 이미 금액을 적은 폰은 자동, 아니면 "내 보유 종목" 글자를 길게 눌러 켜고 끔
-    function mmOn() { try { const f = localStorage.getItem("sigMoneyOn"); return f ? f === "1" : localStorage.getItem("sigMoneyWho") === "dad" || Object.keys(mmLoadOf("dad")).length > 0; } catch (e) { return false; } }
-    function mmCardPaint() { $("mmCardDad").style.display = mmOn() ? "" : "none"; }
-    onLong($("holdTitle"), () => {
-      const on = mmOn(); if (on && !confirm("아빠 자산 카드를 숨길까요?\n적은 금액은 지워지지 않아요. 다시 길게 누르면 나와요.")) return;
-      try { localStorage.setItem("sigMoneyOn", on ? "0" : "1"); } catch (e) {} mmCardPaint();
-    });
-    mmCardPaint();
-    const mmCards = {};
-    function mmMake(who, title) {                                 // who: "dad" | "me". 기록은 서로 섞이지 않음
-      const card = $(who === "dad" ? "mmCardDad" : "mmCardMe"), el = {}, mmLoad = () => mmLoadOf(who), mmSave = (d) => mmSaveOf(who, d);
-      { const h = mkEl("div", "secHead"); h.appendChild(mkEl("h3", null, title)); card.appendChild(h); }
+    // 🔐 관리자 모드: 서버가 비밀번호를 확인하면 이 기기 전용 열쇠를 줌 (비밀번호는 저장 안 함, 비밀번호를 바꾸면 열쇠도 못 씀)
+    const admKey = () => { try { return localStorage.getItem("sigAdmin") || ""; } catch (e) { return ""; } }, admOn = () => document.documentElement.classList.contains("adm");
+    function admSet(key) { try { if (key) localStorage.setItem("sigAdmin", key); else localStorage.removeItem("sigAdmin"); } catch (e) {} document.documentElement.classList.toggle("adm", !!key); $("admMode").textContent = key ? "🔓 관리자 모드 끄기" : "🔐 관리자 모드 켜기"; $("admPw").style.display = key ? "none" : ""; if (!key) { $("admList").textContent = ""; $("mmOthers").textContent = ""; $("mmOthers").style.display = "none"; } }
+    admSet(admKey());
+    $("admMode").onclick = async () => {
+      const m = $("admMsg"), b = $("admMode"); if (admOn()) { admSet(""); m.textContent = "관리자 모드를 껐어요."; return; }
+      const pw = $("admPw").value.trim(); if (!pw) { m.textContent = "비밀번호를 먼저 적어주세요"; return; }
+      b.disabled = true; m.textContent = "확인 중…";
+      try { const r = await api({ action: "adminCheck", token: myToken, pw }); if (r && r.ok && r.key) { $("admPw").value = ""; admSet(r.key); m.textContent = "✅ 켰어요. 홈에 다른 사람 자산이 보여요."; } else m.textContent = (r && r.msg) || "확인하지 못했어요"; } catch (e) { m.textContent = "확인하지 못했어요. 잠시 뒤 다시 해주세요"; }
+      b.disabled = false;
+    };
+    // 저장소: 내 것은 서버의 내 계정(이 폰에는 사본), 다른 사람 것은 관리자가 서버에서 바로 읽고 씀. save 는 바뀐 달만 보냄
+    const mmMine = { note: "저장하면 내 계정에 보관돼요. 친구에게는 안 보이고, 관리자는 볼 수 있어요.", load: () => mmLoadOf("me"),
+      save: async (set, del) => { let all = set; if (!mmSynced()) { all = Object.assign({}, mmLoadOf("me"), set); del.forEach((k) => delete all[k]); }
+        const r = await api({ action: "setMoney", token: myToken, set: all, del }); if (r && r.ok) { mmLocal("me", mmClean(r.data)); try { localStorage.setItem("sigMoneySync", "1"); } catch (e) {} } return r; } };
+    const mmSynced = () => { try { return !!localStorage.getItem("sigMoneySync") || !Object.keys(mmLoadOf("me")).length; } catch (e) { return true; } };   // 이 폰의 내 기록이 서버와 맞춰졌는지
+    let mmPullAt = 0;
+    async function mmPull(gap) {                                   // 서버의 내 기록 받기: 앱을 열 때 6시간에 한 번, 칸을 펼칠 때 1분에 한 번까지
+      if (!myToken || Date.now() - mmPullAt < 60000) return; try { if (gap && Date.now() - Number(localStorage.getItem("sigMoneyAt") || 0) < gap) return; } catch (e) {}
+      mmPullAt = Date.now(); try { const r = await api({ action: "getMoney", token: myToken }); if (!r || !r.ok) return; try { localStorage.setItem("sigMoneyAt", String(Date.now())); } catch (e) {}
+        const d = mmClean(r.data), old = JSON.stringify(mmLoadOf("me")); if (!mmSynced()) return; if (Object.keys(d).length) try { localStorage.setItem("sigMoneySync", "1"); } catch (e) {} if ((Object.keys(d).length || old !== "{}") && JSON.stringify(d) !== old) { mmLocal("me", d); mmMe(); } } catch (e) {}
+    }
+    function mmMake(card, title, store) {                         // 총금액 + 월별 수익률 한 묶음
+      const el = {}, mmLoad = store.load;
+      if (title) { const h = mkEl("div", "secHead"); h.appendChild(mkEl("h3", null, title)); card.appendChild(h); }
       [["mmOpen", "button", "mmHd"], ["mmBox", "div", "mmBox"], ["mmMOpen", "button", "mmHd mmMOpen"], ["mmMonths", "div", "mmMonths"]].forEach(([k, t, cls]) => { const e = el[k] = mkEl(t, cls); if (t === "button") e.type = "button"; else e.style.display = "none"; card.appendChild(e); });
     function mmHead() {                                           // 홈에 늘 보이는 두 줄: 총금액(누르면 입력) · 월별 수익률(누르면 달마다)
       const rows = mmCalc(mmLoad()).rows, r = rows[rows.length - 1];
@@ -4460,7 +4484,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       });
       box.appendChild(mkEl("div", "mmMsg", "달을 누르면 그달 금액을 고칠 수 있어요."));
     }
-    function mmShow(on) { el.mmBox.style.display = on ? "block" : "none"; if (on) mmRender(); else mmHead(); }
+    function mmShow(on) { el.mmBox.style.display = on ? "block" : "none"; if (on) { mmRender(); if (store === mmMine) mmPull(); } else mmHead(); }
     el.mmOpen.onclick = () => mmShow(el.mmBox.style.display === "none");
     el.mmMOpen.onclick = () => { const b = el.mmMonths, on = b.style.display === "none"; b.style.display = on ? "block" : "none"; if (on) mmList(); mmHead(); };
     mmHead();
@@ -4469,38 +4493,61 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const box = el.mmBox; if (!box) return; box.textContent = "";
       const d = mmLoad(), mon = mmMon;
       box.appendChild(mkEl("div", "mmT", edit ? "✏️ " + mon(edit) + " 고치기" : "총금액 적기"));
+      box.appendChild(mkEl("div", "mmMsg", store.note));
       const form = mkEl("div", "mmF"), fld = (label, type, val, ph) => { const l = mkEl("label", null, label), i = document.createElement("input"); i.type = type; if (type === "text") i.autocomplete = "off"; if (ph) i.placeholder = ph; i.value = val || ""; l.appendChild(i); return [l, i]; };
       const now = new Date(), cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"), ek = edit || cur, ex = edit ? d[edit] : null, num = (n) => n ? n.toLocaleString() : "";
       const [lm, im] = fld("어느 달", "month", ek), [lv, iv] = fld("총금액", "text", ex ? num(ex.v) : "", "예: 1억 500만"), [li, ii] = fld("그 사이 넣은 돈", "text", ex ? num(ex.i) : "", "없으면 비움"), [lo, io] = fld("그 사이 뺀 돈", "text", ex ? num(ex.o) : "", "없으면 비움");
       const two = mkEl("div", "mm2"), read = mkEl("div", "mmMsg"), bt = mkEl("div", "mmB"); two.appendChild(li); two.appendChild(lo); im.max = cur;
       const show = () => { const v = mmParse(iv.value); read.textContent = iv.value.trim() ? (v ? "→ " + mmWon(v) : "금액을 못 읽었어요. 1억 500만 또는 105000000 처럼 적어주세요") : ""; }; iv.oninput = show; show();
       const btn = (t, f, cls) => { const b = mkEl("button", cls, t); b.type = "button"; b.onclick = f; return b; };
-      bt.appendChild(btn("저장", () => {
+      const send = async (b, set, del, okMsg) => { b.disabled = true; read.textContent = "저장 중…"; let r = null; try { r = await store.save(set, del); } catch (e) {} if (r && r.ok) mmRender("✅ " + okMsg); else { b.disabled = false; read.textContent = "❌ " + ((r && r.msg) || "저장하지 못했어요. 잠시 뒤 다시 눌러주세요"); } };
+      bt.appendChild(btn("저장", (ev) => {
         const k = im.value, v = mmParse(iv.value), a = ii.value.trim() ? mmParse(ii.value) : 0, b = io.value.trim() ? mmParse(io.value) : 0;
         if (!/^\d{4}-\d{2}$/.test(k) || k > cur) { read.textContent = "달을 확인해 주세요 (예: " + cur + ")"; return; }
         if (!v) { read.textContent = "총금액을 확인해 주세요"; return; } if (a == null || b == null) { read.textContent = "넣은 돈·뺀 돈을 못 읽었어요"; return; }
         const n = mmLoad(); if (n[k] && k !== edit && !confirm(mon(k) + " 기록이 이미 있어요 (" + mmWon(n[k].v) + "). 바꿀까요?")) return;
-        if (edit && k !== edit) delete n[edit]; n[k] = { v: v, i: a, o: b }; mmRender(mmSave(n) ? "✅ " + mon(k) + " 저장했어요" : "❌ 이 폰에 저장하지 못했어요");
+        send(ev.target, { [k]: { v: v, i: a, o: b } }, edit && k !== edit ? [edit] : [], mon(k) + " 저장했어요");
       }, "main"));
-      if (edit) { bt.appendChild(btn("삭제", () => { if (!confirm(mon(edit) + " 기록을 지울까요?")) return; const n = mmLoad(); delete n[edit]; mmRender(mmSave(n) ? "지웠어요" : "❌ 지우지 못했어요"); })); bt.appendChild(btn("취소", () => mmRender())); }
+      if (edit) { bt.appendChild(btn("삭제", (ev) => { if (confirm(mon(edit) + " 기록을 지울까요?")) send(ev.target, {}, [edit], "지웠어요"); })); bt.appendChild(btn("취소", () => mmRender())); }
       [lm, lv, two, read, bt].forEach((e) => form.appendChild(e));
       box.appendChild(form); if (msg) box.appendChild(mkEl("div", "mmMsg", msg));
-      const tools = mkEl("div", "mmB"), area = mkEl("div");
+      if (store !== mmMine) return;
+      const tools = mkEl("div", "mmB"), area = mkEl("div");                    // 산 수량은 이 폰에만 있어서 옮기기용 (금액은 계정에 있음)
       const openArea = (val, note, apply) => { area.textContent = ""; const t = document.createElement("textarea"); t.rows = 4; t.value = val; t.readOnly = !apply; area.appendChild(mkEl("div", "mmMsg", note)); area.appendChild(t); if (apply) { const b = mkEl("div", "mmB"); b.appendChild(btn("불러오기", () => apply(t.value), "main")); area.appendChild(b); } else t.select(); };
-      if (Object.keys(mmLoadOf("dad")).length || Object.keys(mmLoadOf("me")).length || Object.keys(qtyLoad()).length) tools.appendChild(btn("기록 복사", async () => { const t = JSON.stringify({ dad: mmLoadOf("dad"), me: mmLoadOf("me"), qty: qtyLoad() }); try { await navigator.clipboard.writeText(t); area.textContent = ""; area.appendChild(mkEl("div", "mmMsg", "✅ 복사했어요. 메모장에 붙여넣어 두세요")); } catch (e) { openArea(t, "아래 글을 길게 눌러 복사하세요"); } }));
-      tools.appendChild(btn("기록 불러오기", () => openArea("", "복사해 둔 기록을 붙여넣으세요", (t) => {
-        let nd = {}, nm = {}, q = {}; try { const j = JSON.parse(t); nd = mmClean(j.dad || j.money); nm = mmClean(j.me); q = qtyClean(j.qty); } catch (e) {} const kd = Object.keys(nd), km = Object.keys(nm), qs = Object.keys(q); if (!kd.length && !km.length && !qs.length) { area.firstChild.textContent = "❌ 기록을 못 읽었어요. 복사한 글 전체를 붙여넣으세요"; return; }
-        const od = mmLoadOf("dad"), om = mmLoadOf("me"), oq = qtyLoad(), df = (a, b, k) => a[k] && JSON.stringify(a[k]) !== JSON.stringify(b[k]), dup = kd.filter((k) => df(od, nd, k)).map((k) => "아빠 " + mon(k)).concat(km.filter((k) => df(om, nm, k)).map((k) => "내 " + mon(k)), qs.filter((k) => df(oq, q, k)).map((k) => symLabel(k.split("|").pop()) + " 수량")); if (dup.length && !confirm(dup.join(", ") + " 기록이 바뀌어요. 계속할까요?")) return;
-        const ok = (!kd.length || mmSaveOf("dad", Object.assign(od, nd))) && (!km.length || mmSaveOf("me", Object.assign(om, nm))) && (!qs.length || qtySave(Object.assign(oq, q))); document.querySelectorAll(".qtyLn").forEach((e) => e._paint && e._paint());
-        mmCardPaint(); Object.values(mmCards).forEach((f) => f());
-        mmRender(ok ? "✅ 불러왔어요 (금액 " + (kd.length + km.length) + "달, 수량 " + qs.length + "종목)" : "❌ 이 폰에 저장하지 못했어요");
+      const mineQ = () => { const q = qtyLoad(); if (!admOn()) Object.keys(q).forEach((k) => { if (k.indexOf("me|") !== 0) delete q[k]; }); return q; };
+      if (Object.keys(mineQ()).length) tools.appendChild(btn("산 수량 복사", async () => { const t = JSON.stringify({ qty: mineQ() }); try { await navigator.clipboard.writeText(t); area.textContent = ""; area.appendChild(mkEl("div", "mmMsg", "✅ 복사했어요. 메모장에 붙여넣어 두세요")); } catch (e) { openArea(t, "아래 글을 길게 눌러 복사하세요"); } }));
+      tools.appendChild(btn("산 수량 불러오기", () => openArea("", "복사해 둔 산 수량을 붙여넣으세요", (t) => {
+        let q = {}; try { q = qtyClean(JSON.parse(t).qty); } catch (e) {} const qs = Object.keys(q), say = (m) => { area.firstChild.textContent = m; }; if (!qs.length) { say("❌ 산 수량을 못 찾았어요. 복사한 글 전체를 붙여넣으세요"); return; }
+        if (!admOn() && qs.some((k) => k.indexOf("me|") !== 0)) { say("🔐 다른 사람 수량이 들어 있어요. 설정에서 관리자 모드를 켠 뒤 불러오세요"); return; }
+        const oq = qtyLoad(), dup = qs.filter((k) => oq[k] && JSON.stringify(oq[k]) !== JSON.stringify(q[k])); if (dup.length && !confirm(dup.map((k) => symLabel(k.split("|").pop())).join(", ") + " 수량이 바뀌어요. 계속할까요?")) return;
+        const ok = qtySave(Object.assign(oq, q)); document.querySelectorAll(".qtyLn").forEach((e) => e._paint && e._paint()); mmRender(ok ? "✅ 산 수량 " + qs.length + "종목을 불러왔어요" : "❌ 이 폰에 저장하지 못했어요");
       })));
       box.appendChild(tools); box.appendChild(area);
-      box.appendChild(mkEl("div", "mmMsg", "이 폰에만 저장돼요. 매달 말에 한 번 적으세요."));
     }
-      mmCards[who] = () => { mmHead(); if (el.mmMonths.style.display !== "none") mmList(); };
+      return () => { mmHead(); if (el.mmMonths.style.display !== "none") mmList(); };
     }
-    mmMake("dad", "👨 아빠 자산"); mmMake("me", "💰 내 자산");
+    const mmMe = mmMake($("mmCardMe"), "💰 내 자산", mmMine);
+    { let n = 0; const t = setInterval(() => { if (myToken || ++n > 30) { clearInterval(t); mmPull(6 * 3600e3); } }, 2000); }
+    async function mmOthersLoad() {                               // 관리자: 등록한 사람별 금액 (이 폰에 저장하지 않고 볼 때마다 받음)
+      const box = $("mmOthers"); box.textContent = ""; box.appendChild(mkEl("div", "mmMsg", "불러오는 중…")); let r = null;
+      try { r = await api({ action: "adminMoney", token: myToken, key: admKey() }); } catch (e) {} if (!admOn()) return; box.textContent = "";
+      if (!r || !r.ok) { if (r && r.off) { admSet(""); $("admMsg").textContent = r.msg; alert(r.msg); } else box.appendChild(mkEl("div", "mmMsg", (r && r.msg) || "불러오지 못했어요. 잠시 뒤 다시 눌러주세요")); return; }
+      const us = r.users.map((u) => ({ dev: u.dev, name: u.name, data: mmClean(u.data) })).sort((a, b) => (Object.keys(b.data).length ? 1 : 0) - (Object.keys(a.data).length ? 1 : 0) || a.name.localeCompare(b.name));
+      if (!us.length) box.appendChild(mkEl("div", "mmMsg", "등록한 다른 사람이 없어요"));
+      us.forEach((u) => {
+        const w = mkEl("div", "mmRow"), l = mkEl("div", "l"), q = mkEl("div", "r"), det = mkEl("div", "mmDet"); det.style.display = "none";
+        const paint = () => { const rows = mmCalc(u.data).rows, x = rows[rows.length - 1]; l.textContent = ""; q.textContent = ""; l.appendChild(mkEl("b", null, u.name)); l.appendChild(mkEl("small", null, x ? mmMon(x.k) : "적은 금액 없음")); if (x) { q.appendChild(mkEl("b", null, mmWon(x.v))); if (x.pct != null) q.appendChild(mkEl("small", mmSg(x.gain), mmPc(x.pct))); } }; paint();
+        const save = async (set, del) => { const z = await api({ action: "adminSetMoney", token: myToken, key: admKey(), dev: u.dev, set, del }); if (z && z.ok) { u.data = mmClean(z.data); paint(); } return z; };
+        w.appendChild(l); w.appendChild(q); let made = false;
+        w.onclick = () => { if (!made) { made = true; mmMake(det, "", { note: "⚠️ " + u.name + " 계정에 저장돼요. 그 사람 앱에도 보여요.", load: () => u.data, save });
+            const old = mmLoadOf("dad"), ks = Object.keys(old);           // 예전에 이 폰에만 적어 둔 아빠 기록 옮기기
+            if (ks.length && !Object.keys(u.data).length) { const b = mkEl("button", "mmMove", "📥 이 폰에 적어둔 아빠 기록 " + ks.length + "달을 " + u.name + " 계정에 넣기"); b.type = "button";
+              b.onclick = async () => { if (!confirm(u.name + " 계정이 아빠가 맞나요?\n" + ks.sort().map((k) => mmMon(k) + " " + mmWon(old[k].v)).join("\n") + "\n이 금액을 그 계정에 넣어요.")) return; b.disabled = true; let z = null; try { z = await save(old, []); } catch (e) {} if (z && z.ok) { try { localStorage.removeItem("sigMoney"); } catch (e) {} mmOthersLoad(); } else { b.disabled = false; alert((z && z.msg) || "넣지 못했어요"); } }; det.insertBefore(b, det.firstChild); } }
+          det.style.display = det.style.display === "none" ? "block" : "none"; };
+        box.appendChild(w); box.appendChild(det);
+      });
+    }
+    $("mmOthersBtn").onclick = () => { const b = $("mmOthers"), on = b.style.display === "none"; b.style.display = on ? "block" : "none"; $("mmOthersBtn").lastElementChild.textContent = on ? "▴" : "▾"; if (on) mmOthersLoad(); else b.textContent = ""; };
 
     // ================= 포트폴리오 (표 + 종목별 차트) =================
     let pfSeq = 0;
@@ -6847,7 +6894,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const sp = mkEl("div", "recSpark"), txt = m.textContent || ""; if (rng) sp.dataset.rng = rng;
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
       { const tm = mkEl("span", "trMark"); tm.dataset.tr = sym; sy.appendChild(tm); }          // 티커 바로 옆에 추세 표시
-      row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt); { const tb = tossLink(sym, "tossBtn"); if (tb) row.appendChild(tb); }
+      row.appendChild(sp); row.appendChild(sy); row.appendChild(m); { const ac = mkEl("div", "recAct"), tb = tossLink(sym, "tossBtn"); ac.appendChild(bt); if (tb) ac.appendChild(tb); row.appendChild(ac); }
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp); setTimeout(() => { try { paintTrends(); } catch (e) {} }, 0);
       const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
@@ -7904,14 +7951,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     });
     try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (curTheme() === "auto") applyTheme("auto"); }); } catch (e) {}
 
-    { const admPaint = async () => { const box = $("admList"), pw = $("admPw").value; box.textContent = "불러오는 중…";
-        try { const r = await api({ action: "adminListUsers", token: myToken, pw }); box.textContent = "";
+    { const admPaint = async () => { const box = $("admList"), key = admKey(); if (!key) { box.textContent = "관리자 모드를 먼저 켜주세요"; return; } box.textContent = "불러오는 중…";
+        try { const r = await api({ action: "adminListUsers", token: myToken, key }); box.textContent = "";
           if (!r || !r.ok) { box.textContent = (r && r.msg) || "불러오지 못했어요 (서버 업데이트 필요)"; return; }
           r.users.forEach((u) => { const row = mkEl("div", "alertHint"); row.style.cssText = "display:flex;align-items:center;gap:8px;margin:4px 0;padding:8px 10px;background:var(--card2);border-radius:10px";
             const tx = mkEl("span", null, (u.me ? "⭐ 나 · " : "") + u.name + " · " + (u.since || "?") + " 가입" + (u.on ? " · 알림 켬" : " · 알림 끔")); tx.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
             row.appendChild(tx);
-            if (!u.me) { const b = mkEl("button", null, "삭제"); b.type = "button"; b.onclick = async () => { if (!confirm(u.name + " 사용자를 서버에서 지울까요? (알림·친구 연결·봇 설정이 같이 지워지고 되돌릴 수 없어요)")) return;
-                b.disabled = true; try { const d = await api({ action: "adminRemoveUser", token: myToken, pw, dev: u.dev }); if (d && d.ok) { row.remove(); } else { b.disabled = false; alert((d && d.msg) || "실패했어요"); } } catch (e) { b.disabled = false; alert("실패했어요"); } }; row.appendChild(b); }
+            if (!u.me) { const b = mkEl("button", null, "삭제"); b.type = "button"; b.onclick = async () => { if (!confirm(u.name + " 사용자를 서버에서 지울까요? (알림·친구 연결·봇 설정·자산 기록이 같이 지워지고 되돌릴 수 없어요)")) return;
+                b.disabled = true; try { const d = await api({ action: "adminRemoveUser", token: myToken, key, dev: u.dev }); if (d && d.ok) { row.remove(); } else { b.disabled = false; alert((d && d.msg) || "실패했어요"); } } catch (e) { b.disabled = false; alert("실패했어요"); } }; row.appendChild(b); }
             box.appendChild(row); });
         } catch (e) { box.textContent = "불러오지 못했어요"; } };
       $("admGo").onclick = admPaint; }
