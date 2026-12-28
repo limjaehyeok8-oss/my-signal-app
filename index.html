@@ -11,15 +11,37 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <meta name="theme-color" content="#0f1419" id="metaTheme">
   <script>
-    // 새 버전 바로 적용: 켤 때마다 서버의 최신 index.html 을 캐시 없이 받아 보고, 지금 화면과 다르면 한 번만 새로 불러옴
+    // 새 버전 바로 적용: 켤 때와 다른 앱에서 돌아올 때 서버의 최신 index.html 을 확인하고, 지금 화면과 다르면 새로 불러옴
     (function () {
       try {
-        if (location.protocol !== "https:" || /[?&]r=/.test(location.search) && sessionStorage.getItem("sigRl") === "1") { sessionStorage.removeItem("sigRl"); return; }
-        fetch(location.pathname + "?c=" + Date.now(), { cache: "no-store" }).then((r) => r.text()).then((t) => {
-          let h = 0; for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0;
-          const old = localStorage.getItem("sigVer"); localStorage.setItem("sigVer", String(h));
-          if (old && old !== String(h)) { sessionStorage.setItem("sigRl", "1"); location.replace(location.pathname + "?r=" + h + location.hash); }
-        }).catch(() => {});
+        if (location.protocol !== "https:") return;
+        const hash = (t) => { let h = 0; for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };
+        const url = () => location.pathname + "?c=" + Date.now(), tagOf = (r) => (r.headers.get("etag") || "").replace(/^W\//, "");
+        const go = (h) => { localStorage.setItem("sigVer", h); sessionStorage.setItem("sigRl", "1"); location.replace(location.pathname + "?r=" + h + location.hash); };
+        let cur = null, tag = "", last = Date.now(), busy = false;
+        const rl = (/[?&]r=(-?\d+)/.exec(location.search) || [])[1];
+        if (rl && sessionStorage.getItem("sigRl") === "1") { sessionStorage.removeItem("sigRl"); cur = rl; }        // 방금 새로 불러온 화면: 바로 또 확인하지 않음
+        else fetch(url(), { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; const g = tagOf(r); return r.text().then((t) => {
+          const h = hash(t), old = localStorage.getItem("sigVer"); localStorage.setItem("sigVer", h); cur = h; tag = g;
+          if (old && old !== h) go(h);
+        }); }).catch(() => {});
+        // 입력하던 글이 남아 있으면 새로고침하지 않음 (다음에 돌아올 때 다시 확인)
+        const typed = new Set(); document.addEventListener("input", (e) => { if (e.target && "value" in e.target) typed.add(e.target); }, true);
+        const typing = () => { const el = document.activeElement; if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return true;
+          for (const x of typed) if (x.isConnected && x.offsetParent !== null && /^(INPUT|TEXTAREA)$/.test(x.tagName) && !/^(checkbox|radio|range)$/.test(x.type) && x.value) return true; return false; };
+        const check = async () => {
+          if (document.visibilityState !== "visible" || busy || !cur || Date.now() - last < 15000 || typing()) return;
+          busy = true; last = Date.now();
+          try {
+            const hd = await fetch(url(), { method: "HEAD", cache: "no-store" }), g = tagOf(hd);                       // 먼저 바뀌었는지만 확인 (몇백 바이트)
+            if (hd.ok && !(g && g === tag)) {
+              const r = await fetch(url(), { cache: "no-store" });
+              if (r.ok) { const h = hash(await r.text()); if (h === cur) tag = g; else if (!typing()) go(h); }            // 데이터만 새로 올라온 배포면 화면은 그대로
+            }
+          } catch (e) {}
+          busy = false;
+        };
+        document.addEventListener("visibilitychange", check); window.addEventListener("pageshow", (e) => { if (e.persisted) check(); });
       } catch (e) {}
     })();
   </script>
