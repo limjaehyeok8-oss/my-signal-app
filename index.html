@@ -488,6 +488,8 @@
       /* ===== 친구·내 종목 카드 정리 ===== */
     .frCard { border: none; border-radius: 18px; padding: 14px 16px 6px; margin-top: 10px; }
     .frCard .frName { display: flex; align-items: center; justify-content: space-between; font-size: 16px; margin-bottom: 6px; }
+    .qtyLn { font-size: 12px; color: var(--accent2); padding: 3px 0; line-height: 1.5; cursor: pointer; } .qtyLn.none { display: none; } .qtyEdit .qtyLn.none { display: block; }
+    .qtyBtn { font-size: 12px; padding: 6px 10px; margin: 2px 0 6px; }
     .frOn { background: none; padding: 0; font-size: 12px; font-weight: 700; color: var(--accent); }
     .frOn.off { color: #ffb44d; }
     .frRow { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; row-gap: 2px; padding: 11px 0 2px; border-top: 1px solid var(--line); }
@@ -733,6 +735,20 @@
     html[data-theme="light"] .ctaRow .pfI { background: #eef1f6; }
     html[data-theme="light"] .ctaRow .pfT { color: #191f28 !important; }
 
+    /* 💰 총금액 · 월별 수익률 */
+    #mmBox { margin-top: 12px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+    #mmBox .mmT { font-size: 13px; color: var(--sub); } #mmBox .mmV { font-size: 26px; font-weight: 800; margin-top: 2px; }
+    #mmBox .up { color: var(--up); } #mmBox .down { color: var(--down); }
+    #mmBox .mmRow { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+    #mmBox .mmRow .l { flex: 1; min-width: 0; } #mmBox .mmRow .l b { font-size: 15px; } #mmBox .mmRow small { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; }
+    #mmBox .mmRow .r { text-align: right; } #mmBox .mmRow .r b { font-size: 18px; font-weight: 800; }
+    #mmBox .mmF label { display: block; font-size: 12px; color: var(--sub); margin-top: 10px; }
+    #mmBox .mmF input, #mmBox textarea { width: 100%; box-sizing: border-box; font-size: 16px; padding: 11px 12px; margin-top: 4px; }
+    #mmBox textarea { background: var(--card2); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
+    #mmBox .mm2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #mmBox .mm2 > * { min-width: 0; }
+    #mmBox .mmB { display: flex; gap: 8px; margin-top: 12px; } #mmBox .mmB button { flex: 1; font-size: 14px; padding: 11px 6px; }
+    #mmBox .mmB .main { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 700; }
+    #mmBox .mmMsg { font-size: 12.5px; color: var(--sub); margin-top: 8px; line-height: 1.5; }
     /* ===== 포트폴리오 현황: 박스 없이 읽기 쉬운 행 ===== */
     #pfBox .secHead h3 { font-size: 18px; }
     #pfCards { margin: 0 -16px; }
@@ -1581,6 +1597,7 @@
 
       <div id="pfBox">
         <div class="secHead"><h3>📋 포트폴리오 현황</h3><button id="pfClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
+        <div id="mmBox"></div>
         <div id="pfCards"></div>
         <p id="pfInfo"></p>
         <div id="pfCharts"></div>
@@ -2506,6 +2523,28 @@
     $("alertBack").onclick = () => { alViewOpen = false; $("alertView").style.display = "none"; try { if (history.state && history.state.al) history.back(); } catch (e) {} };   // 기록에 의존하지 않고 먼저 닫음
     window.addEventListener("popstate", () => { alViewOpen = false; });
 
+    // ===== 📦 산 수량: 이 폰 안에만 저장 (서버로 보내지 않아서 친구에게 안 보임) =====
+    const QTY_KEY = "sigQty";                                     // {"me|AAPL": {q: 수량, a: 적을 때 평단}, "f:친구코드|AAPL": {...}}
+    function qtyClean(o) { const r = {}; Object.keys(o || {}).forEach((k) => { const x = o[k] || {}, q = Number(x.q), a = Number(x.a); if (k.indexOf("|") > 0 && q > 0 && isFinite(q)) r[k] = { q: q, a: a > 0 && isFinite(a) ? a : null }; }); return r; }
+    function qtyLoad() { try { return qtyClean(JSON.parse(localStorage.getItem(QTY_KEY) || "{}")); } catch (e) { return {}; } }
+    function qtySave(d) { try { const t = JSON.stringify(d); localStorage.setItem(QTY_KEY, t); return localStorage.getItem(QTY_KEY) === t; } catch (e) { return false; } }
+    function qtyText(sym, x, avg) {                               // 산 금액 = 평단 × 수량
+      const n = Number(x.q.toFixed(6)).toLocaleString("en-US", { maximumFractionDigits: 6 }) + "주"; if (!(avg > 0)) return "📦 " + n;
+      const m = avg * x.q, t = isKr(sym) ? "₩" + Math.round(m).toLocaleString("ko-KR") : "$" + m.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return "📦 " + n + " · 산 금액 " + t + (Math.abs((x.a || 0) - avg) > avg * 1e-4 ? " · ⚠️ 평단이 바뀜, 수량 확인" : "");
+    }
+    function qtyAsk(who, sym, avg) {
+      const d = qtyLoad(), k = who + "|" + sym, t = prompt(symLabel(sym) + " 몇 주 샀나요?\n이 폰에만 저장돼요. 지우려면 비우고 확인을 누르세요.", d[k] ? String(d[k].q) : ""); if (t == null) return;
+      const v = t.replace(/[\s,주]/g, ""), q = Number(v); if (v && !(q > 0 && isFinite(q))) { alert("숫자로 적어주세요 (예: 12 또는 0.5)"); return; }
+      if (v) d[k] = { q: q, a: avg > 0 ? Number(avg) : null }; else delete d[k];
+      if (!qtySave(d)) alert("이 폰에 저장하지 못했어요");
+      document.querySelectorAll(".qtyLn").forEach((e) => e._paint && e._paint());
+    }
+    function qtyLine(who, sym, avg) {                             // 적어 둔 종목만 보이고, 친구 카드는 [수량 적기]를 켜면 빈 칸도 보임
+      const e = mkEl("div", "qtyLn"); e._paint = () => { const x = qtyLoad()[who + "|" + sym]; e.textContent = x ? qtyText(sym, x, avg) : "＋ 산 수량 적기"; e.classList.toggle("none", !x); }; e._paint();
+      e.onclick = (ev) => { ev.stopPropagation(); qtyAsk(who, sym, avg); }; return e;
+    }
+
     // ===== 친구: 종목·평단 보기 =====
     let _krNmMap = null, _krNmSrc = null;
     function symLabel(sym) {                                         // 한국 ETF는 숫자 대신 이름으로 표시 (못 찾으면 그대로)
@@ -2546,6 +2585,7 @@
           nmR.appendChild(mkEl("span", "frOn" + (f.on === false ? " off" : ""), f.on === false ? "○ 알림 꺼짐" : "● 알림 켜짐"));
           nm.appendChild(nmR);
           card.appendChild(nm);
+          if (f.code) { const qb = mkEl("button", "qtyBtn", "📦 산 수량 적기 (나만 보임)"); qb.type = "button"; qb.onclick = (e) => { e.stopPropagation(); qb.textContent = card.classList.toggle("qtyEdit") ? "완료" : "📦 산 수량 적기 (나만 보임)"; }; card.appendChild(qb); }
           f.holdings.slice().sort((a, b) => (b.pnl == null ? -999 : b.pnl) - (a.pnl == null ? -999 : a.pnl)).forEach((x) => {                 // 수익률 높은 순 (신호 상태가 오면 상태별로 다시 묶음)
             const item = mkEl("div", "frItem"); item.dataset.pnl = x.pnl == null ? "-999" : x.pnl;
             const row = mkEl("div", "frRow"); row.dataset.xsym = x.symbol; if (x.avgPrice != null) row.dataset.avg = x.avgPrice; row.dataset.px = x.price;
@@ -2558,6 +2598,7 @@
             row.appendChild(mkEl("span", "sub", (x.avgPrice != null ? "평단 " + fmt(x.avgPrice) + " · " : "") + "현재 " + fmt(x.price)));
             row.appendChild(mkEl("span", "pnl " + (x.pnl == null ? "" : (x.pnl >= 0 ? "up" : "down")), x.pnl != null ? (x.pnl >= 0 ? "+" : "") + x.pnl.toFixed(1) + "%" : "-"));
             item.appendChild(row);
+            if (f.code) item.appendChild(qtyLine("f:" + f.code, x.symbol, x.avgPrice));
             const bd = mkEl("div", "alertHint", "");
             bd.dataset.fsym = x.symbol;
             item.appendChild(bd); card.appendChild(item);
@@ -4226,6 +4267,7 @@
           h.pnl != null ? (h.pnl >= 0 ? "+" : "") + h.pnl.toFixed(1) + "%" : "-"));
         row.style.cursor = "pointer";
         wrap.appendChild(row);
+        wrap.appendChild(qtyLine("me", h.symbol, h.avgPrice));
         { const tm = mkEl("span", "trMark"); tm.dataset.tr = h.symbol; sym.appendChild(tm); }
         { const hm = mkEl("span", "hmMark"); hm.dataset.s = h.symbol; hm.style.cssText = "font-size:.78em;font-weight:700;color:#7db4ff;margin-left:2px;"; sym.appendChild(hm); needHm(h.symbol); }
         { const hw = mkEl("div", "hotWarn"); hw.dataset.s = h.symbol; hw.style.display = "none"; wrap.appendChild(hw); needHot(h.symbol); }
@@ -4237,6 +4279,7 @@
 
         // 줄을 누르면 펼쳐지는 부분: 알림 전략, 삭제
         const det = mkEl("div"); det.style.display = "none"; det.style.padding = "6px 0 10px";
+        { const qb = mkEl("button", "qtyBtn", "📦 산 수량 적기·고치기 (나만 보임)"); qb.type = "button"; qb.onclick = (e) => { e.stopPropagation(); qtyAsk("me", h.symbol, h.avgPrice); }; det.appendChild(qb); }
         const sel = document.createElement("select");
         stratOptions(sel, stMap[h.symbol] || "default", "🔔 ");
         sel.value = stMap[h.symbol] || "default";
@@ -4341,6 +4384,76 @@
       loadBotFollow(); refreshBotUi();
     }
 
+    // ================= 💰 총금액 · 월별 수익률 (이 폰 안에만 저장, 서버 호출 없음) =================
+    const MM_KEY = "sigMoney";                                    // {"2026-12": {v: 총금액, i: 넣은 돈, o: 뺀 돈}}
+    function mmParse(t) {                                         // "1억 500만", "10500만", "105000000" → 원. 못 읽으면 null
+      t = String(t == null ? "" : t).replace(/[\s,원₩]/g, ""); if (!t) return null;
+      if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t));
+      const m = /^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만)?(\d+)?$/.exec(t); if (!m || (!m[1] && !m[2])) return null;
+      return Math.round(Number(m[1] || 0) * 1e8 + Number(m[2] || 0) * 1e4 + Number(m[3] || 0));
+    }
+    function mmWon(n) {                                           // 105000000 → "1억 500만원"
+      const a = Math.abs(Math.round(n)), e = Math.floor(a / 1e8), m = Math.floor(a % 1e8 / 1e4), w = a % 1e4, p = [];
+      if (e) p.push(e.toLocaleString() + "억"); if (m) p.push(m.toLocaleString() + "만"); if (w || !p.length) p.push(w.toLocaleString());
+      return (n < 0 ? "-" : "") + p.join(" ") + "원";
+    }
+    function mmClean(o) {                                         // 저장값·백업에서 올바른 달만 남김
+      const r = {}; Object.keys(o || {}).forEach((k) => { const x = o[k] || {}, v = Number(x.v), i = Number(x.i || 0), q = Number(x.o || 0); if (/^\d{4}-(0[1-9]|1[0-2])$/.test(k) && v > 0 && isFinite(v) && i >= 0 && isFinite(i) && q >= 0 && isFinite(q)) r[k] = { v: v, i: i, o: q }; }); return r;
+    }
+    function mmCalc(d) {                                          // 번 돈 = 이번 금액 - 지난 금액 - (넣은 돈 - 뺀 돈). 넣고 뺀 돈은 기간 중간에 움직였다고 봄
+      const ks = Object.keys(d).sort(); let acc = 1, sum = 0, ok = true;
+      const rows = ks.map((k, n) => {
+        const x = d[k], r = { k: k, v: x.v, f: x.i - x.o, gain: null, pct: null, gap: 0 }; if (!n) return r;
+        const p = d[ks[n - 1]], base = p.v + r.f / 2; r.gain = x.v - p.v - r.f; r.pct = base > 0 ? r.gain / base * 100 : null;
+        r.gap = (Number(k.slice(0, 4)) - Number(ks[n - 1].slice(0, 4))) * 12 + Number(k.slice(5)) - Number(ks[n - 1].slice(5));
+        sum += r.gain; if (r.pct == null) ok = false; else acc *= 1 + r.pct / 100; return r;
+      });
+      return { rows: rows, sum: sum, pct: ok && ks.length > 1 ? (acc - 1) * 100 : null };
+    }
+    function mmLoad() { try { return mmClean(JSON.parse(localStorage.getItem(MM_KEY) || "{}")); } catch (e) { return {}; } }
+    function mmSave(d) { try { const t = JSON.stringify(d); localStorage.setItem(MM_KEY, t); return localStorage.getItem(MM_KEY) === t; } catch (e) { return false; } }
+    function mmRender(msg, edit) {
+      const box = $("mmBox"); if (!box) return; box.textContent = "";
+      const d = mmLoad(), c = mmCalc(d), last = c.rows[c.rows.length - 1], sg = (n) => n > 0 ? "up" : n < 0 ? "down" : "", pc = (n) => (n > 0 ? "+" : "") + n.toFixed(1) + "%", won = (n) => (n > 0 ? "+" : "") + mmWon(n), mon = (k) => k.slice(0, 4) + "년 " + Number(k.slice(5)) + "월";
+      box.appendChild(mkEl("div", "mmT", last ? "💰 총금액 · " + mon(last.k) : "💰 총금액 · 월별 수익률"));
+      if (last) box.appendChild(mkEl("div", "mmV", mmWon(last.v)));
+      if (c.rows.length > 1) box.appendChild(mkEl("div", "mmMsg " + sg(c.sum), mon(c.rows[0].k) + "부터 " + won(c.sum) + (c.pct != null ? " (" + pc(c.pct) + ")" : "")));
+      const form = mkEl("div", "mmF"), fld = (label, type, val, ph) => { const l = mkEl("label", null, label), i = document.createElement("input"); i.type = type; if (type === "text") i.autocomplete = "off"; if (ph) i.placeholder = ph; i.value = val || ""; l.appendChild(i); return [l, i]; };
+      const now = new Date(), cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"), ek = edit || cur, ex = edit ? d[edit] : null, num = (n) => n ? n.toLocaleString() : "";
+      const [lm, im] = fld("어느 달", "month", ek), [lv, iv] = fld("총금액", "text", ex ? num(ex.v) : "", "예: 1억 500만"), [li, ii] = fld("그 사이 넣은 돈", "text", ex ? num(ex.i) : "", "없으면 비움"), [lo, io] = fld("그 사이 뺀 돈", "text", ex ? num(ex.o) : "", "없으면 비움");
+      const two = mkEl("div", "mm2"), read = mkEl("div", "mmMsg"), bt = mkEl("div", "mmB"); two.appendChild(li); two.appendChild(lo); im.max = cur;
+      const show = () => { const v = mmParse(iv.value); read.textContent = iv.value.trim() ? (v ? "→ " + mmWon(v) : "금액을 못 읽었어요. 1억 500만 또는 105000000 처럼 적어주세요") : ""; }; iv.oninput = show; show();
+      const btn = (t, f, cls) => { const b = mkEl("button", cls, t); b.type = "button"; b.onclick = f; return b; };
+      bt.appendChild(btn("저장", () => {
+        const k = im.value, v = mmParse(iv.value), a = ii.value.trim() ? mmParse(ii.value) : 0, b = io.value.trim() ? mmParse(io.value) : 0;
+        if (!/^\d{4}-\d{2}$/.test(k) || k > cur) { read.textContent = "달을 확인해 주세요 (예: " + cur + ")"; return; }
+        if (!v) { read.textContent = "총금액을 확인해 주세요"; return; } if (a == null || b == null) { read.textContent = "넣은 돈·뺀 돈을 못 읽었어요"; return; }
+        const n = mmLoad(); if (n[k] && k !== edit && !confirm(mon(k) + " 기록이 이미 있어요 (" + mmWon(n[k].v) + "). 바꿀까요?")) return;
+        if (edit && k !== edit) delete n[edit]; n[k] = { v: v, i: a, o: b }; mmRender(mmSave(n) ? "✅ " + mon(k) + " 저장했어요" : "❌ 이 폰에 저장하지 못했어요");
+      }, "main"));
+      if (edit) { bt.appendChild(btn("삭제", () => { if (!confirm(mon(edit) + " 기록을 지울까요?")) return; const n = mmLoad(); delete n[edit]; mmRender(mmSave(n) ? "지웠어요" : "❌ 지우지 못했어요"); })); bt.appendChild(btn("취소", () => mmRender())); }
+      [lm, lv, two, read, bt].forEach((e) => form.appendChild(e));
+      const list = mkEl("div"); list.style.marginTop = "14px";
+      c.rows.slice().reverse().forEach((r) => {
+        const w = mkEl("div", "mmRow"), l = mkEl("div", "l"), q = mkEl("div", "r"); l.appendChild(mkEl("b", null, mon(r.k)));
+        l.appendChild(mkEl("small", null, mmWon(r.v) + (r.gain != null && r.f ? " · " + (r.f > 0 ? "넣음 " : "뺌 ") + mmWon(Math.abs(r.f)) : "") + (r.gap > 1 ? " · " + r.gap + "달치" : "")));
+        q.appendChild(mkEl("b", r.gain != null ? sg(r.gain) : "", r.pct != null ? pc(r.pct) : r.gain != null ? "-" : "시작")); if (r.gain != null) q.appendChild(mkEl("small", sg(r.gain), won(r.gain)));
+        w.appendChild(l); w.appendChild(q); w.onclick = () => { mmRender("", r.k); $("mmBox").scrollIntoView({ block: "nearest" }); }; list.appendChild(w);
+      });
+      box.appendChild(form); if (msg) box.appendChild(mkEl("div", "mmMsg", msg)); if (c.rows.length) box.appendChild(list);
+      const tools = mkEl("div", "mmB"), area = mkEl("div");
+      const openArea = (val, note, apply) => { area.textContent = ""; const t = document.createElement("textarea"); t.rows = 4; t.value = val; t.readOnly = !apply; area.appendChild(mkEl("div", "mmMsg", note)); area.appendChild(t); if (apply) { const b = mkEl("div", "mmB"); b.appendChild(btn("불러오기", () => apply(t.value), "main")); area.appendChild(b); } else t.select(); };
+      if (c.rows.length || Object.keys(qtyLoad()).length) tools.appendChild(btn("기록 복사", async () => { const t = JSON.stringify({ money: mmLoad(), qty: qtyLoad() }); try { await navigator.clipboard.writeText(t); area.textContent = ""; area.appendChild(mkEl("div", "mmMsg", "✅ 복사했어요. 메모장에 붙여넣어 두세요")); } catch (e) { openArea(t, "아래 글을 길게 눌러 복사하세요"); } }));
+      tools.appendChild(btn("기록 불러오기", () => openArea("", "복사해 둔 기록을 붙여넣으세요", (t) => {
+        let n = {}, q = {}; try { const j = JSON.parse(t); n = mmClean(j.money); q = qtyClean(j.qty); } catch (e) {} const ks = Object.keys(n), qs = Object.keys(q); if (!ks.length && !qs.length) { area.firstChild.textContent = "❌ 기록을 못 읽었어요. 복사한 글 전체를 붙여넣으세요"; return; }
+        const o = mmLoad(), oq = qtyLoad(), df = (a, b, k) => a[k] && JSON.stringify(a[k]) !== JSON.stringify(b[k]), dup = ks.filter((k) => df(o, n, k)).map(mon).concat(qs.filter((k) => df(oq, q, k)).map((k) => symLabel(k.split("|").pop()) + " 수량")); if (dup.length && !confirm(dup.join(", ") + " 기록이 바뀌어요. 계속할까요?")) return;
+        const ok = mmSave(Object.assign(o, n)) && qtySave(Object.assign(oq, q)); document.querySelectorAll(".qtyLn").forEach((e) => e._paint && e._paint());
+        mmRender(ok ? "✅ 불러왔어요 (금액 " + ks.length + "달, 수량 " + qs.length + "종목)" : "❌ 이 폰에 저장하지 못했어요");
+      })));
+      box.appendChild(tools); box.appendChild(area);
+      box.appendChild(mkEl("div", "mmMsg", "이 폰에만 저장돼요. 매달 말에 한 번 입력하고, 고치려면 달을 누르세요."));
+    }
+
     // ================= 포트폴리오 (표 + 종목별 차트) =================
     let pfSeq = 0;
     const pfBtn = $("pfBtn");
@@ -4349,6 +4462,7 @@
       const seq = ++pfSeq;
       const box = $("pfBox"), body = $("pfCards"), charts = $("pfCharts"), info = $("pfInfo");
       box.style.display = "block";
+      mmRender();
       body.textContent = "";
       charts.textContent = "";
       info.textContent = "포트폴리오 불러오는 중... (종목당 몇 초씩 걸려요)";
