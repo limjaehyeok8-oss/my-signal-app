@@ -2110,6 +2110,8 @@
         let stopTxt = ""; const one = aiLine;
         const nmTxt = (/이름:\s*([^\n]+)/.exec(head) || [])[1] || "";
         const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); top.appendChild(mk("anPx", px)); pre.appendChild(top);
+        { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex);                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
+          if (myToken) api({ action: "getExtPrices", token: myToken, symbols: [sym] }).then((r) => { const x = r && r.ok && r.px && r.px[sym]; if (x && x.sess !== "정규장") ex.textContent = "🌙 " + x.sess + " " + pf(sym, x.px) + (x.chg != null ? " (종가 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%)" : "") + " · " + x.at; }).catch(() => {}); }
         if (nmTxt && symLabel(sym) === sym) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
         if (sym) api({ action: "getBbChart", token: myToken, symbol: sym, kind: "m" }).then((d) => {          // 하이킨아시 월봉이 음봉이면 종목 이름 옆에 바로 표시
           if (!d || !d.ok || !symEl.isConnected || d.c.length < 3) return;
