@@ -5,8 +5,9 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#1a212b;--txt:#eef2f6;--sub:#93a1b1;--line:#2c3745;--soft:#222b37;--up:#ff6b6b;--dn:#5b9cff;--buy:#3ddc84;--buyBg:#173527;--sellBg:#3a2024}}
 *{box-sizing:border-box}
 body{font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0 auto;padding:20px 16px 48px;max-width:640px;background:var(--bg);color:var(--txt);word-break:keep-all}
-h1{font-size:23px;margin:4px 0 8px}h2{font-size:18px;margin:28px 0 10px}small{color:var(--sub);font-size:14px}a{color:inherit}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+h1{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:4px 0 14px;padding:18px 16px;border-radius:18px;background:linear-gradient(135deg,#3182f6,#6c5ce7);color:#fff}h2{font-size:18px;margin:28px 0 10px}small{color:var(--sub);font-size:14px}a{color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.err{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}.err .ic{font-size:40px}.err b{display:block;font-size:19px;margin:6px 0 8px}.err p{margin:0 0 16px;color:var(--sub);font-size:15px;line-height:1.6}.err button{font-size:16px;font-weight:700;padding:12px 22px;border:0;border-radius:12px;background:#3182f6;color:#fff}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.nm{font-size:18px;font-weight:700}.px{font-size:18px;font-weight:700;white-space:nowrap}
 .sig{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700}.sig.buy{background:var(--buyBg);color:var(--buy)}.sig.sell{background:var(--sellBg);color:var(--up)}.sig small{display:block;font-weight:400;color:var(--sub)}
 .ch{margin:12px 0 4px;color:var(--sub);font-size:14px}.ch svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:12px}
@@ -29,7 +30,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
   if (!tok) { out.textContent = "토큰이 없어요. 주소 끝에 #t=토큰 을 붙이거나, 앱을 연 브라우저에서 열어주세요."; return; }
   try {
     const r = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getKrEtf", token: tok }) })).json();
-    if (!r || !r.ok) { out.textContent = "데이터를 못 불러왔어요: " + ((r && r.msg) || "등록 안 된 토큰"); return; }
+    if (!r || !r.ok) { const ms = (r && r.msg) || "등록 안 된 토큰", bad = /ETF 데이터/.test(ms); out.innerHTML = '<div class="err"><div class="ic">' + (bad ? "⏳" : "🔑") + '</div><b>' + (bad ? "지금 데이터를 못 가져왔어요" : "토큰을 확인해 주세요") + '</b><p>' + (bad ? "야후 쪽 일시 오류이거나 구글 하루 사용량이 다 찼을 수 있어요.<br>잠시 뒤 다시 눌러 보세요. 사용량이 찬 거라면 오후 5시쯤 풀려요." : ms) + '</p><button onclick="location.reload()">🔄 다시 불러오기</button></div>'; return; }
     let hl0 = null; try { hl0 = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listHoldings", token: tok }) })).json(); } catch (e) {}
     const held = new Set(((hl0 && hl0.holdings) || []).map((x) => String(x.symbol).toUpperCase())), heldNames = [];   // 이미 담은(샀다고 기록한) 종목은 살 후보에서 뺌
     const notHeld = (x) => { if (held.has(String(x.s).toUpperCase())) { heldNames.push(x.n); return false; } return true; };
