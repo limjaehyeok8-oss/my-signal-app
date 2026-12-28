@@ -102,6 +102,29 @@ function cloverCycle(d, haD) {
   return {n: eps.length, dd: dd, lastAge: eps.length ? (len - 1 - lastIdx) : 999};
 }
 
+
+// "지금 사도 되나요?" 배지 점수 (앱 safeBadge와 같은 5조건). 이미 받은 일봉으로만 계산해서 구글 호출을 늘리지 않아요(시장 상태는 6시간 저장값).
+var _PB_MK = {};
+function _pickBadge(symbol, d) {
+  try {
+    var c = d.closes, n = c.length, i = n - 1; if (n < 70) return null;
+    var kr = /\.(KS|KQ)$/.test(symbol), tz = kr ? "Asia/Seoul" : "America/New_York", ms = kr ? "069500.KS" : "SPY";
+    if (_PB_MK[ms] === undefined) { try { _PB_MK[ms] = _mktRegime(ms, tz); } catch (e) { _PB_MK[ms] = null; } }
+    var mk = _PB_MK[ms], j, s = 0;
+    var avg = function (e, len) { if (e - len + 1 < 0) return null; var t = 0; for (var k = e - len + 1; k <= e; k++) t += c[k]; return t / len; };
+    var m200 = avg(i, 200), m200o = i >= 220 ? avg(i - 20, 200) : null, m20 = avg(i, 20);
+    var hi = 0; for (j = Math.max(0, i - 249); j <= i; j++) if (c[j] > hi) hi = c[j];
+    var up = 0, dn = 0, rsi = 50;
+    for (j = 0; j < n; j++) { var df = j ? c[j] - c[j - 1] : 0, u = df > 0 ? df : 0, w = df < 0 ? -df : 0; up = up * 13 / 14 + u / 14; dn = dn * 13 / 14 + w / 14; rsi = 100 - 100 / (1 + up / (dn + 1e-12)); }
+    var a = m200 == null ? null : c[i] > m200, b = (m200 == null || m200o == null) ? null : m200 > m200o;
+    var dd = c[i] / hi - 1 >= -0.10, e2 = m20 != null && c[i] / m20 - 1 <= 0.08 && rsi < 70;
+    var m = (mk && mk.f && mk.f.length) ? mk.f.charAt(mk.f.length - 1) === "1" : null;
+    var cs = [a, b, dd, e2, m], bad = 0, kn = 0, q;
+    for (q = 0; q < 5; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
+    return {g: kn - bad, n: kn};
+  } catch (e) { return null; }
+}
+
 // 한 종목 분석 → 점수/이유 (신호가 없으면 null)
 function pickOne(symbol, d, w) {
   if (!d || d.closes.length < 120 || !w || w.closes.length < 20) return null;
@@ -172,7 +195,8 @@ function pickOne(symbol, d, w) {
   spPct = Number(spPct.toFixed(1));
   var rr = spPct > 0 ? Number((upPct / spPct).toFixed(1)) : 0;
   if (_pickJunkFalling(symbol, d) || _pickFlat(d, w)) return null;
-  return {s: symbol, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), tr: _trPW(d, w), bw: _boxW(d), mb: _mbW(w), hl: _hlW(w), r14: (function () { var r = calculateWilderRSI(d.closes, 14); return r.length ? Number(r[r.length - 1].toFixed(1)) : null; })(), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
+  var pbd = _pickBadge(symbol, d);
+  return {s: symbol, bg: pbd ? pbd.g : null, bn: pbd ? pbd.n : null, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), tr: _trPW(d, w), bw: _boxW(d), mb: _mbW(w), hl: _hlW(w), r14: (function () { var r = calculateWilderRSI(d.closes, 14); return r.length ? Number(r[r.length - 1].toFixed(1)) : null; })(), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
           lt: cloverRepeat ? 1 : 0, cn: cc ? cc.n : 0, dd: cc ? Math.round(cc.dd) : 0};
 }
 
