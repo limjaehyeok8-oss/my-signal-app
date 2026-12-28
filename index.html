@@ -3745,6 +3745,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 5 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
+      if (lvl === 2 && tot === 5 && got < 5) { const wr = mkEl("div", null, "⚠ 위험 구간이에요 · 여기서 매수 신호가 떠도 조심하세요 (5/5일 때보다 -10% 넘게 빠진 비율이 약 " + (SAFE_TB[got][1][1] / SAFE_TB[5][1][1]).toFixed(1) + "배)"); wr.style.cssText = "font-weight:700;margin-top:2px;color:#ff8a80"; b.appendChild(wr); }
       if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
     }
