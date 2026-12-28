@@ -532,7 +532,7 @@ function _extTtl() {
     if (_usHoliday(ymd) && hm < 2000) return 1800;
     if (hm >= 930 && hm < 1600) return 120;                                              // 정규장
   } catch (e) {}
-  return 120;                                                                            // 프리·애프터·데이장도 정규장과 같은 2분
+  return 45;
 }
 // 정규장이 닫혀 있으면 일봉 값이 안 바뀌니 다음 개장까지(최대 6시간) 저장하고, 열려 있으면 원래 시간(base초)만 저장
 function _quietTtl(base, kr) {
