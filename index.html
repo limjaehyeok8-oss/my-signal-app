@@ -6244,17 +6244,18 @@
     var extTimer = null;   // var: 시작하자마자 불릴 수 있어서
     // 정규장이 아닐 땐 수익률·현재가를 종가 대신 현재(프리/애프터) 가격으로 보여줌
     function applyExtPnl(el, x) {
-      if (!el.classList.contains("frRow") || !el.dataset.avg) return;
+      if (!el.classList.contains("frRow")) return;
       const avg = +el.dataset.avg, base = +el.dataset.px;
       const pnl = el.querySelector(".pnl"), sub = el.querySelector(".sub:not(.extLine)");
       if (!pnl || !sub) return;
       const px = x && x.px ? +x.px : base;
       el.dataset.cur = px;
       const p = avg > 0 ? (px / avg - 1) * 100 : null;
-      if (p == null) return;
+      const xs = el.dataset.xsym || "", sessTxt = x && x.sess !== "정규장" && !isKr(xs) && !/-USD$/.test(xs) ? " (" + x.sess + ")" : "";   // 코인·한국 종목은 미국장 시간 이름이 안 맞아서 안 붙임
+      if (p == null) { if (px > 0) sub.textContent = "현재 " + fmt(px) + sessTxt; return; }                  // 평단이 없어도 현재가는 최신(장외 포함) 가격으로
       pnl.textContent = (p >= 0 ? "+" : "") + p.toFixed(1) + "%";
       pnl.className = "pnl " + (p >= 0 ? "up" : "down");
-      sub.textContent = "평단 " + fmt(avg) + " · 현재 " + fmt(px) + (x && x.sess !== "정규장" ? " (" + x.sess + ")" : "");
+      sub.textContent = "평단 " + fmt(avg) + " · 현재 " + fmt(px) + sessTxt;
     }
     function loadExt() {
       clearTimeout(extTimer);
