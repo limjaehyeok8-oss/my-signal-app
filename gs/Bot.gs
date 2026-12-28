@@ -389,6 +389,7 @@ function botRun() {
       st.pos.forEach(function (p) { var b = bar(p.s); if (b) p.px = b.close; total += p.qty * p.px * fx; });
       eq.push({d: day, v: Math.round(total), b: Math.round(BOT_START_KRW * (spyC * fx) / (st.spy0 * st.fx0))});
       st.pend = id === "w" ? _botDecideWeekly(st, data, day, weekDone) : id === "m" ? _botDecideMomentum(st, data, day) : id === "v" ? _botDecideVidya(st, data, day, weekDone, monthDone) : _botDecideDaily(st, data, day);
+      st.pend.forEach(function (o) { var d = data[o.s]; if (d) o.px = Number(d.c[d.c.length - 1].toFixed(2)); });   // 예정 주문에 기준 종가를 같이 저장 (이미 받은 값이라 호출 안 늘어남)
       st.last = day; st.fx = fx;
       if (id === "v" && st.pend.length) vSignals = st.pend.slice();
       if (id === "v" && st.weak && st.weak.length) vWeak = st.weak.slice();

@@ -7596,6 +7596,27 @@
       return w;
     }
     function botFold(title) { const d = mkEl("details", "botCard botFold"); d.appendChild(mkEl("summary", null, title)); return d; }
+    // 📋 봇 매수 목록을 글자로 (GPT 등에 붙여넣기용). 계좌·토큰은 넣지 않고, 주문도 보내지 않음
+    function botPendPx(b, o) { return o.px != null ? o.px : ((b.rank || []).find((x) => x.s === o.s) || {}).p; }   // 예정 주문의 기준 종가 (모멘텀봇은 순위표 값도 사용)
+    function botListText(r) {
+      const P = (x) => x == null ? "가격 없음" : "$" + Number(x).toFixed(2), L = ["[봇 매수 목록] 가상 매매 봇의 신호이고 실제 주문이 아님", "실제 주문은 종목·수량·지정가·총액을 보여주고 내 승인을 받은 뒤에만"];
+      let buys = 0;
+      r.bots.filter((b) => b.started).forEach((b) => {
+        const px = (o) => botPendPx(b, o);
+        const pend = b.pend || [], buy = pend.filter((o) => o.act === "buy"), sell = pend.filter((o) => o.act === "sell"), done = (b.log || []).filter((x) => x.t === "buy" && x.d === b.last);
+        buys += buy.length + done.length;
+        L.push("", "■ " + b.name + " (기준일 " + b.last + " 미국 장)");
+        L.push("다음 장 매수 예정: " + (buy.length ? "" : "없음")); buy.forEach((o) => L.push("- " + o.s + " | 기준 종가 " + P(px(o)) + (o.l1 ? " | 손절선 " + P(o.l1) : "") + " | " + o.why));
+        if (done.length) { L.push("기준일에 봇이 산 종목:"); done.forEach((x) => { const p = (b.pos || []).find((q) => q.s === x.s); L.push("- " + x.s + " | 봇 평단 " + P(p ? p.avg : x.px) + (p && p.l1 ? " | 손절선 " + P(p.l1) : "") + " | " + x.why); }); }
+        if (sell.length) { L.push("다음 장 매도 예정:"); sell.forEach((o) => L.push("- " + o.s + (o.part ? " | 절반" : "") + " | " + o.why)); }
+      });
+      return { text: L.join("\n"), buys };
+    }
+    function botCopyBtn(r) {
+      const t0 = "📋 봇 매수 목록 복사 (GPT에 붙여넣기)", b = mkEl("button", "botBtn", t0); b.style.cssText = "width:100%;margin:0 0 12px;padding:12px;border-radius:14px;font-weight:800;font-size:14px";
+      b.onclick = async () => { const o = botListText(r); try { await navigator.clipboard.writeText(o.text); b.textContent = o.buys ? "✅ 매수 " + o.buys + "건 복사됨" : "✅ 복사됨 · 지금은 매수할 종목이 없어요"; } catch (e) { prompt("복사하세요", o.text); } setTimeout(() => { b.textContent = t0; }, 4000); };
+      return b;
+    }
     function paintBot(r) {
       const body = $("botBody"); body.textContent = "";
       if (!r || !r.ok || !r.bots) { body.appendChild(mkEl("div", "alertHint", (r && r.msg) || "봇 정보를 불러오지 못했어요. 서버에 Bot 파일을 넣고 새 버전으로 배포했는지 확인하세요.")); return; }
@@ -7603,6 +7624,7 @@
       const slider = mkEl("div", "botSlider");
       const idxOf = (id) => Math.max(0, r.bots.findIndex((x) => x.id === id));
       const chipEls = r.bots.map((x, i) => { const ch = mkEl("button", "pkChip" + (x.id === botSel ? " on" : ""), x.name); ch.onclick = () => { slider.scrollTo({ left: slider.clientWidth * i, behavior: "smooth" }); }; chips.appendChild(ch); return ch; });
+      if (r.bots.some((x) => x.started)) body.appendChild(botCopyBtn(r));
       body.appendChild(chips); body.appendChild(slider);
       r.bots.forEach((x) => { const slide = mkEl("div", "botSlide"); paintBotOne(slide, x); slider.appendChild(slide); });
       let tmr = null;
@@ -7678,7 +7700,9 @@
       // 2) 오늘 할 일: 예정 주문
       if (b.pend.length) {
         const pc = mkEl("div", "botPend"); pc.appendChild(mkEl("div", "bpT", "⏰ 다음 장 시가에 체결 예정"));
-        b.pend.forEach((o) => { const row = mkEl("div", "bpRow"); row.appendChild(mkEl("span", "bpTag " + (o.act === "buy" ? "buy" : "sell"), o.act === "buy" ? "매수" : "매도")); const m = mkEl("div"); m.appendChild(mkEl("b", null, o.s)); m.appendChild(mkEl("span", "sub", o.why)); row.appendChild(m); pc.appendChild(row); });
+        b.pend.forEach((o) => { const row = mkEl("div", "bpRow"); row.appendChild(mkEl("span", "bpTag " + (o.act === "buy" ? "buy" : "sell"), o.act === "buy" ? "매수" : "매도")); const m = mkEl("div"); m.appendChild(mkEl("b", null, o.s)); m.appendChild(mkEl("span", "sub", o.why)); row.appendChild(m);
+          if (o.act === "buy") { const p = botPendPx(b, o); if (p != null) m.appendChild(mkEl("span", "sub", "기준 종가 " + pf(o.s, p))); const tb = tossLink(o.s, "tossBtn", "토스 구매", () => p != null ? "$" + p : ""); if (tb) { tb.style.cssText = "margin:0 0 0 auto;flex:none;padding:7px 12px;max-width:45%"; row.appendChild(tb); } }   // 매수 예정만: 기준 종가가 채워진 토스 구매 화면 열기
+          pc.appendChild(row); });
         body.appendChild(pc);
       }
 
