@@ -1999,6 +1999,18 @@
         if (!v) { say("매수가 없음" + tip); return; }
         try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("매수가 " + v + "달러 복사됨" + tip), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
       return a; }
+    // 분석 화면의 매수·매도 이유: 신호의 실제 조건 + 이 종목의 지금 추세 값 (고정 문구로 쓰면 종목과 안 맞는 말이 나옴)
+    function sigWhyLines(sym, isB, ago, bot, tv) {
+      const st = (/전략:\s*([^\n]+)/.exec(bot || "") || [])[1], at = ago ? " (" + ago + ")" : "", out = [];
+      out.push(st ? "고른 매매 방식의 " + (isB ? "매수" : "매도") + " 신호" + at + " · " + st.trim() : isB ? "하이킨아시 음봉→양봉" + at + " · 그날 종가 20일선 위" : "하이킨아시 양봉→음봉" + at + " · 그날 종가 20일선 아래");
+      const t = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(tv || ""), g = /200일선 대비 ([+\-]?[\d.]+)%/.exec(tv || ""), gap = g ? Number(g[1]) : null, now = [];
+      if (gap != null) now.push(Math.abs(gap) < 0.05 ? "200일선과 같은 높이" : "200일선보다 " + Math.abs(gap).toFixed(1) + "% " + (gap > 0 ? "위" : "아래"));
+      if (t) { now.push("단기 " + t[1], "중기 " + t[2]); if (t[3] !== "-") now.push("장기 " + t[3]); }
+      if (now.length) out.push("지금: " + now.join(" · "));
+      const off = (gap != null && gap < 0) || (t && (t[1] === "하락" || t[2] !== "상승" || (t[3] !== "-" && t[3] !== "상승")));
+      if (isB && off && !isKr(sym) && !/-USD$/.test(sym || "")) out.push("⚠️ 홈 추천 기준에는 안 맞아요 (200일선 위 + 중기·장기 상승이어야 해요)");   // trOk 와 같은 기준
+      return out;
+    }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
@@ -2192,8 +2204,7 @@
         if (sig && /매수|매도/.test(sig)) {                                                    // 신호 판단 기준을 짧게 (왜 매수/매도 전환인지)
           const isB = /매수/.test(sig), why = mk("anWhy");
           why.style.cssText = "margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
-          const L = isB ? ["하이킨아시 음봉→양봉" + (ago ? " (" + ago + ")" : "") + " · 종가 20일선 위", "눌림 매수: 20선 상승 전환 · 200일선 위 · 횡보 아님"]
-                          : ["하이킨아시 양봉→음봉" + (ago ? " (" + ago + ")" : "") + " · 종가 20일선 아래", "눌림 매도: 20선 하락 전환"];
+          const L = sigWhyLines(sym, isB, ago, bot, pick("[현재 종목 상황]"));
           why.appendChild(Object.assign(document.createElement("b"), { textContent: "📌 " + (isB ? "매수" : "매도") + " 이유", style: "color:var(--txt)" }));
           L.forEach((t) => { const r = document.createElement("div"); r.textContent = "· " + t; why.appendChild(r); });
           pre.appendChild(why);
