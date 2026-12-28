@@ -9,10 +9,16 @@ function _ufTick(n) {
     try { o = JSON.parse(p.getProperty(key) || "{}"); } catch (e) {}
     o[f] = (o[f] || 0) + n;
     p.setProperty(key, JSON.stringify(o));
+    var gk = _ufGuardKey(); p.setProperty(gk, String(_ufToday() + n));                  // 구글이 실제로 세는 하루(미국 서부 자정 = 한국 오후 5시 초기화) 기준 합계
   } catch (e) {}
 }
-function _ufToday() {                                                             // 오늘(한국시간) 지금까지 센 요청 수
-  try { var o = JSON.parse(PropertiesService.getScriptProperties().getProperty("UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) || "{}"), t = 0; Object.keys(o).forEach(function (k) { t += o[k]; }); return t; } catch (e) { return 0; }
+function _ufGuardKey() { return "UG_" + _FD(new Date(), "America/Los_Angeles", "yyyyMMdd"); }
+function _ufToday() {                                                             // 구글 하루(미국 서부 자정에 초기화) 기준 지금까지 센 요청 수. 처음이면 한국시간 오늘 합계로 시작
+  try {
+    var p = PropertiesService.getScriptProperties(), v = p.getProperty(_ufGuardKey());
+    if (v != null) return Number(v) || 0;
+    var o = JSON.parse(p.getProperty("UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) || "{}"), t = 0; Object.keys(o).forEach(function (k) { t += o[k]; }); return t;
+  } catch (e) { return 0; }
 }
 var UF_GUARD = 18000;                                                              // 하루 한도(약 20,000)를 다 채우지 않도록: 이 수를 넘기면 새 요청을 막음
 function _UF(url, opt) { if (_ufToday() >= UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(1); return UrlFetchApp.fetch(url, opt); }
