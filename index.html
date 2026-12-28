@@ -3785,7 +3785,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const SAFE_TB = [[[47, 14.8], [45, 21.6], [42, 23.6], [40, 24.1]], [[45, 11.6], [42, 16.2], [40, 18.3], [40, 19.6]], [[44, 8.3], [42, 13.3], [40, 15.7], [39, 17.2]], [[44, 7.6], [41, 12.2], [40, 15], [39, 16.8]], [[43, 5.6], [41, 10], [40, 12.8], [38, 14.7]], [[42, 3.7], [40, 7], [38, 9.2], [36, 10.7]]];   // 과거 시험: 점수(0~5)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
     function wkZoneEl(wd) {                                                       // 40주선보다 60%↑ 높으면 위험 줄 (백테스트: 미국 주식 13주 안 -20%↓ 60~100% 39~46% · 100~150% 58% · 150%↑ 75%)
       try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1)) return null;
-        const p = Math.round(g * 100), t = g >= 1.5 ? ["🚨🚨", "초초위험", "13주 안 -20%↓ 75% · 중앙 -14%", "들고 있다면 대부분 정리하고 10%만 남기는 쪽 (분할매도)", "rgba(255,45,77,.20)"] : ["🚨", "초위험", "13주 안 -20%↓ 58% (절반 넘게 폭락)", "들고 있다면 나눠서 파는 구간 (분할매도)", "rgba(255,90,106,.16)"];
+        const p = Math.round(g * 100), t = g >= 1.5 ? ["🚨🚨", "초초위험", "13주 안 -20%↓ 75% · 중앙 -14%", "들고 있다면 대부분 정리하고 10%만 남기는 쪽 (분할매도)", "rgba(200,0,30,.45)"] : ["🚨", "초위험", "13주 안 -20%↓ 58% (절반 넘게 폭락)", "들고 있다면 나눠서 파는 구간 (분할매도)", "rgba(255,90,106,.16)"];
         const e = mkEl("div"); e.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + t[4];
         const h = mkEl("b", null, t[0] + " " + t[1] + " 구간 · 40주선보다 +" + p + "% 위"); e.appendChild(h); e.appendChild(mkEl("div", null, t[2])); const w = mkEl("div", null, t[3]); w.style.fontWeight = "700"; e.appendChild(w);
         const n = mkEl("div", null, "※ 분할매도 비율은 아직 백테스트 전이에요 · 미국 주식 기준 · 상장폐지 종목 빠진 자료"); n.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(n); e.className = "wkZone"; return e; } catch (e) { return null; }
@@ -3885,10 +3885,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (zb >= 0) lgZ = 1, out.push(txt(L + 4, ys[0][0] + 11, '🟢안전 🟡주의 🔴위험 (마지막 매수 이후)', '#9aa4b5', 9));
       }
       { const hz = hzLevels(o, cd, n);                                                  // 🟠🔴🔥 40주선 대비 위험 구간: 가격 칸 위쪽 띠 + (주봉은) 칸 전체 옅은 색
-        if (hz && hz.some((v) => v > 0)) { const HC = [null, "255,90,106", "255,45,77"];
+        if (hz && hz.some((v) => v > 0)) { const HC = [null, "255,120,130", "200,0,30"];
           for (let zi = 0; zi < n; zi++) { if (!hz[zi]) continue; let ze = zi; while (ze + 1 < n && hz[ze + 1] === hz[zi]) ze++;
-            if (cd.u) out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(' + HC[hz[zi]] + ',0.13)"/>');
-            out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="8" fill="rgba(' + HC[hz[zi]] + ',0.95)"/>'); zi = ze; }
+            if (cd.u) out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(' + HC[hz[zi]] + ',' + (hz[zi] === 2 ? '0.34' : '0.12') + ')"/>');
+            out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + (hz[zi] === 2 ? 14 : 8) + '" fill="rgba(' + HC[hz[zi]] + ',1)"/>'); zi = ze; }
           out.push(txt(L + 4, ys[0][1] - 6, '위 띠: 🔴초위험(40주선 +100%↑) 🔥초초위험(+150%↑)', '#9aa4b5', 9)); } }
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {
