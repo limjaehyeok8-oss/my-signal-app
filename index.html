@@ -1956,9 +1956,22 @@
     function fmt(n) { return n == null ? "-" : Number(n).toFixed(2); }
     function normSym(s) { s = String(s || "").trim().toUpperCase(); var CN = {"비트코인": "BTC-USD", "이더리움": "ETH-USD", "솔라나": "SOL-USD", "리플": "XRP-USD", "도지코인": "DOGE-USD"}; if (CN[s]) return CN[s]; return /^[0-9][0-9A-Z]{5}$/.test(s) ? s + ".KS" : s; }   // 6자리 코드만 치면 한국(.KS)으로
     function isKr(s) { return /\.(KS|KQ)$/i.test(s || ""); }
-    function tossLink(sym, cls, txt) {   // 미국 종목: https://www.tossinvest.com/stocks/티커 → 토스가 그 종목 화면(주문 화면 주소)으로 보내줌. 한국 ETF(아빠 전용)에는 안 붙임. 주문은 토스에서 직접
-      if (!sym || isKr(sym)) return null; const a = document.createElement("a"); a.className = cls || "tossBtn"; a.textContent = txt || "토스";
-      a.href = "https://www.tossinvest.com/stocks/" + encodeURIComponent(String(sym).replace(/-/g, ".")); a.target = "_blank"; a.rel = "noopener"; a.onclick = (e) => e.stopPropagation(); return a; }
+    // 매수가는 호가 단위에 맞춰 "내림" (KRX 2023~ 7단계·ETF 5원 / 미국 0.01달러). 주문 기능 없음: 가격 복사 + 토스 종목 화면 열기만
+    function tickDown(sym, price, etf) {
+      const p = Number(price); if (!(p > 0)) return null;
+      if (isKr(sym)) { const t = etf ? (p < 2000 ? 1 : 5) : p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 50000 ? 50 : p < 200000 ? 100 : p < 500000 ? 500 : 1000; return String(Math.floor(p / t + 1e-9) * t); }
+      const d = p >= 1 ? 2 : 4, k = Math.pow(10, d); return (Math.floor(p * k + 1e-6) / k).toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+    }
+    function tossLink(sym, cls, txt, pxGetter) {   // 미국 종목만 (한국 ETF는 아빠 전용이라 안 붙임)
+      if (!sym || isKr(sym)) return null; const a = document.createElement("a"); a.className = cls || "tossBtn"; const t0 = txt || "토스"; a.textContent = t0;
+      a.href = "https://www.tossinvest.com/stocks/" + encodeURIComponent(String(sym).replace(/-/g, ".")); a.target = "_blank"; a.rel = "noopener";
+      a.onclick = (e) => { e.stopPropagation();                       // 링크 이동은 그대로 두고(팝업 차단 안 걸림) 같은 클릭에서 가격만 복사
+        let raw = ""; try { raw = pxGetter ? pxGetter() : ((a.closest(".recCard, .pkCard") || a.parentElement || {}).textContent || ""); } catch (er) {}
+        const mm = /\$\s?([0-9][0-9,]*\.?[0-9]*)/.exec(raw || ""), v = mm ? tickDown(sym, mm[1].replace(/,/g, "")) : null;
+        const say = (m) => { a.textContent = m; setTimeout(() => { a.textContent = t0; }, 4000); };
+        if (!v) { say("매수가 없음"); return; }
+        try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("매수가 " + v + "달러 복사됨"), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
+      return a; }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
@@ -2115,7 +2128,7 @@
         let stopTxt = ""; const one = aiLine;
         const nmTxt = (/이름:\s*([^\n]+)/.exec(head) || [])[1] || "";
         const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top);
-        { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex); { const tb = tossLink(sym, "tossBtn big", "토스에서 열기"); if (tb) pre.appendChild(tb); }                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
+        { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex); { const tb = tossLink(sym, "tossBtn big", "토스에서 열기", () => pxEl.textContent); if (tb) pre.appendChild(tb); }                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
           if (myToken) api({ action: "getExtPrices", token: myToken, symbols: [sym] }).then((r) => { const x = r && r.ok && r.px && r.px[sym]; if (x && x.sess !== "정규장") { pxEl.textContent = pf(sym, x.px); ex.textContent = "🌙 " + x.sess + " 가격이에요 · 정규장 종가 " + px + (x.chg != null ? " 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%" : "") + " · " + x.at; } }).catch(() => {}); }
         if (nmTxt && symLabel(sym) === sym) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
         if (sym) api({ action: "getBbChart", token: myToken, symbol: sym, kind: "m" }).then((d) => {          // 하이킨아시 월봉이 음봉이면 종목 이름 옆에 바로 표시
