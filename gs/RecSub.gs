@@ -62,6 +62,7 @@ function _recBoxLists(out, ais, bbs, held, secs) {
 }
 // 추천 계산이 끝나면 호출: 구독한 기기마다, 지난번에 보낸 것과 다른 새 종목이 있을 때만 보냄
 function notifyRecSubs(out, ais, bbs) {
+  try { if (Number(_FD(new Date(), "Asia/Seoul", "H")) < 7) return 0; } catch (e) {}                // 한국시간 0~7시엔 추천 알림을 안 보냄 (자는 시간). 보낸 기록을 안 남기니 다음 계산 때 보내요
   var sh = _recSubSheet(), last = sh.getLastRow(); if (last < 2) return 0;
   var subs = sh.getRange(2, 1, last - 1, 3).getValues(), held = {};
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
