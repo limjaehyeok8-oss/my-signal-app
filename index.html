@@ -3099,7 +3099,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const perNm = () => (recPer === "m" ? "월간" : "주간");
     const JK = "⚠️ 잡주";
     // 매수 추천: 오늘 신호 + 점수 3 이상 + 손익비 2 이상 + 주봉 양봉 + 횡보·잡주 아님 (과거 통계가 아니라 조건 묶음이에요)
-    const isBuyRec = (x) => !!x && !x.lt && !x.jk && trOk(x) && !(x.d52 >= 40) && !(x.hx >= 100) && !(x.bn === 4 && x.bg <= 1) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
+    const isBuyRec = (x) => !!x && !x.lt && !x.jk && trOk(x) && !(x.d52 >= 40) && !(x.bn === 4 && x.bg <= 1) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
     // 저점매수 품질: 잡주·많이 망가진 종목(1년 고점 대비 -60% 이하)은 '싼 게 아니라 이유가 있는 하락'일 수 있어서 구분해 표시
     const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 >= 35) return ["⚠️ 깊이 빠진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
@@ -3286,7 +3286,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const BOND_G = "🛡️ 채권·안전자산";
         const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
         const sym = mkEl("span", "sym", x.n); sym.onclick = (e) => { e.stopPropagation(); goAnalyze(x.s); };
-        head.appendChild(sym); if (x.v200 != null && x.v200 < 0) head.appendChild(mkEl("span", "pkBadge side", "200일선 아래")); if (x.dd >= -3) head.appendChild(mkEl("span", "pkBadge rr hi", "고점 근처"));
+        head.appendChild(sym); if (x.v200 != null && x.v200 < 0) head.appendChild(mkEl("span", "pkBadge side", "200일선 아래")); if (x.dd >= -3) head.appendChild(mkEl("span", "pkBadge rr hi", "고점 근처")); if (x.hx >= 100) { const sb = mkEl("span", "pkBadge side", "🚨 매도 · 200일선 +" + x.hx + "%"); sb.style.cssText = "background:rgba(239,83,80,.25);color:#ff6b6b;font-weight:800"; sb.title = "200일선보다 100% 넘게 올라 있는 자리: 과거 13주 안에 -20% 넘게 빠진 비율 약 64%"; head.appendChild(sb); }
         if (x.dy >= 8) head.appendChild(mkEl("span", "pkBadge side", "분배율 " + x.dy.toFixed(0) + "%"));
         if (x.g === BOND_G) head.appendChild(mkEl("span", "pkBadge " + (x.dd <= -10 ? "side" : "rr hi"), x.dd <= -10 ? "고점 대비 " + x.dd + "% · 금리 변동 큼" : x.dd >= -2 ? "가격 안정" : "고점 대비 " + x.dd + "%"));
         mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", x.g + " · 3개월 " + (x.m3 == null ? "-" : (x.m3 >= 0 ? "+" : "") + x.m3 + "%") + " · 1년 " + (x.y1 == null ? "-" : (x.y1 >= 0 ? "+" : "") + x.y1 + "%") + " · 200일선 " + (x.v200 == null ? "-" : (x.v200 >= 0 ? "+" : "") + x.v200 + "%"))); main.appendChild(mid);
