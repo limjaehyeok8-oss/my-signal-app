@@ -1,0 +1,31 @@
+name: 전체 스캔 저장 (구글 한도 대비)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: picks
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: node tools/picks_run.js
+      - name: snapdata 가지에 덮어쓰기 (기록 안 쌓이고, 다른 파일은 그대로 둠)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/out && cp sd/picks.json /tmp/out/
+          git fetch origin snapdata:snapdata-old 2>/dev/null || true
+          git checkout --orphan snapdata-tmp
+          git rm -rf . -q
+          git checkout snapdata-old -- . 2>/dev/null || true
+          cp -r /tmp/out/* ./
+          git add -A
+          git commit -q -m "저장분 갱신"
+          git push -f origin HEAD:snapdata

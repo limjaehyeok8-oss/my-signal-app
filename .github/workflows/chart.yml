@@ -21,14 +21,16 @@ jobs:
         with: { node-version: "20" }
       - run: pip install yfinance pandas numpy
       - run: python tools/chart_snap.py
-      - name: snapdata 가지에 덮어쓰기 (기록 안 쌓임)
+      - name: snapdata 가지에 덮어쓰기 (기록 안 쌓이고, 다른 파일은 그대로 둠)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/out && cp -r ch /tmp/out/ch
+          mkdir -p /tmp/out && cp -r ch /tmp/out/
+          git fetch origin snapdata:snapdata-old 2>/dev/null || true
           git checkout --orphan snapdata-tmp
           git rm -rf . -q
-          cp -r /tmp/out/ch ./ch
-          git add ch
-          git commit -q -m "일봉 차트 저장"
+          git checkout snapdata-old -- . 2>/dev/null || true
+          cp -r /tmp/out/* ./
+          git add -A
+          git commit -q -m "저장분 갱신"
           git push -f origin HEAD:snapdata
