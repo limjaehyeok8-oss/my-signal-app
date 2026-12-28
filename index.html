@@ -1505,8 +1505,14 @@
     #anFund .afGb { height: 3px !important; margin: 3px 0 0 !important; } #anFund .afGb i { width: 8px !important; height: 8px !important; margin: -4px 0 0 -4px !important; }
     #anFund .afSub { font-size: 12px !important; margin: 8px 0 0 !important; } #anFund .afSig { font-size: 12px !important; padding: 7px 10px !important; margin-top: 8px !important; line-height: 1.4 !important; }
     #anFund .afT { font-size: 13px !important; margin-bottom: 2px !important; } #anFund .afV { font-size: 11.5px !important; padding: 2px 8px !important; } #anFund .afW { font-size: 12px !important; margin: 0 0 4px !important; }
-.tossBtn{border:0;cursor:pointer;display:inline-block;margin-top:4px;padding:3px 9px;border-radius:12px;background:#3182f6;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
-.tossBtn.big{margin:0 0 8px;padding:6px 14px;font-size:13px}
+.tossBtn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;margin-top:7px;min-height:30px;padding:5px 11px;border-radius:10px;background:rgba(49,130,246,.16);color:#7db4ff;font-size:12.5px;font-weight:700;line-height:1.25;text-decoration:none;transition:background .15s,transform .1s}
+.tossBtn::after{content:"";flex:none;width:5px;height:5px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg);opacity:.75}
+.recCard .tossBtn{margin-top:0;min-height:36px}#bestHome .recCard .tossBtn{grid-column:2;justify-self:start;min-height:30px}.pkCard.pkChart .tossBtn{margin:0 0 0 auto}
+.tossBtn:active{transform:scale(.96);background:rgba(49,130,246,.28)}
+.tossBtn.ok{background:rgba(61,220,151,.16);color:#3ddc97}.tossBtn.ok::after{display:none}
+.tossBtn.big{margin:2px 0 10px;min-height:40px;padding:9px 18px;border-radius:12px;font-size:14.5px;background:#3182f6;color:#fff}
+.tossBtn.big.ok{background:#1f9d6b;color:#fff}
+html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}html[data-theme="light"] .tossBtn.ok:not(.big){background:#e3f7ee;color:#0b7a4b}
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -2022,12 +2028,13 @@
       a.onclick = (e) => { e.stopPropagation();                       // 링크 이동은 그대로 두고(팝업 차단 안 걸림) 같은 클릭에서 가격만 복사
         let raw = ""; try { raw = pxGetter ? pxGetter() : ((a.closest(".recCard, .pkCard") || a.parentElement || {}).textContent || ""); } catch (er) {}
         const mm = /\$\s?([0-9][0-9,]*\.?[0-9]*)/.exec(raw || ""), v = mm ? tickDown(sym, mm[1].replace(/,/g, "")) : null;
-        const say = (m) => { a.textContent = m; setTimeout(() => { a.textContent = t0; }, 4000); };
+        const say = (m, ok) => { a.textContent = m; a.classList.toggle("ok", !!ok); setTimeout(() => { a.textContent = t0; a.classList.remove("ok"); }, 4000); };
         const tip = mob && !app ? " · 토스에서 [앱 열기] 누르기" : "";   // 폰: 토스 종목 페이지의 [앱 열기]가 토스 앱의 그 종목으로 보냄 (앱 주소엔 티커가 아닌 토스 번호가 필요해서 바로는 못 엶)
         if (app) a.href = tossAppUrl(sym, v) || app;                    // 가격을 알면 지정가가 채워진 구매 화면으로 (수량 입력과 구매는 사용자가 직접), 모르면 종목 화면
         if (!v) { say("매수가 없음" + tip); return; }
-        try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("매수가 " + v + "달러 복사됨" + tip), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
+        try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("✓ $" + v + " 복사" + tip, true), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
       return a; }
+    function pkToss(rt, sym) { return tossLink(sym, "tossBtn", null, () => { const p = rt.querySelector(".pkPx"), m = /[0-9][0-9,]*\.?[0-9]*/.exec((p && p.textContent) || ""); return m ? "$" + m[0] : ""; }); }   // 추천 목록 카드: 화면에 보이는 가격으로 ($ 표시가 없는 카드라 따로 읽음)
     // 분석 화면의 매수·매도 이유: 신호의 실제 조건 + 이 종목의 지금 추세 값 (고정 문구로 쓰면 종목과 안 맞는 말이 나옴)
     function sigWhyLines(sym, isB, ago, bot, tv) {
       const st = (/전략:\s*([^\n]+)/.exec(bot || "") || [])[1], at = ago ? " (" + ago + ")" : "", out = [];
@@ -2789,7 +2796,7 @@
       if (x[ok] != null && x[ok] < 0) head.appendChild(mkEl("span", "pkBadge", (ok === "gw" ? "주봉 " : "일봉 ") + x[ok].toFixed(1) + "%"));
       const pk = st && st.h && st.h[st.p], pu = (bbHz(kind).find((z) => z[0] === (st && st.p)) || [0, ""])[1];
       mid.appendChild(head); mid.appendChild(mkEl("div", "pkTag", (pk ? "과거 " + pk[0] + "회 · " + pu + " 뒤 평균 " + sg(pk[1]) + " · 승률 " + pk[2] + "%" : "과거 기록 없음") + " · " + (x.g || ""))); main.appendChild(mid);
-      const rt = mkEl("div", "pkRt"); rt.dataset.pks = x.s; rt.dataset.p = x.p; rt.appendChild(mkEl("div", "pkPx", fmt(x.p))); main.appendChild(rt);
+      const rt = mkEl("div", "pkRt"); rt.dataset.pks = x.s; rt.dataset.p = x.p; rt.appendChild(mkEl("div", "pkPx", fmt(x.p))); { const tb = pkToss(rt, x.s); if (tb) rt.appendChild(tb); } main.appendChild(rt);
       c.appendChild(main);
       const more = mkEl("div", "pkMore"); more.style.display = "none";
       if (ow) {
@@ -3016,7 +3023,7 @@
       rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
       rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
       if (x.w1 != null) { const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
-      main.appendChild(rt);
+      { const tb = pkToss(rt, x.s); if (tb) rt.appendChild(tb); } main.appendChild(rt);
       c.appendChild(main);
       // 눌러서 펼치면: 점수·이유·관심 추가
       const more = mkEl("div", "pkMore"); more.style.display = "none";
@@ -3133,7 +3140,7 @@
               el.textContent = "";
               el.appendChild(mkEl("div", "pkPx", fmt(x.px)));
               el.appendChild(mkEl("div", tot >= 0 ? "up" : "down", (tot >= 0 ? "+" : "") + tot.toFixed(1) + "%"));
-              el.appendChild(mkEl("div", "pkSess", x.sess));
+              el.appendChild(mkEl("div", "pkSess", x.sess)); { const tb = pkToss(el, el.dataset.pks); if (tb) el.appendChild(tb); }   // 다시 그릴 때 토스 버튼도 유지 (장외 가격으로)
             });
           }).catch(() => {});
         }
@@ -3158,7 +3165,7 @@
       rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
       rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
       if (x.w1 != null) { const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%")); }
-      main.appendChild(rt); c.appendChild(main);
+      { const tb = pkToss(rt, x.s); if (tb) rt.appendChild(tb); } main.appendChild(rt); c.appendChild(main);
       const more = mkEl("div", "pkMore"); more.style.display = "none";
       more.appendChild(mkEl("div", "pkWhy", "AI 점수는 주봉·일봉 하이킨아시, MACD, 스토캐스틱RSI, 거래량 등을 합친 참고용 점수예요. 점수가 높다는 건 지금 추세가 좋다는 뜻이고, 이미 많이 오른 상태일 수도 있어요 (매수 신호와는 별개)."));
       const wb = mkEl("button", "pkWatch", "👀 관심 종목에 추가");
@@ -3209,7 +3216,7 @@
           const rt = mkEl("div", "pkRt"); rt.appendChild(mkEl("div", "pkPx", fmt(x.p)));
           rt.appendChild(mkEl("div", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
           const pv = perVal(x); rt.appendChild(mkEl("div", pv >= 0 ? "up" : "down", perNm() + " " + (pv >= 0 ? "+" : "") + pv.toFixed(1) + "%"));
-          main.appendChild(rt); c.appendChild(main); return c;
+          { const tb = pkToss(rt, x.s); if (tb) rt.appendChild(tb); } main.appendChild(rt); c.appendChild(main); return c;
         });
       });
     }
