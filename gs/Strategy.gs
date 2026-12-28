@@ -27,6 +27,7 @@ function handleExtra(data) {
   if (data.action === "adminCheck")    return adminCheck(token, data.pw);
   if (data.action === "adminListUsers") return adminListUsers(token, data.pw, data.key);
   if (data.action === "adminRemoveUser") return adminRemoveUser(token, data.pw, data.dev, data.key);
+  if (data.action === "recordTrade")   return recordTrade(token, data.side, data.symbol, data.qty, data.price, data.nth);
   if (data.action === "getMoney")      return getMoney(token);
   if (data.action === "setMoney")      return setMoney(token, data.set, data.del);
   if (data.action === "adminMoney")    return adminMoney(token, data.key);

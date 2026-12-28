@@ -4450,26 +4450,34 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       b.disabled = false;
     };
     // 저장소: 내 것은 서버의 내 계정(이 폰에는 사본), 다른 사람 것은 관리자가 서버에서 바로 읽고 씀. save 는 바뀐 달만 보냄
-    const mmMine = { note: "저장하면 내 계정에 보관돼요. 친구에게는 안 보이고, 관리자는 볼 수 있어요.", load: () => mmLoadOf("me"),
+    let mmMyBook = null;                                          // 산 종목과 남은 현금 (서버가 계산해 줌, 폰에 저장 안 함)
+    const mmMine = { note: "저장하면 내 계정에 보관돼요. 친구에게는 안 보이고, 관리자는 볼 수 있어요.", load: () => mmLoadOf("me"), book: () => mmMyBook,
       save: async (set, del) => { let all = set; if (!mmSynced()) { all = Object.assign({}, mmLoadOf("me"), set); del.forEach((k) => delete all[k]); }
-        const r = await api({ action: "setMoney", token: myToken, set: all, del }); if (r && r.ok) { mmLocal("me", mmClean(r.data)); try { localStorage.setItem("sigMoneySync", "1"); } catch (e) {} } return r; } };
+        const r = await api({ action: "setMoney", token: myToken, set: all, del }); if (r && r.ok) { mmMyBook = r.book || null; mmLocal("me", mmClean(r.data)); try { localStorage.setItem("sigMoneySync", "1"); } catch (e) {} } return r; } };
     const mmSynced = () => { try { return !!localStorage.getItem("sigMoneySync") || !Object.keys(mmLoadOf("me")).length; } catch (e) { return true; } };   // 이 폰의 내 기록이 서버와 맞춰졌는지
     let mmPullAt = 0;
     async function mmPull(gap) {                                   // 서버의 내 기록 받기: 앱을 열 때 6시간에 한 번, 칸을 펼칠 때 1분에 한 번까지
       if (!myToken || Date.now() - mmPullAt < 60000) return; try { if (gap && Date.now() - Number(localStorage.getItem("sigMoneyAt") || 0) < gap) return; } catch (e) {}
-      mmPullAt = Date.now(); try { const r = await api({ action: "getMoney", token: myToken }); if (!r || !r.ok) return; try { localStorage.setItem("sigMoneyAt", String(Date.now())); } catch (e) {}
+      mmPullAt = Date.now(); try { const r = await api({ action: "getMoney", token: myToken }); if (!r || !r.ok) return; mmMyBook = r.book || null; mmMe(); try { localStorage.setItem("sigMoneyAt", String(Date.now())); } catch (e) {}
         const d = mmClean(r.data), old = JSON.stringify(mmLoadOf("me")); if (!mmSynced()) return; if (Object.keys(d).length) try { localStorage.setItem("sigMoneySync", "1"); } catch (e) {} if ((Object.keys(d).length || old !== "{}") && JSON.stringify(d) !== old) { mmLocal("me", d); mmMe(); } } catch (e) {}
     }
     function mmMake(card, title, store) {                         // 총금액 + 월별 수익률 한 묶음
       const el = {}, mmLoad = store.load;
       if (title) { const h = mkEl("div", "secHead"); h.appendChild(mkEl("h3", null, title)); card.appendChild(h); }
-      [["mmOpen", "button", "mmHd"], ["mmBox", "div", "mmBox"], ["mmMOpen", "button", "mmHd mmMOpen"], ["mmMonths", "div", "mmMonths"]].forEach(([k, t, cls]) => { const e = el[k] = mkEl(t, cls); if (t === "button") e.type = "button"; else e.style.display = "none"; card.appendChild(e); });
+      [["mmOpen", "button", "mmHd"], ["mmBook", "div", "mmMonths"], ["mmBox", "div", "mmBox"], ["mmMOpen", "button", "mmHd mmMOpen"], ["mmMonths", "div", "mmMonths"]].forEach(([k, t, cls]) => { const e = el[k] = mkEl(t, cls); if (t === "button") e.type = "button"; else e.style.display = "none"; card.appendChild(e); });
     function mmHead() {                                           // 홈에 늘 보이는 두 줄: 총금액(누르면 입력) · 월별 수익률(누르면 달마다)
       const rows = mmCalc(mmLoad()).rows, r = rows[rows.length - 1];
       const put = (id, box, small, big, pct) => { const h = el[id], l = mkEl("span", "l"); h.textContent = ""; l.appendChild(mkEl("small", null, small)); l.appendChild(mkEl("b", null, big)); h.appendChild(l);
         if (pct) h.appendChild(mkEl("span", "p " + mmSg(r.gain), mmPc(r.pct))); h.appendChild(mkEl("small", null, el[box].style.display === "none" ? "▾" : "▴")); };
-      put("mmOpen", "mmBox", r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" : "💰 총금액", r ? mmWon(r.v) : "금액 적기");
+      const bk = store.book && store.book(), auto = !!(bk && bk.cash != null && bk.pos.length); mmBookPaint(bk);
+      put("mmOpen", "mmBox", r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" + (auto ? " · 자동 계산" : "") : "💰 총금액", r ? mmWon(r.v) : "금액 적기");
       put("mmMOpen", "mmMonths", "📅 눌러서 달마다 보기", "월별 수익률", r && r.pct != null);
+    }
+    function mmBookPaint(bk) {                                    // 산 종목별 지금 금액 + 남은 현금 (총금액을 펼쳤을 때만)
+      const box = el.mmBook; box.textContent = ""; box.style.display = bk && bk.pos.length && el.mmBox.style.display !== "none" ? "block" : "none"; if (box.style.display === "none") return;
+      const line = (a, b, c, d, cls) => { const w = mkEl("div", "mmRow"), l = mkEl("div", "l"), q = mkEl("div", "r"); w.style.cursor = "default"; l.appendChild(mkEl("b", null, a)); l.appendChild(mkEl("small", null, b)); q.appendChild(mkEl("b", null, c)); if (d) q.appendChild(mkEl("small", cls, d)); w.appendChild(l); w.appendChild(q); box.appendChild(w); };
+      bk.pos.forEach((x) => { const g = x.q * (x.p - x.a); line(symLabel(x.s), x.q.toLocaleString() + "주 · 산 가격 " + Math.round(x.a).toLocaleString() + "원", mmWon(Math.round(x.q * x.p)), mmPlus(Math.round(g)) + " (" + mmPc((x.p / x.a - 1) * 100) + ")", mmSg(g)); });
+      if (bk.cash != null) line("남은 현금", "총금액에서 산 돈을 뺀 금액", mmWon(bk.cash)); else box.appendChild(mkEl("div", "mmMsg", "아래에 총금액을 적으면 남은 현금까지 자동으로 계산돼요."));
     }
     function mmList() {                                           // 월별 수익률 목록. 달을 누르면 그달 금액 고치기
       const box = el.mmMonths, c = mmCalc(mmLoad()); box.textContent = "";
@@ -4532,14 +4540,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const box = $("mmOthers"); box.textContent = ""; box.appendChild(mkEl("div", "mmMsg", "불러오는 중…")); let r = null;
       try { r = await api({ action: "adminMoney", token: myToken, key: admKey() }); } catch (e) {} if (!admOn()) return; box.textContent = "";
       if (!r || !r.ok) { if (r && r.off) { admSet(""); $("admMsg").textContent = r.msg; alert(r.msg); } else box.appendChild(mkEl("div", "mmMsg", (r && r.msg) || "불러오지 못했어요. 잠시 뒤 다시 눌러주세요")); return; }
-      const us = r.users.map((u) => ({ dev: u.dev, name: u.name, data: mmClean(u.data) })).sort((a, b) => (Object.keys(b.data).length ? 1 : 0) - (Object.keys(a.data).length ? 1 : 0) || a.name.localeCompare(b.name));
+      const us = r.users.map((u) => ({ dev: u.dev, name: u.name, data: mmClean(u.data), book: u.book || null })).sort((a, b) => (Object.keys(b.data).length ? 1 : 0) - (Object.keys(a.data).length ? 1 : 0) || a.name.localeCompare(b.name));
       if (!us.length) box.appendChild(mkEl("div", "mmMsg", "등록한 다른 사람이 없어요"));
       us.forEach((u) => {
         const w = mkEl("div", "mmRow"), l = mkEl("div", "l"), q = mkEl("div", "r"), det = mkEl("div", "mmDet"); det.style.display = "none";
         const paint = () => { const rows = mmCalc(u.data).rows, x = rows[rows.length - 1]; l.textContent = ""; q.textContent = ""; l.appendChild(mkEl("b", null, u.name)); l.appendChild(mkEl("small", null, x ? mmMon(x.k) : "적은 금액 없음")); if (x) { q.appendChild(mkEl("b", null, mmWon(x.v))); if (x.pct != null) q.appendChild(mkEl("small", mmSg(x.gain), mmPc(x.pct))); } }; paint();
-        const save = async (set, del) => { const z = await api({ action: "adminSetMoney", token: myToken, key: admKey(), dev: u.dev, set, del }); if (z && z.ok) { u.data = mmClean(z.data); paint(); } return z; };
+        const save = async (set, del) => { const z = await api({ action: "adminSetMoney", token: myToken, key: admKey(), dev: u.dev, set, del }); if (z && z.ok) { u.data = mmClean(z.data); u.book = z.book || null; paint(); } return z; };
         w.appendChild(l); w.appendChild(q); let made = false;
-        w.onclick = () => { if (!made) { made = true; mmMake(det, "", { note: "⚠️ " + u.name + " 계정에 저장돼요. 그 사람 앱에도 보여요.", load: () => u.data, save });
+        w.onclick = () => { if (!made) { made = true; mmMake(det, "", { note: "⚠️ " + u.name + " 계정에 저장돼요. 그 사람 앱에도 보여요.", load: () => u.data, book: () => u.book, save });
             const old = mmLoadOf("dad"), ks = Object.keys(old);           // 예전에 이 폰에만 적어 둔 아빠 기록 옮기기
             if (ks.length && !Object.keys(u.data).length) { const b = mkEl("button", "mmMove", "📥 이 폰에 적어둔 아빠 기록 " + ks.length + "달을 " + u.name + " 계정에 넣기"); b.type = "button";
               b.onclick = async () => { if (!confirm(u.name + " 계정이 아빠가 맞나요?\n" + ks.sort().map((k) => mmMon(k) + " " + mmWon(old[k].v)).join("\n") + "\n이 금액을 그 계정에 넣어요.")) return; b.disabled = true; let z = null; try { z = await save(old, []); } catch (e) {} if (z && z.ok) { try { localStorage.removeItem("sigMoney"); } catch (e) {} mmOthersLoad(); } else { b.disabled = false; alert((z && z.msg) || "넣지 못했어요"); } }; det.insertBefore(b, det.firstChild); } }

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기록</title>
-<style>body{font:18px/1.6 sans-serif;margin:16px;max-width:640px}.big{font-size:26px;font-weight:800;margin:20px 0}</style></head>
-<body><div id="out" class="big">기록 중…</div>
+<style>body{font:18px/1.6 sans-serif;margin:16px;max-width:640px}.big{font-size:26px;font-weight:800;margin:20px 0}label{display:block;margin:10px 0;font-weight:700}input{display:block;width:100%;box-sizing:border-box;font:20px sans-serif;padding:12px;margin-top:4px}button{font:700 20px sans-serif;padding:14px;width:100%;margin-top:8px;background:#3182f6;color:#fff;border:0;border-radius:12px}#more small{color:#666}</style></head>
+<body><div id="out" class="big">기록 중…</div><div id="more"></div>
 <script>
 // 주소 뒤 #t=토큰&buy=종목&p=가격 → 내 종목에 매수 기록 / #t=토큰&sell=종목 → 내 종목에서 제거(매도 기록)
+// 한국 종목은 &q=주수 를 붙이면 총금액에도 반영됨 (판 가격은 &p=, 나눠 팔면 &q=, 같은 날 똑같이 한 번 더 샀으면 &n=2)
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 const out = document.getElementById("out"), q = new URLSearchParams(location.hash.slice(1));
 let tok = q.get("t"); if (!tok) { try { tok = JSON.parse(localStorage.getItem("sigTok") || "null"); } catch (e) {} }
@@ -11,8 +12,20 @@ const buy = q.get("buy"), sell = q.get("sell");
 const call = async (b) => (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) })).json();
 (async () => {
   if (!tok || (!buy && !sell)) { out.textContent = "토큰이나 종목이 없어요"; return; }
+  const kr = /^[0-9A-Za-z]{6}\.(KS|KQ)$/i.test(buy || sell), won = (v) => Number(v).toLocaleString() + "원";
+  const trade = (side, sym, qty, price) => call({ action: "recordTrade", token: tok, side, symbol: sym, qty, price, nth: q.get("n") || 1 });
+  const tell = (r) => { const what = buy || sell; if (!r || !r.ok) return "❌ 실패: " + ((r && r.msg) || "알 수 없음"); if (r.dup) return "✅ 이미 기록했어요: " + what;
+    return (buy ? "✅ 매수 기록됨: " : r.left ? "✅ 일부 매도 기록됨: " : "✅ 매도 기록됨: ") + what + (r.linked ? " · 총금액에 반영했어요" : r.none ? "" : " · 앱에 총금액을 적으면 같이 계산돼요"); };
   try {
-    if (buy) { const r = await call({ action: "addHolding", token: tok, symbol: buy, avgPrice: String(q.get("p") || "") }); out.textContent = r && r.ok ? "✅ 매수 기록됨: " + buy + (q.get("p") ? " (" + q.get("p") + "원)" : "") : "❌ 실패: " + ((r && r.msg) || "알 수 없음"); }
+    if (kr && sell) { out.textContent = tell(await trade("sell", sell, q.get("q") || 0, q.get("p") || 0)); return; }
+    if (kr && buy && q.get("q")) { out.textContent = tell(await trade("buy", buy, q.get("q"), q.get("p"))); return; }
+    if (buy) { const r = await call({ action: "addHolding", token: tok, symbol: buy, avgPrice: String(q.get("p") || "") }); out.textContent = r && r.ok ? "✅ 매수 기록됨: " + buy + (q.get("p") ? " (" + q.get("p") + "원)" : "") : "❌ 실패: " + ((r && r.msg) || "알 수 없음");
+      if (r && r.ok && kr) {                                     // 주수를 모르면 여기서 적어 총금액에 이음
+        const box = document.getElementById("more"), mk = (t, v) => { const l = document.createElement("label"), i = document.createElement("input"); l.textContent = t; i.inputMode = "numeric"; i.value = v || ""; l.appendChild(i); box.appendChild(l); return i; };
+        const iq = mk("몇 주 샀어요?"), ip = mk("한 주에 얼마였어요? (원)", q.get("p")), b = document.createElement("button"), s = document.createElement("small"), n = (i) => Number(i.value.replace(/[^0-9.]/g, "")); b.textContent = "총금액에 반영하기"; box.appendChild(b); box.appendChild(s);
+        iq.oninput = ip.oninput = () => { s.textContent = n(iq) && n(ip) ? "산 금액 " + won(n(iq) * n(ip)) : ""; };
+        b.onclick = async () => { if (!n(iq) || !n(ip)) { s.textContent = "주수와 가격을 적어주세요"; return; } b.disabled = true; s.textContent = "저장 중…"; let z = null; try { z = await trade("buy", buy, n(iq), n(ip)); } catch (e) {} if (z && z.ok) { out.textContent = tell(z); box.textContent = ""; } else { b.disabled = false; s.textContent = tell(z); } };
+      } }
     else { const r = await call({ action: "removeHolding", token: tok, symbol: sell, quiet: true }); out.textContent = r && r.ok ? "✅ 매도 기록됨: " + sell : "❌ 실패: " + ((r && r.msg) || "알 수 없음"); }
   } catch (e) { out.textContent = "❌ 실패: " + e; }
 })();

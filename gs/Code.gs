@@ -471,6 +471,7 @@ function removeHolding(token, symbol, quiet) {
   } finally {
     lock.releaseLock();
   }
+  try { _moneyTrade(_dev(token), "sell", symbol, 0, 0, ""); } catch (e) {}          // 앱에서 지운 종목도 자산 장부에서 지금 가격에 판 걸로
   var info = "";
   try { info = _notifySell(token, symbol, avg, hidden, quiet); } catch (e) { try { runLog("err", "매도 알림 실패: " + e.message); } catch (e2) {} }
   return {ok: true, msg: symbol + " 매도(삭제)됨" + info};
@@ -538,6 +539,7 @@ function _regroupByDevice(byToken) {
 }
 
 function checkHoldingsAndAlert() {
+  try { moneyDaily(); } catch (e) {}
   var day = new Date().getDay(); // 일(0), 월(1)엔 새 일봉이 없어서 건너뜀
   if (day === 0 || day === 1) return;
 
