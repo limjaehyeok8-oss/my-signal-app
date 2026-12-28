@@ -30,7 +30,8 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     if (!krOnly) { rows.splice(1); rate.splice(1); kr.length = 0; for (const a of [rows, rate]) for (let i = a.length - 1; i >= 0; i--) if (!notHeld(a[i])) a.splice(i, 1); }   // 오늘(28일)만: ACE 국고채10년 + 금리 액티브 1종목, 딱 두 종목
     const all = krOnly ? kr : rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
-    const tr = (x) => "<tr><td>" + x.n + "</td><td>" + x.p.toLocaleString() + "원</td>" + '<td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a> · <a href="index.html#sym=' + encodeURIComponent(x.s) + '">자세히 보기</a></td></tr><tr><td colspan="3"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
+    const risk = (x) => { const bd = x.g === BOND || /채권|국고채|금리|CD|KOFR|머니마켓|통안채/.test(x.n); return "<br><small>손절 " + (bd ? "-3%" : "-10%") + " · 1년 들고 가면 과거 평균 " + (bd ? "+2.7% (승률 79%)" : "+31% (승률 82%)") + "</small>"; };   // 손절 기준 = 팔 후보 규칙, 장기 성적 = 한국 ETF 백테스트(과거 평균·보장 아님)
+    const tr = (x) => "<tr><td>" + x.n + risk(x) + "</td><td>" + x.p.toLocaleString() + "원</td>" + '<td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a> · <a href="index.html#sym=' + encodeURIComponent(x.s) + '">자세히 보기</a></td></tr><tr><td colspan="3"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
     const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
     let h = "<small>기준 " + (r.at || "") + "</small>" + (heldNames.length ? "<div><small>이미 보유 중이라 뺀 종목: " + Array.from(new Set(heldNames)).join(", ") + "</small></div>" : "");
     if (!krOnly) {
