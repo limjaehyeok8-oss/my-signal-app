@@ -1,0 +1,26 @@
+name: 한국 ETF 시세 저장
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 22 * * 0-4"   # 한국 평일 07:20
+    - cron: "40 6 * * 1-5"    # 한국 평일 15:40 (장 마감 뒤)
+permissions:
+  contents: write
+concurrency:
+  group: kretf
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install yfinance pandas numpy requests lxml
+      - run: python tools/kretf_snap.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kretf.json
+          git diff --cached --quiet || (git commit -m "한국 ETF 시세 저장" && git pull -q --rebase && git push)
