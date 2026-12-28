@@ -69,11 +69,11 @@ def load():
     if os.path.exists(CACHE): return pickle.load(open(CACHE, "rb"))
     D = _build(); pickle.dump(D, open(CACHE, "wb")); return D
 
-def features(stocks, evs, bot=0, lg=0):                                      # 앱 서버 코드로 신호일마다 점수·손익비·월봉·주봉·낙폭 (bt_c_feat.js)
+def features(stocks, evs, bot=0, lg=0, x=0):                                      # 앱 서버 코드로 신호일마다 점수·손익비·월봉·주봉·낙폭 (bt_c_feat.js)
     def ln(t):
-        x = stocks[t]; kr = t.endswith((".KS", ".KQ")); tz, hr = ("Asia/Seoul", 9.0) if kr else ("America/New_York", 9.5)
-        ts = ((pd.DatetimeIndex(x.index).tz_localize(None).tz_localize(tz) + pd.Timedelta(hours=hr)).tz_convert("UTC").tz_localize(None) - pd.Timestamp(0)) // pd.Timedelta(seconds=1)
-        return json.dumps(dict(t=t, ts=[int(v) for v in ts], o=x.Open.tolist(), h=x.High.tolist(), l=x.Low.tolist(), c=x.Close.tolist(), v=x.Volume.tolist(), a=x["Adj Close"].tolist(), e=evs[t], bot=bot, lg=lg))
+        s = stocks[t]; kr = t.endswith((".KS", ".KQ")); tz, hr = ("Asia/Seoul", 9.0) if kr else ("America/New_York", 9.5)
+        ts = ((pd.DatetimeIndex(s.index).tz_localize(None).tz_localize(tz) + pd.Timedelta(hours=hr)).tz_convert("UTC").tz_localize(None) - pd.Timestamp(0)) // pd.Timedelta(seconds=1)
+        return json.dumps(dict(t=t, ts=[int(v) for v in ts], o=s.Open.tolist(), h=s.High.tolist(), l=s.Low.tolist(), c=s.Close.tolist(), v=s.Volume.tolist(), a=s["Adj Close"].tolist(), e=evs[t], bot=bot, lg=lg, x=x))
     out = {}; ts = [t for t in stocks if evs.get(t)]
     for i in range(0, len(ts), 40):
         r = subprocess.run(["node", os.path.join(HERE, "bt_c_feat.js")], input="\n".join(map(ln, ts[i:i+40])) + "\n", capture_output=True, text=True, encoding="utf8")
@@ -82,10 +82,10 @@ def features(stocks, evs, bot=0, lg=0):                                      # �
         for s in r.stdout.splitlines(): q = json.loads(s); out[q["t"]] = q["f"]
     return out
 
-def events(mkt, stocks, REG, feat=False, base=False):           # 신호 하나 = dict. 매수는 다음 거래일 시가, 비용 0.25% 뺌, 수익률은 배당 포함
+def events(mkt, stocks, REG, feat=False, base=False, x=0):           # 신호 하나 = dict. 매수는 다음 거래일 시가, 비용 0.25% 뺌, 수익률은 배당 포함
     E, B, firsts, idx = [], [], [], {}
-    for t, x in stocks.items():
-        o, h, l, c, a = [x[k].values.astype(float) for k in COLS[:5]]; n = len(c); f = a / c; ao, al, ac = o * f, l * f, a; ix = x.index
+    for t, s0 in stocks.items():
+        o, h, l, c, a = [s0[k].values.astype(float) for k in COLS[:5]]; n = len(c); f = a / c; ao, al, ac = o * f, l * f, a; ix = s0.index
         mk = REG[mkt].reindex(ix, method="ffill").values.astype(float); sc = score(a, mk); firsts.append(ix[min(252, n - 1)]); idx[t] = []
         def fwd(i):
             e = ao[i+1]; return {H: ((ac[i+H] / e - 1) * 100 - FEE, (al[i+1:i+H+1].min() / e - 1) * 100) for H in HS if i + H < n}
@@ -97,7 +97,7 @@ def events(mkt, stocks, REG, feat=False, base=False):           # 신호 하나 
                 q["tr"] = ((ao[s+1] / ao[b+1] - 1) * 100 - FEE, s - b); q["cv"] = (ix[b+1:s+2], np.r_[ac[b+1] / ao[b+1] - 1 - FEE / 100, ac[b+2:s+1] / ac[b+1:s] - 1, ao[s+1] / ac[s] - 1])
             E.append(q); idx[t].append(b)
     if feat:
-        F = features(stocks, idx); pos = {}
+        F = features(stocks, idx, x=x); pos = {}
         for q in E: k = pos.get(q["t"], 0); q.update(F[q["t"]][k]); pos[q["t"]] = k + 1
     return E, B, firsts
 

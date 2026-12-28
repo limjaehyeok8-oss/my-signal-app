@@ -2,7 +2,7 @@
 import os, subprocess, sys, time
 sys.stdout.reconfigure(encoding="utf-8"); import bt_c_lib as L
 D = L.load(); print("받은 종목 수:", {k: len(v[1]) for k, v in D["G"].items()}, "· 마지막 날짜", max(x.index[-1] for x in D["G"]["미국 대형주"][1].values()).date())
-N = ["safe_sig_bt", "bt_c2", "bt_c1", "bt_c7", "bt_c8", "bt_bot", "bt_bb_fail"]; run = []; todo = list(N); out = {}
+N = os.environ.get("BT_LIST", "safe_sig_bt bt_c2 bt_c1 bt_c7 bt_c8 bt_bot bt_bb_fail").split(); run = []; todo = list(N); out = {}
 while todo or run:
     while todo and len(run) < 4:
         n = todo.pop(0); f = open("/tmp/%s.txt" % n if os.name != "nt" else os.path.join(os.environ["TEMP"], n + ".txt"), "w+", encoding="utf8"); run.append((n, f, subprocess.Popen([sys.executable, os.path.join(L.HERE, n + ".py")], stdout=f, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONIOENCODING="utf-8"))))
