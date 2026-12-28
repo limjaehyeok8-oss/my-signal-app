@@ -69,11 +69,11 @@ def load():
     if os.path.exists(CACHE): return pickle.load(open(CACHE, "rb"))
     D = _build(); pickle.dump(D, open(CACHE, "wb")); return D
 
-def features(stocks, evs, bot=0):                                      # 앱 서버 코드로 신호일마다 점수·손익비·월봉·주봉·낙폭 (bt_c_feat.js)
+def features(stocks, evs, bot=0, lg=0):                                      # 앱 서버 코드로 신호일마다 점수·손익비·월봉·주봉·낙폭 (bt_c_feat.js)
     def ln(t):
         x = stocks[t]; kr = t.endswith((".KS", ".KQ")); tz, hr = ("Asia/Seoul", 9.0) if kr else ("America/New_York", 9.5)
         ts = ((pd.DatetimeIndex(x.index).tz_localize(None).tz_localize(tz) + pd.Timedelta(hours=hr)).tz_convert("UTC").tz_localize(None) - pd.Timestamp(0)) // pd.Timedelta(seconds=1)
-        return json.dumps(dict(t=t, ts=[int(v) for v in ts], o=x.Open.tolist(), h=x.High.tolist(), l=x.Low.tolist(), c=x.Close.tolist(), v=x.Volume.tolist(), a=x["Adj Close"].tolist(), e=evs[t], bot=bot))
+        return json.dumps(dict(t=t, ts=[int(v) for v in ts], o=x.Open.tolist(), h=x.High.tolist(), l=x.Low.tolist(), c=x.Close.tolist(), v=x.Volume.tolist(), a=x["Adj Close"].tolist(), e=evs[t], bot=bot, lg=lg))
     out = {}; ts = [t for t in stocks if evs.get(t)]
     for i in range(0, len(ts), 40):
         r = subprocess.run(["node", os.path.join(HERE, "bt_c_feat.js")], input="\n".join(map(ln, ts[i:i+40])) + "\n", capture_output=True, text=True, encoding="utf8")

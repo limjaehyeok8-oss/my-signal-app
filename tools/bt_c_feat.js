@@ -7,7 +7,7 @@ const none = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive
 const Utilities = { formatDate: (d, tz, f) => { const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(d).forEach((x) => { p[x.type] = x.value; }); return f.replace(/yyyy|MM|dd|HH|mm|ss|u/g, (k) => ({ yyyy: p.year, MM: p.month, dd: p.day, HH: p.hour, mm: p.minute, ss: p.second, u: String(new RD(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay() || 7) })[k]); } };
 const src = fs.readdirSync(dir).filter((f) => f.endsWith(".gs")).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
 const G = ["PropertiesService", "CacheService", "UrlFetchApp", "SpreadsheetApp", "LockService", "ScriptApp", "Logger", "ContentService", "Session", "DriveApp", "MailApp"];
-const app = new Function("Date", "Utilities", ...G, src + "\nreturn {pickOne, calculateHeikinAshi_GAS, _mbW, longBuyNow, _botWeeklyLow, _botHeat};")(FD, Utilities, ...G.map(() => none));
+const app = new Function("Date", "Utilities", ...G, src + "\nreturn {pickOne, calculateHeikinAshi_GAS, _mbW, _trPW, _boxW, _pickFlat, longBuyNow, _botWeeklyLow, _botHeat};")(FD, Utilities, ...G.map(() => none));
 const NAMES = ["opens", "highs", "lows", "closes", "volumes"], pack = (r) => { const o = { timestamps: r.map((x) => x[0]), dates: r.map((x) => new RD(x[0] * 1000).toISOString().slice(5, 10)) }; NAMES.forEach((k, i) => { o[k] = r.map((x) => x[i + 1]); }); return o; };
 let err = 0, first = "";
 function feat(q) {
@@ -21,6 +21,7 @@ function feat(q) {
     const sc = q.c[i] / q.a[i]; d.closes = d.closes.map((_, z) => q.a[i + 1 - d.closes.length + z] * sc);        // 앱 서버처럼 종가만 배당을 뺀 값 (그날 기준)
     { const s0 = Math.max(0, k - 260); w.closes = w.closes.map((_, z) => { const y = s0 + z, last = y === k ? i : wk[y + 1].s - 1; return q.a[last] * sc; }); }
     const o = {};
+    if (q.lg) { const bw = app._boxW(d), t = app._trPW(d, w).split("|"); o.lg = app._mbW(w) === 1 || (bw != null && bw < 50) || (t[2] && t[2] !== "상승") || app._pickFlat(d, w) ? 0 : 1; o.lt = (t[2] && t[2] !== "상승") || app._pickFlat(d, w) ? 0 : 1; return o; }   // 앱 추천 공통 제외(lgOk + _pickFlat) / 그중 장기 하락·횡보만
     try {
       const hw = app.calculateHeikinAshi_GAS(w), m = hw.closes.length - 1, hi = Math.max(...d.highs.slice(-250)); o.wk = hw.closes[m] > hw.opens[m] ? 1 : 0; o.mb = app._mbW(w); o.d52 = (1 - q.c[i] / hi) * 100;
       const s200 = d.closes.slice(-200); o.a200 = s200.length === 200 ? (q.c[i] > s200.reduce((a, b) => a + b, 0) / 200 ? 1 : 0) : null;
