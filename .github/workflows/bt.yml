@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  SCRIPT: bt_idle.py
+  SCRIPT: bt_exit.py
 jobs:
   run:
     runs-on: ubuntu-latest
