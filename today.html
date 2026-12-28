@@ -3,11 +3,14 @@
 <style>body{font:16px/1.6 sans-serif;margin:16px;max-width:640px}h1{font-size:20px}.big{font-size:28px;font-weight:800;margin:24px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left}small{color:#666}h2{font-size:17px;margin:22px 0 4px}.ch svg{width:100%;height:140px;display:block;background:#f6f6f6}</style></head>
 <body>
 <h1>오늘 살 후보 · 한국 ETF</h1>
+<div id="amtBox" style="margin:8px 0"><label>종목당 살 금액 <input id="amt" type="number" inputmode="numeric" placeholder="예: 3000000" style="width:120px"> 원</label> <small>(이 폰에만 저장돼요)</small></div>
 <div id="out">불러오는 중…</div>
 <script>
 // 주소 뒤에 #t=내토큰 을 붙이면 그 토큰으로, 없으면 이 브라우저에 저장된 토큰으로 읽어요 (#은 서버로 안 보내져요)
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 const out = document.getElementById("out");
+const amtEl = document.getElementById("amt"); try { amtEl.value = localStorage.getItem("amt") || ""; } catch (e) {}
+amtEl.addEventListener("change", () => { try { localStorage.setItem("amt", String(Number(amtEl.value) || 0)); } catch (e) {} location.reload(); });
 let tok = (location.hash.match(/t=([^&]+)/) || [])[1]; if (tok) tok = decodeURIComponent(tok);
 if (!tok) { try { tok = JSON.parse(localStorage.getItem("sigTok") || "null"); } catch (e) {} }
 if (tok && !location.hash) { const u = location.origin + location.pathname + "#t=" + encodeURIComponent(tok), b = document.createElement("button"); b.textContent = "📋 피클용 링크 복사 (남에게 주지 마세요)"; b.style.cssText = "font-size:16px;padding:10px 14px;margin:0 0 14px"; b.onclick = async () => { try { await navigator.clipboard.writeText(u); b.textContent = "✅ 복사됨 — 피클에 붙여넣기"; } catch (e) { prompt("복사하세요", u); } }; document.getElementById("out").before(b); }
@@ -31,7 +34,10 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     const all = krOnly ? kr : rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
     const risk = (x) => { const bd = x.g === BOND || /채권|국고채|금리|CD|KOFR|머니마켓|통안채/.test(x.n); return "<br><small>손절 " + (bd ? "-3%" : "-10%") + " · 1년 보유 과거: 오른 경우 " + (bd ? "79%, 평균 +2.7%, 나쁜 10%는 -4.6%↓" : "82%, 중앙 +21%, 나쁜 10%는 -9.3%↓") + "</small>"; };   // 손절 기준 = 팔 후보 규칙, 장기 성적 = 한국 ETF 백테스트(과거 평균·보장 아님)
-    const tr = (x) => "<tr><td>" + x.n + risk(x) + "</td><td>" + x.p.toLocaleString() + "원</td>" + '<td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a> · <a href="index.html#sym=' + encodeURIComponent(x.s) + '">자세히 보기</a></td></tr><tr><td colspan="3"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
+    const AMT = () => { try { return Number(localStorage.getItem("amt")) || 0; } catch (e) { return 0; } };
+    const qty = (x) => { const a = AMT(); return a > 0 && x.p > 0 ? Math.floor(a / x.p) : 0; };   // 금액 ÷ 가격, 내림
+    const tossUrl = (x) => "https://www.tossinvest.com/stocks/A" + String(x.s).split(".")[0];
+    const tr = (x) => "<tr><td>" + x.n + risk(x) + (qty(x) ? '<br><b>약 ' + qty(x) + '주</b> <small>(' + (qty(x) * x.p).toLocaleString() + '원)</small>' : "") + ' <a href="' + tossUrl(x) + '">토스에서 열기</a>' + "</td><td>" + x.p.toLocaleString() + "원</td>" + '<td><a href="rec.html#t=' + encodeURIComponent(tok) + "&buy=" + encodeURIComponent(x.s) + "&p=" + x.p + '">샀음 기록</a> · <a href="rec.html#t=' + encodeURIComponent(tok) + "&sell=" + encodeURIComponent(x.s) + '">팔았음 기록</a> · <a href="index.html#sym=' + encodeURIComponent(x.s) + '">자세히 보기</a></td></tr><tr><td colspan="3"><div class="ch" data-s="' + x.s + '"></div></td></tr>';
     const tbl = (arr) => '<table><tr><th>종목</th><th>가격</th><th>기록</th></tr>' + arr.map(tr).join("") + "</table>";
     let h = "<small>기준 " + (r.at || "") + "</small>" + (heldNames.length ? "<div><small>이미 보유 중이라 뺀 종목: " + Array.from(new Set(heldNames)).join(", ") + "</small></div>" : "");
     if (!krOnly) {
