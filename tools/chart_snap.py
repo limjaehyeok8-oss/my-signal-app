@@ -9,10 +9,12 @@ src = open(spec.origin, encoding="utf-8").read().replace("\nmain()\n", "\n")    
 ns = {}; exec(compile(src, "px_snap", "exec"), ns)
 
 def main():
-    L = ns["universe"](); os.makedirs("ch", exist_ok=True); ok = 0; N = 160
+    L = ns["universe"]()
+    if "SPY" not in L: L.append("SPY")
+     os.makedirs("ch", exist_ok=True); ok = 0; N = 260
     for i in range(0, len(L), 100):
         part = L[i:i + 100]
-        try: df = yf.download(part, period="1y", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+        try: df = yf.download(part, period="2y", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         except Exception as e: print("묶음 실패", i, e); continue
         for s in part:
             try:

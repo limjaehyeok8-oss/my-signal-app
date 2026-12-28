@@ -4051,7 +4051,16 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const box = mkEl("div"); box.style.cssText = "margin:8px 0;padding:10px;border-radius:12px;background:var(--card,#1a212b)";
         const t = mkEl("div", null, "📉 구글 한도 때문에 간단 차트로 보여줘요 · 종가 기준 " + (at ? "(" + at + " 저장)" : "")); t.style.cssText = "font-size:13px;font-weight:700;margin-bottom:6px"; box.appendChild(t);
         const sv = document.createElement("div"); sv.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto;display:block">' + g + '<polyline points="' + pts + '" fill="none" stroke="#ffa63c" stroke-width="2"/></svg>'; box.appendChild(sv);
-        const last = d.c[n - 1], chg = (last / d.c[n - 2] - 1) * 100, f = mkEl("div", null, sym + " 종가 " + last.toLocaleString() + " (" + (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%) · 주황선 20일선 · 신호·점수는 구글이 풀리면 볼 수 있어요"); f.style.cssText = "font-size:12px;opacity:.8;margin-top:4px"; box.appendChild(f); return box;
+        try {                                                                       // 지금 사도 되나요 4점을 저장된 일봉으로 직접 계산 (a 200일선 위 · b 200일선 상승 · d 1년 고점 -10% 밖 · m 시장 200일선 위)
+          const m2 = (c, e) => c.length >= e ? c.slice(-e).reduce((x, y) => x + y, 0) / e : null, L = d.c.length;
+          if (L >= 221) {
+            const m200 = m2(d.c, 200), m200b = m2(d.c.slice(0, L - 20), 200), hi = Math.max(...d.h.slice(-252)), cl = d.c[L - 1];
+            let mk = null; try { const sp = await (await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/SPY.json?t=" + Math.floor(Date.now() / 900000))).json(); const s2 = m2(sp.c, 200); if (s2) mk = sp.c[sp.c.length - 1] > s2; } catch (e) {}
+            const cs = [["종가>200일선", cl > m200], ["200일선 상승", m200 > m200b], ["고점-10% 밖", cl < hi * .9], ["시장 200일선 위", mk]], got = cs.filter((x) => x[1] === true).length, tot = cs.filter((x) => x[1] !== null).length, bad = tot - got;
+            const bd = mkEl("div", null, "지금 사도 되나요 " + got + "/" + tot + " · " + (bad === 0 ? "🟢 안전" : bad <= 2 ? "🟡 주의" : "🔴 위험") + "  (" + cs.map((x) => (x[1] === true ? "✅" : x[1] === false ? "❌" : "❔") + x[0]).join(" ") + ")"); bd.style.cssText = "font-size:13px;font-weight:700;margin-bottom:6px"; box.insertBefore(bd, sv);
+          }
+        } catch (e) {}
+        const last = d.c[n - 1], chg = (last / d.c[n - 2] - 1) * 100, f = mkEl("div", null, sym + " 종가 " + last.toLocaleString() + " (" + (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%) · 주황선 20일선 · AI 타점·분석 글은 구글이 풀리면 볼 수 있어요"); f.style.cssText = "font-size:12px;opacity:.8;margin-top:4px"; box.appendChild(f); return box;
       } catch (e) { return null; }
     }
     async function analyze(symbol) {
