@@ -3822,9 +3822,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function bbGet(sym, kind) { const k = sym + "|" + kind; if (!bbMemo[k]) bbMemo[k] = api({ action: "getBbChart", token: myToken, symbol: sym, kind: kind }).then((d) => { if (!(d && d.ok)) delete bbMemo[k]; return d; }, (e) => { delete bbMemo[k]; throw e; }); return bbMemo[k]; }
     function bbPrefetch(sym) { ["d", "w", "m"].forEach((k, i) => setTimeout(() => { if (anaSym === sym) bbGet(sym, k).catch(() => {}); }, 600 + i * 400)); }
     // 앱이 직접 그리는 AI 타점 차트 (서버 이미지와 같은 데이터·같은 칸 구성). cd = 서버가 준 숫자 데이터, o = {cb, white}
-    function hzLevels(o, cd, n) {                                                   // 바(봉)마다 40주선 대비 위험 단계 0~2 (100%↑=1 · 150%↑=2). 주봉은 그 주 종가, 일봉은 그날 종가를 그 주까지의 40주 평균과 비교
+    function hzLevels(o, cd, n, low) {                                                   // 바(봉)마다 40주선 대비 위험 단계 0~2 (100%↑=1 · 150%↑=2). 주봉은 그 주 종가, 일봉은 그날 종가를 그 주까지의 40주 평균과 비교
       try { var wd = o._wd && wkClean(o._wd); if (!wd || !wd.c || !wd.t || wd.c.length < 41) return null;
-        var lv = function (g) { return g >= 1.5 ? 2 : 0; }, out = [], i, q, sm;
+        var lv = low ? function (g) { return g <= -.3 && g > -.5 ? 1 : 0; } : function (g) { return g >= 1.5 ? 2 : 0; }, out = [], i, q, sm;
         if (cd.u === "주") { var N = wd.c.length; for (i = N - n; i < N; i++) { if (i < 39) { out.push(0); continue; } sm = 0; for (q = i - 39; q <= i; q++) sm += wd.c[q]; out.push(lv(wd.c[i] / (sm / 40) - 1)); } return out; }
         var dd = o._dd; if (!dd || !dd.c || !dd.t || dd.c.length < n || dd.t.length !== dd.c.length) return null; var M = dd.c.length, k = 0;
         for (i = M - n; i < M; i++) { while (k + 1 < wd.t.length && wd.t[k + 1] <= dd.t[i]) k++; if (k < 40) { out.push(0); continue; } sm = 0; for (q = k - 39; q < k; q++) sm += wd.c[q]; out.push(lv(dd.c[i] / ((sm + dd.c[i]) / 40) - 1)); }
@@ -3876,7 +3876,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       var BG = white ? '#ffffff' : '#131722';
       out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
       out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + (cd.u || '일') + ' 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
-      var HZ = null, sellTag = function (x, y) { x = Math.min(Math.max(x, L + 46), L + pw - 46); return '<rect x="' + f(x - 44) + '" y="' + f(y - 11) + '" width="88" height="16" rx="4" fill="#d50000" stroke="#fff" stroke-width="1"/>' + txt(x, y + 1, '🚨 여기서 정리', '#ffffff', 10, 'middle', ' font-weight="700"'); };
+      var HZ = null, LZ = null, sellTag = function (x, y) { x = Math.min(Math.max(x, L + 46), L + pw - 46); return '<rect x="' + f(x - 44) + '" y="' + f(y - 11) + '" width="88" height="16" rx="4" fill="#d50000" stroke="#fff" stroke-width="1"/>' + txt(x, y + 1, '🚨 여기서 정리', '#ffffff', 10, 'middle', ' font-weight="700"'); };
       var lgZ = 0, lgI = 0;                                                              // 왼쪽 위 설명 글자가 몇 줄 찍혔는지 (7SMMA 글자가 겹치지 않게)
       if (o.zone && o.zone.length >= n && !cd.u) {                                       // 🟢 안전 구간 음영 (가격 칸)
         const zz = o.zone.slice(o.zone.length - n); let zs = -1, zb = -1;
@@ -3891,6 +3891,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             if (cd.u) out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(' + HC[hz[zi]] + ',' + (hz[zi] === 2 ? '0.34' : '0.12') + ')"/>');
             out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + (hz[zi] === 2 ? 14 : 8) + '" fill="rgba(' + HC[hz[zi]] + ',1)"/>'); zi = ze; }
           out.push(txt(L + 4, ys[0][1] - 6, '위 띠: 🔥초초위험 (40주선 +150%↑)', '#9aa4b5', 9)); } }
+      { const lz = hzLevels(o, cd, n, true);                                            // 🍀 40주선 -30~-50% 아래 (백테스트: 여기서 초저점이 뜬 주가 보통 주보다 나았음. -50% 이하는 아님)
+        if (lz && lz.some((v) => v > 0)) { LZ = lz;
+          for (let zi = 0; zi < n; zi++) { if (!lz[zi]) continue; let ze = zi; while (ze + 1 < n && lz[ze + 1] === 1) ze++;
+            if (cd.u) out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(38,166,154,0.12)"/>');
+            out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][1] - 8) + '" width="' + f((ze - zi + 1) * slot) + '" height="8" fill="rgba(38,200,160,0.95)"/>'); zi = ze; }
+          out.push(txt(L + 4, ys[0][1] - 14, '아래 띠: 🍀 40주선 -30~-50% (여기서 초저점이 뜨면 저점 후보)', '#9aa4b5', 9)); } }
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {
         var y0 = ys[pi][0], y1 = ys[pi][1], Yf = function (v) { return y1 - (v - lo) / (hi - lo) * (y1 - y0); };
@@ -3957,7 +3963,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       var lastBuyI = -1, lastSellI = -1; for (i = 0; i < n; i++) { if (cd.buy && cd.buy[i] != null) lastBuyI = i; if (cd.sell && cd.sell[i] != null) lastSellI = i; }   // 눌림목 점을 그리는 일봉에서도 맨 위 글자 "마지막 신호"의 매수·매도는 표시
       for (i = 0; i < n; i++) {
         var x2 = X(i);
-        if (cd.lb[i] != null) out.push(tri(x2, Yp(cd.lb[i]), 8, '#00c853', true, '#ffffff'));
+        if (cd.lb[i] != null) { out.push(tri(x2, Yp(cd.lb[i]), 8, '#00c853', true, '#ffffff')); if (LZ && LZ[i] === 1) out.push(txt(Math.min(Math.max(x2, L + 40), L + pw - 40), Math.min(Yp(cd.lb[i]) + 20, ys[0][1] - 20), '🍀 저점 후보', '#00e676', 10, 'middle', ' font-weight="700"')); }
         // (약한 저점 빈 동그라미는 의미 없다고 해서 뺌)
         //         if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
