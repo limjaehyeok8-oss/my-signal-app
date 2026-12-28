@@ -29,20 +29,22 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
 (async () => {
   if (!tok) { out.textContent = "토큰이 없어요. 주소 끝에 #t=토큰 을 붙이거나, 앱을 연 브라우저에서 열어주세요."; return; }
   try {
-    const r = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getKrEtf", token: tok }) })).json();
+    let r = null, fileSpk = null;
+    try { const fj = await (await fetch("data/kretf.json?t=" + Math.floor(Date.now() / 600000), { cache: "no-store" })).json(); if (fj && fj.ok && fj.rows && fj.rows.length > 30 && Date.now() / 1000 - fj.ts < 4 * 86400) { r = fj; fileSpk = fj.spk || {}; } } catch (e) {}   // 러너가 저장한 시세 파일 (구글 사용량 0)
+    if (!r) r = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getKrEtf", token: tok }) })).json();
     if (!r || !r.ok) { const ms = (r && r.msg) || "등록 안 된 토큰", bad = /ETF 데이터/.test(ms); out.innerHTML = '<div class="err"><div class="ic">' + (bad ? "⏳" : "🔑") + '</div><b>' + (bad ? "지금 데이터를 못 가져왔어요" : "토큰을 확인해 주세요") + '</b><p>' + (bad ? "야후 쪽 일시 오류이거나 구글 하루 사용량이 다 찼을 수 있어요.<br>잠시 뒤 다시 눌러 보세요. 사용량이 찬 거라면 오후 5시쯤 풀려요." : ms) + '</p><button onclick="location.reload()">🔄 다시 불러오기</button></div>'; return; }
     let hl0 = null; try { hl0 = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listHoldings", token: tok }) })).json(); } catch (e) {}
     const held = new Set(((hl0 && hl0.holdings) || []).map((x) => String(x.symbol).toUpperCase())), heldNames = [];   // 이미 담은(샀다고 기록한) 종목은 살 후보에서 뺌
     const notHeld = (x) => { if (held.has(String(x.s).toUpperCase())) { heldNames.push(x.n); return false; } return true; };
     const BOND = "🛡️ 채권·안전자산", okMb = (x) => !(x.mb === 1 || x.hm === 1);
-    const rows = r.rows.filter((x) => x.g === BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3) && !/금리/.test(x.n) && /ACE\s*국고채\s*10년/.test(x.n))   // 오늘만: ACE 국고채10년 1종목
+    const rows = r.rows.filter((x) => x.g === BOND && okMb(x) && (pin2 || (x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3))) && !/금리/.test(x.n) && /ACE\s*국고채\s*10년/.test(x.n))   // 오전 9시 전까지: ACE 국고채10년 1종목 고정
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
-    const rate = r.rows.filter((x) => x.g === BOND && okMb(x) && /금리|CD|KOFR/.test(x.n) && !/SOFR|미국달러/.test(x.n) && (x.v200 == null || x.v200 >= 0) && x.dd > -2)
+    const rate = r.rows.filter((x) => x.g === BOND && okMb(x) && (pin2 ? /TIGER\s*CD금리투자KIS\(합성\)/.test(x.n) : /금리|CD|KOFR/.test(x.n) && !/SOFR|미국달러/.test(x.n) && (x.v200 == null || x.v200 >= 0) && x.dd > -2))
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
     const kr = r.rows.filter((x) => notHeld(x) && x.g !== BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && x.dd > -10 && x.sa != null && x.sa >= 0 && x.sa <= 3 && !/레버리지|인버스|곱버스|2X|선물/.test(x.n))
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
-    const kd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), krOnly = kd >= "2026-12-29";   // 12/29부터는 한국 ETF 추천만
-    if (!krOnly) { rows.splice(1); rate.splice(1); kr.length = 0; for (const a of [rows, rate]) for (let i = a.length - 1; i >= 0; i--) if (!notHeld(a[i])) a.splice(i, 1); }   // 오늘(28일)만: ACE 국고채10년 + 금리 액티브 1종목, 딱 두 종목
+    const kn = new Date(Date.now() + 9 * 3600e3), kd = kn.toISOString().slice(0, 10), pin2 = kd === "2026-12-29" && kn.getUTCHours() < 9, krOnly = kd >= "2026-12-29" && !pin2;   // 12/29 오전 9시 전까지만 두 종목 고정, 그 뒤부터는 한국 ETF 추천만
+    if (!krOnly) { rows.splice(1); rate.splice(1); kr.length = 0; if (!pin2) for (const a of [rows, rate]) for (let i = a.length - 1; i >= 0; i--) if (!notHeld(a[i])) a.splice(i, 1); }   // 오늘(28일)만: ACE 국고채10년 + 금리 액티브 1종목, 딱 두 종목
     const all = krOnly ? kr : rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
     const risk = (x) => { const bd = x.g === BOND || /채권|국고채|금리|CD|KOFR|머니마켓|통안채/.test(x.n); return '<div class="risk"><b>손절 ' + (bd ? "-3%" : "-10%") + "</b> · 1년 보유 과거: 오른 경우 " + (bd ? "79%, 평균 +2.7%, 나쁜 10%는 -4.6%↓" : "82%, 중앙 +21%, 나쁜 10%는 -9.3%↓") + "</div>"; };   // 손절 기준 = 팔 후보 규칙, 장기 성적 = 한국 ETF 백테스트(과거 평균·보장 아님)
@@ -83,7 +85,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       e.textContent = "마지막 신호 " + (b ? "매수" : "매도") + " · " + (last.ago ? last.ago + "거래일 전" : "오늘");
       const w = document.createElement("small"); w.textContent = b ? "신호 당시: 평균 캔들 상승 전환 + 20일선 위" : "신호 당시: 평균 캔들 하락 전환 + 20일선 아래"; e.appendChild(w); });
     if (all.length) try {
-      const sp = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
+      const sp = fileSpk && all.every((x) => fileSpk[x.s]) ? { map: fileSpk } : await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "getSparks", token: tok, symbols: all.map((x) => x.s) }) })).json();
       document.querySelectorAll(".ch").forEach((el) => {
         let d = sp && sp.map && sp.map[el.dataset.s], last = null;
         if (d && d.w && d.w.c && d.w.c.length >= 60) {
