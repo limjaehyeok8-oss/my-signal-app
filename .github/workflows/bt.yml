@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  SCRIPT: bt_hot_time.py
+  SCRIPT: bt_hot_crash.py
 jobs:
   run:
     runs-on: ubuntu-latest
