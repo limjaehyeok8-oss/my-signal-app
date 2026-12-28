@@ -196,7 +196,7 @@ function pickOne(symbol, d, w) {
   var rr = spPct > 0 ? Number((upPct / spPct).toFixed(1)) : 0;
   if (_pickJunkFalling(symbol, d) || _pickFlat(d, w)) return null;
   var pbd = _pickBadge(symbol, d), hx = null;
-  if (d.closes.length >= 200) { var s200 = 0; for (var k200 = len - 200; k200 < len; k200++) s200 += d.closes[k200]; hx = Math.round((price / (s200 / 200) - 1) * 100); }   // 200일선 대비 % (40주선 +100%↑ 같은 과열 자리 거르기용)
+  if (w.closes.length >= 40) { var wl = w.closes.length, s40 = 0; for (var k40 = wl - 40; k40 < wl; k40++) s40 += w.closes[k40]; hx = Math.round((w.closes[wl - 1] / (s40 / 40) - 1) * 100); }   // 40주선 대비 % (앱 주봉 화면과 같은 기준)
   return {s: symbol, hx: hx, bg: pbd ? pbd.g : null, bn: pbd ? pbd.n : null, up: Math.round(upPct), sp: spPct, rr: rr, p: Number(price.toFixed(2)), ch: Number(ch.toFixed(1)), w1: len > 6 ? Number(((price / d.closes[len - 6] - 1) * 100).toFixed(1)) : null, m1: len > 22 ? Number(((price / d.closes[len - 22] - 1) * 100).toFixed(1)) : null, jk: _pickJunk(symbol, d), tr: _trPW(d, w), bw: _boxW(d), mb: _mbW(w), hl: _hlW(w), r14: (function () { var r = calculateWilderRSI(d.closes, 14); return r.length ? Number(r[r.length - 1].toFixed(1)) : null; })(), d52: (function () { var hi = 0, n0 = d.highs.length; for (var q = Math.max(0, n0 - 250); q < n0; q++) if (d.highs[q] > hi) hi = d.highs[q]; return hi > 0 ? Math.round((1 - price / hi) * 100) : 0; })(), sc: score, tag: tag, why: why, cls: ctx.cls.name, g: PICK_GROUP_OF[symbol] || "🧑 내 보유·기타",
           lt: cloverRepeat ? 1 : 0, cn: cc ? cc.n : 0, dd: cc ? Math.round(cc.dd) : 0};
 }
