@@ -29,7 +29,7 @@ function feat(q) {
     try {
       const hw = app.calculateHeikinAshi_GAS(w), m = hw.closes.length - 1, hi = Math.max(...d.highs.slice(-250)); o.wk = hw.closes[m] > hw.opens[m] ? 1 : 0; o.mb = app._mbW(w); o.d52 = (1 - q.c[i] / hi) * 100;
       const s200 = d.closes.slice(-200); o.a200 = s200.length === 200 ? (q.c[i] > s200.reduce((a, b) => a + b, 0) / 200 ? 1 : 0) : null;
-      const r = app.pickOne(q.t, d, w); if (r) { o.sc = r.sc; o.rr = r.rr; o.jk = r.jk; o.trs = r.tr; o.bw = r.bw; o.hl = r.hl; o.side = r.why.some((x) => /횡보장/.test(x)) ? 1 : 0; o.today = r.tag.some((x) => x.indexOf("매수 신호 오늘") > -1) ? 1 : 0; } else o.nul = 1;
+      const r = app.pickOne(q.t, d, w); if (r) { o.sc = r.sc; o.rl = r.lt; o.rr = r.rr; o.jk = r.jk; o.trs = r.tr; o.bw = r.bw; o.hl = r.hl; o.side = r.why.some((x) => /횡보장/.test(x)) ? 1 : 0; o.today = r.tag.some((x) => x.indexOf("매수 신호 오늘") > -1) ? 1 : 0; } else o.nul = 1;
     } catch (e) { err++; if (!first) first = String(e.stack).slice(0, 300); o.err = 1; }
     return o; });
 }
