@@ -8102,6 +8102,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const t = mkEl("div"); t.innerHTML = "<b style='color:var(--text,inherit);font-size:15px'>오늘 " + d.total.toLocaleString() + "건</b> / 약 " + LIM.toLocaleString() + "건 (" + pct.toFixed(0) + "%)"; box.appendChild(t);
         const bar = mkEl("div"); bar.style.cssText = "height:8px;border-radius:6px;background:var(--line,#2a3040);margin:6px 0 8px;overflow:hidden"; const fill = mkEl("div"); fill.style.cssText = "height:100%;width:" + pct + "%;background:" + (pct > 80 ? "#ef5350" : pct > 50 ? "#f5a623" : "#26a69a"); bar.appendChild(fill); box.appendChild(bar);
         (d.byFunction || []).slice(0, 8).forEach((x) => box.appendChild(mkEl("div", null, "· " + (QN[x[0]] || x[0]) + "  " + x[1].toLocaleString() + "건")));
+        if (d.byDetail && d.byDetail.length) { const dt = mkEl("div", null, "▼ 더 잘게 (앱 요청 · 함수 · 어디로)"); dt.style.cssText = "margin-top:8px;font-weight:700"; box.appendChild(dt); d.byDetail.slice(0, 15).forEach((x) => { const p = String(x[0]).split(" · "); box.appendChild(mkEl("div", null, "· " + (QN[p[0]] || p[0]) + " → " + (QN[p[1]] || p[1]) + " → " + p[2] + "  " + x[1].toLocaleString() + "건")); }); }
         if (days.length > 1) { const p = r.days[days[days.length - 2]]; box.appendChild(mkEl("div", null, "어제 " + p.total.toLocaleString() + "건")); }
         box.appendChild(mkEl("div", null, "※ 한국시간 기준 하루 · 한도는 계정 종류에 따라 달라요 (일반 계정 약 20,000)"));
       } catch (e) { box.textContent = "불러오지 못했어요 (" + String((e && e.message) || e).slice(0, 40) + ")"; }

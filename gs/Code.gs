@@ -35,7 +35,7 @@ function json(obj) {
 // 웹앱 진입점
 // ==========================================================
 function doGet(e) {
-  var p = (e && e.parameter) || {};
+  var p = (e && e.parameter) || {}; _UF_ACT = "GET:" + (p.action || "");
   if (p.action === "fearGreed") return json(fearGreedData());
   if (p.action === "qMove") return json(qMove());                 // 옛 실적 점수를 속성에서 시트로 (개수만 답함)
   if (p.action === "fetchStats") return json(fetchStatsData());
@@ -45,7 +45,7 @@ function doGet(e) {
 
 function doPost(e) {
   try {
-    var data = JSON.parse(e.postData.contents);
+    var data = JSON.parse(e.postData.contents); _UF_ACT = String(data.action || "");
     var token = data.token;
     if (data.action === "analyzeFast" && data.ticker) _trc(data.ticker, "서버에 요청 도착(doPost)");
     var ex = handleExtra(data); if (ex) return json(ex);

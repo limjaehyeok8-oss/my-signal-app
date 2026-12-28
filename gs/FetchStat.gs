@@ -1,7 +1,9 @@
 // ===== 📊 구글 URL 요청 횟수 세기 =====
 // 하루 한도(약 2만)가 어디서 쓰이는지 보려고, 모든 외부 요청을 호출한 함수 이름별로 하루 단위로 셉니다.
 // 보는 법: 웹앱 주소 뒤에 ?action=fetchStats
-function _ufTick(n) {
+var _UF_ACT = "";                                                                   // 지금 처리 중인 앱 요청 이름 (사용량을 앱 동작별로 나눠 세려고)
+function _ufHost(u) { var m = /^https?:\/\/([^\/?]+)/.exec(String(u || "")); var h = m ? m[1] : "?"; return /yahoo/.test(h) ? "야후" : /naver/.test(h) ? "네이버" : /finra/.test(h) ? "FINRA" : /upbit|binance|coingecko/.test(h) ? "코인" : h.replace(/^(www|query1|query2|api)\./, "").slice(0, 16); }
+function _ufTick(n, host) {
   try {
     var st = (new Error().stack || "").split("\n"), f = "?";
     for (var i = 2; i < st.length; i++) { var m = /at ([A-Za-z0-9_$.]+)/.exec(st[i]); if (m && m[1] !== "_UF" && m[1] !== "_UFA") { f = m[1]; break; } }
@@ -9,6 +11,10 @@ function _ufTick(n) {
     try { o = JSON.parse(p.getProperty(key) || "{}"); } catch (e) {}
     o[f] = (o[f] || 0) + n;
     p.setProperty(key, JSON.stringify(o));
+    try { var dk = "UD_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd"), dd = {}; try { dd = JSON.parse(p.getProperty(dk) || "{}"); } catch (e1) {}      // 앱 동작 · 함수 · 어디로(야후·네이버…) 별로 더 잘게 셈
+      var kk = (_UF_ACT || "(자동)") + " · " + f + " · " + (host || "?"); dd[kk] = (dd[kk] || 0) + n;
+      var ks = Object.keys(dd); if (ks.length > 70) { ks.sort(function (a, b) { return dd[a] - dd[b]; }); for (var z = 0; z < ks.length - 60; z++) delete dd[ks[z]]; }
+      p.setProperty(dk, JSON.stringify(dd)); } catch (e2) {}
     var gk = _ufGuardKey(); p.setProperty(gk, String(_ufToday() + n));                  // 구글이 실제로 세는 하루(미국 서부 자정 = 한국 오후 5시 초기화) 기준 합계
   } catch (e) {}
 }
@@ -21,14 +27,15 @@ function _ufToday() {                                                           
   } catch (e) { return 0; }
 }
 var _UF_BYPASS = false, UF_GUARD = 18000;                                                              // 하루 한도(약 20,000)를 다 채우지 않도록: 이 수를 넘기면 새 요청을 막음
-function _UF(url, opt) { if (!_UF_BYPASS && _ufToday() >= UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(1); return UrlFetchApp.fetch(url, opt); }
-function _UFA(reqs) { if (!_UF_BYPASS && _ufToday() + reqs.length > UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(reqs.length); return UrlFetchApp.fetchAll(reqs); }
+function _UF(url, opt) { if (!_UF_BYPASS && _ufToday() >= UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(1, _ufHost(url)); return UrlFetchApp.fetch(url, opt); }
+function _UFA(reqs) { if (!_UF_BYPASS && _ufToday() + reqs.length > UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(reqs.length, _ufHost(reqs[0] && (reqs[0].url || reqs[0]))); return UrlFetchApp.fetchAll(reqs); }
 function fetchStatsData() {
   var p = PropertiesService.getScriptProperties(), all = p.getProperties(), out = {};
   Object.keys(all).filter(function (k) { return /^UF_\d{8}$/.test(k); }).sort().slice(-3).forEach(function (k) {
     var o = {}; try { o = JSON.parse(all[k]); } catch (e) {}
     var tot = 0, rows = Object.keys(o).map(function (f) { tot += o[f]; return [f, o[f]]; }).sort(function (a, b) { return b[1] - a[1]; });
-    out[k.slice(3)] = {total: tot, byFunction: rows.slice(0, 25)};
+    var det = []; try { var dj = JSON.parse(all["UD_" + k.slice(3)] || "{}"); det = Object.keys(dj).map(function (q) { return [q, dj[q]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 30); } catch (e3) {}
+    out[k.slice(3)] = {total: tot, byFunction: rows.slice(0, 25), byDetail: det};
   });
   return {ok: true, note: "한국시간 날짜별 · 요청 URL 개수 (하루 한도 약 20,000)", days: out};
 }
