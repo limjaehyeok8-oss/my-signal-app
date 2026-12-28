@@ -41,9 +41,31 @@ function _qScore(ts) {
   if (mx < 45) return null;                                        // 자료가 너무 적으면 점수 안 줌
   return {q: Math.round(pts / mx * 100), qn: notes.join(" · "), qc: chips, qw: why};
 }
+// 점수는 "quality" 시트에 저장 (스크립트 속성에 넣으면 50개가 넘어 설정 화면에서 속성 추가가 막힘). 한 줄 = "Q_티커" | JSON
+function _qSheet() { return _sheet("quality", ["key", "json"]); }
+function _qAll() { var sh = _qSheet(), last = sh.getLastRow(), m = {}; if (last >= 2) sh.getRange(2, 1, last - 1, 2).getValues().forEach(function (r) { if (r[0]) m[String(r[0])] = String(r[1]); }); return m; }
+function _qSave(put, keepOld) {                                      // keepOld: 시트에 이미 있는 종목은 안 덮음 (옮길 때)
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var m = _qAll(); Object.keys(put).forEach(function (k) { if (!keepOld || !m[k]) m[k] = put[k]; });
+    var rows = Object.keys(m).map(function (k) { return [k, m[k]]; }); if (rows.length) _qSheet().getRange(2, 1, rows.length, 2).setValues(rows);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+}
+// 속성에 남은 옛 점수(Q_)를 시트로 옮기고, 시트에 잘 들어간 것만 속성에서 지움. 다른 속성은 안 건드림. 여러 번 불러도 됨
+function qMove() {
+  var p = PropertiesService.getScriptProperties(), all = p.getProperties(), t0 = Date.now(), old = {}, n = 0;
+  Object.keys(all).forEach(function (k) { if (/^Q_[A-Z0-9.\-^=]+$/.test(k) && String(all[k]).charAt(0) === "{") old[k] = all[k]; });
+  var ks = Object.keys(old);
+  if (ks.length) { _qSave(old, true); var now = _qAll(); ks.forEach(function (k) { if (now[k] && Date.now() - t0 < 25000) { p.deleteProperty(k); n++; } }); }
+  var uf = Object.keys(all).filter(function (k) { return /^UF_\d{8}$/.test(k); }).sort().slice(0, -7);        // 하루에 하나씩 쌓이는 호출 횟수 기록은 최근 7일치만 (화면엔 3일치만 보임)
+  uf.forEach(function (k) { p.deleteProperty(k); });
+  return {ok: true, moved: n, left: ks.length - n, props: Object.keys(all).length - n - uf.length};
+}
 // next 목록 중 상승추세인 종목에 q, qn 채우기 (최대 maxN개, 시간 남을 때만)
 function _qualityFill(nexts, t0, maxN) {
-  var props = PropertiesService.getScriptProperties(), all = props.getProperties(), today = _FD(new Date(), "Asia/Seoul", "yyyyMMdd"), todayN = Number(today), need = [], put = {};
+  try { qMove(); } catch (e) {}
+  var all = _qAll(), today = _FD(new Date(), "Asia/Seoul", "yyyyMMdd"), todayN = Number(today), need = [], put = {};
   var cand = nexts.filter(function (x) { return x.up && !x.jk; }).sort(function (a, b) { return (b.m3 || 0) - (a.m3 || 0); }).slice(0, maxN);
   cand.forEach(function (x) {
     var raw = all["Q_" + x.s], hit = null;
@@ -69,7 +91,7 @@ function _qualityFill(nexts, t0, maxN) {
       } catch (e) {}
     });
   }
-  try { if (Object.keys(put).length) props.setProperties(put); } catch (e) {}
+  try { if (Object.keys(put).length) _qSave(put); } catch (e) {}
 }
 function testQuality() { var xs = [{s: "NTSK", up: 1, m3: 1}, {s: "SAIL", up: 1, m3: 1}, {s: "CRWD", up: 1, m3: 1}, {s: "PANW", up: 1, m3: 1}]; _qualityFill(xs, Date.now(), 10); Logger.log(JSON.stringify(xs)); }
 
