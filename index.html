@@ -1969,10 +1969,9 @@
         let raw = ""; try { raw = pxGetter ? pxGetter() : ((a.closest(".recCard, .pkCard") || a.parentElement || {}).textContent || ""); } catch (er) {}
         const mm = /\$\s?([0-9][0-9,]*\.?[0-9]*)/.exec(raw || ""), v = mm ? tickDown(sym, mm[1].replace(/,/g, "")) : null;
         const say = (m) => { a.textContent = m; setTimeout(() => { a.textContent = t0; }, 4000); };
-        const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);   // 폰: 토스 웹은 "PC로 접속" 안내만 떠서, 토스 앱 자체를 연다 (종목 화면 주소는 확인 못 함 → 앱 열고 검색)
-        if (mob) { e.preventDefault(); try { if (v) navigator.clipboard.writeText(v); } catch (er) {} say(v ? sym + " 매수가 " + v + " 복사됨 · 토스 앱에서 검색" : "토스 앱 여는 중"); setTimeout(() => { location.href = "supertoss://"; }, 150); return; }
-        if (!v) { say("매수가 없음"); return; }
-        try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("매수가 " + v + "달러 복사됨"), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
+        const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), tip = mob ? " · 토스에서 [앱 열기] 누르기" : "";   // 폰: 토스 종목 페이지의 [앱 열기]가 토스 앱의 그 종목으로 보냄 (앱 주소엔 티커가 아닌 토스 번호가 필요해서 바로는 못 엶)
+        if (!v) { say("매수가 없음" + tip); return; }
+        try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("매수가 " + v + "달러 복사됨" + tip), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
       return a; }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
