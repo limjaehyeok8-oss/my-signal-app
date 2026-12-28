@@ -7018,6 +7018,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         }
       }, 30);
     }
+    const snapSparkC = {};
+    async function snapSpark(sym) {                                               // 구글이 막혔을 때: 깃허브가 저장한 일봉으로 카드 미니 차트 (3개월 64봉, 1년6개월은 w)
+      if (snapSparkC[sym] !== undefined) return snapSparkC[sym];
+      snapSparkC[sym] = null;
+      try {
+        const q = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/" + encodeURIComponent(sym) + ".json?t=" + Math.floor(Date.now() / 900000)); if (!q.ok) return null;
+        const d = await q.json(), n = d.c.length; if (n < 30) return null;
+        const sma = (e) => d.c.map((_, i) => i < e - 1 ? null : +(d.c.slice(i - e + 1, i + 1).reduce((x, y) => x + y, 0) / e).toFixed(2)), m = sma(20), m2 = sma(200), mk = (K) => ({ o: d.o.slice(-K), h: d.h.slice(-K), l: d.l.slice(-K), c: d.c.slice(-K), m: m.slice(-K), m2: m2.slice(-K) });
+        const v = mk(64); v.w = mk(Math.min(n, 200)); v.snap = 1; snapSparkC[sym] = v; return v;
+      } catch (e) { return null; }
+    }
     function queueSpark(sym, el) {
       if (el.dataset.rng === "hw") { queueHm(sym, el, "hw"); return; }                  // 주봉 음봉→양봉 전환 칸은 항상 주봉 하이킨 차트
       if (sparkRange === "hm" || sparkRange === "hw") { queueHm(sym, el); return; }
@@ -7033,7 +7044,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         for (let i = 0; i < syms.length; i += 12) {                                // 12개씩 한꺼번에 동시에 요청 → 먼저 온 것부터 바로 그림
           const part = syms.slice(i, i + 12);
           jobs.push(api({ action: "getSparks", token: myToken, symbols: part }).then((r) => {
-            if (!r || !r.ok) return;
+            if (!r || !r.ok) return Promise.all(part.map((s) => snapSpark(s).then((v) => { if (v) (take[s] || []).forEach((e) => { if (e.isConnected) { try { drawSpark(e, v, e.dataset.mk); } catch (x) {} } }); })));   // 구글 실패 → 깃허브 저장분
             part.forEach((s) => { if (r.map[s]) { sparkCache[s] = r.map[s]; sparkStore()[s] = { t: Date.now(), d: r.map[s] }; (take[s] || []).forEach((e) => { if (e.isConnected) drawSpark(e, r.map[s], e.dataset.mk); }); } });
           }).catch(() => {}));
         }

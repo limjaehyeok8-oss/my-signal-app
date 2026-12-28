@@ -326,6 +326,7 @@ function _botDecideMomentum(st, data, day) {
 function botRun() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return "busy";
+  _UF_BYPASS = true;                                                     // 시뮬봇은 구글 사용량 보호에 걸리지 않게 함
   try {
     var P = PropertiesService.getScriptProperties();
     if (P.getProperty("BOT_VER") !== BOT_VER) { resetBot(); P.setProperty("BOT_VER", BOT_VER); }      // 자금·규칙이 바뀌었으면 새로 시작
@@ -435,7 +436,7 @@ function botRun() {
       }
     } catch (e) { try { runLog("err", "주봉봇 알림 실패: " + e.message); } catch (e2) {} }
     return day + " " + res.join(" ");
-  } finally { lock.releaseLock(); }
+  } finally { _UF_BYPASS = false; lock.releaseLock(); }
 }
 
 function _botEquity(st, fx) { var t = st.cash; st.pos.forEach(function (p) { t += p.qty * p.px * fx; }); return t; }
@@ -460,7 +461,8 @@ function _botView(id, m) {
           stat: {n: closed.length, win: wins.length, avgWin: Number(avg(wins).toFixed(1)), avgLoss: Number(avg(loss).toFixed(1)), mdd: Number(mdd.toFixed(1))},
           bt: id === "v" ? BOT_V_BT : null};
 }
-function getBot(token) {
+function getBot(token) { _UF_BYPASS = true; try { return _getBotInner(token); } finally { _UF_BYPASS = false; } }
+function _getBotInner(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var m = _botLoadAll();
   if (!m.v_state || m.v_state.rule !== BOT_V_RULE) {              // 레버리지봇이 새 규칙으로 아직 시작 안 했으면 지금 바로 한 번 돌림 (1분에 한 번만)
