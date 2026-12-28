@@ -11,7 +11,7 @@ ns = {}; exec(compile(src, "px_snap", "exec"), ns)
 def main():
     L = ns["universe"]()
     if "SPY" not in L: L.append("SPY")
-     os.makedirs("ch", exist_ok=True); ok = 0; N = 260
+    os.makedirs("ch", exist_ok=True); ok = 0; N = 260
     for i in range(0, len(L), 100):
         part = L[i:i + 100]
         try: df = yf.download(part, period="2y", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
