@@ -1956,14 +1956,9 @@
     function fmt(n) { return n == null ? "-" : Number(n).toFixed(2); }
     function normSym(s) { s = String(s || "").trim().toUpperCase(); var CN = {"비트코인": "BTC-USD", "이더리움": "ETH-USD", "솔라나": "SOL-USD", "리플": "XRP-USD", "도지코인": "DOGE-USD"}; if (CN[s]) return CN[s]; return /^[0-9][0-9A-Z]{5}$/.test(s) ? s + ".KS" : s; }   // 6자리 코드만 치면 한국(.KS)으로
     function isKr(s) { return /\.(KS|KQ)$/i.test(s || ""); }
-    function tossLink(sym, cls, txt) {   // 미국 종목: 티커를 복사하고 토스를 열어요 (토스 검색창에 붙여넣기). 한국 ETF(아빠 전용)에는 안 붙임. 주문은 토스에서 직접
-      if (!sym || isKr(sym)) return null; const b = document.createElement("button"); b.type = "button"; b.className = cls || "tossBtn"; const t0 = txt || "토스";
-      b.textContent = t0;
-      b.onclick = (e) => { e.stopPropagation(); const tk = String(sym).replace(/-/g, ".");
-        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tk); else { const ta = document.createElement("textarea"); ta.value = tk; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } } catch (err) {}
-        b.textContent = tk + " 복사됨 · 토스 검색창에 붙여넣기"; setTimeout(() => { b.textContent = t0; }, 4000);
-        window.open("https://www.tossinvest.com/", "_blank", "noopener"); };
-      return b; }
+    function tossLink(sym, cls, txt) {   // 미국 종목: https://www.tossinvest.com/stocks/티커 → 토스가 그 종목 화면(주문 화면 주소)으로 보내줌. 한국 ETF(아빠 전용)에는 안 붙임. 주문은 토스에서 직접
+      if (!sym || isKr(sym)) return null; const a = document.createElement("a"); a.className = cls || "tossBtn"; a.textContent = txt || "토스";
+      a.href = "https://www.tossinvest.com/stocks/" + encodeURIComponent(String(sym).replace(/-/g, ".")); a.target = "_blank"; a.rel = "noopener"; a.onclick = (e) => e.stopPropagation(); return a; }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
