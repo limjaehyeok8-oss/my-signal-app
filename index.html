@@ -2053,7 +2053,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         let raw = ""; try { raw = pxGetter ? pxGetter() : ((a.closest(".recCard, .pkCard") || a.parentElement || {}).textContent || ""); } catch (er) {}
         const mm = /\$\s?([0-9][0-9,]*\.?[0-9]*)/.exec(raw || ""), v = mm ? tickDown(sym, mm[1].replace(/,/g, "")) : null;
         const say = (m, ok) => { a.textContent = m; a.classList.toggle("ok", !!ok); setTimeout(() => { a.textContent = t0; a.classList.remove("ok"); }, 4000); };
-        const tip = mob && !app ? " · 토스에서 [앱 열기] 누르기" : "";   // 폰: 토스 종목 페이지의 [앱 열기]가 토스 앱의 그 종목으로 보냄 (앱 주소엔 티커가 아닌 토스 번호가 필요해서 바로는 못 엶)
+        const tip = mob && !app ? " · 토스 앱에서 " + sym + " 검색" : "";   // 폰: 토스 종목 페이지의 [앱 열기]가 토스 앱의 그 종목으로 보냄 (앱 주소엔 티커가 아닌 토스 번호가 필요해서 바로는 못 엶)
+        if (mob && !app) { e.preventDefault(); setTimeout(() => { location.href = "supertoss://"; }, 250); }   // 토스 번호를 모르는 종목: 웹 화면은 폰에서 "PC로 접속" 안내만 떠서, 가격 복사 후 토스 앱을 바로 열어 검색하게 함
         if (app) a.href = tossAppUrl(sym, v) || app;                    // 가격을 알면 지정가가 채워진 구매 화면으로 (수량 입력과 구매는 사용자가 직접), 모르면 종목 화면
         if (!v) { say("매수가 없음" + tip); return; }
         try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("✓ $" + v + " 복사" + tip, true), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
