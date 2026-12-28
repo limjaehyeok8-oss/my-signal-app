@@ -43,7 +43,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
     const kr = r.rows.filter((x) => notHeld(x) && x.g !== BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && x.dd > -10 && x.sa != null && x.sa >= 0 && x.sa <= 3 && !/레버리지|인버스|곱버스|2X|선물/.test(x.n))
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
-    const kn = new Date(Date.now() + 9 * 3600e3), kd = kn.toISOString().slice(0, 10), pin2 = kd === "2026-12-29" && kn.getUTCHours() < 9, krOnly = kd >= "2026-12-29" && !pin2;   // 12/29 오전 9시 전까지만 두 종목 고정, 그 뒤부터는 한국 ETF 추천만
+    const kn = new Date(Date.now() + 9 * 3600e3), kd = kn.toISOString().slice(0, 10), pin2 = kd === "2026-12-29", krOnly = kd >= "2026-12-30";   // 12/29 하루 동안은 두 종목 고정(피클이 9시 정각에 읽어도 같게), 12/30부터 한국 ETF 추천만
     if (!krOnly) { rows.splice(1); rate.splice(1); kr.length = 0; if (!pin2) for (const a of [rows, rate]) for (let i = a.length - 1; i >= 0; i--) if (!notHeld(a[i])) a.splice(i, 1); }   // 오늘(28일)만: ACE 국고채10년 + 금리 액티브 1종목, 딱 두 종목
     const all = krOnly ? kr : rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
