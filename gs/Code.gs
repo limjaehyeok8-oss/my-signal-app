@@ -425,7 +425,8 @@ function addHolding(token, symbol, avgPrice) {
   avgPrice = parseFloat(avgPrice);
   if (isNaN(avgPrice) || avgPrice <= 0) avgPrice = "";
 
-  if (fetchPrices([symbol])[symbol] == null) return {ok: false, msg: symbol + " 종목을 찾을 수 없어요"};
+  var okPx; _UF_BYPASS = true; try { okPx = fetchPrices([symbol])[symbol]; } finally { _UF_BYPASS = false; }   // 종목 확인 1건은 사용량 보호에 안 막히게 (매수 기록이 막히면 안 되므로)
+  if (okPx == null) return {ok: false, msg: symbol + " 종목을 찾을 수 없어요"};
 
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
