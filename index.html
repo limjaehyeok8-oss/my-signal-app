@@ -3784,7 +3784,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     const SAFE_TB = [[[47, 14.8], [45, 21.6], [42, 23.6], [40, 24.1]], [[45, 11.6], [42, 16.2], [40, 18.3], [40, 19.6]], [[44, 8.3], [42, 13.3], [40, 15.7], [39, 17.2]], [[44, 7.6], [41, 12.2], [40, 15], [39, 16.8]], [[43, 5.6], [41, 10], [40, 12.8], [38, 14.7]], [[42, 3.7], [40, 7], [38, 9.2], [36, 10.7]]];   // 과거 시험: 점수(0~5)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
     function wkZoneEl(wd) {                                                       // 40주선보다 60%↑ 높으면 위험 줄 (백테스트: 미국 주식 13주 안 -20%↓ 60~100% 39~46% · 100~150% 58% · 150%↑ 75%)
-      try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1)) return null;
+      try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1.5)) return null;
         const p = Math.round(g * 100), t = g >= 1.5 ? ["🚨🚨", "초초위험", "13주 안 -20%↓ 75% · 중앙 -14%", "들고 있다면 대부분 정리하고 10%만 남기는 쪽 (분할매도)", "rgba(200,0,30,.45)"] : ["🚨", "초위험", "13주 안 -20%↓ 58% (절반 넘게 폭락)", "들고 있다면 나눠서 파는 구간 (분할매도)", "rgba(255,90,106,.16)"];
         const e = mkEl("div"); e.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + t[4];
         const h = mkEl("b", null, t[0] + " " + t[1] + " 구간 · 40주선보다 +" + p + "% 위"); e.appendChild(h); e.appendChild(mkEl("div", null, t[2])); const w = mkEl("div", null, t[3]); w.style.fontWeight = "700"; e.appendChild(w);
@@ -3824,7 +3824,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     // 앱이 직접 그리는 AI 타점 차트 (서버 이미지와 같은 데이터·같은 칸 구성). cd = 서버가 준 숫자 데이터, o = {cb, white}
     function hzLevels(o, cd, n) {                                                   // 바(봉)마다 40주선 대비 위험 단계 0~2 (100%↑=1 · 150%↑=2). 주봉은 그 주 종가, 일봉은 그날 종가를 그 주까지의 40주 평균과 비교
       try { var wd = o._wd && wkClean(o._wd); if (!wd || !wd.c || !wd.t || wd.c.length < 41) return null;
-        var lv = function (g) { return g >= 1.5 ? 2 : g >= 1 ? 1 : 0; }, out = [], i, q, sm;
+        var lv = function (g) { return g >= 1.5 ? 2 : 0; }, out = [], i, q, sm;
         if (cd.u === "주") { var N = wd.c.length; for (i = N - n; i < N; i++) { if (i < 39) { out.push(0); continue; } sm = 0; for (q = i - 39; q <= i; q++) sm += wd.c[q]; out.push(lv(wd.c[i] / (sm / 40) - 1)); } return out; }
         var dd = o._dd; if (!dd || !dd.c || !dd.t || dd.c.length < n || dd.t.length !== dd.c.length) return null; var M = dd.c.length, k = 0;
         for (i = M - n; i < M; i++) { while (k + 1 < wd.t.length && wd.t[k + 1] <= dd.t[i]) k++; if (k < 40) { out.push(0); continue; } sm = 0; for (q = k - 39; q < k; q++) sm += wd.c[q]; out.push(lv(dd.c[i] / ((sm + dd.c[i]) / 40) - 1)); }
@@ -3889,7 +3889,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           for (let zi = 0; zi < n; zi++) { if (!hz[zi]) continue; let ze = zi; while (ze + 1 < n && hz[ze + 1] === hz[zi]) ze++;
             if (cd.u) out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(' + HC[hz[zi]] + ',' + (hz[zi] === 2 ? '0.34' : '0.12') + ')"/>');
             out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + (hz[zi] === 2 ? 14 : 8) + '" fill="rgba(' + HC[hz[zi]] + ',1)"/>'); zi = ze; }
-          out.push(txt(L + 4, ys[0][1] - 6, '위 띠: 🔴초위험(40주선 +100%↑) 🔥초초위험(+150%↑)', '#9aa4b5', 9)); } }
+          out.push(txt(L + 4, ys[0][1] - 6, '위 띠: 🔥초초위험 (40주선 +150%↑)', '#9aa4b5', 9)); } }
       // 칸별 눈금·격자
       var grid = function (pi, lo, hi, ticks, labCol, fmt) {
         var y0 = ys[pi][0], y1 = ys[pi][1], Yf = function (v) { return y1 - (v - lo) / (hi - lo) * (y1 - y0); };
