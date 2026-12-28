@@ -736,7 +736,10 @@
     html[data-theme="light"] .ctaRow .pfT { color: #191f28 !important; }
 
     /* 💰 총금액 · 월별 수익률 */
-    #mmBox { margin-top: 12px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+    #mmOpen { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 14px; font-size: 14px; text-align: left; }
+    #mmOpen .l { flex: 1; min-width: 0; } #mmOpen .l b { display: block; font-size: 18px; font-weight: 800; } #mmOpen small { font-size: 12px; color: var(--sub); }
+    #mmOpen .p { font-size: 16px; font-weight: 800; } #mmOpen .p.up { color: var(--up); } #mmOpen .p.down { color: var(--down); }
+    #mmBox { margin-top: 8px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
     #mmBox .mmT { font-size: 13px; color: var(--sub); } #mmBox .mmV { font-size: 26px; font-weight: 800; margin-top: 2px; }
     #mmBox .up { color: var(--up); } #mmBox .down { color: var(--down); }
     #mmBox .mmRow { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
@@ -1590,18 +1593,19 @@
         <button id="sortBtn" class="sortBtn" aria-label="정렬">정렬: 기본</button>
       </div>
       <div id="holdSum"></div>
+      <button id="mmOpen" type="button"></button>
+      <div id="mmBox" style="display:none"></div>
+      <div id="pfBox">
+        <div class="secHead"><h3>📋 포트폴리오 현황</h3><button id="pfClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
+        <div id="pfCards"></div>
+        <p id="pfInfo"></p>
+        <div id="pfCharts"></div>
+      </div>
       <div id="list"></div>
       <div class="ctaRow">
         <button id="allocBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">🧭</span><span class="pfT">투자 대가 포트폴리오</span><span class="pfS">버핏 · 애크먼 · 달리오 등 분기 공시 · 누가 몇 %</span></button>
       </div>
 
-      <div id="pfBox">
-        <div class="secHead"><h3>📋 포트폴리오 현황</h3><button id="pfClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
-        <div id="mmBox"></div>
-        <div id="pfCards"></div>
-        <p id="pfInfo"></p>
-        <div id="pfCharts"></div>
-      </div>
       <div id="allocBox">
         <div class="secHead"><h3>🏦 투자 대가 포트폴리오</h3><button id="allocClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
         <div id="allocBody"></div>
@@ -4412,7 +4416,17 @@
     }
     function mmLoad() { try { return mmClean(JSON.parse(localStorage.getItem(MM_KEY) || "{}")); } catch (e) { return {}; } }
     function mmSave(d) { try { const t = JSON.stringify(d); localStorage.setItem(MM_KEY, t); return localStorage.getItem(MM_KEY) === t; } catch (e) { return false; } }
+    function mmHead() {                                           // 홈에 늘 보이는 줄: 총금액 + 가장 최근 달 수익률 (누르면 입력 칸이 펼쳐짐)
+      const h = $("mmOpen"), rows = mmCalc(mmLoad()).rows, r = rows[rows.length - 1], l = mkEl("span", "l"); h.textContent = "";
+      l.appendChild(mkEl("small", null, r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" : "💰 총금액 · 월별 수익률")); l.appendChild(mkEl("b", null, r ? mmWon(r.v) : "금액 적기")); h.appendChild(l);
+      if (r && r.pct != null) h.appendChild(mkEl("span", "p " + (r.gain > 0 ? "up" : r.gain < 0 ? "down" : ""), (r.pct > 0 ? "+" : "") + r.pct.toFixed(1) + "%"));
+      h.appendChild(mkEl("small", null, $("mmBox").style.display === "none" ? "▾" : "▴"));
+    }
+    function mmShow(on) { $("mmBox").style.display = on ? "block" : "none"; if (on) mmRender(); else mmHead(); }
+    $("mmOpen").onclick = () => mmShow($("mmBox").style.display === "none");
+    mmHead();
     function mmRender(msg, edit) {
+      mmHead();
       const box = $("mmBox"); if (!box) return; box.textContent = "";
       const d = mmLoad(), c = mmCalc(d), last = c.rows[c.rows.length - 1], sg = (n) => n > 0 ? "up" : n < 0 ? "down" : "", pc = (n) => (n > 0 ? "+" : "") + n.toFixed(1) + "%", won = (n) => (n > 0 ? "+" : "") + mmWon(n), mon = (k) => k.slice(0, 4) + "년 " + Number(k.slice(5)) + "월";
       box.appendChild(mkEl("div", "mmT", last ? "💰 총금액 · " + mon(last.k) : "💰 총금액 · 월별 수익률"));
@@ -4462,12 +4476,12 @@
       const seq = ++pfSeq;
       const box = $("pfBox"), body = $("pfCards"), charts = $("pfCharts"), info = $("pfInfo");
       box.style.display = "block";
-      mmRender();
+      mmShow(true);
       body.textContent = "";
       charts.textContent = "";
       info.textContent = "포트폴리오 불러오는 중... (종목당 몇 초씩 걸려요)";
       pfBtn.disabled = true;
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      $("mmOpen").scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       try {
         const r = await api({ action: "portfolio", token: myToken });
@@ -4673,7 +4687,7 @@
     }
     $("allocBtn").onclick = () => { const bx = $("allocBox"); if (bx.style.display === "block") bx.style.display = "none"; else { renderAlloc(); bx.style.display = "block"; bx.scrollIntoView({ behavior: "smooth", block: "nearest" }); } };
     $("allocClose").onclick = () => { $("allocBox").style.display = "none"; };
-    pfBtn.onclick = () => { const bx = $("pfBox"); if (bx.style.display === "block" && !pfBtn.disabled) { pfSeq++; bx.style.display = "none"; } else loadPortfolio(); };
+    pfBtn.onclick = () => { const bx = $("pfBox"); if (bx.style.display === "block" && !pfBtn.disabled) { pfSeq++; bx.style.display = "none"; mmShow(false); } else loadPortfolio(); };
     $("pfClose").onclick = () => { pfSeq++; $("pfBox").style.display = "none"; pfBtn.disabled = false; };
 
     // ================= 알림 등록 초기화 =================
