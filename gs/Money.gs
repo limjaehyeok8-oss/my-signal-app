@@ -1,5 +1,5 @@
 // ===== Money.gs : 계정별 총금액 기록 (월별) =====
-// 본인과 관리자만 볼 수 있어요. 친구 목록·종목 공유에는 절대 넣지 않아요. 시세 호출(UrlFetch)은 안 써요.
+// 본인과 관리자만 볼 수 있어요. 친구 목록·종목 공유에는 절대 넣지 않아요. 시세 호출(UrlFetch)은 안 써요 (구글 한도와 무관).
 // 한 줄 = 한 사람: dev(기기) | {"2026-12": {v: 총금액, i: 넣은 돈, o: 뺀 돈}} | 고친 시각
 function getMoneySheet() { return _sheet("money", ["dev", "json", "updatedAt"]); }
 function _moneyClean(o) {
