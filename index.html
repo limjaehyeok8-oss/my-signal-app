@@ -3764,6 +3764,19 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const ds = d.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0"); });
       return { t: sym, u: "주", bu: cut(bbU), bl: cut(bbL), bm: cut(bbM), d: ds, o: cut(d.o), h: cut(d.h), l: cut(d.l), c: cut(d.c), v: cut(d.v || new Array(N).fill(0)), ma: cut(ma), z1: nul(), z2: nul(), stop: nul(), tr: [], buy: d.l.slice(s0).map((v, i) => fb[s0 + i] ? v - off : null), sell: d.h.slice(s0).map((v, i) => fs[s0 + i] ? v + off : null), hp: d.h.slice(s0).map((v, i) => hiLv[s0 + i] ? v + off * 1.6 : null), hpn: cut(hpn), hps: cut(hps), clv: nul(), lb: d.l.slice(s0).map((v, i) => lowLv[s0 + i] === 2 ? v - off * 2.2 : null), ls: nul(), sg: new Array(V).fill(0), macd: cut(osc), rsi: cut(r14), st: cut(st) };
     }
+    function monthlyCd(d, sym) {                                                     // 월봉 AI 타점 차트용 데이터: 주봉 계산을 그대로 쓰되 10개월선(≈200일선)·월봉 표식 없이 가격·볼린저·RSI·MACD만 보여줌
+      const wc = weeklyCd(d, sym), dd = wkClean(d), N = dd.c.length, V = wc.c.length, s0 = N - V, V2 = V;
+      const ma = dd.c.map((_, i) => i < 9 ? null : dd.c.slice(i - 9, i + 1).reduce((a, b) => a + b, 0) / 10).slice(s0), nul = () => new Array(V2).fill(null);
+      const ds = dd.t.slice(s0).map((t) => { const x = new Date(t * 1000); return String(x.getUTCFullYear()).slice(2) + "-" + String(x.getUTCMonth() + 1).padStart(2, "0"); });
+      return Object.assign({}, wc, { u: "월", d: ds, ma: ma, buy: nul(), sell: nul(), hp: nul(), hpn: new Array(V2).fill(0), hps: new Array(V2).fill(0), lb: nul() });
+    }
+    function addMonthTab(tfb, bW, hold, wbox, sym, aiO) {                           // AI 타점 차트에 월봉 탭 추가: 눌렀을 때만 월봉 자료를 불러옴(이미 쓰는 월봉 자료 재사용, 구글 호출 늘지 않음)
+      const mbox = mkEl("div", "bbChartBox"); mbox.style.display = "none"; const bM = mkEl("button", "", "월봉"); bW.after(bM);
+      [...tfb.children].forEach((b) => { if (b !== bM) b.addEventListener("click", () => { mbox.style.display = "none"; }); });
+      bM.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bM)); hold.style.display = "none"; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; mbox.style.display = "block"; if (mbox.dataset.ok) return; mbox.textContent = "차트 불러오는 중…";
+        bbGet(sym, "m").then((md) => { if (md && md.ok && md.c.length >= 30) { mbox.innerHTML = drawAiChartSvg(monthlyCd(md, sym), Object.assign({}, aiO, { ichOn: false, zone: null, zs: null })); mbox.dataset.ok = "1"; } else mbox.textContent = "월봉 데이터가 부족해요 (상장 3년 미만)"; }).catch(() => { mbox.textContent = "차트를 불러오지 못했어요"; }); };
+      return mbox;
+    }
     function ichiCalc(d, n) {                                                        // 일목균형표 구름: 선행스팬 A·B를 마지막 n개 봉에 맞춰 계산 (전환9·기준26·선행52, 26봉 앞으로 이동)
       try {
         const N = d.c.length, hh = d.h, ll = d.l; if (!hh || !ll || N < 80) return null;
@@ -4121,7 +4134,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
                 bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { { const wc = weeklyCd(wd, symbol); aiO._wd = aiO._wd || wd; wbox.innerHTML = drawAiChartSvg(wc, aiO); wbox.dataset.ok = "1";
                   try { const nn = wc.c.length; let hot = false; for (let q = nn - 3; q < nn; q++) if (q >= 0 && wc.hp[q] != null && wc.hpn && wc.hpn[q] > 0) hot = true;
                     if (hot) { const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1, r = g >= .6 ? [73, 50] : g >= .3 ? [62, 35] : [24, 4], ln = mkEl("div", null, "🔥 초고점 · 과거엔 13주 안에 -10% 넘게 빠진 비율 " + r[0] + "% · -20% 넘게 " + r[1] + "% (40주선 +" + Math.round(g * 100) + "% 위)"); ln.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;background:rgba(255,90,106,.12);font-size:13px;font-weight:700"; wbox.appendChild(ln); } } catch (e) {} { const zl = wkZoneEl(wd); if (zl) wbox.appendChild(zl); } } } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
-              q.appendChild(tfb); q.appendChild(wbox); if (window.__algX) q.appendChild(window.__algX); }
+              q.appendChild(tfb); q.appendChild(wbox); q.appendChild(addMonthTab(tfb, bW, hold, wbox, symbol, aiO)); if (window.__algX) q.appendChild(window.__algX); }
             bbGet(symbol, "w").then((wd) => { try { const zl = wkZoneEl(wd); if (zl && hold.isConnected && hold.parentNode && !hold.parentNode.querySelector(".wkZone")) hold.parentNode.insertBefore(zl, hold); if (wd && wd.ok && hold.isConnected) { aiO._wd = aiO._wd || wd; if (hold.style.display !== "none") hold.innerHTML = drawAiChartSvg(r.cd, aiO); } } catch (e) {} }).catch(() => {});   // 40주선 위험·분할매도 구간 안내
             bbGet(symbol, "w").then((wd) => { if (!wd || !wd.ok || !hold.isConnected || hold.style.display === "none") return; const pts = weeklyDiv(wd), pb = weeklyDiv(wd, true); try { if (wd.c.length >= 40) { const wc = weeklyCd(wd, symbol); aiO.wtop = []; wc.hp.forEach((v, i) => { if (v != null) aiO.wtop.push({ h: wc.h[i], n: wc.hpn[i], s: wc.hps[i] }); }); } } catch (e) {} if (!pts && !pb && !(aiO.wtop && aiO.wtop.length)) return; aiO.wdiv = (pts ? pts.map((k) => ({ h: wd.h[k], n: pts.length })) : []).concat(pb ? pb.map((k) => ({ h: wd.l[k], n: pb.length, bull: 1 })) : []); hold.innerHTML = drawAiChartSvg(r.cd, aiO); }).catch(() => {});   // 주봉 다이버 피크를 일봉 차트에 위험 표시
             { const lg = mkEl("details", "btNote"); lg.style.cssText = "margin:6px 2px"; lg.appendChild(mkEl("summary", null, "ℹ️ 차트 표시 뜻 보기"));
@@ -7679,7 +7692,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
             bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
               bbGet(tk, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { aiO._wd = aiO._wd || wd; wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, tk), aiO); wbox.dataset.ok = "1"; { const zl = wkZoneEl(wd); if (zl) wbox.appendChild(zl); } } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
-            q.appendChild(tfb); q.appendChild(wbox); q.appendChild(hold); card.insertBefore(q, img);
+            q.appendChild(tfb); q.appendChild(wbox); q.appendChild(addMonthTab(tfb, bW, hold, wbox, tk, aiO)); q.appendChild(hold); card.insertBefore(q, img);
             bbGet(tk, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= cdv.d.length) { aiO.zone = bd.zn; aiO._dd = bd; hold.innerHTML = drawAiChartSvg(cdv, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= cdv.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(cdv, aiO); } }).catch(() => {});
           } catch (e) {}
         };
