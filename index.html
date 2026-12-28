@@ -5578,7 +5578,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const lastT = lsGet("sigHeatT") || 0, ttl = nyClosed(lastT) && nyClosed(Date.now()) ? 4 * 3600 * 1000 : 5 * 60 * 1000;   // 장이 닫힌 동안 받은 값이면 4시간, 장중이면 5분 (앱을 켤 때마다 30건씩 쓰던 것 줄임)
       if (c && Date.now() - lastT < ttl) return;          // 시간 안이면 서버에 안 물음
       lsSet("sigHeatT", Date.now());
-      api({ action: "getHeat", token: myToken, symbols: HEAT.map((h) => h[0]) }).then((r) => { if (r && r.ok && r.q) { heatQ = r.q; lsSet("sigHeat", r.q); paintHeat(); } }).catch(() => {});
+      (async () => { try { const fj = await (await fetch("data/heat.json?t=" + Math.floor(Date.now() / 600000))).json(); if (fj && fj.ok && fj.q && Object.keys(fj.q).length >= 15 && Date.now() / 1000 - fj.ts < 6 * 3600) return fj; } catch (e) {} return null; })()   // 깃허브가 1시간마다 계산해 저장한 값을 먼저 읽음 (구글 사용량 0), 없거나 6시간 넘게 오래됐으면 서버로
+        .then((fj) => fj || api({ action: "getHeat", token: myToken, symbols: HEAT.map((h) => h[0]) }))
+        .then((r) => { if (r && r.ok && r.q) { heatQ = r.q; lsSet("sigHeat", r.q); paintHeat(); } }).catch(() => {});
     }
     try { new ResizeObserver(() => { if (heatQ && $("heatBox2").clientWidth) paintHeat("heatBox2", "heatSub2"); }).observe($("heatBox2")); } catch (e) {}
     function showHeat() {
