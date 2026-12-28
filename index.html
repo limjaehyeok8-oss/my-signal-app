@@ -4039,6 +4039,21 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (r.fee != null) box.appendChild(mkEl("small", "alertHint", "총보수 연 " + r.fee + "% · 네이버 증권 기준"));
       } catch (e) {}
     }
+    async function snapChart(sym) {                                               // 구글 한도 대비: 깃허브가 저장한 일봉(종가 기준)으로 간단 캔들 차트 (20일선 포함)
+      try {
+        const q = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/" + encodeURIComponent(sym) + ".json?t=" + Math.floor(Date.now() / 900000)); if (!q.ok) return null;
+        const d = await q.json(), n = d.c.length; if (n < 30) return null;
+        let at = ""; try { const m = await (await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/_meta.json?t=" + Math.floor(Date.now() / 900000))).json(); at = m.at || ""; } catch (e) {}
+        const K = Math.min(n, 110), s0 = n - K, ma = d.c.map((_, i) => i < 19 ? null : d.c.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20).slice(s0);
+        const lo = Math.min(...d.l.slice(s0)), hi = Math.max(...d.h.slice(s0)), pad = (hi - lo) * .06 || 1, W = 600, H = 280, X = (i) => 6 + (W - 12) * (i + .5) / K, Y = (v) => 6 + (H - 12) * (1 - (v - (lo - pad)) / (hi - lo + 2 * pad));
+        let g = ""; for (let i = 0; i < K; i++) { const j = s0 + i, up = d.c[j] >= d.o[j], c = up ? "#ff6b6b" : "#5b9cff", x = X(i); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(d.h[j]) + '" y2="' + Y(d.l[j]) + '" stroke="' + c + '"/><rect x="' + (x - 2) + '" y="' + Y(Math.max(d.o[j], d.c[j])) + '" width="4" height="' + Math.max(1, Math.abs(Y(d.o[j]) - Y(d.c[j]))) + '" fill="' + c + '"/>'; }
+        const pts = ma.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean).join(" ");
+        const box = mkEl("div"); box.style.cssText = "margin:8px 0;padding:10px;border-radius:12px;background:var(--card,#1a212b)";
+        const t = mkEl("div", null, "📉 구글 한도 때문에 간단 차트로 보여줘요 · 종가 기준 " + (at ? "(" + at + " 저장)" : "")); t.style.cssText = "font-size:13px;font-weight:700;margin-bottom:6px"; box.appendChild(t);
+        const sv = document.createElement("div"); sv.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto;display:block">' + g + '<polyline points="' + pts + '" fill="none" stroke="#ffa63c" stroke-width="2"/></svg>'; box.appendChild(sv);
+        const last = d.c[n - 1], chg = (last / d.c[n - 2] - 1) * 100, f = mkEl("div", null, sym + " 종가 " + last.toLocaleString() + " (" + (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%) · 주황선 20일선 · 신호·점수는 구글이 풀리면 볼 수 있어요"); f.style.cssText = "font-size:12px;opacity:.8;margin-top:4px"; box.appendChild(f); return box;
+      } catch (e) { return null; }
+    }
     async function analyze(symbol) {
       symbol = normSym(symbol);
       if (!symbol) return log("종목을 입력하거나 검색해서 선택하세요");
@@ -4158,7 +4173,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         runFull();                                                          // cd가 없을 때만 예전 방식: 이미지 생성
         loadExtras();
       };
-      const giveUp = () => { tkStop = true; wait.style.display = "none"; if (!shown) pre.textContent = lastMsg || "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요"; };
+      const giveUp = () => { tkStop = true; wait.style.display = "none"; if (!shown) pre.textContent = lastMsg || "분석을 불러오지 못했어요. 잠시 뒤 다시 눌러보세요";
+        if (!shown) snapChart(symbol).then((el) => { if (el && seq === analyzeSeq && !shown) { const old = document.getElementById("snapCh"); if (old) old.remove(); el.id = "snapCh"; pre.parentNode.insertBefore(el, pre); } }).catch(() => {}); };   // 구글이 막혔으면 깃허브가 저장한 종가로 간단 차트
       const attempt = () => {                                                // 25초 안에 답이 없으면(또는 실패하면) 같은 요청을 다시 보냄. 먼저 온 성공 응답을 씀 (취소 기능에 의존하지 않음)
         if (seq !== analyzeSeq || got) return;
         const n = ++tries; if (n > 1) { wait.textContent = "📈 7초 넘게 답이 없어 같은 요청을 다시 보냈어요 (" + n + "/3)"; wait.style.display = "block"; }

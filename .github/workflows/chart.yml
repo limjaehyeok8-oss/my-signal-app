@@ -1,0 +1,34 @@
+name: 일봉 차트 저장 (구글 한도 대비)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 21 * * 1-5"   # 미국 장 마감 뒤 (한국 평일 오전 6시 40분 = 화~토)
+    - cron: "40 21 * * 0"
+permissions:
+  contents: write
+concurrency:
+  group: chart
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install yfinance pandas numpy
+      - run: python tools/chart_snap.py
+      - name: snapdata 가지에 덮어쓰기 (기록 안 쌓임)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/out && cp -r ch /tmp/out/ch
+          git checkout --orphan snapdata-tmp
+          git rm -rf . -q
+          cp -r /tmp/out/ch ./ch
+          git add ch
+          git commit -q -m "일봉 차트 저장"
+          git push -f origin HEAD:snapdata
