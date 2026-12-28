@@ -1962,14 +1962,18 @@
       if (isKr(sym)) { const t = etf ? (p < 2000 ? 1 : 5) : p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 50000 ? 50 : p < 200000 ? 100 : p < 500000 ? 500 : 1000; return String(Math.floor(p / t + 1e-9) * t); }
       const d = p >= 1 ? 2 : 4, k = Math.pow(10, d); return (Math.floor(p * k + 1e-6) / k).toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
     }
+    // 토스 종목 번호: 토스 종목 페이지 주소에서 하나씩 확인한 것만 (규칙으로 추측하면 엉뚱한 종목이 열림). 없는 종목은 토스 페이지 → [앱 열기]
+    const TOSS_NO = {"PTC":"20131204001","DLTR":"19950306001","NXPI":"20100806001","AAPL":"19801212001","MSFT":"19860313001","NVDA":"19990122001","GOOGL":"20040819002","AMZN":"19970515001","BRK-B":"20100121001","QQQ":"19990310001","META":"20120518001","TSLA":"20100629001","NFLX":"20020523001","AVGO":"20090806002","AMD":"20150102001","ORCL":"19860312001","CRM":"20040623001","PLTR":"20200930014","COST":"19851127001","LLY":"19700709001","JPM":"19690401002","TSM":"19971008002","MU":"19890516001","INTC":"19711013001","SPY":"19930122001","SOXL":"20100311002","TQQQ":"20100211003","COIN":"20210414003","APP":"20210414001","V":"20080319001"};
+    function tossAppUrl(sym) { const no = TOSS_NO[String(sym).toUpperCase().replace(/\./g, "-")]; if (!no) return null; const E = encodeURIComponent, web = "https://service.tossinvest.com?nextLandingUrl=" + E("/stocks/US" + no); return "https://toss.onelink.me/3563614660?pid=referral&c=conversion_securities_performance&af_param_forwarding=false&af_dp=" + E("supertoss://securities?url=" + E(web) + "&clearHistory=true&swipeRefresh=true") + "&af_force_deeplink=true"; }
     function tossLink(sym, cls, txt, pxGetter) {   // 미국 종목만 (한국 ETF는 아빠 전용이라 안 붙임)
       if (!sym || isKr(sym)) return null; const a = document.createElement("a"); a.className = cls || "tossBtn"; const t0 = txt || "토스"; a.textContent = t0;
       a.href = "https://www.tossinvest.com/stocks/" + encodeURIComponent(String(sym).replace(/-/g, ".")); a.target = "_blank"; a.rel = "noopener";
+      const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), app = mob ? tossAppUrl(sym) : null; if (app) a.href = app;   // 폰 + 번호 아는 종목: 토스 앱 종목 화면으로 한 번에
       a.onclick = (e) => { e.stopPropagation();                       // 링크 이동은 그대로 두고(팝업 차단 안 걸림) 같은 클릭에서 가격만 복사
         let raw = ""; try { raw = pxGetter ? pxGetter() : ((a.closest(".recCard, .pkCard") || a.parentElement || {}).textContent || ""); } catch (er) {}
         const mm = /\$\s?([0-9][0-9,]*\.?[0-9]*)/.exec(raw || ""), v = mm ? tickDown(sym, mm[1].replace(/,/g, "")) : null;
         const say = (m) => { a.textContent = m; setTimeout(() => { a.textContent = t0; }, 4000); };
-        const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), tip = mob ? " · 토스에서 [앱 열기] 누르기" : "";   // 폰: 토스 종목 페이지의 [앱 열기]가 토스 앱의 그 종목으로 보냄 (앱 주소엔 티커가 아닌 토스 번호가 필요해서 바로는 못 엶)
+        const tip = mob && !app ? " · 토스에서 [앱 열기] 누르기" : "";   // 폰: 토스 종목 페이지의 [앱 열기]가 토스 앱의 그 종목으로 보냄 (앱 주소엔 티커가 아닌 토스 번호가 필요해서 바로는 못 엶)
         if (!v) { say("매수가 없음" + tip); return; }
         try { Promise.resolve(navigator.clipboard.writeText(v)).then(() => say("매수가 " + v + "달러 복사됨" + tip), () => say("복사 실패 · 매수가 " + v + " 직접 입력")); } catch (er) { say("복사 실패 · 매수가 " + v + " 직접 입력"); } };
       return a; }
