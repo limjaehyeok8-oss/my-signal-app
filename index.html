@@ -3876,6 +3876,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       var BG = white ? '#ffffff' : '#131722';
       out.push('<rect width="' + W + '" height="' + H + '" fill="' + BG + '"/>');
       out.push(txt(W / 2, 19, cd.t + ' AI 최근 ' + n + (cd.u || '일') + ' 타점 차트', '#d1d4dc', 14, 'middle', ' font-weight="700"'));
+      var HZ = null, sellTag = function (x, y) { x = Math.min(Math.max(x, L + 46), L + pw - 46); return '<rect x="' + f(x - 44) + '" y="' + f(y - 11) + '" width="88" height="16" rx="4" fill="#d50000" stroke="#fff" stroke-width="1"/>' + txt(x, y + 1, '🚨 여기서 정리', '#ffffff', 10, 'middle', ' font-weight="700"'); };
       var lgZ = 0, lgI = 0;                                                              // 왼쪽 위 설명 글자가 몇 줄 찍혔는지 (7SMMA 글자가 겹치지 않게)
       if (o.zone && o.zone.length >= n && !cd.u) {                                       // 🟢 안전 구간 음영 (가격 칸)
         const zz = o.zone.slice(o.zone.length - n); let zs = -1, zb = -1;
@@ -3885,7 +3886,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (zb >= 0) lgZ = 1, out.push(txt(L + 4, ys[0][0] + 11, '🟢안전 🟡주의 🔴위험 (마지막 매수 이후)', '#9aa4b5', 9));
       }
       { const hz = hzLevels(o, cd, n);                                                  // 🟠🔴🔥 40주선 대비 위험 구간: 가격 칸 위쪽 띠 + (주봉은) 칸 전체 옅은 색
-        if (hz && hz.some((v) => v > 0)) { const HC = [null, "255,120,130", "200,0,30"];
+        if (hz && hz.some((v) => v > 0)) { HZ = hz; const HC = [null, "255,120,130", "200,0,30"];
           for (let zi = 0; zi < n; zi++) { if (!hz[zi]) continue; let ze = zi; while (ze + 1 < n && hz[ze + 1] === hz[zi]) ze++;
             if (cd.u) out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + f(ys[0][1] - ys[0][0]) + '" fill="rgba(' + HC[hz[zi]] + ',' + (hz[zi] === 2 ? '0.34' : '0.12') + ')"/>');
             out.push('<rect x="' + f(L + zi * slot) + '" y="' + f(ys[0][0]) + '" width="' + f((ze - zi + 1) * slot) + '" height="' + (hz[zi] === 2 ? 14 : 8) + '" fill="rgba(' + HC[hz[zi]] + ',1)"/>'); zi = ze; }
@@ -3948,7 +3949,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (bi < 0 || bd > Math.max(0.02, wp.h * 0.0006)) return;
         var ty = Math.max(ys[0][0] + 26, Yp(cd.h[bi]) - 22), rt = X(bi) > L + pw * 0.6, hc3 = wp.n >= 2 ? (wp.s ? '#ff2d4d' : '#ff9f1a') : '#ff5252';
         out.push(txt(X(bi), ty, wp.n >= 2 ? '🔥🔥' : '🔥', hc3, 14, 'middle'));
-        out.push(txt(rt ? X(bi) + 8 : X(bi), ty - 15, wp.n >= 2 ? (wp.s ? '급등 · -20%하락 70%' : '-20%하락 25%') : '초고점', hc3, 9, rt ? 'end' : 'middle', ' font-weight="700"')); });
+        out.push(txt(rt ? X(bi) + 8 : X(bi), ty - 15, wp.n >= 2 ? (wp.s ? '급등 · -20%하락 70%' : '-20%하락 25%') : '초고점', hc3, 9, rt ? 'end' : 'middle', ' font-weight="700"'));
+        if (HZ && HZ[bi] === 2) out.push(sellTag(X(bi), ty + 20)); });
       if (dv) { var dl = dv.pts, dEnd = dl[dl.length - 1]; for (var d1 = 0; d1 + 1 < dl.length; d1++) out.push(line(X(dl[d1]), Yp(cd.h[dl[d1]]), X(dl[d1 + 1]), Yp(cd.h[dl[d1 + 1]]), '#ff5252', 1.8)); { var e1 = dl[dl.length - 2], ee = extLn(X(e1), Yp(cd.h[e1]), X(dEnd), Yp(cd.h[dEnd]), ys[0][0], ys[0][1]); out.push(line(X(dEnd), Yp(cd.h[dEnd]), ee[0], ee[1], '#ff5252', 1.3, '5 4')); } out.push(txt(Math.min(X(dEnd), L + pw - 48), Math.max(ys[0][0] + 12, Yp(cd.h[dEnd]) - 10), dl.length >= 3 ? '삼중 하락 다이버' : '하락 다이버', '#ff5252', 11, 'middle', ' font-weight="700"')); }
       if (dvb) { var bl = dvb.pts, bEnd = bl[bl.length - 1]; for (var d4 = 0; d4 + 1 < bl.length; d4++) out.push(line(X(bl[d4]), Yp(cd.l[bl[d4]]), X(bl[d4 + 1]), Yp(cd.l[bl[d4 + 1]]), '#2ecc8f', 1.8)); { var be1 = bl[bl.length - 2], bee = extLn(X(be1), Yp(cd.l[be1]), X(bEnd), Yp(cd.l[bEnd]), ys[0][0], ys[0][1]); out.push(line(X(bEnd), Yp(cd.l[bEnd]), bee[0], bee[1], '#2ecc8f', 1.3, '5 4')); } out.push(txt(Math.min(X(bEnd), L + pw - 48), Math.min(ys[0][1] - 4, Yp(cd.l[bEnd]) + 16), bl.length >= 3 ? '삼중 상승 다이버' : '상승 다이버', '#2ecc8f', 11, 'middle', ' font-weight="700"')); }
       out.push('</g>');
@@ -3969,6 +3971,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           var hn = cd.hpn ? cd.hpn[i] : 1, hs = cd.hps && cd.hps[i], hy = Yp(cd.hp[i]);
           if (hn >= 2) { var hc2 = hs ? '#ff2d4d' : '#ff9f1a'; out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + hc2 + '" stroke="#fff" stroke-width="1.5"/>'); out.push(txt(x2 > L + pw * 0.6 ? x2 + 6 : x2, Math.max(ys[0][0] + 10, hy - 11), hs ? '🔥🔥 급등 · -20%하락 70%' : '🔥🔥 -20%하락 25%', hc2, 9, x2 > L + pw * 0.6 ? 'end' : 'middle', ' font-weight="700"')); }
           else out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>');
+          if (HZ && HZ[i] === 2) out.push(sellTag(x2, hy + 26));                         // 빨강(40주선 +150%↑) 안에서 초고점이 뜬 주: 백테스트상 파는 쪽이 나았던 자리
         }
       }
       // ── MACD 칸
