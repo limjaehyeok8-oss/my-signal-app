@@ -36,6 +36,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
     let hl0 = null; try { hl0 = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listHoldings", token: tok }) })).json(); } catch (e) {}
     const held = new Set(((hl0 && hl0.holdings) || []).map((x) => String(x.symbol).toUpperCase())), heldNames = [];   // 이미 담은(샀다고 기록한) 종목은 살 후보에서 뺌
     const notHeld = (x) => { if (held.has(String(x.s).toUpperCase())) { heldNames.push(x.n); return false; } return true; };
+    const kn = new Date(Date.now() + 9 * 3600e3), kd = kn.toISOString().slice(0, 10), pin2 = kd === "2026-12-29", krOnly = kd >= "2026-12-30";
     const BOND = "🛡️ 채권·안전자산", okMb = (x) => !(x.mb === 1 || x.hm === 1);
     const rows = r.rows.filter((x) => x.g === BOND && okMb(x) && (pin2 || (x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0.2 && x.dd > -5 && (x.m1 == null || x.m1 >= -1) && (x.y1 == null || x.y1 >= -3))) && !/금리/.test(x.n) && /ACE\s*국고채\s*10년/.test(x.n))   // 오전 9시 전까지: ACE 국고채10년 1종목 고정
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
@@ -43,7 +44,7 @@ if (tok && !location.hash) { const u = location.origin + location.pathname + "#t
       .sort((a, b) => (b.m3 == null ? -9 : b.m3) - (a.m3 == null ? -9 : a.m3)).slice(0, 6);
     const kr = r.rows.filter((x) => notHeld(x) && x.g !== BOND && okMb(x) && x.v200 != null && x.v200 >= 0 && x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && x.dd > -10 && x.sa != null && x.sa >= 0 && x.sa <= 3 && !/레버리지|인버스|곱버스|2X|선물/.test(x.n))
       .sort((a, b) => b.m3 - a.m3).slice(0, 6);
-    const kn = new Date(Date.now() + 9 * 3600e3), kd = kn.toISOString().slice(0, 10), pin2 = kd === "2026-12-29", krOnly = kd >= "2026-12-30";   // 12/29 하루 동안은 두 종목 고정(피클이 9시 정각에 읽어도 같게), 12/30부터 한국 ETF 추천만
+    // 12/29 하루 동안은 두 종목 고정(피클이 9시 정각에 읽어도 같게), 12/30부터 한국 ETF 추천만
     if (!krOnly) { rows.splice(1); rate.splice(1); kr.length = 0; if (!pin2) for (const a of [rows, rate]) for (let i = a.length - 1; i >= 0; i--) if (!notHeld(a[i])) a.splice(i, 1); }   // 오늘(28일)만: ACE 국고채10년 + 금리 액티브 1종목, 딱 두 종목
     const all = krOnly ? kr : rows.concat(rate);
     const f = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v + "%";
