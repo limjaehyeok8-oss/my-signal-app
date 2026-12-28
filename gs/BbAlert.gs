@@ -357,9 +357,9 @@ function _safeZone(out, symbol, t, c, from) {
     var df = i ? c[i] - c[i - 1] : 0, u = df > 0 ? df : 0, w = df < 0 ? -df : 0;
     up = up * 13 / 14 + u / 14; dn = dn * 13 / 14 + w / 14; rsi.push(100 - 100 / (1 + up / (dn + 1e-12)));
   }
-  var zn = [], last = null;
+  var zn = [], zs = [], last = null;                                                 // zs = 그날 점수(0~5), 조건 5개를 다 알 때만
   for (i = from; i < n; i++) {
-    if (i < 60) { zn.push(0); continue; }
+    if (i < 60) { zn.push(0); zs.push(null); continue; }
     var hi = 0; for (j = Math.max(0, i - 249); j <= i; j++) if (c[j] > hi) hi = c[j];
     var a = m200[i] == null ? null : c[i] > m200[i], b = (m200[i] == null || i < 220 || m200[i - 20] == null) ? null : m200[i] > m200[i - 20];
     var d = c[i] / hi - 1 >= -0.10, e = c[i] / m20[i] - 1 <= 0.08 && rsi[i] < 70, m = null;
@@ -370,9 +370,9 @@ function _safeZone(out, symbol, t, c, from) {
     }
     var cs = [a, b, d, e, m], bad = 0, kn = 0, q;
     for (q = 0; q < 5; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
-    zn.push(bad === 0 ? 1 : (bad <= 2 && kn - bad >= 3 ? 2 : 0)); last = {a: a, b: b, d: d, e: e, m: m};     // 1=안전 2=주의 0=위험
+    zn.push(bad === 0 ? 1 : (bad <= 2 && kn - bad >= 3 ? 2 : 0)); last = {a: a, b: b, d: d, e: e, m: m}; zs.push(kn === 5 ? 5 - bad : null);     // 1=안전 2=주의 0=위험
   }
-  out.zn = zn; if (last) out.zc = last;
+  out.zn = zn; out.zs = zs; if (last) out.zc = last;
 }
 
 

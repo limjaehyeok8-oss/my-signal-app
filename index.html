@@ -901,6 +901,7 @@
     .anText .anSig { display: inline-block; margin-top: 10px; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; background: var(--card2); }
     #analysisText .anSig.buy { background: rgba(61,220,151,.15); color: var(--accent); }
     .anText .anSig.buy { background: rgba(61,220,151,.15); color: var(--accent); }
+    #analysisText .anSig.hold, .anText .anSig.hold { background: rgba(255,179,0,.16); color: #ffb74d; }
     #analysisText .anSig.sell { background: rgba(255,90,106,.15); color: #ff7a88; }
     .anText .anSig.sell { background: rgba(255,90,106,.15); color: #ff7a88; }
     #analysisText .anStats { display: flex; gap: 0; margin-top: 16px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -2059,6 +2060,28 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return a; }
     function pkToss(rt, sym) { return tossLink(sym, "tossBtn", null, () => { const p = rt.querySelector(".pkPx"), m = /[0-9][0-9,]*\.?[0-9]*/.exec((p && p.textContent) || ""); return m ? "$" + m[0] : ""; }); }   // 추천 목록 카드: 화면에 보이는 가격으로 ($ 표시가 없는 카드라 따로 읽음)
     // 분석 화면의 매수·매도 이유: 신호의 실제 조건 + 이 종목의 지금 추세 값 (고정 문구로 쓰면 종목과 안 맞는 말이 나옴)
+    // 미국 종목: 신호가 뜬 날 점수(지금 사도 되나요 0~5)가 2점 이하면 매수 신호를 '보류'로 표시. 점수는 신호 날 것으로 고정, 나중에 점수가 올라도 다시 안 띄움 (백테스트: 미국은 큰 손실이 2배 이상, 한국 ETF는 차이 없어 제외)
+    const HOLD_MAX = 2;
+    function isUsStock(s) { return /^[A-Z][A-Z0-9.\-]*$/i.test(s || "") && !isKr(s) && !/-USD$/i.test(s); }
+    function sigDayScore(d, ago, md) {                                                 // 신호 날의 점수. 오늘이면 마지막 봉, 아니면 날짜(월/일)가 같은 봉. 못 찾으면 null
+      if (!d || !d.ok || !d.zs || !d.t || d.zs.length !== d.t.length) return null;
+      if (ago === "오늘") return d.zs[d.zs.length - 1];
+      for (let i = d.t.length - 1; i >= 0; i--) { if (new Date(d.t[i] * 1000).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric" }) === md) return d.zs[i]; }
+      return null;
+    }
+    function holdCheck(sym, ago, md, sgEl, whyEl) {                                     // 점수를 확인할 때까지는 '확인 중', 2점 이하면 보류로 바꿈
+      const cls = sgEl.className, tx = sgEl.firstChild, orig = tx.textContent; let done = false;
+      sgEl.className = "anSig"; tx.textContent = "⏳ 마지막 신호 확인 중…"; whyEl.style.display = "none";
+      const fin = (sc) => {
+        if (done && sc == null) return; done = true; whyEl.style.display = "";
+        if (sc == null || sc > HOLD_MAX) { sgEl.className = cls; tx.textContent = orig; return; }
+        sgEl.className = "anSig hold"; tx.textContent = "⛔ 위험 구간이라 매수 신호 보류 (" + sc + "점)" + (ago ? " · " + ago : "");
+        whyEl.textContent = ""; const h = mkEl("b", null, "📌 보류 이유"); h.style.color = "var(--txt)"; whyEl.appendChild(h);
+        ["신호가 뜬 날 점수가 5점 중 " + sc + "점이었어요", "점수가 나중에 올라도 이 신호는 다시 안 띄워요. 다음 새 신호 때 다시 봐요"].forEach((t) => whyEl.appendChild(mkEl("div", null, "· " + t)));
+      };
+      bbGet(sym, "d").then((d) => fin(sigDayScore(d, ago, md)), () => fin(null));
+      setTimeout(() => { if (!done) fin(null); }, 12000);                                // 점수를 끝내 못 받으면 원래 신호를 그대로 보여줌
+    }
     function sigWhyLines(sym, isB, ago, bot, tv) {
       const st = (/전략:\s*([^\n]+)/.exec(bot || "") || [])[1], at = ago ? " (" + ago + ")" : "", out = [];
       out.push(st ? "고른 매매 방식의 " + (isB ? "매수" : "매도") + " 신호" + at + " · " + st.trim() : isB ? "하이킨아시 음봉→양봉" + at + " · 그날 종가 20일선 위" : "하이킨아시 양봉→음봉" + at + " · 그날 종가 20일선 아래");
@@ -2267,6 +2290,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           why.appendChild(Object.assign(document.createElement("b"), { textContent: "📌 " + (isB ? "매수" : "매도") + " 이유", style: "color:var(--txt)" }));
           L.forEach((t) => { const r = document.createElement("div"); r.textContent = "· " + t; why.appendChild(r); });
           pre.appendChild(why);
+          if (isB && isUsStock(sym) && top.nextSibling) holdCheck(sym, ago, (/\((\d+\/\d+)\)/.exec(botL[1] || "") || [])[1] || "", pre.querySelector(".anSig"), why);
         }
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
@@ -3908,7 +3932,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         // (약한 저점 빈 동그라미는 의미 없다고 해서 뺌)
         //         if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
-        if (cd.buy[i] != null && (!(cd.pb && cd.u !== "주") || i === lastBuyI)) { out.push(tri(x2, Yp(cd.buy[i]), 6, '#00e676', true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, '신호 매수', '#00e676', 9, 'middle', ' font-weight="700"')); }
+        if (cd.buy[i] != null && (!(cd.pb && cd.u !== "주") || i === lastBuyI)) { const hs = o.zs && !cd.u && o.zs.length >= n ? o.zs[o.zs.length - n + i] : null, hd = hs != null && hs <= HOLD_MAX, bc = hd ? '#9aa4b5' : '#00e676';   // 보류된 매수 신호는 회색
+          out.push(tri(x2, Yp(cd.buy[i]), 6, bc, true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, hd ? '매수 보류' : '신호 매수', bc, 9, 'middle', ' font-weight="700"')); }
         if (cd.sell[i] != null && (!(cd.pb && cd.u !== "주") || i === lastSellI)) { out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252')); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.sell[i]) - 12, '신호 매도', '#ff5252', 9, 'middle', ' font-weight="700"')); }
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
@@ -4052,7 +4077,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
             const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
-            bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); bbGet(symbol, "w").then((wd2) => { const ht = superHot(wd2, symbol); if (!ht) return; const nb = safeBadge(bd.zc, bd.zn, ht); if (nb && sb && sb.parentNode) sb.replaceWith(nb); }).catch(() => {}); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
+            bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; if (isUsStock(symbol)) aiO.zs = bd.zs; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); bbGet(symbol, "w").then((wd2) => { const ht = superHot(wd2, symbol); if (!ht) return; const nb = safeBadge(bd.zc, bd.zn, ht); if (nb && sb && sb.parentNode) sb.replaceWith(nb); }).catch(() => {}); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
               const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); { const bX = mkEl("button", "", "🔮 예상"), xbox = mkEl("div", "bbChartBox"); xbox.style.display = "none"; xbox.style.padding = "6px 2px"; bX.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bX)); hold.style.display = "none"; wbox.style.display = "none"; xbox.style.display = "block"; if (!xbox.dataset.ok) { xbox.dataset.ok = "1"; algFill(xbox, symbol, seq); } }; tfb.appendChild(bX); window.__algX = xbox; } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
               bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
@@ -4065,6 +4090,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             { const lg = mkEl("details", "btNote"); lg.style.cssText = "margin:6px 2px"; lg.appendChild(mkEl("summary", null, "ℹ️ 차트 표시 뜻 보기"));
               [["🟢 동그라미", "저점 반등 후보"],
                ["▲ 초록", "신호 매수"],
+               ["▲ 회색", "보류된 매수 신호 (미국 종목, 그날 점수 2점 이하)"],
                ["◆ 빨강", "신호 매도"],
                ["🟢/💎", "주봉 상승 다이버(저점)"],
                ["⚠️/🚨", "주봉 하락 다이버(고점), 🚨=3연속"],
