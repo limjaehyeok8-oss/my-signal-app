@@ -2061,8 +2061,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return a; }
     function pkToss(rt, sym) { return tossLink(sym, "tossBtn", null, () => { const p = rt.querySelector(".pkPx"), m = /[0-9][0-9,]*\.?[0-9]*/.exec((p && p.textContent) || ""); return m ? "$" + m[0] : ""; }); }   // 추천 목록 카드: 화면에 보이는 가격으로 ($ 표시가 없는 카드라 따로 읽음)
     // 분석 화면의 매수·매도 이유: 신호의 실제 조건 + 이 종목의 지금 추세 값 (고정 문구로 쓰면 종목과 안 맞는 말이 나옴)
-    // 미국 종목: 신호가 뜬 날 점수(지금 사도 되나요 0~5)가 2점 이하면 매수 신호를 '보류'로 표시. 점수는 신호 날 것으로 고정, 나중에 점수가 올라도 다시 안 띄움 (백테스트: 미국은 큰 손실이 2배 이상, 한국 ETF는 차이 없어 제외)
-    const HOLD_MAX = 2;
+    // 미국 종목: 신호가 뜬 날 점수(지금 사도 되나요 0~4)가 1점 이하면 매수 신호를 '보류'로 표시. 점수는 신호 날 것으로 고정, 나중에 점수가 올라도 다시 안 띄움 (백테스트: 미국은 큰 손실이 2배 이상, 한국 ETF는 차이 없어 제외)
+    const HOLD_MAX = 1;
     function isUsStock(s) { return /^[A-Z][A-Z0-9.\-]*$/i.test(s || "") && !isKr(s) && !/-USD$/i.test(s); }
     function sigDayScore(d, ago, md) {                                                 // 신호 날의 점수. 오늘이면 마지막 봉, 아니면 날짜(월/일)가 같은 봉. 못 찾으면 null
       if (!d || !d.ok || !d.zs || !d.t || d.zs.length !== d.t.length) return null;
@@ -2081,7 +2081,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (1) return;
         sgEl.className = "anSig hold"; tx.textContent = "⛔ 위험 구간이라 매수 신호 보류 (" + sc + "점)" + (ago ? " · " + ago : "");
         whyEl.textContent = ""; const h = mkEl("b", null, "📌 보류 이유"); h.style.color = "var(--txt)"; whyEl.appendChild(h);
-        ["신호가 뜬 날 점수가 5점 중 " + sc + "점이었어요", "점수가 나중에 올라도 이 신호는 다시 안 띄워요. 다음 새 신호 때 다시 봐요"].forEach((t) => whyEl.appendChild(mkEl("div", null, "· " + t)));
+        ["신호가 뜬 날 점수가 4점 중 " + sc + "점이었어요", "점수가 나중에 올라도 이 신호는 다시 안 띄워요. 다음 새 신호 때 다시 봐요"].forEach((t) => whyEl.appendChild(mkEl("div", null, "· " + t)));
         const sm = whyEl.parentNode ? [...whyEl.parentNode.querySelectorAll(".anStats small")].find((x) => x.textContent === "지금 매수 점수") : null;   // 보류인데 "매수 점수 +6 🤩"가 보이면 사라는 말로 읽혀서 이름만 바꾸고 표정은 뺌
         if (sm) { sm.textContent = "지금 추세 점수"; const v = sm.nextElementSibling; if (v) v.textContent = v.textContent.split(" ")[0]; }
       };
@@ -3099,7 +3099,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const perNm = () => (recPer === "m" ? "월간" : "주간");
     const JK = "⚠️ 잡주";
     // 매수 추천: 오늘 신호 + 점수 3 이상 + 손익비 2 이상 + 주봉 양봉 + 횡보·잡주 아님 (과거 통계가 아니라 조건 묶음이에요)
-    const isBuyRec = (x) => !!x && !x.lt && !x.jk && trOk(x) && !(x.d52 >= 40) && !(x.bn === 5 && x.bg <= 2) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
+    const isBuyRec = (x) => !!x && !x.lt && !x.jk && trOk(x) && !(x.d52 >= 40) && !(x.bn === 4 && x.bg <= 1) && x.sc >= 3 && x.rr != null && x.rr >= 2 && (x.tag || []).some((t) => t.indexOf("오늘") !== -1) && !(x.why || []).some((w) => /횡보장|주봉은 아직 음봉/.test(w));
     // 저점매수 품질: 잡주·많이 망가진 종목(1년 고점 대비 -60% 이하)은 '싼 게 아니라 이유가 있는 하락'일 수 있어서 구분해 표시
     const dipQ = (x, force) => { const lowbuy = force || (x.tag || []).some((t) => t.indexOf("저점매수") !== -1); if (!lowbuy) return null; if (x.jk) return ["🗑 잡주 저점 · 위험", "side"]; if (x.d52 >= 60) return ["💀 많이 망가진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 >= 35) return ["⚠️ 깊이 빠진 종목(−" + x.d52 + "%)", "side"]; if (x.d52 != null && x.d52 >= 10) return ["👍 건강한 눌림(−" + x.d52 + "%)", "rr hi"]; return ["저점 신호", ""]; };
     const BUYREC = "✅ 매수 추천";
@@ -3377,7 +3377,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const lts = pickFilter === "clover" ? all.filter((x) => x.lt) : [];
       if (pickFilter === "d3") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("일 전") !== -1 || t.indexOf("오늘") !== -1));
       if (pickFilter === "today") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1));
-      if (pickFilter === "rec") { items = items.filter(isBuyRec); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 조건을 모두 만족한 종목이 없어요 (오늘 신호 · 점수 3↑ · 손익비 2↑ · 주봉 양봉 · 횡보·잡주 아님 · 지금 사도 되나요 3/5↑)")); }
+      if (pickFilter === "rec") { items = items.filter(isBuyRec); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 조건을 모두 만족한 종목이 없어요 (오늘 신호 · 점수 3↑ · 손익비 2↑ · 주봉 양봉 · 횡보·잡주 아님 · 지금 사도 되나요 2/4↑)")); }
       if (["d3", "today", "buy", "rec"].indexOf(pickFilter) > -1) items = items.filter(trOk);   // 추세가 상승(중기·장기)인 종목만
       if (pickFilter === "clover") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("저점매수") !== -1));
       if (pickFilter === "buy") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("매수 신호") !== -1));
@@ -3782,7 +3782,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         aiO.ichOn = true; redraw();
       }).catch(() => {});
     }
-    const SAFE_TB = [[[47, 14.8], [45, 21.6], [42, 23.6], [40, 24.1]], [[45, 11.6], [42, 16.2], [40, 18.3], [40, 19.6]], [[44, 8.3], [42, 13.3], [40, 15.7], [39, 17.2]], [[44, 7.6], [41, 12.2], [40, 15], [39, 16.8]], [[43, 5.6], [41, 10], [40, 12.8], [38, 14.7]], [[42, 3.7], [40, 7], [38, 9.2], [36, 10.7]]];   // 과거 시험: 점수(0~5)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
+    const SAFE_TB = [[[45, 17.2], [44, 22.1], [43, 24.3], [43, 25.5]], [[48, 15.1], [47, 21.7], [47, 25.3], [46, 27.5]], [[46, 11.2], [45, 16.9], [44, 20.3], [44, 22.5]], [[46, 10.6], [45, 16], [45, 19.4], [44, 21.6]], [[43, 4.7], [41, 8.4], [39, 10.8], [38, 12.6]]];   // 과거 시험: 점수(0~4)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
     function wkZoneEl(wd) {                                                       // 40주선보다 60%↑ 높으면 위험 줄 (백테스트: 미국 주식 13주 안 -20%↓ 60~100% 39~46% · 100~150% 58% · 150%↑ 75%)
       try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1.5)) return null;
         const p = Math.round(g * 100), t = g >= 1.5 ? ["🚨🚨", "초초위험", "13주 안 -20%↓ 75% · 중앙 -14%", "들고 있다면 대부분 정리하고 10%만 남기는 쪽 (분할매도)", "rgba(200,0,30,.45)"] : ["🚨", "초위험", "13주 안 -20%↓ 58% (절반 넘게 폭락)", "들고 있다면 나눠서 파는 구간 (분할매도)", "rgba(255,90,106,.16)"];
@@ -3796,16 +3796,16 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     function safeBadge(zc, zn, hot) {                                                    // "지금 사도 되나요?" 배지: 조건 충족 점수 + 못 채운 조건 + 과거에 같은 점수에서 산 뒤 얼마나 빠졌는지
       if (!zc) return null;
-      const L = [["a", "200일선 아래"], ["b", "200일선이 안 오름"], ["d", "1년 고점 -10% 밖"], ["e", "과열(RSI 70↑ 또는 20일선 +8%↑)"], ["m", "시장 약세(200일선 아래)"]];
-      const bad = L.filter((x) => zc[x[0]] === false).map((x) => x[1]), unk = L.filter((x) => zc[x[0]] == null).length, tot = 5 - unk, got = tot - bad.length;
-      let lvl = bad.length === 0 ? 0 : bad.length <= 2 && tot === 5 && got >= 3 ? 1 : (tot < 5 && bad.length <= 1 ? 1 : 2);
+      const L = [["a", "200일선 아래"], ["b", "200일선이 안 오름"], ["d", "1년 고점 -10% 밖"], ["m", "시장 약세(200일선 아래)"]];
+      const bad = L.filter((x) => zc[x[0]] === false).map((x) => x[1]), unk = L.filter((x) => zc[x[0]] == null).length, tot = 4 - unk, got = tot - bad.length;
+      let lvl = bad.length === 0 ? 0 : bad.length <= 2 && got >= 2 ? 1 : 2;
       if (hot) lvl = Math.max(lvl, hot.g >= .6 ? 2 : 1);                              // 주봉 초고점이면 최소 주의(많이 오른 뒤면 위험)
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
-      b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 5 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
+      b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 4 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
-      if (lvl === 2 && tot === 5 && got < 5) { const wr = mkEl("div", null, "⚠ 위험 구간이에요 · 여기서 매수 신호가 떠도 조심하세요 (5/5일 때보다 -10% 넘게 빠진 비율이 약 " + (SAFE_TB[got][1][1] / SAFE_TB[5][1][1]).toFixed(1) + "배)"); wr.style.cssText = "font-weight:700;margin-top:2px;color:#ff8a80"; b.appendChild(wr); }
+      if (lvl === 2 && tot === 4 && got < 4) { const wr = mkEl("div", null, "⚠ 위험 구간이에요 · 여기서 매수 신호가 떠도 조심하세요 (4/4일 때보다 -10% 넘게 빠진 비율이 약 " + (SAFE_TB[got][1][1] / SAFE_TB[4][1][1]).toFixed(1) + "배)"); wr.style.cssText = "font-weight:700;margin-top:2px;color:#ff8a80"; b.appendChild(wr); }
       if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
     }

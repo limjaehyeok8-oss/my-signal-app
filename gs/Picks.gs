@@ -119,8 +119,8 @@ function _pickBadge(symbol, d) {
     var a = m200 == null ? null : c[i] > m200, b = (m200 == null || m200o == null) ? null : m200 > m200o;
     var dd = c[i] / hi - 1 >= -0.10, e2 = m20 != null && c[i] / m20 - 1 <= 0.08 && rsi < 70;
     var m = (mk && mk.f && mk.f.length) ? mk.f.charAt(mk.f.length - 1) === "1" : null;
-    var cs = [a, b, dd, e2, m], bad = 0, kn = 0, q;
-    for (q = 0; q < 5; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
+    var cs = [a, b, dd, m], bad = 0, kn = 0, q;
+    for (q = 0; q < 4; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
     return {g: kn - bad, n: kn};
   } catch (e) { return null; }
 }

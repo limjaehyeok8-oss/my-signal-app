@@ -292,7 +292,7 @@ function getBbChart(token, symbol, kind) {
   symbol = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(symbol)) return {ok: false, msg: "티커를 확인하세요"};
   kind = kind === "m" ? "m" : _bbKind(kind);                                   // 차트에서만 월봉(m)도 허용 (알림은 일봉·주봉만)
-  var cache = CacheService.getScriptCache(), key = "bbc5_" + symbol + "_" + kind;
+  var cache = CacheService.getScriptCache(), key = "bbc6_" + symbol + "_" + kind;
   try { var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) {}
   var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + (kind === "m" ? "?range=10y&interval=1mo" : kind === "w" ? "?range=10y&interval=1wk" : "?range=5y&interval=1d");
   var resp = _UF(url, {muteHttpExceptions: true});
@@ -357,20 +357,20 @@ function _safeZone(out, symbol, t, c, from) {
     var df = i ? c[i] - c[i - 1] : 0, u = df > 0 ? df : 0, w = df < 0 ? -df : 0;
     up = up * 13 / 14 + u / 14; dn = dn * 13 / 14 + w / 14; rsi.push(100 - 100 / (1 + up / (dn + 1e-12)));
   }
-  var zn = [], zs = [], last = null;                                                 // zs = 그날 점수(0~5), 조건 5개를 다 알 때만
+  var zn = [], zs = [], last = null;                                                 // zs = 그날 점수(0~4), 조건 4개를 다 알 때만
   for (i = from; i < n; i++) {
     if (i < 60) { zn.push(0); zs.push(null); continue; }
     var hi = 0; for (j = Math.max(0, i - 249); j <= i; j++) if (c[j] > hi) hi = c[j];
     var a = m200[i] == null ? null : c[i] > m200[i], b = (m200[i] == null || i < 220 || m200[i - 20] == null) ? null : m200[i] > m200[i - 20];
-    var d = c[i] / hi - 1 >= -0.10, e = c[i] / m20[i] - 1 <= 0.08 && rsi[i] < 70, m = null;
+    var d = c[i] / hi - 1 >= -0.10, m = null;
     if (mk) {
       var key = _FD(new Date(t[i] * 1000), tz, "yyyy-MM-dd"), lo = 0, hi2 = mk.d.length - 1, ix = -1;
       while (lo <= hi2) { var md = (lo + hi2) >> 1; if (mk.d[md] <= key) { ix = md; lo = md + 1; } else hi2 = md - 1; }
       if (ix >= 0) m = mk.f.charAt(ix) === "1";
     }
-    var cs = [a, b, d, e, m], bad = 0, kn = 0, q;
-    for (q = 0; q < 5; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
-    zn.push(bad === 0 ? 1 : (bad <= 2 && kn - bad >= 3 ? 2 : 0)); last = {a: a, b: b, d: d, e: e, m: m}; zs.push(kn === 5 ? 5 - bad : null);     // 1=안전 2=주의 0=위험
+    var cs = [a, b, d, m], bad = 0, kn = 0, q;                                     // 조건 4개 (과열 조건은 뺌: 백테스트에서 과열일 때 오히려 평균이 높고 낙폭 차이도 작았음)
+    for (q = 0; q < 4; q++) { if (cs[q] !== null) kn++; if (cs[q] === false) bad++; }
+    zn.push(bad === 0 ? 1 : (bad <= 2 && kn - bad >= 2 ? 2 : 0)); last = {a: a, b: b, d: d, m: m}; zs.push(kn === 4 ? 4 - bad : null);     // 1=안전 2=주의 0=위험
   }
   out.zn = zn; out.zs = zs; if (last) out.zc = last;
 }
