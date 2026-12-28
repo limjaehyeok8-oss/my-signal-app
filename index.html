@@ -2076,6 +2076,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const fin = (sc) => {
         if (done && sc == null) return; done = true; whyEl.style.display = "";
         if (sc == null || sc > HOLD_MAX) { sgEl.className = cls; tx.textContent = orig; return; }
+        sgEl.style.display = "none"; whyEl.style.display = "none";                     // 위험 구간(2점 이하)이면 매수 신호 자체를 안 보여줌
+        const sp = whyEl.parentNode ? [...whyEl.parentNode.querySelectorAll(".anStats small")].find((x) => x.textContent === "신호 후") : null; if (sp && sp.parentNode) sp.parentNode.style.display = "none";
+        if (1) return;
         sgEl.className = "anSig hold"; tx.textContent = "⛔ 위험 구간이라 매수 신호 보류 (" + sc + "점)" + (ago ? " · " + ago : "");
         whyEl.textContent = ""; const h = mkEl("b", null, "📌 보류 이유"); h.style.color = "var(--txt)"; whyEl.appendChild(h);
         ["신호가 뜬 날 점수가 5점 중 " + sc + "점이었어요", "점수가 나중에 올라도 이 신호는 다시 안 띄워요. 다음 새 신호 때 다시 봐요"].forEach((t) => whyEl.appendChild(mkEl("div", null, "· " + t)));
@@ -3936,7 +3939,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         //         if (cd.ls[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.ls[i])) + '" r="3.5" fill="none" stroke="' + K('#00e676') + '" stroke-width="1.6"/>');
         if (cd.clv[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.clv[i])) + '" r="5.5" fill="' + K('#64dd17') + '"/>');
         if (cd.buy[i] != null && (!(cd.pb && cd.u !== "주") || i === lastBuyI)) { const hs = o.zs && !cd.u && o.zs.length >= n ? o.zs[o.zs.length - n + i] : null, hd = hs != null && hs <= HOLD_MAX, bc = hd ? '#9aa4b5' : '#00e676';   // 보류된 매수 신호는 회색
-          out.push(tri(x2, Yp(cd.buy[i]), 6, bc, true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, hd ? '매수 보류' : '신호 매수', bc, 9, 'middle', ' font-weight="700"')); }
+          if (!hd) { out.push(tri(x2, Yp(cd.buy[i]), 6, bc, true)); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.buy[i]) + 18, '신호 매수', bc, 9, 'middle', ' font-weight="700"')); } }
         if (cd.sell[i] != null && (!(cd.pb && cd.u !== "주") || i === lastSellI)) { out.push(dia(x2, Yp(cd.sell[i]), 6, '#ff5252')); if (cd.pb && cd.u !== "주") out.push(txt(Math.min(x2, L + pw - 14), Yp(cd.sell[i]) - 12, '신호 매도', '#ff5252', 9, 'middle', ' font-weight="700"')); }
         if (cd.pbs && cd.pbs[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbs[i])) + '" r="6" fill="' + K('#ff5252') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbs[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">매</text>');
         if (cd.pb && cd.pb[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pb[i])) + '" r="6" fill="' + K('#29b6f6') + '" stroke="#ffffff" stroke-width="1.5"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pb[i]) + 3.2) + '" font-size="8" font-weight="700" fill="#08202e" text-anchor="middle">눌</text>');
