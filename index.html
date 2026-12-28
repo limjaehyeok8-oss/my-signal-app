@@ -2078,6 +2078,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         sgEl.className = "anSig hold"; tx.textContent = "⛔ 위험 구간이라 매수 신호 보류 (" + sc + "점)" + (ago ? " · " + ago : "");
         whyEl.textContent = ""; const h = mkEl("b", null, "📌 보류 이유"); h.style.color = "var(--txt)"; whyEl.appendChild(h);
         ["신호가 뜬 날 점수가 5점 중 " + sc + "점이었어요", "점수가 나중에 올라도 이 신호는 다시 안 띄워요. 다음 새 신호 때 다시 봐요"].forEach((t) => whyEl.appendChild(mkEl("div", null, "· " + t)));
+        const sm = whyEl.parentNode ? [...whyEl.parentNode.querySelectorAll(".anStats small")].find((x) => x.textContent === "지금 매수 점수") : null;   // 보류인데 "매수 점수 +6 🤩"가 보이면 사라는 말로 읽혀서 이름만 바꾸고 표정은 뺌
+        if (sm) { sm.textContent = "지금 추세 점수"; const v = sm.nextElementSibling; if (v) v.textContent = v.textContent.split(" ")[0]; }
       };
       bbGet(sym, "d").then((d) => fin(sigDayScore(d, ago, md)), () => fin(null));
       setTimeout(() => { if (!done) fin(null); }, 12000);                                // 점수를 끝내 못 받으면 원래 신호를 그대로 보여줌
