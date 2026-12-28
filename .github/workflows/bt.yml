@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  SCRIPT: bt_rec.py
+  SCRIPT: bt_hot.py
 jobs:
   run:
     runs-on: ubuntu-latest
