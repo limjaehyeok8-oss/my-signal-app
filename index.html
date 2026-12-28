@@ -1463,7 +1463,7 @@
     #anFund .afGb { height: 3px !important; margin: 3px 0 0 !important; } #anFund .afGb i { width: 8px !important; height: 8px !important; margin: -4px 0 0 -4px !important; }
     #anFund .afSub { font-size: 12px !important; margin: 8px 0 0 !important; } #anFund .afSig { font-size: 12px !important; padding: 7px 10px !important; margin-top: 8px !important; line-height: 1.4 !important; }
     #anFund .afT { font-size: 13px !important; margin-bottom: 2px !important; } #anFund .afV { font-size: 11.5px !important; padding: 2px 8px !important; } #anFund .afW { font-size: 12px !important; margin: 0 0 4px !important; }
-.tossBtn{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:12px;background:#3182f6;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+.tossBtn{border:0;cursor:pointer;display:inline-block;margin-top:4px;padding:3px 9px;border-radius:12px;background:#3182f6;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
 .tossBtn.big{margin:0 0 8px;padding:6px 14px;font-size:13px}
 </style>
   <script>
@@ -1956,9 +1956,14 @@
     function fmt(n) { return n == null ? "-" : Number(n).toFixed(2); }
     function normSym(s) { s = String(s || "").trim().toUpperCase(); var CN = {"비트코인": "BTC-USD", "이더리움": "ETH-USD", "솔라나": "SOL-USD", "리플": "XRP-USD", "도지코인": "DOGE-USD"}; if (CN[s]) return CN[s]; return /^[0-9][0-9A-Z]{5}$/.test(s) ? s + ".KS" : s; }   // 6자리 코드만 치면 한국(.KS)으로
     function isKr(s) { return /\.(KS|KQ)$/i.test(s || ""); }
-    function tossLink(sym, cls, txt) {   // 한국 종목: 토스증권 종목 화면으로 (주문은 토스에서 직접)
-      if (!isKr(sym)) return null; const a = document.createElement("a"); a.className = cls || "tossBtn"; a.textContent = txt || "토스";
-      a.href = "https://www.tossinvest.com/stocks/A" + String(sym).split(".")[0]; a.target = "_blank"; a.rel = "noopener"; a.onclick = (e) => e.stopPropagation(); return a; }
+    function tossLink(sym, cls, txt) {   // 미국 종목: 티커를 복사하고 토스를 열어요 (토스 검색창에 붙여넣기). 한국 ETF(아빠 전용)에는 안 붙임. 주문은 토스에서 직접
+      if (!sym || isKr(sym)) return null; const b = document.createElement("button"); b.type = "button"; b.className = cls || "tossBtn"; const t0 = txt || "토스";
+      b.textContent = t0;
+      b.onclick = (e) => { e.stopPropagation(); const tk = String(sym).replace(/-/g, ".");
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tk); else { const ta = document.createElement("textarea"); ta.value = tk; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } } catch (err) {}
+        b.textContent = tk + " 복사됨 · 토스 검색창에 붙여넣기"; setTimeout(() => { b.textContent = t0; }, 4000);
+        window.open("https://www.tossinvest.com/", "_blank", "noopener"); };
+      return b; }
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
@@ -6633,7 +6638,7 @@
       const sp = mkEl("div", "recSpark"), txt = m.textContent || ""; if (rng) sp.dataset.rng = rng;
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
       { const tm = mkEl("span", "trMark"); tm.dataset.tr = sym; sy.appendChild(tm); }          // 티커 바로 옆에 추세 표시
-      row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt);
+      row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(bt); { const tb = tossLink(sym, "tossBtn"); if (tb) row.appendChild(tb); }
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       grid.appendChild(row); queueSpark(sym, sp); setTimeout(() => { try { paintTrends(); } catch (e) {} }, 0);
       const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
