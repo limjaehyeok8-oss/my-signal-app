@@ -260,6 +260,7 @@ function getKrEtf(token) {
   if (!isRegistered(token)) return {ok: false};
   var cache = CacheService.getScriptCache(), hit = cache.get("kretf_v18");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  if (_ufToday() >= 15000) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요 (오늘 구글 사용량 보호 중)"};   // 한국 ETF(149개씩 받음)부터 먼저 멈춤
   if (cache.get("kretf_fail")) return {ok: false, msg: "ETF 데이터를 불러오지 못했어요"};   // 실패했으면 10분 동안 다시 안 부름 (열 때마다 149개를 또 불러 구글 사용량이 급히 차던 문제)
   var resps;
   try {

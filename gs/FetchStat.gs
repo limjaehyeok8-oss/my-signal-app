@@ -11,8 +11,12 @@ function _ufTick(n) {
     p.setProperty(key, JSON.stringify(o));
   } catch (e) {}
 }
-function _UF(url, opt) { _ufTick(1); return UrlFetchApp.fetch(url, opt); }
-function _UFA(reqs) { _ufTick(reqs.length); return UrlFetchApp.fetchAll(reqs); }
+function _ufToday() {                                                             // 오늘(한국시간) 지금까지 센 요청 수
+  try { var o = JSON.parse(PropertiesService.getScriptProperties().getProperty("UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) || "{}"), t = 0; Object.keys(o).forEach(function (k) { t += o[k]; }); return t; } catch (e) { return 0; }
+}
+var UF_GUARD = 18000;                                                              // 하루 한도(약 20,000)를 다 채우지 않도록: 이 수를 넘기면 새 요청을 막음
+function _UF(url, opt) { if (_ufToday() >= UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(1); return UrlFetchApp.fetch(url, opt); }
+function _UFA(reqs) { if (_ufToday() + reqs.length > UF_GUARD) throw new Error("오늘 구글 사용량 보호 중"); _ufTick(reqs.length); return UrlFetchApp.fetchAll(reqs); }
 function fetchStatsData() {
   var p = PropertiesService.getScriptProperties(), all = p.getProperties(), out = {};
   Object.keys(all).filter(function (k) { return /^UF_\d{8}$/.test(k); }).sort().slice(-3).forEach(function (k) {
