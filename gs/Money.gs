@@ -1,12 +1,12 @@
 // ===== Money.gs : 계정별 총금액 기록 (월별) =====
 // 본인과 관리자만 볼 수 있어요. 친구 목록·종목 공유에는 절대 넣지 않아요. 시세 호출(UrlFetch)은 안 써요 (구글 한도와 무관).
-// 한 줄 = 한 사람: dev(기기) | {"2026-12": {v: 총금액, i: 넣은 돈, o: 뺀 돈}} | 고친 시각 | 장부 {cash: 남은 현금, pos: {종목: {q: 주수, a: 평단, l: 마지막 가격}}, t: 최근 기록}
+// 한 줄 = 한 사람: dev(기기) | {"2026-12": {v: 총금액, i: 넣은 돈, o: 뺀 돈, s: 첫 달 시작 금액}} | 고친 시각 | 장부 {cash: 남은 현금, pos: {종목: {q: 주수, a: 평단, l: 마지막 가격}}, t: 최근 기록}
 function getMoneySheet() { return _sheet("money", ["dev", "json", "updatedAt", "book"]); }
 function _moneyClean(o) {
   var r = {}, n = 0;
   Object.keys(o && typeof o === "object" ? o : {}).sort().reverse().forEach(function (k) {
     var x = o[k] || {}, v = Number(x.v), i = Number(x.i || 0), q = Number(x.o || 0), ok = function (z) { return isFinite(z) && z >= 0 && z <= 1e13; };
-    if (/^20\d{2}-(0[1-9]|1[0-2])$/.test(k) && v > 0 && ok(v) && ok(i) && ok(q) && n < 240) { r[k] = {v: Math.round(v), i: Math.round(i), o: Math.round(q)}; n++; }
+    if (/^20\d{2}-(0[1-9]|1[0-2])$/.test(k) && v > 0 && ok(v) && ok(i) && ok(q) && n < 240) { r[k] = {v: Math.round(v), i: Math.round(i), o: Math.round(q)}; if (Number(x.s) > 0 && ok(Number(x.s))) r[k].s = Math.round(Number(x.s)); n++; }
   });
   return r;
 }
@@ -25,10 +25,15 @@ function _moneyAll() {                                              // {기기: 
 function _moneyLast(d) { return Object.keys(d).sort().pop() || ""; }
 function _moneyPx(books) { var s = {}; books.forEach(function (b) { Object.keys(b.pos).forEach(function (k) { s[k] = 1; }); }); s = Object.keys(s); try { return s.length ? _cachedPrices(s) : {}; } catch (e) { return {}; } }
 function _moneyStock(b, px) { return Object.keys(b.pos).reduce(function (t, k) { var p = b.pos[k]; return t + p.q * (Number(px[k]) || p.l || p.a); }, 0); }
+function _moneyVal(x, v) { var r = {v: Math.max(1, Math.round(v)), i: (x && x.i) || 0, o: (x && x.o) || 0}; if (x && x.s) r.s = x.s; return r; }
+function _moneyStart(d, b) {                                        // 첫 달도 수익률이 나오게 시작 금액을 남김 (이번 달이 첫 기록일 때만). 산 종목이 있으면 산 가격 기준
+  var k = _FD(new Date(), "Asia/Seoul", "yyyy-MM"), x = d[k]; if (!x || x.s || Object.keys(d).sort()[0] !== k) return;
+  var s = (b.cash != null && Object.keys(b.pos).length ? Object.keys(b.pos).reduce(function (t, q) { return t + b.pos[q].q * b.pos[q].a; }, b.cash) : x.v) - (x.i || 0) + (x.o || 0); if (s > 0) x.s = Math.round(s);
+}
 function _moneyPut(dev, cur, d, b) { var v = [[dev, JSON.stringify(d), new Date(), JSON.stringify(b)]], sh = getMoneySheet(); if (cur) sh.getRange(cur.row, 1, 1, 4).setValues(v); else sh.appendRow(v[0]); }
 function _moneyLive(d, b, px) {                                     // 산 종목이 있으면 이번 달 총금액을 지금 가격으로 바꿔서 줌
-  var ks = Object.keys(b.pos); if (!ks.length) return {ok: true, data: d};
-  if (b.cash != null) { var k = _FD(new Date(), "Asia/Seoul", "yyyy-MM"), x = d[k] || {}; d[k] = {v: Math.max(1, Math.round(b.cash + _moneyStock(b, px))), i: x.i || 0, o: x.o || 0}; }
+  _moneyStart(d, b); var ks = Object.keys(b.pos); if (!ks.length) return {ok: true, data: d};
+  if (b.cash != null) { var k = _FD(new Date(), "Asia/Seoul", "yyyy-MM"); d[k] = _moneyVal(d[k], b.cash + _moneyStock(b, px)); }
   return {ok: true, data: d, book: {cash: b.cash == null ? null : Math.round(b.cash), pos: ks.map(function (s) { var p = b.pos[s]; return {s: s, q: p.q, a: p.a, p: Number(px[s]) || p.l || p.a}; })}};
 }
 function _moneyTrade(dev, side, sym, q, p, key) {                   // 장부에 한 건 반영. q = 0 이면 전부 팖
@@ -38,6 +43,7 @@ function _moneyTrade(dev, side, sym, q, p, key) {                   // 장부에
     var d = cur ? cur.data : {}, b = cur ? cur.book : {cash: null, pos: {}, t: []}, px = _moneyPx([b]), lk = _moneyLast(d), o = b.pos[sym];
     if (key && b.t.indexOf(key) > -1) return {ok: true, dup: true};
     if (b.cash == null && lk) b.cash = d[lk].v - _moneyStock(b, px);
+    _moneyStart(d, b);
     if (side === "buy") {
       if (b.cash != null && q * p > b.cash + 10000) return {ok: false, msg: "남은 현금보다 많이 산 걸로 나와요. 주수와 가격을 확인해 주세요"};
       b.pos[sym] = {q: (o ? o.q : 0) + q, a: o ? (o.q * o.a + q * p) / (o.q + q) : p, l: p}; if (b.cash != null) b.cash -= q * p;
@@ -48,7 +54,7 @@ function _moneyTrade(dev, side, sym, q, p, key) {                   // 장부에
       if (n === o.q) delete b.pos[sym]; else o.q -= n;
     }
     if (key) b.t = b.t.concat([key]).slice(-30);
-    if (b.cash != null) { var k = _FD(new Date(), "Asia/Seoul", "yyyy-MM"), x = d[k] || {}; px[sym] = px[sym] || p; d[k] = {v: Math.max(1, Math.round(b.cash + _moneyStock(b, px))), i: x.i || 0, o: x.o || 0}; }
+    if (b.cash != null) { var k = _FD(new Date(), "Asia/Seoul", "yyyy-MM"); px[sym] = px[sym] || p; d[k] = _moneyVal(d[k], b.cash + _moneyStock(b, px)); }
     _moneyPut(dev, cur, d, b);
     return {ok: true, linked: b.cash != null, left: b.pos[sym] ? b.pos[sym].q : 0, avg: b.pos[sym] ? b.pos[sym].a : 0};
   } finally { lock.releaseLock(); }
@@ -79,11 +85,12 @@ function _moneySave(dev, set, del) {                                // 바뀐 �
   try {
     var cur = _moneyAll()[dev], d = cur ? cur.data : {}, book = cur ? cur.book : {cash: null, pos: {}, t: []}, add = _moneyClean(set), want = Object.keys(set && typeof set === "object" ? set : {});
     if (Object.keys(add).length !== want.length) return {ok: false, msg: "금액이나 달이 올바르지 않아요"};
+    _moneyStart(d, book);
     (Array.isArray(del) ? del : []).forEach(function (k) { delete d[String(k)]; });
-    Object.keys(add).forEach(function (k) { d[k] = add[k]; });
+    Object.keys(add).forEach(function (k) { var s = add[k].s || (d[k] && d[k].s); d[k] = add[k]; if (s) d[k].s = s; });
     var lk = _moneyLast(d), px = _moneyPx([book]);
     if (!lk) book.cash = null; else if (add[lk] || book.cash == null) book.cash = d[lk].v - _moneyStock(book, px);   // 직접 적은 총금액이 기준: 산 종목을 뺀 나머지가 남은 현금
-    _moneyPut(dev, cur, d, book);
+    _moneyStart(d, book); _moneyPut(dev, cur, d, book);
     return _moneyLive(d, book, px);
   } finally { lock.releaseLock(); }
 }

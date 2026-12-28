@@ -745,6 +745,10 @@
     .mmBox, .mmMonths { margin-top: 8px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
     .mmBox .mmT { font-size: 13px; color: var(--sub); } .mmBox .mmV { font-size: 26px; font-weight: 800; margin-top: 2px; }
     :is(.mmBox, .mmMonths) .up { color: var(--up); } :is(.mmBox, .mmMonths) .down { color: var(--down); }
+    .mmYr { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 16px; } .mmYr button { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--sub); } .mmYr button:disabled { opacity: .3; }
+    .mmTr { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 8px; padding: 12px 2px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; } .mmTr span + span { text-align: right; } .mmTr.hd { border: 0; padding: 12px 2px 8px; font-size: 12px; font-weight: 500; color: var(--sub); cursor: default; } .mmTr.sum { background: rgba(127,140,170,.10); border: 0; border-radius: 10px; padding: 12px 8px; margin: 0 -6px; cursor: default; }
+    .mmMore { width: auto; margin: 0; padding: 6px 0; font-size: 12.5px; font-weight: 500; text-align: left; background: none; border: 0; color: var(--sub); }
+    .mmDt { padding: 4px 12px 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(127,140,170,.08); font-size: 13px; } .mmDt div { display: flex; justify-content: space-between; padding: 7px 0; } .mmDt span { color: var(--sub); } .mmDt button { width: 100%; margin-top: 6px; padding: 9px; font-size: 13px; }
     .mmRow { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
     .mmRow .l { flex: 1; min-width: 0; } .mmRow .l b { font-size: 15px; } .mmRow small { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; }
     .mmRow .r { text-align: right; } .mmRow .r b { font-size: 18px; font-weight: 800; }
@@ -1467,6 +1471,8 @@
     /* 분류 칩: 알림·스캔 공통 예쁜 알약형 */
     #alertTags.alTags, #pickChips.pkChips, #pickGroups.pkChips { gap: 8px; margin: 10px 0 12px; scrollbar-width: none; }
     #alertTags.alTags::-webkit-scrollbar { display: none; }
+    #todayTabs, #commView #cmCats, #commView .cmTabs { scrollbar-width: none; } #todayTabs::-webkit-scrollbar, #commView #cmCats::-webkit-scrollbar, #commView .cmTabs::-webkit-scrollbar { display: none; }   /* 가로로 넘기는 메뉴 줄: 흰 스크롤 바 숨김 */
+    @media (hover: hover) and (pointer: fine) { #todayTabs, #commView #cmCats, #commView .cmTabs, #alertTags.alTags { flex-wrap: wrap !important; } }   /* 마우스 쓰는 PC: 밀어서 못 넘기니 여러 줄로 다 보이게 */
     #alertTags.alTags button, #pickChips.pkChips button, #pickGroups.pkChips button { font-size: 13.5px; font-weight: 700; padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(127,127,127,.22); background: var(--card); color: var(--sub); transition: transform .12s, background .15s; }
     #alertTags.alTags button:active, #pickChips.pkChips button:active { transform: scale(.95); }
     #alertTags.alTags button.on, #pickChips.pkChips button.on, #pickGroups.pkChips button.on { background: linear-gradient(135deg,#3ddc97,#3182f6); border-color: transparent; color: #06130d; box-shadow: 0 3px 10px rgba(49,130,246,.28); }
@@ -4424,22 +4430,22 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return (n < 0 ? "-" : "") + p.join(" ") + "원";
     }
     function mmClean(o) {                                         // 저장값·백업에서 올바른 달만 남김
-      const r = {}; Object.keys(o || {}).forEach((k) => { const x = o[k] || {}, v = Number(x.v), i = Number(x.i || 0), q = Number(x.o || 0); if (/^\d{4}-(0[1-9]|1[0-2])$/.test(k) && v > 0 && isFinite(v) && i >= 0 && isFinite(i) && q >= 0 && isFinite(q)) r[k] = { v: v, i: i, o: q }; }); return r;
+      const r = {}; Object.keys(o || {}).forEach((k) => { const x = o[k] || {}, v = Number(x.v), i = Number(x.i || 0), q = Number(x.o || 0); if (/^\d{4}-(0[1-9]|1[0-2])$/.test(k) && v > 0 && isFinite(v) && i >= 0 && isFinite(i) && q >= 0 && isFinite(q)) { r[k] = { v: v, i: i, o: q }; if (Number(x.s) > 0 && isFinite(Number(x.s))) r[k].s = Number(x.s); } }); return r;
     }
     function mmCalc(d) {                                          // 번 돈 = 이번 금액 - 지난 금액 - (넣은 돈 - 뺀 돈). 넣고 뺀 돈은 기간 중간에 움직였다고 봄
       const ks = Object.keys(d).sort(); let acc = 1, sum = 0, ok = true;
       const rows = ks.map((k, n) => {
-        const x = d[k], r = { k: k, v: x.v, f: x.i - x.o, gain: null, pct: null, gap: 0 }; if (!n) return r;
-        const p = d[ks[n - 1]], base = p.v + r.f / 2; r.gain = x.v - p.v - r.f; r.pct = base > 0 ? r.gain / base * 100 : null;
-        r.gap = (Number(k.slice(0, 4)) - Number(ks[n - 1].slice(0, 4))) * 12 + Number(k.slice(5)) - Number(ks[n - 1].slice(5));
+        const x = d[k], r = { k: k, v: x.v, f: x.i - x.o, gain: null, pct: null, gap: 0, i: x.i, o: x.o }; if (!n && !x.s) return r;          // 첫 달은 서버가 남긴 시작 금액(s)이 있을 때만
+        r.s = n ? d[ks[n - 1]].v : x.s; const base = r.s + r.f / 2; r.gain = x.v - r.s - r.f; r.pct = base > 0 ? r.gain / base * 100 : null;
+        if (n) r.gap = (Number(k.slice(0, 4)) - Number(ks[n - 1].slice(0, 4))) * 12 + Number(k.slice(5)) - Number(ks[n - 1].slice(5));
         sum += r.gain; if (r.pct == null) ok = false; else acc *= 1 + r.pct / 100; return r;
       });
-      return { rows: rows, sum: sum, pct: ok && ks.length > 1 ? (acc - 1) * 100 : null };
+      return { rows: rows, sum: sum, pct: ok && rows.some((r) => r.pct != null) ? (acc - 1) * 100 : null };
     }
     function mmLoadOf(who) { try { return mmClean(JSON.parse(localStorage.getItem(MM_KEYS[who]) || "{}")); } catch (e) { return {}; } }
     function mmLocal(who, d) { try { const t = JSON.stringify(d); localStorage.setItem(MM_KEYS[who], t); return localStorage.getItem(MM_KEYS[who]) === t; } catch (e) { return false; } }
     try { if (localStorage.getItem("sigMoneyWho") === "me" && localStorage.getItem("sigMoney") && !localStorage.getItem("sigMoneyMe")) { localStorage.setItem("sigMoneyMe", localStorage.getItem("sigMoney")); localStorage.removeItem("sigMoney"); } } catch (e) {}   // 잠깐 있던 [나] 이름표로 적은 기록은 내 자산으로
-    const mmSg = (n) => n > 0 ? "up" : n < 0 ? "down" : "", mmPc = (n) => (n > 0 ? "+" : "") + n.toFixed(1) + "%", mmPlus = (n) => (n > 0 ? "+" : "") + mmWon(n), mmMon = (k) => k.slice(0, 4) + "년 " + Number(k.slice(5)) + "월";
+    const mmSg = (n) => n > 0 ? "up" : n < 0 ? "down" : "", mmPc = (n) => (n > 0 ? "+" : "") + n.toFixed(1) + "%", mmP2 = (n) => (n > 0 ? "+" : "") + n.toFixed(2) + "%", mmPlus = (n) => (n > 0 ? "+" : "") + mmWon(n), mmMon = (k) => k.slice(0, 4) + "년 " + Number(k.slice(5)) + "월";
     // 🔐 관리자 모드: 서버가 비밀번호를 확인하면 이 기기 전용 열쇠를 줌 (비밀번호는 저장 안 함, 비밀번호를 바꾸면 열쇠도 못 씀)
     const admKey = () => { try { return localStorage.getItem("sigAdmin") || ""; } catch (e) { return ""; } }, admOn = () => document.documentElement.classList.contains("adm");
     function admSet(key) { try { if (key) localStorage.setItem("sigAdmin", key); else localStorage.removeItem("sigAdmin"); } catch (e) {} document.documentElement.classList.toggle("adm", !!key); $("admMode").textContent = key ? "🔓 관리자 모드 끄기" : "🔐 관리자 모드 켜기"; $("admPw").style.display = key ? "none" : ""; if (!key) { $("admList").textContent = ""; $("mmOthers").textContent = ""; $("mmOthers").style.display = "none"; } }
@@ -4470,10 +4476,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function mmHead() {                                           // 홈에 늘 보이는 두 줄: 총금액(누르면 입력) · 월별 수익률(누르면 달마다)
       const rows = mmCalc(mmLoad()).rows, r = rows[rows.length - 1];
       const put = (id, box, small, big, pct) => { const h = el[id], l = mkEl("span", "l"); h.textContent = ""; l.appendChild(mkEl("small", null, small)); l.appendChild(mkEl("b", null, big)); h.appendChild(l);
-        if (pct) h.appendChild(mkEl("span", "p " + mmSg(r.gain), mmPc(r.pct))); h.appendChild(mkEl("small", null, el[box].style.display === "none" ? "▾" : "▴")); };
+        if (pct) h.appendChild(mkEl("span", "p " + mmSg(r.gain), mmP2(r.pct))); h.appendChild(mkEl("small", null, el[box].style.display === "none" ? "▾" : "▴")); };
       const bk = store.book && store.book(), auto = !!(bk && bk.cash != null && bk.pos.length); mmBookPaint(bk);
       put("mmOpen", "mmBox", r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" + (auto ? " · 자동 계산" : "") : "💰 총금액", r ? mmWon(r.v) : "금액 적기");
-      put("mmMOpen", "mmMonths", "📅 눌러서 달마다 보기", "월별 수익률", r && r.pct != null);
+      put("mmMOpen", "mmMonths", r && r.pct != null ? "📅 " + Number(r.k.slice(5)) + "월 손익 " + mmPlus(Math.round(r.gain)) : "📅 눌러서 달마다 보기", "월별 수익률", r && r.pct != null);
     }
     function mmBookPaint(bk) {                                    // 산 종목별 지금 금액 + 남은 현금 (총금액을 펼쳤을 때만)
       const box = el.mmBook; box.textContent = ""; box.style.display = bk && bk.pos.length && el.mmBox.style.display !== "none" ? "block" : "none"; if (box.style.display === "none") return;
@@ -4481,18 +4487,26 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       bk.pos.forEach((x) => { const g = x.q * (x.p - x.a); line(symLabel(x.s), x.q.toLocaleString() + "주 · 산 가격 " + Math.round(x.a).toLocaleString() + "원", mmWon(Math.round(x.q * x.p)), mmPlus(Math.round(g)) + " (" + mmPc((x.p / x.a - 1) * 100) + ")", mmSg(g)); });
       if (bk.cash != null) line("남은 현금", "총금액에서 산 돈을 뺀 금액", mmWon(bk.cash)); else box.appendChild(mkEl("div", "mmMsg", "아래에 총금액을 적으면 남은 현금까지 자동으로 계산돼요."));
     }
-    function mmList() {                                           // 월별 수익률 목록. 달을 누르면 그달 금액 고치기
-      const box = el.mmMonths, c = mmCalc(mmLoad()); box.textContent = "";
-      if (!c.rows.length) { box.appendChild(mkEl("div", "mmMsg", "아직 적은 금액이 없어요. 위 총금액부터 적어주세요.")); return; }
-      if (c.rows.length > 1) box.appendChild(mkEl("div", "mmMsg " + mmSg(c.sum), mmMon(c.rows[0].k) + "부터 " + mmPlus(c.sum) + (c.pct != null ? " (" + mmPc(c.pct) + ")" : "")));
-      else box.appendChild(mkEl("div", "mmMsg", "다음 달 총금액을 적으면 첫 수익률이 나와요."));
-      c.rows.slice().reverse().forEach((r) => {
-        const w = mkEl("div", "mmRow"), l = mkEl("div", "l"), q = mkEl("div", "r"); l.appendChild(mkEl("b", null, mmMon(r.k)));
-        l.appendChild(mkEl("small", null, mmWon(r.v) + (r.gain != null && r.f ? " · " + (r.f > 0 ? "넣음 " : "뺌 ") + mmWon(Math.abs(r.f)) : "") + (r.gap > 1 ? " · " + r.gap + "달치" : "")));
-        q.appendChild(mkEl("b", r.gain != null ? mmSg(r.gain) : "", r.pct != null ? mmPc(r.pct) : r.gain != null ? "-" : "시작")); if (r.gain != null) q.appendChild(mkEl("small", mmSg(r.gain), mmPlus(r.gain)));
-        w.appendChild(l); w.appendChild(q); w.onclick = () => { el.mmBox.style.display = "block"; mmRender("", r.k); el.mmOpen.scrollIntoView({ block: "nearest" }); }; box.appendChild(w);
+    let mmYr = "", mmSel = "";
+    function mmList() {                                           // 증권 계좌처럼: 해마다 [월 · 손익 · 수익률] 표, 달을 누르면 그달 시작·입금·출금·끝 자산
+      const box = el.mmMonths, all = mmCalc(mmLoad()), ys = [...new Set(all.rows.map((r) => r.k.slice(0, 4)))]; box.textContent = "";
+      if (!ys.length) { box.appendChild(mkEl("div", "mmMsg", "아직 적은 금액이 없어요. 위 총금액부터 적어주세요.")); return; }
+      if (ys.indexOf(mmYr) < 0) mmYr = ys[ys.length - 1];
+      const rs = all.rows.filter((r) => r.k.slice(0, 4) === mmYr), hit = rs.filter((r) => r.gain != null), gain = hit.reduce((t, r) => t + r.gain, 0), pct = hit.length && hit.every((r) => r.pct != null) ? (hit.reduce((t, r) => t * (1 + r.pct / 100), 1) - 1) * 100 : null;
+      const nav = mkEl("div", "mmYr"), at = ys.indexOf(mmYr), go = (t, n) => { const x = mkEl("button", null, t); x.type = "button"; x.disabled = !ys[n]; x.onclick = () => { mmYr = ys[n]; mmSel = ""; mmList(); }; return x; };
+      nav.appendChild(go("◀", at - 1)); nav.appendChild(mkEl("b", null, mmYr + "년")); nav.appendChild(go("▶", at + 1)); box.appendChild(nav);
+      const line = (cls, a, b, c, g) => { const w = mkEl("div", "mmTr " + cls); w.appendChild(mkEl("span", null, a)); w.appendChild(mkEl("span", g == null ? "" : mmSg(g), b)); w.appendChild(mkEl("span", g == null ? "" : mmSg(g), c)); box.appendChild(w); return w; };
+      line("hd", "월", "손익", "수익률");
+      line("sum", "합계", hit.length ? mmPlus(Math.round(gain)) : "-", pct != null ? mmP2(pct) : "-", hit.length ? gain : null);
+      rs.slice().reverse().forEach((r) => {
+        const w = line("", Number(r.k.slice(5)) + "월" + (r.gap > 1 ? " (" + r.gap + "달치)" : ""), r.gain != null ? mmPlus(Math.round(r.gain)) : "시작", r.pct != null ? mmP2(r.pct) : "-", r.gain); w.onclick = () => { mmSel = mmSel === r.k ? "" : r.k; mmList(); };
+        if (mmSel !== r.k) return;
+        const t = mkEl("div", "mmDt"), kv = (a, b, c) => { const x = mkEl("div"); x.appendChild(mkEl("span", null, a)); x.appendChild(mkEl("b", c || "", b)); t.appendChild(x); };
+        if (r.s) kv("시작 자산", mmWon(r.s)); kv("넣은 돈", mmWon(r.i)); kv("뺀 돈", mmWon(r.o)); if (r.gain != null) kv("손익", mmPlus(Math.round(r.gain)), mmSg(r.gain)); kv("끝 자산", mmWon(r.v));
+        const e = mkEl("button", null, "✏️ 이 달 고치기"); e.type = "button"; e.onclick = () => { el.mmBox.style.display = "block"; mmRender("", r.k); el.mmOpen.scrollIntoView({ block: "nearest" }); }; t.appendChild(e); box.appendChild(t);
       });
-      box.appendChild(mkEl("div", "mmMsg", "달을 누르면 그달 금액을 고칠 수 있어요."));
+      if (ys.length > 1 && all.pct != null) box.appendChild(mkEl("div", "mmMsg " + mmSg(all.sum), mmMon(all.rows[0].k) + "부터 모두 " + mmPlus(Math.round(all.sum)) + " (" + mmP2(all.pct) + ")"));
+      box.appendChild(mkEl("div", "mmMsg", "손익 = 끝 자산 − 시작 자산 − 넣은 돈 + 뺀 돈. 달을 누르면 자세히 보여요."));
     }
     function mmShow(on) { el.mmBox.style.display = on ? "block" : "none"; if (on) { mmRender(); if (store === mmMine) mmPull(); } else mmHead(); }
     el.mmOpen.onclick = () => mmShow(el.mmBox.style.display === "none");
@@ -4506,8 +4520,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       box.appendChild(mkEl("div", "mmMsg", store.note));
       const form = mkEl("div", "mmF"), fld = (label, type, val, ph) => { const l = mkEl("label", null, label), i = document.createElement("input"); i.type = type; if (type === "text") i.autocomplete = "off"; if (ph) i.placeholder = ph; i.value = val || ""; l.appendChild(i); return [l, i]; };
       const now = new Date(), cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"), ek = edit || cur, ex = edit ? d[edit] : null, num = (n) => n ? n.toLocaleString() : "";
-      const [lm, im] = fld("어느 달", "month", ek), [lv, iv] = fld("총금액", "text", ex ? num(ex.v) : "", "예: 1억 500만"), [li, ii] = fld("그 사이 넣은 돈", "text", ex ? num(ex.i) : "", "없으면 비움"), [lo, io] = fld("그 사이 뺀 돈", "text", ex ? num(ex.o) : "", "없으면 비움");
-      const two = mkEl("div", "mm2"), read = mkEl("div", "mmMsg"), bt = mkEl("div", "mmB"); two.appendChild(li); two.appendChild(lo); im.max = cur;
+      const [lm, im] = fld("어느 달", "month", ek), [lv, iv] = fld("총금액", "text", ex ? num(ex.v) : "", "예: 1억 500만"), [li, ii] = fld("넣은 돈", "text", ex ? num(ex.i) : "", "없으면 비움"), [lo, io] = fld("뺀 돈", "text", ex ? num(ex.o) : "", "없으면 비움"), [ls, is] = fld("시작 금액 (첫 달 수익률 기준)", "text", "", "예: 1억 500만");
+      const fill = () => { const x = d[im.value]; ii.value = x ? num(x.i) : ""; io.value = x ? num(x.o) : ""; ls._on = !!(x && x.s && Object.keys(d).sort()[0] === im.value); ls.style.display = ls._on && edit ? "" : "none"; more(!!(x && (x.i || x.o))); is.value = x && x.s ? num(x.s) : ""; }; im.onchange = fill;
+      const two = mkEl("div", "mm2"), mv = mkEl("button", "mmMore"), read = mkEl("div", "mmMsg"), bt = mkEl("div", "mmB"); two.appendChild(li); two.appendChild(lo); mv.type = "button"; const more = (on) => { two.style.display = on ? "" : "none"; mv.textContent = (on ? "▴" : "▾") + " 계좌에 돈을 넣거나 뺀 적이 있어요"; }; mv.onclick = () => more(two.style.display === "none"); im.max = cur; fill();
       const show = () => { const v = mmParse(iv.value); read.textContent = iv.value.trim() ? (v ? "→ " + mmWon(v) : "금액을 못 읽었어요. 1억 500만 또는 105000000 처럼 적어주세요") : ""; }; iv.oninput = show; show();
       const btn = (t, f, cls) => { const b = mkEl("button", cls, t); b.type = "button"; b.onclick = f; return b; };
       const send = async (b, set, del, okMsg) => { b.disabled = true; read.textContent = "저장 중…"; let r = null; try { r = await store.save(set, del); } catch (e) {} if (r && r.ok) mmRender("✅ " + okMsg); else { b.disabled = false; read.textContent = "❌ " + ((r && r.msg) || "저장하지 못했어요. 잠시 뒤 다시 눌러주세요"); } };
@@ -4515,11 +4530,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const k = im.value, v = mmParse(iv.value), a = ii.value.trim() ? mmParse(ii.value) : 0, b = io.value.trim() ? mmParse(io.value) : 0;
         if (!/^\d{4}-\d{2}$/.test(k) || k > cur) { read.textContent = "달을 확인해 주세요 (예: " + cur + ")"; return; }
         if (!v) { read.textContent = "총금액을 확인해 주세요"; return; } if (a == null || b == null) { read.textContent = "넣은 돈·뺀 돈을 못 읽었어요"; return; }
+        const st = ls._on ? mmParse(is.value) : 0; if (st == null) { read.textContent = "시작 금액을 확인해 주세요"; return; }
         const n = mmLoad(); if (n[k] && k !== edit && !confirm(mon(k) + " 기록이 이미 있어요 (" + mmWon(n[k].v) + "). 바꿀까요?")) return;
-        send(ev.target, { [k]: { v: v, i: a, o: b } }, edit && k !== edit ? [edit] : [], mon(k) + " 저장했어요");
+        send(ev.target, { [k]: Object.assign({ v: v, i: a, o: b }, st ? { s: st } : {}) }, edit && k !== edit ? [edit] : [], mon(k) + " 저장했어요");
       }, "main"));
       if (edit) { bt.appendChild(btn("삭제", (ev) => { if (confirm(mon(edit) + " 기록을 지울까요?")) send(ev.target, {}, [edit], "지웠어요"); })); bt.appendChild(btn("취소", () => mmRender())); }
-      [lm, lv, two, read, bt].forEach((e) => form.appendChild(e));
+      [lm, lv, mv, two, ls, read, bt].forEach((e) => form.appendChild(e));
       box.appendChild(form); if (msg) box.appendChild(mkEl("div", "mmMsg", msg));
       if (store !== mmMine) return;
       const tools = mkEl("div", "mmB"), area = mkEl("div");                    // 산 수량은 이 폰에만 있어서 옮기기용 (금액은 계정에 있음)
