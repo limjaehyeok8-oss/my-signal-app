@@ -746,6 +746,7 @@
     .mmBox .mmT { font-size: 13px; color: var(--sub); } .mmBox .mmV { font-size: 26px; font-weight: 800; margin-top: 2px; }
     :is(.mmBox, .mmMonths) .up { color: var(--up); } :is(.mmBox, .mmMonths) .down { color: var(--down); }
     .mmYr { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 16px; } .mmYr button { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--sub); } .mmYr button:disabled { opacity: .3; }
+    .mmBars { display: flex; margin: 4px 0 6px; } .mmBar { flex: 1; min-width: 0; text-align: center; } .mmBar .u, .mmBar .d { display: flex; flex-direction: column; align-items: center; } .mmBar .u { justify-content: flex-end; border-bottom: 1px solid var(--sub); } .mmBar i { display: block; width: 56%; max-width: 26px; border-radius: 3px 3px 0 0; } .mmBar .d i { border-radius: 0 0 3px 3px; } .mmBar small { font-size: 9.5px; line-height: 14px; font-weight: 700; white-space: nowrap; } .mmBar em { display: block; font-style: normal; font-size: 10.5px; color: var(--sub); margin-top: 4px; } .mmBar.on em { color: var(--txt); font-weight: 800; }
     .mmTr { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 8px; padding: 12px 2px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; } .mmTr span + span { text-align: right; } .mmTr.hd { border: 0; padding: 12px 2px 8px; font-size: 12px; font-weight: 500; color: var(--sub); cursor: default; } .mmTr.sum { background: rgba(127,140,170,.10); border: 0; border-radius: 10px; padding: 12px 8px; margin: 0 -6px; cursor: default; }
     .mmMore { width: auto; margin: 0; padding: 6px 0; font-size: 12.5px; font-weight: 500; text-align: left; background: none; border: 0; color: var(--sub); }
     .mmDt { padding: 4px 12px 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(127,140,170,.08); font-size: 13px; } .mmDt div { display: flex; justify-content: space-between; padding: 7px 0; } .mmDt span { color: var(--sub); } .mmDt button { width: 100%; margin-top: 6px; padding: 9px; font-size: 13px; }
@@ -1500,14 +1501,22 @@
     #coinView .secHead .sub { font-size: 12px; color: var(--sub); opacity: .85; }
     #coinView #coinQ { height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--card) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a94a6' stroke-width='2.2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>") no-repeat 14px center; padding: 0 14px 0 42px; font-size: 14.5px; transition: border-color .15s, box-shadow .15s; }
     #coinView #coinQ:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61,220,151,.15); }
-    #coinList > .coinCard { position: relative; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(180deg, var(--card) 0%, var(--card) 70%, var(--card2) 100%); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
-    #coinList > .coinCard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--line); }
-    #coinList > .coinCard:has(.coinChg.up)::before { background: linear-gradient(90deg, #ff5a6a, rgba(255,90,106,0)); }
-    #coinList > .coinCard:has(.coinChg.down)::before { background: linear-gradient(90deg, #4da3ff, rgba(77,163,255,0)); }
-    #coinList .coinCard .recSpark { border-radius: 12px; background: rgba(127,127,127,.07); }
-    #coinList .cChip { background: rgba(127,127,127,.09); border-radius: 12px; }
-    #coinList .cChip small { letter-spacing: .2px; }
-    #coinList .coinNm b { letter-spacing: -.2px; }
+    #coinList { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    #coinList > .coinCard { padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); }
+    #coinList .coinTop { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+    #coinList .coinNm { flex-direction: column; align-items: flex-start; gap: 1px; }
+    #coinList .coinR { text-align: right; } #coinList .coinR .coinPx { font-size: 18px; margin: 0; white-space: nowrap; }
+    #coinList .coinDay { font-size: 13px; font-weight: 700; }
+    #coinList .coinCard .recSpark { height: 130px; background: none; margin: 10px 0; }
+    #coinList .coinStat { display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 10px; border-top: 1px solid var(--line); }
+    #coinList .coinStat small { display: block; font-size: 11px; color: var(--sub); } #coinList .coinStat b { font-size: 13.5px; }
+    #coinList .coinHa { font-size: 12px; color: var(--sub); margin-top: 8px; } #coinList .coinHa b { font-size: 12px; margin-left: 4px; }
+    @media (max-width: 640px) {
+      #coinList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #coinList > .coinCard { padding: 12px 10px; }
+      #coinList .coinTop { flex-direction: column; gap: 4px; } #coinList .coinR { text-align: left; } #coinList .coinR .coinPx { font-size: 16px; }
+      #coinList .coinCard .recSpark { height: 90px; margin: 8px 0; } #coinList .coinStat small { font-size: 10px; } #coinList .coinStat b { font-size: 11.5px; }
+      #coinList .coinHa { font-size: 11px; } #coinList .coinHa b { font-size: 11px; margin-left: 2px; }
+    }
     /* 기업 가치 카드 컴팩트 */
     #anFund .afG .afGr { padding: 4px 0 3px !important; } #anFund .afGt { font-size: 12.5px !important; } #anFund .afGrt { gap: 5px !important; } #anFund .afGrt b { font-size: 13px !important; } #anFund .afGrt .gr { font-size: 11.5px !important; }
     #anFund .afGb { height: 3px !important; margin: 3px 0 0 !important; } #anFund .afGb i { width: 8px !important; height: 8px !important; margin: -4px 0 0 -4px !important; }
@@ -1610,12 +1619,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       <button id="mmOthersBtn" class="mmHd" type="button" style="margin-top:0"><span class="l"><small>🔐 관리자만 보여요</small><b>👥 다른 사람 자산</b></span><small>▾</small></button>
       <div id="mmOthers" style="display:none"></div>
       </div>
-      <div class="blk" id="mmCardMe"></div>
-
       <div class="blk">
       <div class="secHead secDiv">
-        <h3>내 보유 종목</h3>
+        <h3>💰 내 자산</h3>
         <button id="pfBtn" class="pfMini">📋 포트폴리오</button>
+      </div>
+      <div id="mmCardMe"></div>
+      <div class="secHead secDiv" style="margin-top:24px !important">
+        <h3 style="font-size:17px">보유 종목</h3>
         <button id="sortBtn" class="sortBtn" aria-label="정렬">정렬: 기본</button>
       </div>
       <div id="holdSum"></div>
@@ -3366,27 +3377,33 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     { const q = $("pickQ"); if (q) { let t = 0; q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { pickQ = q.value.trim().toLowerCase(); renderPicks(); }, 250); }); } }
     let pickPoll = 0, pickTimer = null;
+    function paintPicks(r) {
+      let updTxt = "";
+      if (r.updated) { let t = String(r.updated); if (/GMT|T\d\d:/.test(t)) { const dt = new Date(t); if (!isNaN(dt)) { const z = (n) => String(n).padStart(2, "0"); t = z(dt.getMonth() + 1) + "/" + z(dt.getDate()) + " " + z(dt.getHours()) + ":" + z(dt.getMinutes()); } } updTxt = t + " 기준 · 카드를 누르면 이유가 펼쳐져요"; }
+      $("pickUpd").textContent = updTxt;
+      pickData = r.items || []; pickNext = r.next || [];
+      pickBbs = r.bbs || null; pickAi = (r.ai || []).filter((x) => x.w20) ;
+      if (r.groups) pickGroupList = r.groups;
+      renderGroups();
+      renderPicks();
+    }
     async function loadPicks(force) {
       if (!myToken) { $("pickList").textContent = ""; $("pickList").appendChild(mkEl("div", "alertHint", "먼저 '홈' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
-      skelFill($("pickList"), 5, 64);
+      const cp = lsGet("sigPicks"), had = !!(cp && cp.items && cp.items.length);
+      if (had && !(pickData && pickData.length)) { try { paintPicks(cp); } catch (e) {} }                    // 지난 결과를 먼저 바로 보여주고, 새 결과는 받는 대로 바꿈
+      else if (!had) skelFill($("pickList"), 5, 64);
       try {
         const r = await api({ action: "getPicks", token: myToken, force: force === true });
+        if ((!r || !r.ok) && had) return;
         if (!r || !r.ok) { pickData = []; renderPicks(); $("pickList").appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); return; }
-        let updTxt = "";
-        if (r.updated) { let t = String(r.updated); if (/GMT|T\d\d:/.test(t)) { const dt = new Date(t); if (!isNaN(dt)) { const z = (n) => String(n).padStart(2, "0"); t = z(dt.getMonth() + 1) + "/" + z(dt.getDate()) + " " + z(dt.getHours()) + ":" + z(dt.getMinutes()); } } updTxt = t + " 기준 · 카드를 누르면 이유가 펼쳐져요"; }
-        $("pickUpd").textContent = updTxt;
-        pickData = r.items || []; pickNext = r.next || [];
-        pickBbs = r.bbs || null; pickAi = (r.ai || []).filter((x) => x.w20) ;
-        if (r.groups) pickGroupList = r.groups;
-        renderGroups();
-        renderPicks();
+        paintPicks(r); lsSet("sigPicks", { items: r.items || [], next: r.next || [], bbs: r.bbs || null, ai: r.ai || [], flip: r.flip || [], updated: r.updated || "", groups: r.groups || null });
         if (!pickData.length) $("pickList").appendChild(mkEl("div", "alertHint", r.updated ? "" : "아직 계산된 결과가 없어요"));
         if (force === true && r.note) { $("pickUpd").textContent += " · " + r.note; const rb = $("pickRefresh"); if (rb) { const o = rb.textContent; rb.textContent = r.refreshing ? "🔄 계산 중…" : "방금 계산했어요"; rb.disabled = true; setTimeout(() => { rb.textContent = o; rb.disabled = false; }, 8000); } }
         if (r.refreshing) {
           $("pickUpd").textContent += " · 🔄 계산 중";
           if (pickPoll < 7) { pickPoll++; clearTimeout(pickTimer); pickTimer = setTimeout(loadPicks, 90000); }
         } else pickPoll = 0;
-      } catch (e) { pickData = []; renderPicks(); $("pickList").appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); }
+      } catch (e) { if (had) return; pickData = []; renderPicks(); $("pickList").appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); }
     }
     $("pickChips").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -4219,6 +4236,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       });
     }
     let holdFromFr = false;
+    const selling = {};                                          // 매도 처리 중인 종목: 서버가 끝내기 전에 옛 목록이 와도 다시 안 나타나게
+    const noSold = (r) => r && r.holdings ? Object.assign({}, r, { holdings: r.holdings.filter((h) => !selling[h.symbol]) }) : r;
+    async function sellNow(sym, quiet) {                         // 누르면 바로 목록에서 빼고, 서버 처리는 뒤에서. 실패하면 되돌리고 알려줌
+      if (selling[sym]) return; selling[sym] = 1; bbOffQuiet(sym);
+      const lh = window._lastHold; if (lh) paintHoldings(lh[0], lh[1], lh[2]); log(sym + " 매도 처리 중…");
+      if ((holdAl || {})[sym]) api({ action: "setHoldAlert", token: myToken, symbol: sym, target: "", stop: "" }).catch(() => {});
+      let x; try { x = await api(Object.assign({ action: "removeHolding", token: myToken, symbol: sym }, quiet ? { quiet: true } : {})); } catch (e) { x = null; }
+      delete selling[sym];
+      if (x && x.ok) { [lsGet("sigHold")].forEach((c) => { if (c && c.r && c.r.holdings) { c.r.holdings = c.r.holdings.filter((h) => h.symbol !== sym); lsSet("sigHold", c); } }); log(x.msg); loadHoldings(); return; }
+      log(sym + " 매도 확인 안 됨"); await loadHoldings(); alert(sym + " 매도 처리를 확인하지 못했어요. 목록에 아직 있으면 다시 눌러주세요.\n" + ((x && x.msg) || "서버 연결이 끊겼어요"));
+    }
     async function loadHoldings() {
       const box = $("list");
       const cached = lsGet("sigHold");                       // 지난번 화면을 먼저 바로 보여주고, 서버 응답이 오면 갱신
@@ -4233,7 +4261,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (r && r.ok) lsSet("sigHold", { r, sr });
         if (holdFromFr && !(r && r.ok && r.holdings && r.holdings.length)) return;     // 이미 그려놨으면 빈 응답으로 덮어쓰지 않음
         const onScr = window._lastHold && box.querySelector(".frRow[data-xsym]") ? window._lastHold : null;         // 지금 화면에 그려진 것 (저장본이든 친구 캐시든)
-        if (onScr && r && r.ok && holdSame(onScr[0], r) && JSON.stringify(onScr[1] && onScr[1].map || {}) === JSON.stringify(sr && sr.map || {})) {       // 구조가 같으면 다시 그리지 않고 가격 숫자만 바꿈 (깜빡임 방지)
+        if (onScr && r && r.ok && holdSame(onScr[0], noSold(r)) && JSON.stringify(onScr[1] && onScr[1].map || {}) === JSON.stringify(sr && sr.map || {})) {       // 구조가 같으면 다시 그리지 않고 가격 숫자만 바꿈 (깜빡임 방지)
           box.querySelectorAll(".frRow[data-xsym]").forEach((row) => {
             const h = r.holdings.find((x) => x.symbol === row.dataset.xsym); if (!h) return;
             row.dataset.px = h.price; row.dataset.cur = h.price;
@@ -4259,7 +4287,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       try { updateSummary(); } catch (e) {}
     }
     function paintHoldings(r, sr, fromCache) {
-      const box = $("list");
+      const box = $("list"); r = noSold(r);
       box.textContent = "";
       if (!r.ok) { box.appendChild(mkEl("div", "alertHint", "내 종목을 불러오지 못했어요: " + (r.msg || "잠시 후 다시 시도해 주세요"))); return; }
       let stMap = {};
@@ -4358,21 +4386,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const bbRow = mkEl("div"); bbRow.style.marginBottom = "8px"; bbRow.appendChild(bbPill(h.symbol, true)); bbRow.addEventListener("click", (e) => e.stopPropagation()); det.appendChild(bbRow);
         const del = mkEl("button", "hBtn danger"); del.innerHTML = "<b>📤 매도하기</b><small>친구에게 알림이 가요</small>";
         del.onclick = async () => {
-          if (!confirm(h.symbol + " 을(를) 매도 처리할까요?\n보유 종목에서 삭제되고, 친구들에게 수익률·평단·매도가 알림이 가요.\n(친구에게 숨긴 종목이면 알림이 가지 않아요)")) return;
-          bbOffQuiet(h.symbol); wrap.style.opacity = ".45"; wrap.style.pointerEvents = "none"; log(h.symbol + " 매도 처리 중…");           // 바로 흐리게: 서버 응답 기다리는 동안 먹통처럼 보이지 않게
-          const hs0 = (holdAl || {})[h.symbol] ? api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }).catch(() => {}) : null;   // 알림 정리는 동시에
-          let x; try { x = await api({ action: "removeHolding", token: myToken, symbol: h.symbol }); } catch (e) { x = { msg: "매도 처리에 실패했어요" }; wrap.style.opacity = ""; wrap.style.pointerEvents = ""; }
-          if (x && x.ok !== false) wrap.remove(); if (hs0) await hs0;
-          log(x.msg); loadHoldings();
+          if (!confirm(h.symbol + " 을(를) 매도 처리할까요?\n보유 종목에서 삭제되고, 친구들에게 수익률·평단·매도가 알림이 가요.")) return;
+          sellNow(h.symbol, false);
         };
         const delQ = mkEl("button", "hBtn"); delQ.innerHTML = "<b>🤫 조용히 매도</b><small>친구에게 알리지 않아요</small>";
         delQ.onclick = async () => {
           if (!confirm(h.symbol + " 을(를) 친구 알림 없이 매도 처리할까요?\n보유 종목에서만 삭제돼요.")) return;
-          bbOffQuiet(h.symbol); wrap.style.opacity = ".45"; wrap.style.pointerEvents = "none"; log(h.symbol + " 매도 처리 중…");           // 바로 흐리게: 서버 응답 기다리는 동안 먹통처럼 보이지 않게
-          const hs0 = (holdAl || {})[h.symbol] ? api({ action: "setHoldAlert", token: myToken, symbol: h.symbol, target: "", stop: "" }).catch(() => {}) : null;   // 알림 정리는 동시에
-          let x; try { x = await api({ action: "removeHolding", token: myToken, symbol: h.symbol, quiet: true }); } catch (e) { x = { msg: "매도 처리에 실패했어요" }; wrap.style.opacity = ""; wrap.style.pointerEvents = ""; }
-          if (x && x.ok !== false) wrap.remove(); if (hs0) await hs0;
-          log(x.msg); loadHoldings();
+          sellNow(h.symbol, true);
         };
         { const bfRow = mkEl("div", "hSec"); const bfB = botSwitch("🤖 봇 따라가기");
           bfB._paint = () => bfB._set(botSet && botSet[h.symbol]); bfB._paint();
@@ -4386,12 +4406,6 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         { if (botSet && botSet[h.symbol] === "bot" && !(botWhy && botWhy[h.symbol])) { const nb = mkEl("div", "alertHint", "🤖 산 이유 기록 없음 (기록 기능 추가 전에 편입) · 봇 기준: 20일선 상승 전환 또는 주봉 음봉→양봉 전환"); nb.style.cssText = "margin:4px 0 6px;opacity:.8"; bfRow.appendChild(nb); } }
         { const wy = botWhy && botWhy[h.symbol]; if (wy && botSet && botSet[h.symbol] === "bot") { const wb = mkEl("div", "alertHint", "🤖 봇이 산 이유 (" + (wy.d || "") + "): " + wy.w); wb.style.cssText = "margin:4px 0 6px;color:var(--fg,inherit);opacity:.9"; bfRow.appendChild(wb); } }
         bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint", "켜 두면 이 종목에 매도 신호가 뜰 때 보유 목록에서 자동으로 정리해요 (실제 주문 X)")); det.appendChild(bfRow); loadBotFollow(); }
-        const hidRow = mkEl("div", "hSec hSeg"); hidRow.appendChild(mkEl("div", "hSecT", "친구에게 이 종목 공개"));
-        const hMsg2 = mkEl("span", "btApplyMsg");
-        const hb1 = mkEl("button", "hSegB", "🙈 숨기기"), hb2 = mkEl("button", "hSegB", "👁 보이기");
-        hb1.onclick = async () => { const x = await api({ action: "setHidden", token: myToken, symbol: h.symbol, hidden: true }); hMsg2.textContent = x.msg || ""; };
-        hb2.onclick = async () => { const x = await api({ action: "setHidden", token: myToken, symbol: h.symbol, hidden: false }); hMsg2.textContent = x.msg || ""; };
-        { const sg = mkEl("div", "hSegRow"); sg.appendChild(hb1); sg.appendChild(hb2); hidRow.appendChild(sg); } hidRow.appendChild(hMsg2); det.appendChild(hidRow);
         { const sellRow = mkEl("div", "hBtns"); sellRow.appendChild(del); sellRow.appendChild(delQ); det.appendChild(sellRow); }
         wrap.appendChild(det);
         const exp = mkEl("div", "expHint mini", "⚙️ 매도·알림");                              // 펼치면 매도·목표가·알림 전략이 나온다는 안내
@@ -4474,12 +4488,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (title) { const h = mkEl("div", "secHead"); h.appendChild(mkEl("h3", null, title)); card.appendChild(h); }
       [["mmOpen", "button", "mmHd"], ["mmBook", "div", "mmMonths"], ["mmBox", "div", "mmBox"], ["mmMOpen", "button", "mmHd mmMOpen"], ["mmMonths", "div", "mmMonths"]].forEach(([k, t, cls]) => { const e = el[k] = mkEl(t, cls); if (t === "button") e.type = "button"; else e.style.display = "none"; card.appendChild(e); });
     function mmHead() {                                           // 홈에 늘 보이는 두 줄: 총금액(누르면 입력) · 월별 수익률(누르면 달마다)
-      const rows = mmCalc(mmLoad()).rows, r = rows[rows.length - 1];
+      const all = mmCalc(mmLoad()), rows = all.rows, r = rows[rows.length - 1];
       const put = (id, box, small, big, pct) => { const h = el[id], l = mkEl("span", "l"); h.textContent = ""; l.appendChild(mkEl("small", null, small)); l.appendChild(mkEl("b", null, big)); h.appendChild(l);
-        if (pct) h.appendChild(mkEl("span", "p " + mmSg(r.gain), mmP2(r.pct))); h.appendChild(mkEl("small", null, el[box].style.display === "none" ? "▾" : "▴")); };
+        if (pct) { const q = mkEl("span", "p " + mmSg(pct[1])); q.appendChild(mkEl("small", null, pct[0] + " ")); q.appendChild(document.createTextNode(mmP2(pct[1]))); h.appendChild(q); } h.appendChild(mkEl("small", null, el[box].style.display === "none" ? "▾" : "▴")); };
       const bk = store.book && store.book(), auto = !!(bk && bk.cash != null && bk.pos.length); mmBookPaint(bk);
-      put("mmOpen", "mmBox", r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" + (auto ? " · 자동 계산" : "") : "💰 총금액", r ? mmWon(r.v) : "금액 적기");
-      put("mmMOpen", "mmMonths", r && r.pct != null ? "📅 " + Number(r.k.slice(5)) + "월 손익 " + mmPlus(Math.round(r.gain)) : "📅 눌러서 달마다 보기", "월별 수익률", r && r.pct != null);
+      put("mmOpen", "mmBox", r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" + (auto ? " · 자동 계산" : "") : "💰 총금액", r ? mmWon(r.v) : "금액 적기", all.pct != null ? ["전체", all.pct] : null);
+      put("mmMOpen", "mmMonths", r && r.pct != null ? "📅 " + Number(r.k.slice(5)) + "월 손익 " + mmPlus(Math.round(r.gain)) : "📅 눌러서 달마다 보기", "월별 수익률", r && r.pct != null ? [Number(r.k.slice(5)) + "월", r.pct] : null);
     }
     function mmBookPaint(bk) {                                    // 산 종목별 지금 금액 + 남은 현금 (총금액을 펼쳤을 때만)
       const box = el.mmBook; box.textContent = ""; box.style.display = bk && bk.pos.length && el.mmBox.style.display !== "none" ? "block" : "none"; if (box.style.display === "none") return;
@@ -4496,6 +4510,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const nav = mkEl("div", "mmYr"), at = ys.indexOf(mmYr), go = (t, n) => { const x = mkEl("button", null, t); x.type = "button"; x.disabled = !ys[n]; x.onclick = () => { mmYr = ys[n]; mmSel = ""; mmList(); }; return x; };
       nav.appendChild(go("◀", at - 1)); nav.appendChild(mkEl("b", null, mmYr + "년")); nav.appendChild(go("▶", at + 1)); box.appendChild(nav);
       const line = (cls, a, b, c, g) => { const w = mkEl("div", "mmTr " + cls); w.appendChild(mkEl("span", null, a)); w.appendChild(mkEl("span", g == null ? "" : mmSg(g), b)); w.appendChild(mkEl("span", g == null ? "" : mmSg(g), c)); box.appendChild(w); return w; };
+      {                                                          // 1~12월 수익률 막대: 수익은 위(빨강), 손실은 아래(파랑). 막대를 누르면 그달이 펼쳐짐
+        const g = mkEl("div", "mmBars"), vs = hit.map((r) => r.pct || 0), up = Math.max(0, ...vs), dn = Math.max(0, ...vs.map((v) => -v)), H = 96, tot = up + dn, uh = tot ? Math.max(up ? 14 : 0, Math.round(H * up / tot)) : 0, dh = tot ? H - uh : 0;
+        for (let m = 1; m <= 12; m++) {
+          const k = mmYr + "-" + String(m).padStart(2, "0"), r = rs.find((q) => q.k === k), v = r && r.pct != null ? r.pct : null, c = mkEl("div", "mmBar" + (mmSel === k ? " on" : "")), a = mkEl("div", "u"), z = mkEl("div", "d"), px = v ? Math.max(3, Math.round(Math.abs(v) / (v > 0 ? up : dn) * (v > 0 ? uh : dh))) : 0;
+          a.style.height = uh + 14 + "px"; z.style.height = dh + (dn ? 14 : 0) + "px";
+          const lb = v != null ? mkEl("small", mmSg(v), (v > 0 ? "+" : "") + v.toFixed(1)) : null, i = px ? mkEl("i") : null; if (i) { i.style.height = px + "px"; i.style.background = v > 0 ? "var(--up)" : "var(--down)"; }
+          if (v != null && v >= 0) { a.appendChild(lb); if (i) a.appendChild(i); } else if (v != null) { z.appendChild(i); z.appendChild(lb); }
+          c.appendChild(a); c.appendChild(z); c.appendChild(mkEl("em", null, m + (m === 1 || m === 12 ? "월" : ""))); if (r) { c.style.cursor = "pointer"; c.onclick = () => { mmSel = mmSel === k ? "" : k; mmList(); }; } g.appendChild(c);
+        }
+        box.appendChild(mkEl("div", "mmMsg", "달마다 수익률 (%)")); box.appendChild(g);
+      }
       line("hd", "월", "손익", "수익률");
       line("sum", "합계", hit.length ? mmPlus(Math.round(gain)) : "-", pct != null ? mmP2(pct) : "-", hit.length ? gain : null);
       rs.slice().reverse().forEach((r) => {
@@ -4552,7 +4577,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
       return () => { mmHead(); if (el.mmMonths.style.display !== "none") mmList(); };
     }
-    const mmMe = mmMake($("mmCardMe"), "💰 내 자산", mmMine);
+    const mmMe = mmMake($("mmCardMe"), "", mmMine);
     { let n = 0; const t = setInterval(() => { if (myToken || ++n > 30) { clearInterval(t); mmPull(6 * 3600e3); } }, 2000); }
     async function mmOthersLoad() {                               // 관리자: 등록한 사람별 금액 (이 폰에 저장하지 않고 볼 때마다 받음)
       const box = $("mmOthers"); box.textContent = ""; box.appendChild(mkEl("div", "mmMsg", "불러오는 중…")); let r = null;
@@ -7306,7 +7331,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (cp && cp.items && !recData) { setTimeout(() => { if (recData) return; recData = cp.items; recNext = cp.next || recNext; recBbs = cp.bbs || null; recAi = (cp.ai || []).filter((x) => x.w20); recFlip = cp.flip || []; try { paintTodayRec(); } catch (e) {} }, 0); }
       else skelFill($("todayRec"), 1, 120);
       const fetchPicks = (n) => api({ action: "getPicks", token: myToken }).then((r) => {
-        if (r && r.ok) { recData = r.items || []; recNext = r.next || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); recFlip = r.flip || recFlip; try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], next: r.next || [], bbs: r.bbs || null, ai: r.ai || [], flip: r.flip || [] }); return; }
+        if (r && r.ok) { recData = r.items || []; recNext = r.next || []; recUpd = String(r.updated || ""); recBbs = r.bbs || null; recAi = (r.ai || []).filter((x) => x.w20); recFlip = r.flip || recFlip; try { paintTodayRec(); } catch (e) {} lsSet("sigPicks", { items: r.items || [], next: r.next || [], bbs: r.bbs || null, ai: r.ai || [], flip: r.flip || [], updated: r.updated || "", groups: r.groups || null }); return; }
         throw new Error((r && r.msg) || "fail");
       }).catch(() => {                                                         // 구글 서버가 처음엔 느리거나 실패할 수 있어서 두 번까지 다시 시도하고, 그래도 안 되면 안내 + 다시 불러오기 버튼
         if (recData) return;
@@ -7503,20 +7528,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       r.coins.forEach((x) => {
         const c = mkEl("div", "coinCard"); c.onclick = () => goAna(x.sym + "-USD");
         const ud = (v) => v == null ? "" : v >= 0 ? "up" : "down", sgn = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
-        const top = mkEl("div", "coinTop"), nm = mkEl("div", "coinNm"); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(mkEl("span", "coinSym", x.sym)); top.appendChild(nm);
-        top.appendChild(mkEl("span", "coinChg " + ud(x.d1), (x.d1 >= 0 ? "▲ " : "▼ ") + sgn(x.d1).replace("+", "").replace("-", "") + " · 하루")); c.appendChild(top);
+        const top = mkEl("div", "coinTop"), nm = mkEl("div", "coinNm"), rt = mkEl("div", "coinR"); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(mkEl("span", "coinSym", x.sym)); top.appendChild(nm);
         const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4, usdTx = x.usd ? "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) : "";
-        const pxr = mkEl("div", "coinPxRow"); pxr.appendChild(mkEl("span", "coinPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" : usdTx));
-        if (x.krw && usdTx) pxr.appendChild(mkEl("span", "coinUsd", usdTx)); if (x.ex) pxr.appendChild(mkEl("span", "coinEx", x.ex)); c.appendChild(pxr);
-        const sp = mkEl("div", "recSpark"); sp.style.marginTop = "6px"; sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
-        const chips = mkEl("div", "coinChips");
-        [["7일", x.d7], ["30일", x.d30]].forEach((q) => { const ch = mkEl("span", "cChip"); ch.appendChild(mkEl("small", null, q[0])); ch.appendChild(mkEl("b", ud(q[1]), sgn(q[1]))); chips.appendChild(ch); });
-        { const ch = mkEl("span", "cChip"); ch.appendChild(mkEl("small", null, "고점 대비")); ch.appendChild(mkEl("b", "down", x.fromHigh.toFixed(0) + "%")); chips.appendChild(ch); }
-        c.appendChild(chips);
-        if (x.dayGreen != null) { const cd = mkEl("div", "coinCandle"); cd.appendChild(mkEl("small", null, "평균 캔들")); [["일봉", x.dayGreen], ["주봉", x.weekGreen]].forEach((q) => cd.appendChild(mkEl("span", "cTag " + (q[1] ? "up" : "down"), q[0] + " " + (q[1] ? "▲ 양봉" : "▼ 음봉")))); c.appendChild(cd); }
+        rt.appendChild(mkEl("div", "coinPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" : usdTx)); rt.appendChild(mkEl("div", "coinDay " + ud(x.d1), "하루 " + sgn(x.d1))); top.appendChild(rt); c.appendChild(top);
+        const sp = mkEl("div", "recSpark"); sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
+        const st = mkEl("div", "coinStat");
+        [["7일", ud(x.d7), sgn(x.d7)], ["30일", ud(x.d30), sgn(x.d30)], ["고점 대비", "down", x.fromHigh.toFixed(0) + "%"]].forEach((q) => { const d = mkEl("div"); d.appendChild(mkEl("small", null, q[0])); d.appendChild(mkEl("b", q[1], q[2])); st.appendChild(d); });
+        c.appendChild(st);
+        if (x.dayGreen != null) { const cd = mkEl("div", "coinHa", "평균 캔들"); [["일봉", x.dayGreen], ["주봉", x.weekGreen]].forEach((q) => cd.appendChild(mkEl("b", q[1] ? "up" : "down", q[0] + " " + (q[1] ? "▲" : "▼")))); c.appendChild(cd); }
         box.appendChild(c);
       });
-      box.appendChild(mkEl("div", "alertHint", "달러 시세(야후) 기준이고, 원화는 환율로 바꾼 값이라 국내 거래소 가격(김치 프리미엄)과는 조금 달라요."));
+      if (!r.ex) box.appendChild(mkEl("div", "alertHint", "달러 시세(야후) 기준이고, 원화는 환율로 바꾼 값이라 국내 거래소 가격(김치 프리미엄)과는 조금 달라요."));
     }
     function loadCoins() {
       if (!myToken) { $("coinList").textContent = ""; $("coinList").appendChild(mkEl("div", "alertHint", "코인 시세는 '알림 받기'로 등록하면 보여요.")); return; }

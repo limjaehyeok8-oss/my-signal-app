@@ -50,7 +50,7 @@ function getSectorLeaders(token) {
     return {s: r.s, n: r.n, w1: r.w1, m1: r.m1, m3: r.m3, stocks: st};
   }).filter(function (x) { return x.stocks.length; });
   var out = {ok: true, secs: secs, at: sec.at};
-  try { cache.put("secldr_v17", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("secldr_v17", JSON.stringify(out), _quietTtl(7200)); } catch (e) {}
   return out;
 }
 

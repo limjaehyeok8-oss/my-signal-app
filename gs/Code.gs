@@ -396,7 +396,7 @@ function _searchNaver(query) {
 
 // 현재가 여러 개. 같은 가격을 4분 안에 또 받으면 구글 호출 없이 저장값을 써요 (10분 알림 한 번에 보유·관심·볼린저가 같은 종목을 세 번 받던 것 줄이기)
 function _pxCachePut(map) {
-  try { var put = {}; for (var s in map) { if (map[s] > 0) put["px1_" + s] = String(map[s]); } CacheService.getScriptCache().putAll(put, 240); } catch (e) {}
+  try { var put = {}; for (var s in map) { if (map[s] > 0) put["px1_" + s] = String(map[s]); } _putSym(put, 4, 240); } catch (e) {}
 }
 function fetchPrices(symbols) {
   var out = {}, need = [], hit = {};

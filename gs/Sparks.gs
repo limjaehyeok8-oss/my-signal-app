@@ -35,7 +35,7 @@ function getSparks(token, symbols) {
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
         map[s] = v;
-        try { cache.put("spk19_" + s, JSON.stringify(v), 1800); } catch (e) {}
+        try { cache.put("spk19_" + s, JSON.stringify(v), _symTtl(s, 1800)); } catch (e) {}
       } catch (e) {}
     });
   }

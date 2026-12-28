@@ -326,7 +326,7 @@ function _defaultBadges(syms) {
       } catch (e) {}
       out[s] = b; put["fst_" + s] = b;
     });
-    try { cache.putAll(put, 1200); } catch (e) {}
+    _putSym(put, 4, 1200);
   }
   return out;
 }

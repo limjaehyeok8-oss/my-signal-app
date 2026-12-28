@@ -447,21 +447,20 @@ function _picksFresh(lastMs) {
 function getPicks(token, force) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var sh = getPicksSheet();
-  var o = {}, upd = "", lastMs = 0;
-  if (sh.getLastRow() >= 2) {
-    var v = sh.getRange(2, 1, 1, 2).getValues()[0];
+  var o = {}, upd = "", lastMs = 0, v = sh.getLastRow() >= 2 ? sh.getRange(2, 1, 1, 5).getValues()[0] : null;   // 한 줄을 한 번에 읽음 (따로 네 번 읽으면 느림)
+  if (v) {
     upd = String(v[0] || "");
     if (v[0] instanceof Date) lastMs = v[0].getTime();
     else if (/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(upd)) lastMs = new Date(upd.slice(0, 10) + "T" + upd.slice(11, 16) + ":00+09:00").getTime();
     try { o = JSON.parse(String(v[1] || "{}")); } catch (e) { o = {}; }
   }
   var ai = null;
-  try { if (sh.getLastRow() >= 2) { var av = String(sh.getRange(2, 4).getValue() || ""); if (av) ai = JSON.parse(av); } } catch (e) {}
+  try { if (v) { var av = String(v[3] || ""); if (av) ai = JSON.parse(av); } } catch (e) {}
   var flip = null;
-  try { if (sh.getLastRow() >= 2) { var fv = String(sh.getRange(2, 5).getValue() || ""); if (fv) flip = JSON.parse(fv); } } catch (e) {}
+  try { if (v) { var fv = String(v[4] || ""); if (fv) flip = JSON.parse(fv); } } catch (e) {}
   var bbs = null, bbOld = false;
   try {
-    if (sh.getLastRow() >= 2) { var bv = String(sh.getRange(2, 3).getValue() || ""); if (bv) bbs = JSON.parse(bv); }
+    if (v) { var bv = String(v[2] || ""); if (bv) bbs = JSON.parse(bv); }
     bbOld = !!(bbs && bbs.length && !("ow" in bbs[0]));        // 이탈 뒤 성적 계산이 들어가기 전 형식 → 새로 계산 필요
   } catch (e) {}
   // 새로고침 버튼(force)이거나 아직 결과가 없으면 뒤에서 다시 계산 (10분 안에 또 누르면 무시)

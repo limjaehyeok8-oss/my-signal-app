@@ -208,7 +208,7 @@ function getHeat(token, symbols) {
         out[s] = o; put["heat_" + s] = JSON.stringify(o);
       } catch (e) {}
     });
-    try { cache.putAll(put, 60); } catch (e) {}
+    _putSym(put, 5, 60);
   }
   return {ok: true, q: out};
 }
@@ -470,7 +470,7 @@ function getSectors(token) {
   });
   if (!rows.length) return {ok: false, msg: "업종 데이터를 불러오지 못했어요"};
   var out = {ok: true, rows: rows, at: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("sectors_v3", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("sectors_v3", JSON.stringify(out), _quietTtl(7200)); } catch (e) {}
   return out;
 }
 
@@ -532,7 +532,26 @@ function _extTtl() {
     if (_usHoliday(ymd) && hm < 2000) return 1800;
     if (hm >= 930 && hm < 1600) return 120;                                              // 정규장
   } catch (e) {}
-  return 45;
+  return 120;                                                                            // 프리·애프터·데이장도 정규장과 같은 2분
+}
+// 정규장이 닫혀 있으면 일봉 값이 안 바뀌니 다음 개장까지(최대 6시간) 저장하고, 열려 있으면 원래 시간(base초)만 저장
+function _quietTtl(base, kr) {
+  try {
+    var tz = kr ? "Asia/Seoul" : "America/New_York", now = new Date(), hm = Number(_FD(now, tz, "HHmm")), d = Number(_FD(now, tz, "u")), open = kr ? 540 : 570, close = kr ? 1600 : 1630;
+    if (d >= 6 || (!kr && _usHoliday(_FD(now, tz, "yyyy-MM-dd"))) || hm >= close) return 21600;
+    var left = (open - (Math.floor(hm / 100) * 60 + hm % 100)) * 60;                       // 개장까지 남은 초
+    if (left > 0) return Math.max(60, Math.min(21600, left));
+  } catch (e) {}
+  return base;
+}
+function _symTtl(s, base) {                                                              // 코인·환율·지수·선물은 늘 원래 시간
+  if (/\.K[SQ]$/.test(s)) return _quietTtl(base, true);
+  return /^[A-Z]{1,5}([.\-][A-Z])?$/.test(s) ? _quietTtl(base) : base;
+}
+function _putSym(put, cut, base) {                                                       // put 키 앞 cut글자를 뗀 게 종목 이름
+  var g = {}, c = CacheService.getScriptCache();
+  for (var k in put) { var t = _symTtl(k.slice(cut), base); (g[t] = g[t] || {})[k] = put[k]; }
+  for (var t2 in g) { try { c.putAll(g[t2], Number(t2)); } catch (e) {} }
 }
 
 
