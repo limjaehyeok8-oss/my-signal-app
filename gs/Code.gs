@@ -403,19 +403,39 @@ function fetchPrices(symbols) {
   try { hit = CacheService.getScriptCache().getAll(symbols.map(function (s) { return "px1_" + s; })); } catch (e) {}
   symbols.forEach(function (s) { var v = Number(hit["px1_" + s]); if (v > 0) out[s] = v; else need.push(s); });
   if (!need.length) return out;
-  var resps = _UFA(need.map(function (s) {
-    return {
-      url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5d&interval=1d",
-      muteHttpExceptions: true
-    };
-  }));
-  var got = {};
-  resps.forEach(function (r, i) {
-    try { out[need[i]] = JSON.parse(r.getContentText()).chart.result[0].meta.regularMarketPrice; got[need[i]] = out[need[i]]; }
-    catch (e) { out[need[i]] = null; }
+  var resps = null;
+  try {
+    resps = _UFA(need.map(function (s) {
+      return {
+        url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5d&interval=1d",
+        muteHttpExceptions: true
+      };
+    }));
+  } catch (eU) { resps = null; }                                                  // 구글 사용량 보호·한도 초과 등
+  var got = {}, snap = null;
+  need.forEach(function (sy, i) {
+    var v = null;
+    try { v = JSON.parse(resps[i].getContentText()).chart.result[0].meta.regularMarketPrice; } catch (e) { v = null; }
+    if (v > 0) { out[sy] = v; got[sy] = v; return; }
+    if (snap === null) snap = _pxSnap();                                           // 못 받은 종목은 깃허브가 1시간마다 저장한 값으로 대신 (구글 요청 1건)
+    out[sy] = snap && snap[sy] && snap[sy].px > 0 ? snap[sy].px : null;
   });
   _pxCachePut(got);
   return out;
+}
+function _pxSnap() {                                                              // data/px.json (깃허브가 1시간마다 저장) 을 1시간 동안 저장해 두고 읽음
+  try {
+    var cache = CacheService.getScriptCache(), hit = cache.get("pxsnap1");
+    if (hit) return JSON.parse(hit);
+    _UF_BYPASS = true;
+    var r;
+    try { r = _UF("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/main/data/px.json", {muteHttpExceptions: true}); } finally { _UF_BYPASS = false; }
+    if (r.getResponseCode() !== 200) return {};
+    var q = JSON.parse(r.getContentText()).q || {}, tiny = {};
+    Object.keys(q).forEach(function (k) { tiny[k] = {px: q[k].px}; });
+    try { cache.put("pxsnap1", JSON.stringify(tiny), 3600); } catch (e) {}
+    return tiny;
+  } catch (e) { return {}; }
 }
 
 function addHolding(token, symbol, avgPrice) {
