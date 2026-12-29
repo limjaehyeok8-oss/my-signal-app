@@ -8037,7 +8037,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       hero.appendChild(mkEl("div", "bhRet " + cls(b.ret), (b.ret >= 0 ? "▲ " : "▼ ") + bPct(b.ret)));
       const vs = b.ret - b.spy;
       const vsEl = mkEl("div", "bhVs " + cls(vs), vs >= 0 ? "S&P500보다 " + vs.toFixed(1) + "%p 앞서는 중" : "S&P500보다 " + Math.abs(vs).toFixed(1) + "%p 뒤처진 중");
-      hero.appendChild(vsEl); body.appendChild(hero);
+      hero.appendChild(vsEl);
+      try {                                                                        // 이 봇이 지금까지 정리한 거래의 승률·평균 수익 (봇이 시작한 뒤 기록 기준)
+        const s = b.stat || {}, n = s.n || 0, wn = s.win || 0, ls = n - wn;
+        const sg = (v) => (v >= 0 ? "+" : "") + Number(v).toFixed(1) + "%";
+        const t = n ? "🎯 승률 " + Math.round(wn / n * 100) + "% (" + n + "번 중 이익 " + wn + " · 손실 " + ls + ") · 평균 이익 " + sg(s.avgWin || 0) + " · 평균 손실 " + sg(s.avgLoss || 0) + " · 한 번당 평균 " + sg(((wn * (s.avgWin || 0)) + (ls * (s.avgLoss || 0))) / n) + " · 최대 낙폭 -" + Number(s.mdd || 0).toFixed(1) + "%" + (n < 10 ? " · 거래가 적어 참고만" : "") : "🎯 아직 정리한 거래가 없어서 승률은 몰라요 (최대 낙폭 -" + Number(s.mdd || 0).toFixed(1) + "%)";
+        const se = mkEl("div", "alertHint", t); se.style.cssText = "margin-top:6px;line-height:1.5"; hero.appendChild(se);
+      } catch (e) {}
+      body.appendChild(hero);
 
       // 1-2) 이 봇 따라가기: 봇이 지금 들고 있는 종목을 내 보유에 한 번에 반영 (실제 주문은 안 나가요)
       if (b.id === "m") {                                                          // 🚀 모멘텀 방식 자동 매수 (종목 복사가 아니라 같은 규칙으로 내 보유를 관리)
