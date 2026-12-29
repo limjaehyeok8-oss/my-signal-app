@@ -3105,8 +3105,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         catch (err) { wb.textContent = "👀 관심 종목에 추가"; wb.disabled = false; }
       };
       more.appendChild(wb); c.appendChild(more);
-      c.onclick = () => { more.style.display = more.style.display === "none" ? "block" : "none"; };
+      let histDone = false;
+      c.onclick = () => { more.style.display = more.style.display === "none" ? "block" : "none"; if (more.style.display !== "none" && !histDone) { histDone = true; const hb = mkEl("div", "pkWhy", "📊 이 종목 과거 성적 불러오는 중…"); hb.style.cssText = "margin-top:8px;white-space:pre-wrap"; more.insertBefore(hb, wb); fullGet(x.s).then((o) => { const bt = o && o.bt, s = bt && (bt.strategies || []).find((z) => z.key === "base"); if (!s || !s.n) { hb.textContent = "📊 이 종목 과거 성적: 저장된 기록이 없어요"; return; } const tr = s.trades || [], wn = tr.filter((t) => t.ret > 0).length, n = tr.length || s.n, sg = (v) => (v >= 0 ? "+" : "") + Number(v).toFixed(1) + "%"; hb.textContent = "📊 이 종목 과거 " + (bt.years || 5) + "년, 기본 전략(신호대로 사고 팔기)\n• 거래 " + n + "번 · 승률 " + Math.round(wn / n * 100) + "% (이익 " + wn + " · 손실 " + (n - wn) + ")\n• 평균 이익 " + sg(s.avgWin || 0) + " · 평균 손실 " + sg(s.avgLoss || 0) + " · 한 번당 평균 " + sg(s.avg || 0) + "\n• 총수익 " + sg(s.total || 0) + (bt.bh ? " (그냥 보유하면 " + sg(bt.bh.total || 0) + ")" : "") + (n < 10 ? "\n• 거래가 적어 참고만 하세요" : ""); }).catch(() => { hb.textContent = "📊 이 종목 과거 성적을 못 불러왔어요"; }); } };
       return c;
+    }
+    const fullMemo = {};
+    function fullGet(sym) {                                                          // 깃허브가 매일 저장해 두는 종목별 분석 파일 (구글 사용량 0)
+      sym = String(sym || "").toUpperCase();
+      if (!fullMemo[sym]) fullMemo[sym] = (async () => { try { if (typeof DecompressionStream === "undefined") return null; const q = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/full/" + encodeURIComponent(sym) + ".json.gz?t=" + Math.floor(Date.now() / 3600000)); if (!q.ok) return null; return await new Response(q.body.pipeThrough(new DecompressionStream("gzip"))).json(); } catch (e) { return null; } })();
+      return fullMemo[sym];
     }
     let recPer = (function () { try { return localStorage.getItem("sigRecPer") || "w"; } catch (e) { return "w"; } })();   // 추천 정렬 기준: w 주간 / m 월간
     const perVal = (x) => (recPer === "m" ? x.m1 : x.w1) != null ? (recPer === "m" ? x.m1 : x.w1) : x.ch;
