@@ -11,6 +11,10 @@ ns = {}; exec(compile(src, "px_snap", "exec"), ns)
 def main():
     L = ns["universe"]()
     if "SPY" not in L: L.append("SPY")
+    try:                                                                       # 한국 ETF(앱 한국 ETF 탭 종목)도 같이 저장
+        for r in json.load(open("data/kretf.json", encoding="utf-8")).get("rows", []):
+            if r.get("s") and r["s"] not in L: L.append(r["s"])
+    except Exception as e: print("kretf 목록 못 읽음", e)
     os.makedirs("ch", exist_ok=True); ok = 0; N = 260
     for i in range(0, len(L), 100):
         part = L[i:i + 100]
