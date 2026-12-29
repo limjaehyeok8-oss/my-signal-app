@@ -306,8 +306,8 @@ function _badgeFromState(st) {
 // 기본 전략 기준 상태 뱃지 (종목별 20분 캐시, 안 캐시된 것만 한꺼번에 가져옴)
 function _defaultBadges(syms) {
   var cache = CacheService.getScriptCache(), out = {}, need = [], hit = {};
-  try { hit = cache.getAll(syms.map(function (s) { return "fst_" + s; })); } catch (e) {}
-  syms.forEach(function (s) { if (hit["fst_" + s]) out[s] = hit["fst_" + s]; else need.push(s); });
+  try { hit = cache.getAll(syms.map(function (s) { return "fst2_" + s; })); } catch (e) {}
+  syms.forEach(function (s) { if (hit["fst2_" + s]) out[s] = hit["fst2_" + s]; else need.push(s); });
   if (need.length) {
     var reqs = need.map(function (s) {
       return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=1y&interval=1d", muteHttpExceptions: true};
@@ -324,9 +324,9 @@ function _defaultBadges(syms) {
           if (d && d.closes.length >= 60) { b = _badgeFromState(getSignalState(d, calculateHeikinAshi_GAS(d))); okk = true; }
         }
       } catch (e) {}
-      out[s] = b; if (okk) put["fst_" + s] = b;
+      out[s] = b; if (okk) put["fst2_" + s] = b;
     });
-    _putSym(put, 4, 1200);
+    _putSym(put, 5, 1200);
   }
   return out;
 }
