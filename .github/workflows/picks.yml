@@ -25,7 +25,7 @@ jobs:
           git checkout --orphan snapdata-tmp
           git rm -rf . -q; git clean -fdxq
           git checkout snapdata-old -- . 2>/dev/null || true
-          cp -r /tmp/out/* ./
+          rm -rf sd; cp -r /tmp/out/* ./
           git add -A
           git commit -q -m "저장분 갱신"
           git push -f origin HEAD:snapdata
