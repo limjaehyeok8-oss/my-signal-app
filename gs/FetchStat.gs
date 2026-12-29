@@ -19,12 +19,14 @@ function _ufTick(n, host) {
   } catch (e) {}
 }
 function _ufGuardKey() { return "UG_" + _FD(new Date(), "America/Los_Angeles", "yyyyMMdd"); }
-function _ufToday() {                                                             // 구글 하루(미국 서부 자정에 초기화) 기준 지금까지 센 요청 수. 처음이면 한국시간 오늘 합계로 시작
+function _ufToday() {                                                             // 구글 하루(미국 서부 자정에 초기화) 기준 지금까지 센 요청 수. 새 하루의 처음이면: 한국 오후 5시 이후엔 0부터, 그 전이면 한국시간 오늘 합계로 시작
   try {
-    var p = PropertiesService.getScriptProperties(), v = p.getProperty(_ufGuardKey());
-    if (v != null) return Number(v) || 0;
-    if (Number(_FD(new Date(), "Asia/Seoul", "HH")) >= 17) return 0;                 // 한국 오후 5시 이후 = 구글 새 하루가 막 시작 → 0부터
-    var o = JSON.parse(p.getProperty("UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) || "{}"), t = 0; Object.keys(o).forEach(function (k) { t += o[k]; }); return t;
+    var p = PropertiesService.getScriptProperties(), gk = _ufGuardKey(), v = p.getProperty(gk), fk = "UGS_" + gk.slice(3);
+    if (v != null && p.getProperty(fk)) return Number(v) || 0;
+    var seed = 0;
+    if (Number(_FD(new Date(), "Asia/Seoul", "HH")) < 17) { var o = JSON.parse(p.getProperty("UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) || "{}"); Object.keys(o).forEach(function (k) { seed += o[k]; }); }
+    p.setProperty(gk, String(seed)); p.setProperty(fk, "1");                    // (예전 코드가 잘못된 시작값으로 만든 오늘 값도 여기서 한 번 바로잡음)
+    return seed;
   } catch (e) { return 0; }
 }
 var _UF_BYPASS = false, UF_GUARD = 18000;                                                              // 하루 한도(약 20,000)를 다 채우지 않도록: 이 수를 넘기면 새 요청을 막음
