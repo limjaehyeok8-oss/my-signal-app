@@ -727,6 +727,21 @@ function checkOneHoldingAndAlert(symbol, avgPrice) {
 // ==========================================================
 // 두 파일이 같이 쓰는 기본 지표
 // ==========================================================
+// 분배금(배당) 기준일에 야후가 아직 과거 가격을 조정하지 않은 종목: 토스·증권사처럼 과거 가격을 분배금만큼 낮춰 이어 붙임 (가짜 폭락 신호 방지)
+// [날짜(한국 yyyy-MM-dd), 분배금(원)] — 금액은 토스 전일 종가(85,290)와 야후 원본 종가(87,980)의 차이로 추정한 값
+var DIV_ADJ = {"365780.KS": [["2026-12-29", 2690]]};
+function _manualDivAdj(f, rawc, sym) {
+  var list = sym && DIV_ADJ[sym]; if (!list) return;
+  for (var j = 0; j < list.length; j++) {
+    var k = -1;
+    for (var i = 0; i < f.timestamps.length; i++) { if (new Date((f.timestamps[i] + 9 * 3600) * 1000).toISOString().slice(0, 10) >= list[j][0]) { k = i; break; } }
+    if (k < 1) continue;
+    var raw = rawc[k - 1], amt = list[j][1];
+    if (!(raw > 0) || Math.abs(f.closes[k - 1] - raw) / raw > 0.002) continue;      // 야후가 이미 조정했으면 손대지 않음
+    var fac = (raw - amt) / raw;
+    for (var m = 0; m < k; m++) { f.opens[m] *= fac; f.highs[m] *= fac; f.lows[m] *= fac; f.closes[m] *= fac; }
+  }
+}
 function processYahooData(data) {
   if (!data || !data.chart || !data.chart.result) return null;
   var res = data.chart.result[0];
@@ -735,10 +750,11 @@ function processYahooData(data) {
     ? res.indicators.adjclose[0].adjclose
     : q.close;
   var timestamps = res.timestamp;
-  var f = {opens: [], closes: [], highs: [], lows: [], volumes: [], dates: [], timestamps: []};
+  var f = {opens: [], closes: [], highs: [], lows: [], volumes: [], dates: [], timestamps: []}, rawc = [];
 
   for (var i = 0; i < adj.length; i++) {
     if (adj[i] != null && q.open[i] != null && q.high[i] != null && q.low[i] != null && q.volume[i] != null) {
+      rawc.push(q.close[i] != null ? parseFloat(q.close[i]) : parseFloat(adj[i]));
       f.opens.push(parseFloat(q.open[i]));
       f.closes.push(parseFloat(adj[i]));
       f.highs.push(parseFloat(q.high[i]));
@@ -751,6 +767,7 @@ function processYahooData(data) {
       f.timestamps.push(timestamps[i]);
     }
   }
+  try { _manualDivAdj(f, rawc, res.meta && res.meta.symbol); } catch (e) {}
   var gran = res.meta && res.meta.dataGranularity;
   if (gran === "1d") {                                       // 휴장일에 야후가 붙이는 '거래량 0 · 시가=고가=저가=종가' 빈 봉은 지움 → 전 거래일 신호가 그대로 남음 (지수·환율처럼 원래 거래량 0인 종목은 앞 봉도 0이라 그대로 둠)
     var Z = f.closes.length - 1;
