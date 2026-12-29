@@ -22,7 +22,7 @@ const cs = {
   SpreadsheetApp: { openById: () => { throw new Error("no sheet"); } },
 };
 const ctx = vm.createContext(cs);
-const files = fs.readdirSync("gs").filter((f) => f.endsWith(".gs") && f !== "backtest.gs").sort();
+const files = fs.readdirSync("gs").filter((f) => f.endsWith(".gs")).sort();
 for (const f of files) {
   let src = fs.readFileSync(path.join("gs", f), "utf8");
   if (f === "Picks.gs") src = src.replace(/\d\.\d \* 60 \* 1000/g, "99 * 60 * 1000");            // 6분 제한 없음
