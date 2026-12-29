@@ -312,6 +312,11 @@
     .pkCard .pkTag { font-size: 13px; margin-top: 3px; }
     .recRow.ovl, .pkCard.ovl { outline: 2px solid #ffd54a !important; outline-offset: -2px; border-radius: 14px !important; box-shadow: 0 0 12px rgba(255,213,74,.28); }
     .recRow.ovl .rs::before, .pkCard.ovl .sym::before { content: "⭐ "; }
+    .pkCard.qPick { outline: 3px solid #2ecc8f !important; outline-offset: -3px; border-radius: 14px !important; box-shadow: 0 0 14px rgba(46,204,143,.35); }
+    html[data-ud="cb"] .pkCard.qPick { outline-color: #4da3ff !important; box-shadow: 0 0 14px rgba(77,163,255,.35); }
+    .qTag { font-size: 12px; font-weight: 800; margin: 2px 0; color: #2ecc8f; } html[data-ud="cb"] .qTag { color: #4da3ff; } html[data-theme="light"] .qTag { color: #12804f; }
+    .pkBadge.qB { color: #fff !important; background: #6b7585 !important; } .pkBadge.qB.g { background: #1a8058 !important; } .pkBadge.qB.b { background: #b05f1f !important; } html[data-ud="cb"] .pkBadge.qB.g { background: #1f6fd0 !important; }
+    .pkChart .pkRt { flex-wrap: wrap; } .pkChart .pkRt > * { white-space: nowrap; } .pkChart .pkRt .tossBtn { flex: none; margin-left: auto; }
     .pkCard .pkWhy { font-size: 12px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
     .mainTabs { overflow-x: auto; }
     .mainTabs button { font-size: 13px !important; padding: 12px 6px !important; white-space: nowrap; }
@@ -3149,8 +3154,24 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return wrap;
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
+    // 📊 실적 점수·매수 점수: 깃허브가 하루 한 번 계산해 둔 파일(q.json)을 읽어 카드에 바로 표시 (구글 호출 0). 지난 파일을 먼저 쓰고 새 파일이 오면 바꿈
+    let qMap = null, qAt = 0;
+    const QP_TX = "✅ 초록 테두리 = 먼저 볼 종목 (실적 70점 이상 + 매수 점수 4/4 + 40주선보다 60% 넘게 뜨지 않음). 이 조합의 수익률은 아직 시험 전이에요";
+    const isQPick = (o) => !!o && o.q >= 70 && o.z === 4 && o.g != null && o.g < 60;   // 초록 테두리 = 실적 70점↑ + 매수 점수 4/4 + 40주선 +60% 미만
+    function qPaint(c) {
+      const sym = c.dataset.qs, o = qMap && qMap[sym], hd = c.querySelector(".pkHead"); if (!hd) return;
+      c.querySelectorAll(".qB, .qTag").forEach((e) => e.remove()); c.classList.toggle("qPick", isQPick(o)); if (!o) return;
+      if (o.q != null) { const b = mkEl("span", "pkBadge qB" + (o.q >= 70 ? " g" : o.q >= 40 ? "" : " b"), "실적 " + o.q + "점"); b.title = o.n || ""; const sy = hd.querySelector(".sym"); if (sy) sy.after(b); else hd.prepend(b); }
+      if (isQPick(o)) hd.after(mkEl("div", "qTag", "✅ 먼저 볼 종목 · 매수 점수 4/4"));
+    }
+    async function qLoad() {
+      if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) qMap = p.m; }
+      if (Date.now() - qAt < 1800000) return; qAt = Date.now();
+      try { const r = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/q.json?t=" + Math.floor(Date.now() / 1800000)); if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.m) throw 0; qMap = j.m; lsSet("sigQ", { m: j.m, at: j.at }); document.querySelectorAll("[data-qs]").forEach(qPaint); } catch (e) { qAt = Date.now() - 1740000; }   // 실패하면 1분 뒤 다시
+    }
+    setTimeout(qLoad, 1500);
     function pkChartify(c, sym) {
-      c.classList.add("pkChart");
+      c.classList.add("pkChart"); c.dataset.qs = sym; qLoad(); qPaint(c);
       const sp = mkEl("div", "recSpark"), txt = c.textContent || "";
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-\d/.test(txt) ? "bb" : "";
       c.insertBefore(sp, c.firstChild); queueSpark(sym, sp);
@@ -3256,7 +3277,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const list = $("pickList"); list.textContent = "";
       if (!pickAi || !pickAi.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 아래 새로고침을 눌러 주세요 (계산에 몇 분 걸려요)")); return; }
       list.appendChild(mkEl("div", "alertHint", "AI 점수가 높은 종목 중 상승률(주간·월간) 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
-      list.appendChild(perChips(renderAiList));
+      list.appendChild(mkEl("div", "alertHint", QP_TX)); list.appendChild(perChips(renderAiList));
       appendLimited(list, pickAi.filter(trOk).slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
     // 🏭 시장 흐름에서 강한 업종 → 그 안에서 200일선 위·잡주 아님·장기 횡보 아님인 주도주를 상승률 순으로
@@ -3364,14 +3385,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 중 상승추세(200일선 위+우상향)인 종목만 전부 보여줘요. 상승률 높은 순이에요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       list.appendChild(perChips(renderNextSectors));
+      const qOf = (x) => { const o = qMap && qMap[x.s], q = o && o.q != null ? o.q : x.q; return q == null ? -1 : q; };
       NEXT_SECS.forEach((g) => {
-        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up && trOk(x)).sort((a, b) => ((b.q == null ? -1 : b.q) - (a.q == null ? -1 : a.q)) || perSort(a, b)), nup = all.length;
+        const tot = pickNext.filter((x) => x.g === g).length, all = pickNext.filter((x) => x.g === g && x.up && trOk(x)).sort((a, b) => (qOf(b) - qOf(a)) || perSort(a, b)), nup = all.length;
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px"; hd.textContent = g + " · 상승추세 " + nup + "개 (전체 " + tot + "개 중) · 실적 점수 높은 순"; list.appendChild(hd);
         appendLimited(list, all, false, "secnext" + g, true, (x, sg, rank) => {
           const c = aiCard(x, sg, rank), tg = c.querySelector(".pkTag");
           if (tg) tg.textContent = (x.up ? "" : (x.a200 ? "200선 위·기울기 약함 · " : "200선 아래 · ")) + (x.m3 != null ? "3개월 " + (x.m3 >= 0 ? "+" : "") + x.m3 + "%" : "");   // 섹터·상승추세는 위 제목에 있어서 생략, 실적은 오른쪽 위 배지로
           if (!x.up) c.style.opacity = ".6";
-          if (x.q != null) { c.style.position = "relative"; const bd = mkEl("span", null, "실적 " + x.q + "점"); bd.style.cssText = "position:absolute;top:8px;right:8px;z-index:2;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:" + (x.q >= 70 ? "#2ecc8f" : x.q >= 40 ? "#6b7585" : "#e8934a"); c.appendChild(bd); }
+          if (x.q != null && !(qMap && qMap[x.s] && qMap[x.s].q != null)) { c.style.position = "relative"; const bd = mkEl("span", null, "실적 " + x.q + "점"); bd.style.cssText = "position:absolute;top:8px;right:8px;z-index:2;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;background:" + (x.q >= 70 ? "#2ecc8f" : x.q >= 40 ? "#6b7585" : "#e8934a"); c.appendChild(bd); }
           return c;
         });
       });
