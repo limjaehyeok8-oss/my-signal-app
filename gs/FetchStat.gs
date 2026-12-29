@@ -23,6 +23,7 @@ function _ufToday() {                                                           
   try {
     var p = PropertiesService.getScriptProperties(), v = p.getProperty(_ufGuardKey());
     if (v != null) return Number(v) || 0;
+    if (Number(_FD(new Date(), "Asia/Seoul", "HH")) >= 17) return 0;                 // 한국 오후 5시 이후 = 구글 새 하루가 막 시작 → 0부터
     var o = JSON.parse(p.getProperty("UF_" + _FD(new Date(), "Asia/Seoul", "yyyyMMdd")) || "{}"), t = 0; Object.keys(o).forEach(function (k) { t += o[k]; }); return t;
   } catch (e) { return 0; }
 }
@@ -37,7 +38,7 @@ function fetchStatsData() {
     var det = []; try { var dj = JSON.parse(all["UD_" + k.slice(3)] || "{}"); det = Object.keys(dj).map(function (q) { return [q, dj[q]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 30); } catch (e3) {}
     out[k.slice(3)] = {total: tot, byFunction: rows.slice(0, 25), byDetail: det};
   });
-  return {ok: true, note: "한국시간 날짜별 · 요청 URL 개수 (하루 한도 약 20,000)", days: out};
+  return {ok: true, g: _ufToday(), note: "한국시간 날짜별 · 요청 URL 개수 (하루 한도 약 20,000)", days: out};
 }
 
 // ===== 빠른 날짜 문자열 (Utilities.formatDate 는 구글 서버에서 호출당 ~1ms 라, 분석 한 번에 3천 번 부르면 2초가 넘음) =====
