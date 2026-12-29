@@ -29,6 +29,10 @@ def main():
             except Exception: pass
     if len(q) < 0.5 * len(L): raise SystemExit("너무 적게 받음: %d/%d" % (len(q), len(L)))
     now = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
+    try:                                                                       # 한국 ETF 현재가도 (kretf.json 기준, 친구·내 종목 NaN 방지)
+        for r in json.load(open("data/kretf.json", encoding="utf-8")).get("rows", []):
+            if r.get("s") and r.get("p") and r["s"] not in q: q[r["s"]] = {"px": r["p"], "chg": 0}
+    except Exception as e: print("kretf 가격 못 붙임", e)
     json.dump({"ok": True, "q": q, "at": now.strftime("%m/%d %H:%M"), "ts": int(time.time())}, open("data/px.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("저장:", len(q), "/", len(L))
 main()

@@ -7036,8 +7036,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (snapSparkC[sym] !== undefined) return snapSparkC[sym];
       snapSparkC[sym] = null;
       try {
-        const q = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/" + encodeURIComponent(sym) + ".json?t=" + Math.floor(Date.now() / 900000)); if (!q.ok) return null;
-        const d = await q.json(), n = d.c.length; if (n < 30) return null;
+        let d = null; const q = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/" + encodeURIComponent(sym) + ".json?t=" + Math.floor(Date.now() / 900000));
+        if (q.ok) d = await q.json();
+        else if (typeof DecompressionStream !== "undefined") { const q2 = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/full/" + encodeURIComponent(sym) + ".json.gz?t=" + Math.floor(Date.now() / 900000)); if (q2.ok) { const o = await new Response(q2.body.pipeThrough(new DecompressionStream("gzip"))).json(), cd = o.fast && o.fast.cd; if (cd && cd.c) d = { o: cd.o, h: cd.h, l: cd.l, c: cd.c }; } }
+        if (!d || !d.c) return null; const n = d.c.length; if (n < 30) return null;
         const sma = (e) => d.c.map((_, i) => i < e - 1 ? null : +(d.c.slice(i - e + 1, i + 1).reduce((x, y) => x + y, 0) / e).toFixed(2)), m = sma(20), m2 = sma(200), mk = (K) => ({ o: d.o.slice(-K), h: d.h.slice(-K), l: d.l.slice(-K), c: d.c.slice(-K), m: m.slice(-K), m2: m2.slice(-K) });
         const v = mk(64); v.w = mk(Math.min(n, 200)); v.snap = 1; snapSparkC[sym] = v; return v;
       } catch (e) { return null; }

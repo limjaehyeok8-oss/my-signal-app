@@ -3,14 +3,24 @@ const fs = require("fs"), vm = require("vm"), cp = require("child_process"), pat
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const cache = new Map(), store = {}, props = {}, sheetCells = {};
 const resp = (code, text) => ({ getResponseCode: () => code, getContentText: () => text });
-function curlSync(url) {
-  try { const o = cp.execFileSync("curl", ["-s", "-m", "30", "-A", UA, "-w", "\n%{http_code}", url], { maxBuffer: 80e6 }).toString(), i = o.lastIndexOf("\n"); return resp(Number(o.slice(i + 1)) || 0, o.slice(0, i)); } catch (e) { return resp(0, ""); }
+function curlSync(url, opt) {
+  opt = opt || {};
+  try {
+    const hf = require("os").tmpdir() + "/h" + process.pid + "_" + Math.random().toString(36).slice(2), args = ["-s", "-m", "30", "-D", hf, "-w", "\n%{http_code}"], hd = Object.assign({}, opt.headers || {});
+    if (!hd["User-Agent"]) args.push("-A", UA);
+    Object.keys(hd).forEach((k) => args.push("-H", k + ": " + hd[k]));
+    if (String(opt.method || "").toLowerCase() === "post") { args.push("-X", "POST"); if (opt.contentType) args.push("-H", "Content-Type: " + opt.contentType); args.push("--data-binary", String(opt.payload || "")); }
+    args.push(url);
+    const o = cp.execFileSync("curl", args, { maxBuffer: 80e6 }).toString(), i = o.lastIndexOf("\n"), heads = {};
+    try { fs.readFileSync(hf, "utf8").split(/\r?\n/).forEach((ln) => { const m = ln.match(/^([^:]+):\s*(.*)$/); if (m) { const k = m[1].toLowerCase(); (heads[k] = heads[k] || []).push(m[2]); } }); fs.unlinkSync(hf); } catch (e) {}
+    const r = resp(Number(o.slice(i + 1)) || 0, o.slice(0, i)); r.getAllHeaders = () => { const x = {}; Object.keys(heads).forEach((k) => { x[k] = heads[k].length === 1 ? heads[k][0] : heads[k]; }); return x; }; return r;
+  } catch (e) { return resp(0, ""); }
 }
-const fetchOne = (r) => { const u = typeof r === "string" ? r : r.url; return cache.get(u) || curlSync(u); };
+const fetchOne = (r, o) => { const u = typeof r === "string" ? r : r.url, op = typeof r === "string" ? o : r; return cache.get(u) || curlSync(u, op); };
 const cs = {
   console, Date, Math, JSON, parseInt, parseFloat, isNaN, Number, String, Array, Object, RegExp, Error, Infinity, NaN, encodeURIComponent, decodeURIComponent, escape, unescape,
   Logger: { log: () => {} },
-  UrlFetchApp: { fetch: fetchOne, fetchAll: (rs) => rs.map(fetchOne) },
+  UrlFetchApp: { fetch: fetchOne, fetchAll: (rs) => rs.map((r) => fetchOne(r)) },
   CacheService: { getScriptCache: () => ({ get: (k) => store[k] == null ? null : store[k], put: (k, v) => { store[k] = v; }, remove: (k) => { delete store[k]; }, getAll: (ks) => { const o = {}; ks.forEach((k) => { if (store[k] != null) o[k] = store[k]; }); return o; }, putAll: (o) => Object.assign(store, o) }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] == null ? null : props[k], setProperty: (k, v) => { props[k] = String(v); }, deleteProperty: (k) => { delete props[k]; }, getProperties: () => Object.assign({}, props), setProperties: (o) => Object.assign(props, o) }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {}, waitLock: () => {} }) },
@@ -37,7 +47,7 @@ const fakeSheet = {
 };
 vm.runInContext(`
   getPicksSheet = function () { return __sheet; }; getHoldingsSheet = function () { return { getLastRow: function () { return 1; }, getRange: function () { return { getValues: function () { return []; } }; } }; };
-  _pickAutoFill = function () {}; _qualityFill = function () {}; botFollowRun = function () {}; notifyRecSubs = function () {}; runLog = function () {}; _picksFresh = function () { return false; };
+  _qualityFill = function () {}; botFollowRun = function () {}; notifyRecSubs = function () {}; runLog = function () {}; _picksFresh = function () { return false; };
 `, Object.assign(ctx, { __sheet: fakeSheet }));
 
 module.exports = { vm, ctx, cache, resp, sheetCells, UA, fs };
