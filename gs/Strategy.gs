@@ -316,15 +316,15 @@ function _defaultBadges(syms) {
     try { resps = _UFA(reqs); } catch (e) {}
     var put = {};
     need.forEach(function (s, i) {
-      var b = "⚪ 신호 없음";
+      var b = "⚪ 확인 못함", okk = false;                                     // 가져오기 실패(구글 한도 등)를 "신호 없음"으로 저장해 두지 않음
       try {
         var r = resps[i];
         if (r && r.getResponseCode() === 200) {
           var d = processYahooData(JSON.parse(r.getContentText()));
-          if (d && d.closes.length >= 60) b = _badgeFromState(getSignalState(d, calculateHeikinAshi_GAS(d)));
+          if (d && d.closes.length >= 60) { b = _badgeFromState(getSignalState(d, calculateHeikinAshi_GAS(d))); okk = true; }
         }
       } catch (e) {}
-      out[s] = b; put["fst_" + s] = b;
+      out[s] = b; if (okk) put["fst_" + s] = b;
     });
     _putSym(put, 4, 1200);
   }
