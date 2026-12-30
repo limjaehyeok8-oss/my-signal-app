@@ -701,18 +701,18 @@ function getSymbolAlerts(symbol) {
   if (todayBuySignal) alerts.push("🟢 추가 매수 타점 발생 (일봉 하이킨아시 반전)");
   if (cloverToday) alerts.push("☘️ 저점매수 신호 발생");
 
-  try {                                                              // 🚨🚨 초초위험 (40주선 +150%↑) 자리: 이 구간에 들어온 날부터 일주일 동안 매일 정리 알림 (🔥 개수와 상관없음)
+  try {                                                              // 🔥🔥 초고점 2번째 이상 + 40주선 +150%↑ ("여기서 정리" 자리): 뜬 뒤 일주일 동안 매일 정리 알림
     var _td = dData.timestamps.map(function (t) { return _FD(new Date(t * 1000), "America/New_York", "yyyy-MM-dd"); });
-    var _wk = [], _lk = "", _run = 0, _g40 = 0;
-    for (var _i = 0; _i < len; _i++) {
-      var _k = botWeekKey(_td[_i]); if (_k === _lk) _wk[_wk.length - 1] = dData.closes[_i]; else { _wk.push(dData.closes[_i]); _lk = _k; }
+    var _tp = _sparkTops(_td, dData.closes, dData.highs, 0);
+    if (_tp && _tp.hot && _tp.hot.n >= 2 && _tp.hot.age <= 7) {
+      var _wk = [], _lk = "";
+      for (var _i = 0; _i < len; _i++) { var _k = botWeekKey(_td[_i]); if (_k === _lk) _wk[_wk.length - 1] = dData.closes[_i]; else { _wk.push(dData.closes[_i]); _lk = _k; } }
       if (_wk.length >= 40) {
         var _s40 = 0; for (var _j = _wk.length - 40; _j < _wk.length; _j++) _s40 += _wk[_j];
-        _g40 = dData.closes[_i] / (_s40 / 40) - 1;
-        _run = _g40 >= 1.5 ? _run + 1 : 0;
-      } else _run = 0;
+        var _g40 = cp / (_s40 / 40) - 1;
+        if (_g40 >= 1.5) alerts.push("🚨 여기서 정리 (일주일간 매일 알림): 주봉 🔥🔥 초고점 " + _tp.hot.n + "번째 + 40주선 +" + Math.round(_g40 * 100) + "% — 과거에 이 자리 뒤 크게 빠진 경우가 많았어요");
+      }
     }
-    if (_run >= 1 && _run <= 7) alerts.push("🚨🚨 여기서 정리 (일주일간 매일 알림): 40주선 +" + Math.round(_g40 * 100) + "% 위 · 과거 13주 안에 -20% 넘게 빠진 비율 75%");
   } catch (e) {}
   var ctx = getSignalContext(dData, wData, haDaily, haWeekly, symbol);
   try { alerts = alerts.concat(bondRiskAlerts(symbol, dData)); } catch (e) {}
