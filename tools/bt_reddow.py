@@ -7,7 +7,14 @@ def lowbreak(l, c, q, k, end):                                 # q주 뒤부터 
         if all(l[p] < l[j] for j in range(p - k, i + 1) if j != p): L = l[p]
         if i > q and L is not None and c[i] < L: return i
     return None
-NM = ("바로", "RSI 꺾임", "저점 깨짐(앞뒤 1주)", "저점 깨짐(앞뒤 2주)", "반은 바로·반은 저점 깨짐", "1년 보유")
+def linestop(o, l, c, q, end):                                 # 손절선 = 주봉 종가 기준 가장 최근 눌림 저점(앞뒤 1주 종가보다 낮고 다음 주 종가가 올라와 확인된 것). 확인된 다음 주부터 장중에 닿으면 바로 팖(갭이면 시가). (주, 판 값, 선)
+    L = None
+    for i in range(max(3, q - 60), end + 1):
+        p = i - 2                                              # i-1주 종가까지만 보고 선을 정함
+        if c[p] < c[p-1] and c[p] < c[p+1]: L = c[p]
+        if i > q and L is not None and l[i] <= L: return i, min(o[i], L), L
+    return None
+NM = ("바로", "RSI 꺾임", "저점 깨짐(앞뒤 1주)", "저점 깨짐(앞뒤 2주)", "반은 바로·반은 저점 깨짐", "1년 보유", "손절선(반등 저점) 닿으면 바로", "손절선을 주 종가로 깨면 다음 주", "반은 바로·반은 손절선")
 def main():
     sys.stdout.reconfigure(encoding="utf-8"); D = load(); S = {}; R = []
     for k in ("미국 대형주", "미국 아무 종목(추첨)"): S.update(D["G"][k][1])
@@ -19,9 +26,14 @@ def main():
             q = q[0]; s = q + 1; m = o[s]; E = s + 51; top = h[s:s+52].max(); p30 = peak(h[s:s+52], l[s:s+52], m, .3)[0]; ex = [q, z["e"], lowbreak(l, c, q, 1, E), lowbreak(l, c, q, 2, E)]; P = []; W = []; C = []
             for e in ex:
                 cap = e is None or e + 1 > E; i = E if cap else e + 1; P.append(c[E] if cap else o[i]); W.append(i - s); C.append(cap)
-            P += [(P[0] + P[2]) / 2, c[E]]; W += [W[2], 51]; C += [C[2], False]
+            P += [(P[0] + P[2]) / 2, c[E]]; W += [W[2], 51]; C += [C[2], False]; T = [0 if v else 0 for v in W]; y = linestop(o, l, c, q, E); P.append(y[1] if y else c[E]); W.append(y[0] - s if y else 51); C.append(y is None); T.append(1)
+            LL = None; e = None
+            for i in range(max(3, q - 60), E):
+                if c[i-1] < c[i-2] and c[i-1] < c[i]: LL = c[i-1]
+                if i > q and LL is not None and c[i] < LL: e = i; break
+            P.append(o[e+1] if e else c[E]); W.append(e + 1 - s if e else 51); C.append(e is None); T.append(0); P.append((P[0] + P[6]) / 2); W.append(W[6]); C.append(C[6]); T.append(1)
             for a, nm in enumerate(NM):
-                i = s + W[a]; u = l[i:i+13]; R.append(dict(id=(t, q), t=t, d=w["d"][q], a=a, ret=(P[a] / m - 1) * 100, wk=W[a], cap=C[a], gap=(P[a] / p30 - 1) * 100, gy=(P[a] / top - 1) * 100, low=c[E] < P[a], more=(h[i:s+52].max() / P[a] - 1) * 100, dn=(u.min() / P[a] - 1) * 100))
+                i = s + W[a]; u = l[i:i+13]; R.append(dict(id=(t, q), t=t, d=w["d"][q], a=a, ret=(P[a] / m - 1) * 100, wk=W[a], cap=C[a], gap=(P[a] / p30 - 1) * 100, gy=(P[a] / top - 1) * 100, low=c[E] < P[a], more=(max(h[i+T[a]:s+52].max() if i + T[a] < s + 52 else 0, P[a]) / P[a] - 1) * 100, dn=(u.min() / P[a] - 1) * 100))
     R = pd.DataFrame(R); mid = R.d.median(); V = lambda k, q: q.pivot(index="id", columns="a", values=k); pc = lambda v: v.mean() * 100
     def boot(d, tk, f=np.mean, B=2000):                        # 종목 단위로 다시 뽑아 95% 범위
         g = np.random.default_rng(1); by = [d[tk == u] for u in np.unique(tk)]; v = [f(np.concatenate([by[j] for j in g.integers(0, len(by), len(by))])) for _ in range(B)]; return np.percentile(v, 2.5), np.percentile(v, 97.5)
@@ -30,8 +42,8 @@ def main():
         X = V("ret", qq); tk = np.array([i[0] for i in X.index]); print("\n===== %s %d건 종목 %d =====" % (nm, len(X), len(set(tk))))
         for a, n_ in enumerate(NM):
             y = qq[qq.a == a]; z = y.ret; print(" %-18s 중앙 %+.0f%% 평균 %+.0f%% 나쁜 10%% %+.0f%% 나쁜 25%% %+.0f%% 좋은 25%% %+.0f%% 좋은 10%% %+.0f%% | 바로보다 나음 %.0f%% | 파는 때 중앙 %.0f주 (신호 없음 %.0f%%) | 이번 상승 최고점보다 중앙 %+.0f%% · 1년 최고점보다 %+.0f%% | 판 뒤 1년 안에 더 오른 폭 중앙 %+.0f%% · 30%%↑ 더 오름 %.0f%% | 1년째 값이 판 값보다 낮음 %.0f%% | 판 뒤 13주 안 -20%%↓ %.0f%%" % (n_, z.median(), z.mean(), z.quantile(.1), z.quantile(.25), z.quantile(.75), z.quantile(.9), pc(z > 0), y.wk.median(), pc(y.cap), y.gap.median(), y.gy.median(), y.more.median(), pc(y.more >= 30), pc(y.low), pc(y.dn <= -20)))
-        for a, b in ((2, 0), (1, 0), (2, 1), (3, 2), (4, 0)):
+        for a, b in ((6, 0), (6, 1), (6, 2), (6, 7), (8, 0), (2, 0), (1, 0), (2, 1), (3, 2), (4, 0)):
             d = (X[a] - X[b]).values; w_ = np.where(d == 0, np.nan, d > 0) * 100; ok = ~np.isnan(w_); lo, hi = boot(d, tk); print("   %s − %s: 나은 비율 %.0f%% (%.0f~%.0f · 같음 %d건) · 평균 차이 %+.0f%%p (%+.0f~%+.0f) · 중앙 차이 %+.0f%%p" % ((NM[a], NM[b], np.nanmean(w_)) + boot(w_[ok], tk[ok]) + ((~ok).sum(), d.mean(), lo, hi, np.median(d))))
         F = V("wk", qq); print("   저점 깨짐이 RSI 꺾임보다 먼저 %.0f%% · 같은 주 %.0f%% · 나중 %.0f%%" % (pc(F[2] < F[1]), pc(F[2] == F[1]), pc(F[2] > F[1])))
-        g = V("ret", qq).assign(big=V("more", qq)[0]); b = g[g.big >= 100]; print("   1년 안에 두 배 넘게 간 %d건에서 판 값 중앙: %s" % (len(b), " · ".join("%s %+.0f%%" % (NM[a], b[a].median()) for a in range(6)))); b = g[g.big < 30]; print("   30%%도 더 못 오른 %d건에서 판 값 중앙: %s" % (len(b), " · ".join("%s %+.0f%%" % (NM[a], b[a].median()) for a in range(6))))
+        g = V("ret", qq).assign(big=V("more", qq)[0]); b = g[g.big >= 100]; print("   1년 안에 두 배 넘게 간 %d건에서 판 값 중앙: %s" % (len(b), " · ".join("%s %+.0f%%" % (NM[a], b[a].median()) for a in range(len(NM))))); b = g[g.big < 30]; print("   30%%도 더 못 오른 %d건에서 판 값 중앙: %s" % (len(b), " · ".join("%s %+.0f%%" % (NM[a], b[a].median()) for a in range(len(NM)))))
 if __name__ == "__main__": main()
