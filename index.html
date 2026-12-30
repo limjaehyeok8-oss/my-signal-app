@@ -1696,7 +1696,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       <div class="alertHint" style="margin:0 0 8px">목표가·신호가 뜨면 알려드려요</div>
       <div id="wList"></div>
       <div class="row" id="wRow">
-        <input id="wSym" placeholder="티커 (예: NVDA)" style="text-transform:uppercase" autocomplete="off">
+        <input id="wSym" placeholder="이름 또는 티커 (예: NVDA)" style="text-transform:uppercase" autocomplete="off">
         <input id="wTgt" type="number" step="any" inputmode="decimal" placeholder="목표가 $ (선택)">
         <button id="wAdd">추가</button>
       </div>
@@ -4278,6 +4278,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       };
       const showText = (text, lev) => { if (lev) { anaLev = lev; quick(lev); if (levWant && levWant === anaSym) { levWant = ""; const lb = document.querySelector('#chartTabs [data-t="lev"]'); if (lb) lb.click(); } } if (shown) return; shown = true; renderAnalysis(pre, text, lev); renderStratPanel(symbol, seq); };
       // 글 분석(빠름)이 먼저 뜨고 그 데이터로 바로 캔들 차트를 그림. AI 타점 이미지(약 15초)는 서버에서 만들어야 해서 누를 때만 만듦 (글 분석이 실패하면 자동으로 만듦)
+      box.querySelectorAll(".anQual").forEach((x) => x.remove());                       // 앞 종목의 실적 점수가 남아 보이지 않게
       $("anFund").style.display = "none"; $("anOvs").style.display = "none"; try { algInit(symbol, seq); } catch (e) {}
       const t0 = Date.now(), loadExtras = () => {                              // 과매수·기업가치(서버에서 무거움): 3초 머문 뒤, 지난 무거운 요청이 아직 서버에서 도는 중이면 끝날 때까지 기다렸다가 한 번에 하나씩만 보냄 (취소하지 않고 끝까지 기다림: 서버에서 도는 동안은 다음 걸 안 보내려고)
         if (seq !== analyzeSeq) return;
@@ -4383,10 +4384,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         try {
           const r = await api({ action: "search", token: myToken, query: q });
           if (seq !== searchSeq) return;
+          showSearch(r);
+        } catch (e) { hideResults(); }
+      }, 350);
+    });
+    function showSearch(r) {
           resultsEl.textContent = "";
-          if (!r.ok || !r.results.length) {
+          if (!r || !r.ok || !(r.results || []).length) {
             const none = document.createElement("div");
-            none.textContent = r.ok ? "검색 결과가 없어요" : r.msg;
+            none.textContent = r && r.ok ? "검색 결과가 없어요" : (r && r.msg) || "검색하지 못했어요. 잠시 후 다시 해 주세요";
             resultsEl.appendChild(none);
           } else {
             r.results.forEach((item) => {
@@ -4401,14 +4407,29 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             });
           }
           resultsEl.style.display = "block";
-        } catch (e) { hideResults(); }
-      }, 350);
-    });
+    }
+    // 한글 이름으로 바로 분석·등록·추가를 눌러도 종목코드로 바꿔 줌. 이름이 똑같은 종목 → 결과가 하나뿐이면 그 종목. 여럿이면 many(r)로 고르게 하고 null
+    async function nameToSym(q, many) {
+      q = String(q || "").trim(); const s = normSym(q); if (!/[가-힣]/.test(s)) return s;
+      let r = null; try { r = await api({ action: "search", token: myToken, query: q }); } catch (e) {}
+      const w = (x) => String(x || "").toUpperCase().replace(/\s+/g, ""), L = (r && r.ok && r.results) || [], bare = q.replace(/^(국장|한국|국내|코스피|코스닥|미장|미국)\s+|\s+(국장|한국|국내|코스피|코스닥|미장|미국)$/, "");
+      const h = L.find((x) => w(x.name) === w(q)) || L.find((x) => w(x.name) === w(bare)) || (L.length === 1 ? L[0] : null);
+      if (h) return h.symbol;
+      many(r); return null;
+    }
+    let goSeq = 0;
+    async function goSearch() {
+      const q = symbolEl.value.trim(), my = ++goSeq; hideResults();
+      if (/[가-힣]/.test(normSym(q))) { resultsEl.appendChild(mkEl("div", null, "'" + q + "' 찾는 중…")); resultsEl.style.display = "block"; }
+      const s = await nameToSym(q, (r) => { if (my === goSeq && symbolEl.value.trim() === q) showSearch(r); });
+      if (my !== goSeq || symbolEl.value.trim() !== q || (!s && q)) return;
+      hideResults(); if (s) symbolEl.value = s; analyze(s);
+    }
 
     symbolEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { hideResults(); analyze(symbolEl.value); }
+      if (e.key === "Enter") goSearch();
     });
-    $("analyze").onclick = () => { hideResults(); analyze(symbolEl.value); };
+    $("analyze").onclick = goSearch;
 
     // ================= 종목별 알림 전략 =================
     const STRATS = [
@@ -5137,10 +5158,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
 
     $("add").onclick = async () => {
-      const symbol = normSym(symbolEl.value);
-      const avg = $("avg").value;
-      if (!symbol) return log("종목을 검색하거나 티커를 입력하세요");
+      const avg = $("avg").value, q = symbolEl.value.trim();
+      if (!q) return log("종목을 검색하거나 티커를 입력하세요");
       hideResults();
+      const symbol = await nameToSym(q, showSearch); if (!symbol) return log("이름이 같은 종목을 하나로 정하지 못했어요. 목록에서 고른 뒤 등록을 눌러 주세요");
       log("등록 중...");
       const r = await api({ action: "addHolding", token: myToken, symbol: symbol, avgPrice: avg });
       log(r.msg);
@@ -7728,10 +7749,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       api({ action: "getWatch", token: myToken }).then((r) => { if (r && r.ok) { lsSet("sigWatch", r); paintWatch(r); } }).catch(() => {});
     }
     $("wAdd").onclick = async () => {
-      const s = $("wSym").value.trim().toUpperCase(), t = $("wTgt").value;
+      let s = $("wSym").value.trim().toUpperCase(); const t = $("wTgt").value;
       if (!s) { $("wMsg").textContent = "티커를 입력하세요 (예: NVDA)"; return; }
       $("wAdd").disabled = true; $("wMsg").textContent = "추가하는 중…";
       try {
+        if (/[가-힣]/.test(s)) { s = await nameToSym(s, (r) => { const L = (r && r.ok && r.results) || []; $("wMsg").textContent = L.length ? "여러 개가 있어요. 정확한 이름이나 코드로 적어 주세요: " + L.slice(0, 5).map((x) => x.name + "(" + x.symbol + ")").join(", ") : "'" + $("wSym").value.trim() + "' 종목을 찾지 못했어요"; }); if (!s) { $("wAdd").disabled = false; return; } }
         const r = await api({ action: "addWatch", token: myToken, symbol: s, target: t });
         $("wMsg").textContent = (r && r.msg) || (r && r.ok ? "추가됨" : "추가하지 못했어요");
         if (r && r.ok) { $("wSym").value = ""; $("wTgt").value = ""; loadWatch(true); }
