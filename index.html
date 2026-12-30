@@ -1038,7 +1038,7 @@
     html[data-theme="light"] .buyPill, html[data-theme="light"] .buyForm input, html[data-theme="light"] .bbPill:not(.on) { background: #fff; }
 
     #botBody .botHero { padding: 16px 18px; border-radius: 20px; } #botBody .botHero .bhBig { font-size: 18px; margin-top: 2px; } #botBody .botHero .bhRet { font-size: 30px; margin-top: 2px; } #botBody .botHero .bhVs { margin-top: 6px; font-size: 13px; }
-    #botBody .botCard { padding: 12px 16px; border-radius: 16px; } .botFold > summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; padding: 2px 0; } .botFold[open] > summary { margin-bottom: 10px; }
+    #botBody .botCard { padding: 12px 16px; border-radius: 16px; } .botFold > summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; padding: 2px 0; } .botFold[open] > summary { margin-bottom: 10px; } .botFold > summary::after { content: "펼치기 ▾"; float: right; font-size: 12px; font-weight: 600; color: var(--sub); } .botFold[open] > summary::after { content: "접기 ▴"; }
     .botNote { font-size: 12px; color: var(--sub); text-align: center; background: none; padding: 0 0 10px; margin: 0; }
     .botHero { background: var(--card2); border-radius: 24px; padding: 22px 20px; margin-bottom: 12px; }
     .botHero .bhLbl { font-size: 13px; color: var(--sub); }
@@ -8239,6 +8239,39 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       });
       requestAnimationFrame(() => { slider.scrollLeft = slider.clientWidth * idxOf(botSel); });
     }
+    // 📋 봇이 고르는 목록: 모멘텀봇은 순위표(rank), 나머지는 서버가 준 list
+    function botPickList(b) {
+      const L = b.id === "m" ? (b.rank && b.rank.length ? { rows: b.rank } : null) : b.list; if (!L || !L.rows) return null;
+      const T = {
+        w: ["📋 봇이 고르는 목록 (주봉 양봉)", "주봉 하이킨아시가 양봉인 종목을 3개월 상승률이 높은 순서로 모았어요. 봇은 빈자리가 나면 위에서부터 사고, 음봉이 되면 팔아요."],
+        d: ["📋 봇이 고르는 목록 (1234 신호)", "🟢 신호는 오늘 두 번째 바닥 뒤 양봉이 뜬 종목이고, ⏳ 대기는 다음 봉이 양봉이면 신호가 되는 종목이에요. 봇은 빈자리가 있을 때 등급이 높은 순서로 사요."],
+        m: ["📋 봇 방식으로 직접 고르기 (오늘 순위)", "200일선·50일선 위이면서 6개월 상승률이 높은 순서예요. 봇은 1~5위를 사고, 50일선을 깨거나 16위 밖으로 밀리면 정리해요."],
+        v: ["📋 봇이 보는 종목 상태", "200일선보다 5% 넘게 위면 사고, 5% 넘게 아래로 내려가거나 월봉이 음봉으로 끝나면 팔아요."]
+      }[b.id]; if (!T) return null;
+      const key = "sigBotFold", rows = L.rows, sg = (v) => (v >= 0 ? "+" : "") + v + "%", nn = L.n || rows.length;
+      const rc = botFold(T[0] + " · " + nn + "종목" + (nn > rows.length ? " 중 " + rows.length : "")); rc.open = !!(lsGet(key) || {})[b.id];
+      rc.addEventListener("toggle", () => { const o = lsGet(key) || {}; o[b.id] = rc.open ? 1 : 0; lsSet(key, o); });
+      rc.appendChild(mkEl("div", "alertHint", T[1] + " 종목을 누르면 분석이 열려요."));
+      if (!rows.length) rc.appendChild(mkEl("div", "alertHint", "지금은 조건에 맞는 종목이 없어요."));
+      const heldBot = new Set((b.pos || []).map((x) => x.s)), mine = new Set(((window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || []).map((h) => h.symbol));
+      rows.forEach((x, i) => {
+        const hi = b.id === "d" ? !!x.now : b.id === "v" ? x.st === "매수 구간" : i < 5;
+        const row = mkEl("div", "botLogRow"); row.style.cssText = "display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid rgba(127,127,127,.15);cursor:pointer" + (hi ? "" : ";opacity:.75");
+        row.onclick = () => goAna(x.s);
+        const nb = mkEl("span", null, String(i + 1)); nb.style.cssText = "min-width:22px;font-weight:800;color:" + (hi ? "#3ddc97" : "var(--sub)"); row.appendChild(nb);
+        row.appendChild(mkEl("b", null, x.s));
+        const M = b.id === "m" ? ["6개월 " + sg(x.m), x.m, "50일선 " + sg(x.d)] : b.id === "w" ? ["3개월 " + sg(x.m), x.m, "양봉 " + x.k + "주째"] : b.id === "v" ? [x.st + " · 3개월 " + sg(x.m), x.m, "200일선 " + sg(x.d)] : [(x.now ? "🟢 신호" : "⏳ 대기") + " · " + x.g, null, "손절선 -" + x.r + "%"];
+        const mid = mkEl("span", M[1] == null ? null : M[1] >= 0 ? "up" : "down", M[0]); mid.style.cssText = "font-size:12.5px;margin-left:auto;text-align:right"; row.appendChild(mid);
+        const rt = mkEl("span", null, M[2]); rt.style.cssText = "font-size:12px;color:var(--sub);min-width:82px;text-align:right"; row.appendChild(rt);
+        const tg = []; if (heldBot.has(x.s)) tg.push("봇"); if (mine.has(x.s)) tg.push("내 보유"); if (tg.length) { const t = mkEl("span", null, tg.join("·")); t.style.cssText = "font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(61,220,151,.18);color:#3ddc97;white-space:nowrap"; row.appendChild(t); }
+        rc.appendChild(row);
+      });
+      if (b.id === "m") {
+        const out = [...mine].filter((s) => (b.pos || []).length && !rows.slice(0, 15).some((x) => x.s === s) && heldBotUni(b, s));
+        if (out.length) { const w = mkEl("div", "alertHint", "⚠️ 내 보유 중 봇 방식이면 정리 대상(15위 밖·추세 약화): " + out.join(", ")); w.style.marginTop = "8px"; rc.appendChild(w); }
+      }
+      return rc;
+    }
     function heldBotUni(b, s) { return (b.pos || []).some((x) => x.s === s) || (b.log || []).some((x) => x.s === s) || (b.rank || []).some((x) => x.s === s); }
     function paintBotOne(body, b) {
       const cls = (v) => (v >= 0 ? "up" : "down");
@@ -8287,24 +8320,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         body.appendChild(fb);
       }
 
-      // 1-3) 봇 방식으로 직접 사기: 모멘텀 순위표 (종목을 그대로 따라 사지 않고, 같은 규칙으로 고르고 정리)
-      if (b.id === "m" && b.rank && b.rank.length) {
-        const rc = mkEl("div", "botCard"); rc.appendChild(mkEl("h4", null, "📋 봇 방식으로 직접 고르기 (오늘 순위)"));
-        rc.appendChild(mkEl("div", "alertHint", "200일선·50일선 위이면서 6개월 상승률이 높은 순서예요. 봇은 1~5위를 들고, 50일선을 깨거나 16위 밖으로 밀리면 정리해요. 종목을 누르면 분석이 열려요."));
-        const heldBot = new Set((b.pos || []).map((x) => x.s)), mine = new Set(((window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || []).map((h) => h.symbol));
-        b.rank.forEach((x, i) => {
-          const row = mkEl("div", "botLogRow"); row.style.cssText = "display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid rgba(127,127,127,.15);cursor:pointer" + (i >= 5 ? ";opacity:.75" : "");
-          row.onclick = () => goAna(x.s);
-          const nb = mkEl("span", null, String(i + 1)); nb.style.cssText = "min-width:22px;font-weight:800;color:" + (i < 5 ? "#3ddc97" : "var(--sub)"); row.appendChild(nb);
-          row.appendChild(mkEl("b", null, x.s)); const mid = mkEl("span", "up", "6개월 +" + x.m + "%"); mid.style.cssText = "font-size:12.5px;margin-left:auto"; row.appendChild(mid);
-          const d50 = mkEl("span", null, "50일선 " + (x.d >= 0 ? "+" : "") + x.d + "%"); d50.style.cssText = "font-size:12px;color:var(--sub);min-width:82px;text-align:right"; row.appendChild(d50);
-          const tg = []; if (heldBot.has(x.s)) tg.push("봇"); if (mine.has(x.s)) tg.push("내 보유"); if (tg.length) { const t = mkEl("span", null, tg.join("·")); t.style.cssText = "font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(61,220,151,.18);color:#3ddc97"; row.appendChild(t); }
-          rc.appendChild(row);
-        });
-        const out = [...mine].filter((s) => (b.pos || []).length && !b.rank.slice(0, 15).some((x) => x.s === s) && heldBotUni(b, s));
-        if (out.length) { const w = mkEl("div", "alertHint", "⚠️ 내 보유 중 봇 방식이면 정리 대상(15위 밖·추세 약화): " + out.join(", ")); w.style.marginTop = "8px"; rc.appendChild(w); }
-        body.appendChild(rc);
-      }
+      // 1-3) 봇마다 고르는 목록 (접고 펴기 · 펼친 상태를 기억)
+      { const lf = botPickList(b); if (lf) body.appendChild(lf); }
 
       // 2) 오늘 할 일: 예정 주문
       if (b.pend.length) {

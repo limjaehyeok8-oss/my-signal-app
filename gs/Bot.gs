@@ -294,6 +294,37 @@ function _botDecideVidya(st, data, day, weekDone, monthDone) {   // 200일선 ±
   return orders;
 }
 
+// 📋 봇마다 "지금 고르는 목록" (화면 표시용 · 이미 받은 시세로만 계산해서 구글 호출이 안 늘어남). 모멘텀봇은 st.rank 를 그대로 씀
+function _botList(id, st, data, day, weekDone) {
+  var rows = [], ok = function (s, n) { var d = data[s]; return d && d.c.length >= n && d.dates[d.dates.length - 1] === day ? d : null; };
+  if (id === "w") {                                                  // 주봉 하이킨아시 양봉인 종목 · 3개월 상승률 순 (봇이 사는 순서와 같음)
+    BOT_W_LIST.forEach(function (s) {
+      var d = ok(s, 60); if (!d) return;
+      var g = botWeeklyHa(d.dates, d.o, d.h, d.l, d.c, weekDone).green, n = d.c.length, k = 0;
+      if (g.length < 20) return;
+      while (k < g.length && g[g.length - 1 - k]) k++;
+      if (k) rows.push({s: s, m: n > 65 ? Number(((d.c[n - 1] / d.c[n - 66] - 1) * 100).toFixed(1)) : 0, k: k});
+    });
+    rows.sort(function (a, b) { return b.m - a.m; });
+  } else if (id === "d") {                                           // 1234: 오늘 신호가 뜬 종목(now) + 내일 양봉이면 신호가 되는 종목
+    BOT_D_LIST.forEach(function (s) {
+      var d = ok(s, 60); if (!d) return;
+      var n = d.c.length, g = botHaGreen(d.o, d.h, d.l, d.c), now = botW1234(g, d.l, n - 1), w = now || (g[n - 1] ? null : botW1234(g.concat([true]), d.l.concat([d.l[n - 1]]), n));
+      if (!w) return;
+      var gr = botGrade(d); rows.push({s: s, now: now ? 1 : 0, g: gr.name, gr: gr.rank, r: Number(((d.c[n - 1] / w.l1 - 1) * 100).toFixed(1))});
+    });
+    rows.sort(function (a, b) { return (b.now - a.now) || (b.gr - a.gr) || (a.r - b.r); });
+  } else if (id === "v") {                                           // 레버리지: 200일선 위치와 지금 상태
+    BOT_V_LIST.forEach(function (s) {
+      var d = ok(s, 205); if (!d) return;
+      var n = d.c.length - 1, gap = d.c[n] / botSma(d.c, 200) - 1, blk = !!(st.mblock || {})[s];
+      rows.push({s: s, m: Number(((d.c[n] / d.c[n - 63] - 1) * 100).toFixed(1)), d: Number((gap * 100).toFixed(1)), st: gap <= -0.05 ? "200일선 아래" : blk ? "월봉 매도 뒤 쉬는 중" : gap >= 0.05 ? "매수 구간" : "선 근처 (기다림)"});
+    });
+    rows.sort(function (a, b) { return b.m - a.m; });
+  } else return null;
+  return {at: day, n: rows.length, rows: rows.slice(0, 20)};
+}
+
 // 모멘텀 로테이션: 200일선·50일선 위 + 6개월 수익률 양수인 종목 중 상승률 순위. 상위 5개를 들고, 50일선 이탈이나 15위 밖이면 매도
 function botSma(c, n) { if (c.length < n) return null; var t = 0; for (var i = c.length - n; i < c.length; i++) t += c[i]; return t / n; }
 function _botDecideMomentum(st, data, day) {
@@ -350,7 +381,10 @@ function botRun() {
       var def = BOT_DEFS[id];
       var st = m[id + "_state"] || {start: "", cash: BOT_START_KRW, pos: [], pend: [], last: "", spy0: null, fx0: null};
       var eq = m[id + "_eq"] || [], log = m[id + "_log"] || [], closed = m[id + "_closed"] || [];
-      if (st.last && day <= st.last) { res.push(id + ":already"); return; }
+      if (st.last && day <= st.last) {
+        if (id !== "m" && !st.list && day === st.last) { try { st.list = _botList(id, st, data, day, weekDone); m[id + "_state"] = st; } catch (e) { Logger.log("봇 목록 실패: " + e); } }   // 목록 기능이 생기기 전 기록이면 목록만 채움 (매매는 안 건드림)
+        res.push(id + ":already"); return;
+      }
       var bar = function (s) { var d = data[s]; if (!d) return null; var n = d.c.length - 1; return d.dates[n] === day ? {open: d.o[n], close: d.c[n]} : null; };
 
       if (id === "v") st.rule = BOT_V_RULE;
@@ -391,6 +425,7 @@ function botRun() {
       eq.push({d: day, v: Math.round(total), b: Math.round(BOT_START_KRW * (spyC * fx) / (st.spy0 * st.fx0))});
       st.pend = id === "w" ? _botDecideWeekly(st, data, day, weekDone) : id === "m" ? _botDecideMomentum(st, data, day) : id === "v" ? _botDecideVidya(st, data, day, weekDone, monthDone) : _botDecideDaily(st, data, day);
       st.pend.forEach(function (o) { var d = data[o.s]; if (d) o.px = Number(d.c[d.c.length - 1].toFixed(2)); });   // 예정 주문에 기준 종가를 같이 저장 (이미 받은 값이라 호출 안 늘어남)
+      try { st.list = _botList(id, st, data, day, weekDone); } catch (e) { Logger.log("봇 목록 실패: " + e); }
       st.last = day; st.fx = fx;
       if (id === "v" && st.pend.length) vSignals = st.pend.slice();
       if (id === "v" && st.weak && st.weak.length) vWeak = st.weak.slice();
@@ -457,7 +492,7 @@ function _botView(id, m) {
   return {id: id, name: def.name, desc: def.desc, started: true, start: st.start, last: st.last, startCash: BOT_START_KRW,
           fx: fx, total: Math.round(total), cash: Math.round(st.cash), max: def.max, fee: BOT_FEE * 100,
           ret: Number(((total / BOT_START_KRW - 1) * 100).toFixed(1)), spy: Number(((lastB / BOT_START_KRW - 1) * 100).toFixed(1)),
-          pos: pos, pend: st.pend, rank: st.rank || null, eq: eq, log: (m[id + "_log"] || []).slice(-40).reverse(),
+          pos: pos, pend: st.pend, rank: st.rank || null, list: st.list || null, eq: eq, log: (m[id + "_log"] || []).slice(-40).reverse(),
           stat: {n: closed.length, win: wins.length, avgWin: Number(avg(wins).toFixed(1)), avgLoss: Number(avg(loss).toFixed(1)), mdd: Number(mdd.toFixed(1))},
           bt: id === "v" ? BOT_V_BT : null};
 }
@@ -465,7 +500,7 @@ function getBot(token) { _UF_BYPASS = true; try { return _getBotInner(token); } 
 function _getBotInner(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var m = _botLoadAll();
-  if (!m.v_state || m.v_state.rule !== BOT_V_RULE) {              // 레버리지봇이 새 규칙으로 아직 시작 안 했으면 지금 바로 한 번 돌림 (1분에 한 번만)
+  if (!m.v_state || m.v_state.rule !== BOT_V_RULE || ["w", "d", "v"].some(function (k) { var x = m[k + "_state"]; return x && x.start && x.list === undefined; })) {              // 봇 목록이 아직 없거나 레버리지봇이 새 규칙으로 아직 시작 안 했으면 지금 바로 한 번 돌림 (1분에 한 번만)
     try {
       var cc = CacheService.getScriptCache();
       if (!cc.get("botKick")) { cc.put("botKick", "1", 60); botRun(); m = _botLoadAll(); }
