@@ -22,8 +22,10 @@ def main():
                 else: brk += 1
                 if hi[k + 1:k + 11].max() >= L * 1.05 and (cl[k:k + 6] >= L * 0.97).all(): up5 += 1
                 if k + 10 < n: r10.append(cl[k + 10] / cl[k] - 1)
-        r = np.array(r10)
+        r = np.array(r10); sys.stdout.flush()
         print("\n===== %s =====" % nm)
         print("저점 %d개 | 40일 안에 다시 내려와 터치 %d (%.0f%%)" % (N, T, T * 100 / max(N, 1)))
         print("터치한 뒤: 5일 안에 종가가 저점-3% 아래로 깨짐 %.0f%% · 지켜짐 %.0f%% · 지키면서 10일 안에 +5% 찍음 %.0f%% | 10일 뒤 중앙 %+.1f%% 평균 %+.1f%% 오름 %.0f%%" % (brk * 100 / max(T, 1), hold * 100 / max(T, 1), up5 * 100 / max(T, 1), np.median(r) * 100, r.mean() * 100, (r > 0).mean() * 100))
-main()
+try: main()
+except Exception as ex:
+    import traceback; print(traceback.format_exc())
