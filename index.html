@@ -4183,15 +4183,19 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         openAna(s, row); };
       row.onclick = go2; row.onkeydown = (e) => { if (e.key === "Enter") go2(); };
     }
+    let wtP = null, wtT = 0;
+    function etfWt() { if (!wtP || Date.now() - wtT > 3600000) { wtT = Date.now(); wtP = fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/w.json?t=" + Math.floor(wtT / 1800000)).then((q) => q.ok ? q.json() : null).catch(() => { wtP = null; return null; }); } return wtP; }
     async function paintEtfHold(sym) {                               // ETF 구성종목 상위 10개 (한국 ETF만)
       const box = $("anEtfHold"); if (!box) return; box.style.display = "none"; box.textContent = "";
       if (!isKr(sym)) return;
       try {
-        const r = await api({ action: "getEtfHold", token: myToken, symbol: sym });
+        const [r, W] = await Promise.all([api({ action: "getEtfHold", token: myToken, symbol: sym }), etfWt()]), w = W && W.d && W.d[sym.replace(/\.(KS|KQ)$/, "")];
+        if (r && r.ok && w && w.t.length) r.top = w.t.map((x) => ({ n: x[0], s: x[1], w: x[2].toFixed(1) + "%" }));      // 깃허브가 계산한 비중 큰 순 (네이버는 해외 종목 비중이 비어 있고 주식 수 순서)
         if (!r || !r.ok || !r.top || !r.top.length || anaSym !== sym) return;
         box.style.cssText = "display:block;margin:10px 0;padding:12px;border-radius:12px;background:var(--card)";
         box.appendChild(mkEl("b", null, "🏛 기관 픽 · 📦 구성종목 TOP " + r.top.length + (r.idx ? " · " + r.idx : "")));
-        r.top.forEach((x, i) => { const row = mkEl("div", null, ""); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px"; { const nm = mkEl("span", null, (i + 1) + ". " + x.n); row.appendChild(nm); if (!/현금|예금|CASH|선물|FUT|스왑|SWAP/i.test(x.n)) holdLink(row, nm, x.n); } row.appendChild(mkEl("b", null, x.w && x.w !== "-" ? x.w : "")); box.appendChild(row); });
+        r.top.forEach((x, i) => { const row = mkEl("div", null, ""); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px"; { const nm = mkEl("span", null, (i + 1) + ". " + x.n); row.appendChild(nm); if (!/현금|예금|CASH|선물|FUT|스왑|SWAP/i.test(x.n)) holdLink(row, nm, x.n, x.s); } row.appendChild(mkEl("b", null, x.w && x.w !== "-" ? x.w : "")); box.appendChild(row); });
+        const sm = r.top.reduce((a, x) => a + (parseFloat(x.w) || 0), 0); if (sm > 0) box.appendChild(mkEl("div", "alertHint", "위 " + r.top.length + "개 합계 " + sm.toFixed(1) + "%" + (w ? " · " + W.at + " 계산" : ""))); if (w && w.c < 95) box.appendChild(mkEl("div", "alertHint", "일부 종목은 가격을 못 구해 빠졌을 수 있어요"));
         if (r.fee != null) box.appendChild(mkEl("small", "alertHint", "총보수 연 " + r.fee + "% · 네이버 증권 기준"));
       } catch (e) {}
     }

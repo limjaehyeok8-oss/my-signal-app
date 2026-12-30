@@ -34,6 +34,6 @@ const UNIT = [10000, 20000, 50000, 100000, 200000, 500000, 1000000];
     console.log("  " + k, x.n, "합계", (sum / tot * 100).toFixed(1) + "% 단위", u, "| 못 구함", R.filter((y) => !y.v).map((y) => y.n).slice(0, 6).join(", ") || "없음", "|", d[k].t.map((y) => y[1] + " " + y[2]).join(" · ")); }
   console.log("비중 저장", Object.keys(d).length, "· 앞뒤가 안 맞아 뺌", no.length, no.join(" / "));
   const old = rd(OLDW); if (Object.keys(d).length < 0.7 * Object.keys(old.d || {}).length || !Object.keys(d).length) { console.log("너무 적어서 지난 파일 유지"); process.exit(1); }
-  const at = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).format(new Date()), keep = new Set(N), ok = (o) => Object.fromEntries(Object.entries(o).filter((x) => keep.has(x[0])));
+  const at = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).format(new Date()), keep = new Set(N), ok = (o) => Object.fromEntries(Object.entries(o).filter((x) => keep.has(x[0])));
   fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/w.json", JSON.stringify({ at, d })); fs.writeFileSync("sd/nm.json", JSON.stringify({ v: 3, nm: ok(nm), bad: ok(bad), no }));
 })();
