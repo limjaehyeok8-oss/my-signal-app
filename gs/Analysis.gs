@@ -512,6 +512,8 @@ function trendParts(dData) {
 // 📍 현재 종목 상황: 단기(20일선)·중기(50일선)·장기(200일선) 추세 + 고점/200일선 대비 위치
 function _pfx(sym, v) {                                                              // 한국 종목(.KS/.KQ)은 ₩·소수점 없이, 미국은 $
   if (v == null || isNaN(v)) return "-";
+  var cu = {T: "¥", L: "p", HK: "HK$", TW: "NT$", TWO: "NT$", PA: "€", DE: "€", AS: "€", MI: "€", VI: "€", MU: "€", SG: "€", DU: "€", SS: "CN¥", SZ: "CN¥", TO: "C$", NE: "C$", AX: "A$", SI: "S$", MX: "MX$", OL: "kr ", ST: "kr "}[(String(sym || "").toUpperCase().match(/\.([A-Z]+)$/) || [])[1]];     // 해외 종목은 그 나라 돈 단위로
+  if (cu) return (cu === "p" ? "" : cu) + Number(v).toFixed(2) + (cu === "p" ? "p" : "");
   return /\.(KS|KQ)$/i.test(String(sym || "")) ? "₩" + Math.round(Number(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "$" + Number(v).toFixed(2);
 }
 function trendView(dData, ticker) {

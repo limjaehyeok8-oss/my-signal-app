@@ -2159,7 +2159,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function krwTag(sym, usd) { const e = mkEl("span", "krw", krwTxt(usd)); e.dataset.usd = usd; if (isKr(sym)) e.style.display = "none"; return e; }
     function paintKrw() { document.querySelectorAll(".krw[data-usd]").forEach((e) => { e.textContent = krwTxt(Number(e.dataset.usd)); }); }
     try { fetch("data/fx.json?t=" + Math.floor(Date.now() / 600000)).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.usdkrw) { FX = j.usdkrw; paintKrw(); } }).catch(() => {}); } catch (e) {}
-    function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
+    const CUR_OF = { T: "¥", L: "p", HK: "HK$", TW: "NT$", TWO: "NT$", PA: "€", DE: "€", AS: "€", MI: "€", VI: "€", MU: "€", SG: "€", DU: "€", SS: "CN¥", SZ: "CN¥", TO: "C$", NE: "C$", AX: "A$", SI: "S$", MX: "MX$", OL: "kr ", ST: "kr " };   // 해외 종목은 그 나라 돈 단위로 (런던은 펜스)
+    function pf(s, n) { if (n == null || isNaN(n)) return "-"; const cu = CUR_OF[(String(s || "").toUpperCase().match(/\.([A-Z]+)$/) || [])[1]]; if (cu) return cu === "p" ? Number(n).toFixed(2) + "p" : cu + Number(n).toFixed(2); return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
     let fgLoaded = false;
@@ -3219,13 +3220,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
     // 📊 실적 점수·매수 점수: 깃허브가 하루 한 번 계산해 둔 파일(q.json)을 읽어 카드에 바로 표시 (구글 호출 0). 지난 파일을 먼저 쓰고 새 파일이 오면 바꿈
-    let qMap = null, qAt = 0;
+    let qMap = null, qAt = 0, qNm = null;                          // qNm: ETF 구성종목 이름 → 티커
     const QP_TX = "✅ 초록 테두리 = 먼저 볼 종목 (실적 70점 이상 + 매수 점수 4/4 + 40주선보다 60% 넘게 뜨지 않음). 크게 빠질 위험을 줄이는 표시예요. 과거 시험에서 매수 점수 4/4는 -20% 넘게 빠진 경우가 절반쯤으로 줄었지만, 더 많이 오르지는 않았어요. 실적 조건은 아직 시험 못 했어요";
     const QU_TX = "↗ 눌렸다 다시 오르는 중 = 매수 점수 4/4 종목이 한 번 오른 뒤 잠깐 내려왔다가 최근 3거래일 안에 다시 오르기 시작한 자리 (하루 한 번, 장 마감 뒤 계산). 과거 시험에서 크게 줄어드는 폭이 작았지만 10번 중 6번은 손해였고, 대형주는 수익도 줄었어요. 보안 종목은 효과가 없어서 안 붙여요";
     let qTs = 0;
     const isQPick = (o) => !!o && o.q >= 70 && o.z === 4 && o.g != null && o.g < 60;   // 초록 테두리 = 실적 70점↑ + 매수 점수 4/4 + 40주선 +60% 미만
     // 추천 칸 순서: 초록 테두리 먼저 → 실적 점수 높은 순 → 점수 없는 종목. 같으면 원래 순서 그대로
-    const qRank = (sym) => { if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) { qMap = p.m; qTs = p.ts || 0; } } const o = qMap && qMap[String(sym).toUpperCase()]; return !o || o.q == null ? -1 : (isQPick(o) ? 1000 : 0) + o.q; };
+    const qRank = (sym) => { if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) { qMap = p.m; qTs = p.ts || 0; qNm = p.nm || null; } } const o = qMap && qMap[String(sym).toUpperCase()]; return !o || o.q == null ? -1 : (isQPick(o) ? 1000 : 0) + o.q; };
     const qSort = (a, b) => qRank(b.s) - qRank(a.s);
     function qSortGrids() { document.querySelectorAll("#todayRec .recGrid").forEach((g) => { const k = [...g.children], t = k.slice().sort((a, b) => qRank(b.dataset.qs) - qRank(a.dataset.qs)); if (t.some((e, i) => e !== k[i])) t.forEach((e) => g.appendChild(e)); recLegend(g.parentNode, g); }); }   // 점수 파일이 늦게 오면 이미 그린 카드만 다시 줄 세움 (서버 호출 없음)
     function qPaint(c) {
@@ -3244,9 +3245,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const QI_TX = "🏛 기관 픽 = 운용사나 지수 회사가 고른 종목을 묶어 둔 ETF. 기관이 최근에 샀다는 뜻은 아니에요";
     function qLossBad(o) { const n = (o && !o.e && o.n) || ""; if (n.indexOf("영업적자") < 0) return false; const g = n.match(/매출 ([+-]\d+)%/), f = n.match(/현금흐름 ([+-]\d+)%/); return (!!g && +g[1] < 20) || (!!f && f[1][0] === "-"); }
     async function qLoad() {
-      if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) { qMap = p.m; qTs = p.ts || 0; } }
+      if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) { qMap = p.m; qTs = p.ts || 0; qNm = p.nm || null; } }
       if (Date.now() - qAt < 1800000) return; qAt = Date.now();
-      try { const r = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/q.json?t=" + Math.floor(Date.now() / 1800000)); if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.m) throw 0; qMap = j.m; qTs = j.ts || 0; lsSet("sigQ", { m: j.m, at: j.at, ts: j.ts }); document.querySelectorAll("[data-qs]").forEach(qPaint); qSortGrids(); } catch (e) { qAt = Date.now() - 1740000; }   // 실패하면 1분 뒤 다시
+      try { const r = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/q.json?t=" + Math.floor(Date.now() / 1800000)); if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.m) throw 0; qMap = j.m; qTs = j.ts || 0; qNm = j.nm || qNm; lsSet("sigQ", { m: j.m, at: j.at, ts: j.ts, nm: qNm }); document.querySelectorAll("[data-qs]").forEach(qPaint); qSortGrids(); } catch (e) { qAt = Date.now() - 1740000; }   // 실패하면 1분 뒤 다시
     }
     setTimeout(qLoad, 1500);
     function pkChartify(c, sym) {
@@ -3637,7 +3638,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (f && f.ok && f.hold && f.hold.length && box.parentNode) {                // ETF: 구성종목 비중 큰 4개
         const hw = mkEl("div", "anHold"); hw.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.12))";
         hw.appendChild(mkEl("div", "alertHint", "📦 구성종목 TOP " + f.hold.length + " (비중 큰 순)"));
-        f.hold.forEach((h) => { const row = mkEl("div"); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:4px"; const nm = mkEl("span", null, h.s + " · " + (h.n.length > 22 ? h.n.slice(0, 22) + "…" : h.n)); const pc = mkEl("b", null, h.p + "%"); row.appendChild(nm); row.appendChild(pc); hw.appendChild(row); });
+        f.hold.forEach((h) => { const row = mkEl("div"); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:4px"; const nm = mkEl("span", null, h.s + " · " + (h.n.length > 22 ? h.n.slice(0, 22) + "…" : h.n)); const pc = mkEl("b", null, h.p + "%"); row.appendChild(nm); row.appendChild(pc); if (/^[A-Z0-9.\-]{1,12}$/.test(h.s)) holdLink(row, nm, h.n, h.s); hw.appendChild(row); });
         box.parentNode.insertBefore(hw, box.nextSibling);
       }
       if (!f || !f.ok) return;
@@ -4171,6 +4172,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;font-family:-apple-system,\'Noto Sans KR\',sans-serif">' + out.join('') + '</svg>';
     }
     
+    // 구성종목 한 줄을 누르면 그 종목 분석으로. 이름→티커 표(q.json 의 nm)를 먼저 쓰고, 표에 없을 때만 앱 검색을 한 번 부름
+    function holdLink(row, el, name, tick) {
+      row.style.cursor = "pointer"; row.setAttribute("role", "button"); row.tabIndex = 0; el.style.color = "#4d8dff"; el.style.fontWeight = "700"; el.appendChild(document.createTextNode(" ›"));
+      let busy = false; const go2 = async () => {
+        if (busy) return; let s = tick || (qNm && qNm[name]);
+        if (!s) { busy = true; const nt = mkEl("small", "alertHint", " 찾는 중..."); el.appendChild(nt);
+          try { const w = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9가-힣]+/g, " ").trim().split(" ")[0], q = name.replace(/[- ]*(CLASS|CL) [A-C]$/i, "").replace(/[-\/](SP )?ADR$/i, "").trim(), r = await api({ action: "search", token: myToken, query: q }), h = ((r && r.ok && r.results) || []).find((x) => w(x.name) === w(name)); s = h && h.symbol; } catch (e) {}
+          busy = false; if (!s) { nt.textContent = " 앱에서 못 찾는 종목이에요"; return; } nt.remove(); }
+        openAna(s, row); };
+      row.onclick = go2; row.onkeydown = (e) => { if (e.key === "Enter") go2(); };
+    }
     async function paintEtfHold(sym) {                               // ETF 구성종목 상위 10개 (한국 ETF만)
       const box = $("anEtfHold"); if (!box) return; box.style.display = "none"; box.textContent = "";
       if (!isKr(sym)) return;
@@ -4179,7 +4191,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (!r || !r.ok || !r.top || !r.top.length || anaSym !== sym) return;
         box.style.cssText = "display:block;margin:10px 0;padding:12px;border-radius:12px;background:var(--card)";
         box.appendChild(mkEl("b", null, "🏛 기관 픽 · 📦 구성종목 TOP " + r.top.length + (r.idx ? " · " + r.idx : "")));
-        r.top.forEach((x, i) => { const row = mkEl("div", null, ""); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px"; row.appendChild(mkEl("span", null, (i + 1) + ". " + x.n)); row.appendChild(mkEl("b", null, x.w && x.w !== "-" ? x.w : "")); box.appendChild(row); });
+        r.top.forEach((x, i) => { const row = mkEl("div", null, ""); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px"; { const nm = mkEl("span", null, (i + 1) + ". " + x.n); row.appendChild(nm); if (!/현금|예금|CASH|선물|FUT|스왑|SWAP/i.test(x.n)) holdLink(row, nm, x.n); } row.appendChild(mkEl("b", null, x.w && x.w !== "-" ? x.w : "")); box.appendChild(row); });
         if (r.fee != null) box.appendChild(mkEl("small", "alertHint", "총보수 연 " + r.fee + "% · 네이버 증권 기준"));
       } catch (e) {}
     }
