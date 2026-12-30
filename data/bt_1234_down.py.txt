@@ -1,0 +1,22 @@
+🤖 1234봇에서 장기 하락 종목을 안 사면? 규칙은 앱과 같음: W자 4번 양봉 다음 날 시가 매수, 첫 바닥 이탈 손절, 2R에서 절반, 나머지는 20일선 이탈. 비용 한 번에 0.25%, 배당 포함
+⚠ 상장폐지 종목이 없음. 봇 목록은 지금 잘된 회사 위주라 떨어졌다가 살아난 종목이 많아, 하락 종목 성적이 실제보다 좋게 나옴
+Traceback (most recent call last):
+  File "/home/runner/work/my-signal-app/my-signal-app/tools/bt_1234_down.py", line 50, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/home/runner/work/my-signal-app/my-signal-app/tools/bt_1234_down.py", line 49, in main
+    group("봇이 보는 종목", S, True); G = load()["G"]["미국 아무 종목(추첨)"][1]; group("미국 아무 종목(추첨)", {t: x[x.index >= "2010-01-01"] for t, x in G.items() if (x.index >= "2010-01-01").sum() >= 400}, False)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/my-signal-app/my-signal-app/tools/bt_1234_down.py", line 18, in group
+    d = pack(S); cal = sorted(set().union(*[set(x["dates"]) for x in d.values()])); sig = json.loads(node(dict(mode="sig", d=d))); F = features(S, {t: [q[0] for q in v] for t, v in sig.items() if v}, lg=1); L = {}
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 65537 (char 65536)
