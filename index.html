@@ -4136,8 +4136,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (cd.pbh && cd.pbh[i] != null) out.push('<circle cx="' + f(x2) + '" cy="' + f(Yp(cd.pbh[i])) + '" r="6" fill="none" stroke="' + K('#29b6f6') + '" stroke-width="1.6" stroke-dasharray="2 2"/><text x="' + f(x2) + '" y="' + f(Yp(cd.pbh[i]) + 3.2) + '" font-size="7.5" font-weight="700" fill="' + K('#29b6f6') + '" text-anchor="middle">보</text>');
         if (cd.u === '주' && cd.hp[i] != null) {                                           // 🔥 주봉 초고점 (RSI 80↑ + 볼린저 상단): 연속 2번째 이상이면 색·문구로 강조
           var hn = cd.hpn ? cd.hpn[i] : 1, hs = cd.hps && cd.hps[i], hy = Yp(cd.hp[i]);
-          if (hn >= 2) { var hc2 = hs ? '#ff2d4d' : '#ff9f1a'; out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + hc2 + '" stroke="#fff" stroke-width="1.5"/>'); out.push(txt(x2 > L + pw * 0.6 ? x2 + 6 : x2, Math.max(ys[0][0] + 10, hy - 11), hs ? '🔥🔥 급등 · -20%하락 70%' : '🔥🔥 -20%하락 25%', hc2, 9, x2 > L + pw * 0.6 ? 'end' : 'middle', ' font-weight="700"')); }
-          else out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>');
+          if (hn >= 2) { var hc2 = hs ? '#ff2d4d' : '#ff9f1a'; out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + hc2 + '" stroke="#fff" stroke-width="1.5"/>'); { var lr = x2 > L + pw * 0.5; out.push(txt(lr ? x2 - 11 : x2 + 11, hy + 4, hs ? '🔥🔥 급등 · -20%하락 70%' : '🔥🔥 -20%하락 25%', hc2, 9, lr ? 'end' : 'start', ' font-weight="700"')); } }
+          else { out.push('<rect x="' + f(x2 - 6) + '" y="' + f(hy - 6) + '" width="12" height="12" fill="' + K('#ab47bc') + '" stroke="#fff" stroke-width="1.5"/>'); { var lr1 = x2 > L + pw * 0.5; out.push(txt(lr1 ? x2 - 11 : x2 + 11, hy + 4, '🔥 초고점', '#ff5252', 9, lr1 ? 'end' : 'start', ' font-weight="700"')); } }
           if (HZ && HZ[i] === 2 && hn >= 2) out.push(sellTag(x2, hy + 26));                         // 빨강(40주선 +150%↑) 안에서 🔥🔥(초고점 2번째 이상)가 뜬 주: 높은 자리의 🔥🔥만 경고
         }
       }
