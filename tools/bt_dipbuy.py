@@ -12,9 +12,16 @@ def entries(o, h, l, c, m, b, end):                            # b일 시가부�
     return out
 def res(o, h, l, c, i, p, day0):                               # 산 날 i, 산 값 p. day0 = 장중에 샀으면 그날 고가는 안 셈
     a = i + (1 if day0 else 0); return dict(d13=(min(l[a:i+63].min(), c[i]) / p - 1) * 100, d52=(l[a:i+252].min() / p - 1) * 100, u52=(h[a:i+252].max() / p - 1) * 100, r13=(c[i+62] / p - 1) * 100, r52=(c[i+251] / p - 1) * 100)
+def trend(o, c, m, b, end, own=True, fee=.0025):              # b일 시가에 own이면 사고 시작. 종가가 20일선 아래면 다음 날 시가에 팔고, 위면 다음 날 시가에 삼. end일 종가에 정리. (수익 %, 판 횟수, 거래별 수익 목록)
+    V = 1.; p = o[b] if own else None; T = []
+    for i in range(b, end):
+        if p is not None and c[i] < m[i]: g = o[i+1] / p * (1 - fee); V *= g; T.append((g - 1) * 100); p = None
+        elif p is None and c[i] > m[i]: p = o[i+1]
+    if p is not None: g = c[end] / p * (1 - fee); V *= g; T.append((g - 1) * 100)
+    return (V - 1) * 100, len(T), T
 def one4(t, x):
-    w = weekly(x); n = len(w["c"]); R = []; Z = []
-    if n < 160: return R, Z
+    w = weekly(x); n = len(w["c"]); R = []; Z = []; Y = []
+    if n < 160: return R, Z, Y
     r = rs(w["ac"], 14); G = w["c"] / pd.Series(w["c"]).rolling(40).mean().values - 1; O, Hi, L, C = [x[k].values for k in ("Open", "High", "Low", "Close")]; f = x["Adj Close"].values / C; o, h, l, c = O * f, Hi * f, L * f, C * f; N = len(c); m = pd.Series(c).rolling(20).mean().values; dv = (x.Close * x.Volume).rolling(60, min_periods=20).median().values; e = w["e"]
     j = np.r_[1, c[1:] / c[:-1]]; j2 = np.r_[1, o[1:] / c[:-1]]; bad = np.r_[0, np.cumsum((j > 6) | (j < 1/6) | (j2 > 6) | (j2 < 1/6) | (Hi > 6 * np.maximum(O, C)) | (L * 6 < np.minimum(O, C)))]
     for i in range(300, N - 253, 126):                         # 견주기: 같은 종목들을 아무 때나(반년마다) 샀을 때
@@ -25,13 +32,17 @@ def one4(t, x):
         q = q[0]; b = e[q] + 1
         if b + 506 > N or not dv[b-1] >= DV or bad[b+505] - bad[max(0, b - 200)] > 0: continue
         R.append(dict(id=(t, q), t=t, d=w["d"][q], k="띠 켜진 다음 주", x=0, w=0, top=0., **res(o, h, l, c, b, o[b], False)))
-        for (k, y), (i, p, T) in entries(o, h, l, c, m, b, b + 253).items(): R.append(dict(id=(t, q), t=t, d=w["d"][q], k=k, x=y, w=(i - b) / 5, top=(p / T - 1) * 100, **res(o, h, l, c, i, p, k == "바로")))
-    return R, Z
+        X = entries(o, h, l, c, m, b, b + 253); a = trend(o, c, m, b, b + 251); u = dict(id=(t, q), t=t, d=w["d"][q], hold=(c[b+251] / o[b] - 1) * 100, tr=a[0], nt=a[1], one=a[2][0], win=np.mean(np.array(a[2]) > 0) * 100)
+        if ("바로", .2) in X:                                  # 분할: 20·30·50%에서 3분의 1씩. 첫 매수부터 1년 뒤 종가로 셈. 안 산 몫은 현금
+            i0 = X["바로", .2][0]; z_ = i0 + 251; F = [X["바로", y][1] for y in CUT if ("바로", y) in X and X["바로", y][0] <= z_]; u.update(sp=sum(c[z_] / v - 1 for v in F) / 3 * 100, si=(sum(c[z_] / v for v in F) / len(F) - 1) * 100, nf=len(F), all20=(c[z_] / F[0] - 1) * 100, tr20=trend(o, c, m, min(i0 + 1, z_ - 1), z_, False)[0])
+        Y.append(u)
+        for (k, y), (i, p, T) in X.items(): R.append(dict(id=(t, q), t=t, d=w["d"][q], k=k, x=y, w=(i - b) / 5, top=(p / T - 1) * 100, **res(o, h, l, c, i, p, k == "바로")))
+    return R, Z, Y
 def main():
-    sys.stdout.reconfigure(encoding="utf-8"); R = []; Z = []; n = 0; pc = lambda v: v.astype(float).mean() * 100
+    sys.stdout.reconfigure(encoding="utf-8"); R = []; Z = []; Y = []; n = 0; pc = lambda v: v.astype(float).mean() * 100
     for t, x in fetch(names()):
         n += 1
-        try: a, b = one4(t, x); R += a; Z += b
+        try: a, b, u = one4(t, x); R += a; Z += b; Y += u
         except Exception as e: print("  계산 실패 %s %s" % (t, repr(e)[:80]))
     R = pd.DataFrame(R); Z = pd.DataFrame(Z); mid = R.d.median(); ev = R.id.nunique(); print("종목 %d개 · 빨간 띠 %d건 · 산 뒤 1년 · ⚠ 상장폐지 종목 없음" % (n, ev))
     def boot(d, tk, B=1000):
@@ -45,5 +56,9 @@ def main():
             for k in ("바로", "회복"): ln("-%d%% %s" % (y * 100, k), q[(q.x == y) & (q.k == k)], 1)
             P = q[q.x == y].pivot(index="id", columns="k", values="r52").dropna()
             if len(P) >= 10: d = (P["회복"] - P["바로"]); tk = np.array([i[0] for i in P.index]); print("     같은 자리에서 회복 − 바로: 회복이 나음 %.0f%% (%.0f~%.0f) · 중앙 차이 %+.0f%%p · %d건" % ((pc(d > 0),) + boot((d > 0).values * 100., tk) + (d.median(), len(P))))
+    Y = pd.DataFrame(Y); g = lambda v: "중앙 %+.0f%% 평균 %+.0f%% (위아래 1%% 누른 평균 %+.0f%%) 이익 %.0f%% 나쁜 10%% %+.0f%% 나쁜 25%% %+.0f%% 좋은 25%% %+.0f%% 좋은 10%% %+.0f%%" % (v.median(), v.mean(), v.clip(v.quantile(.01), v.quantile(.99)).mean(), pc(v > 0), v.quantile(.1), v.quantile(.25), v.quantile(.75), v.quantile(.9))
+    for nm, q in (("모두", Y), ("앞 절반", Y[Y.d < mid]), ("뒤 절반", Y[Y.d >= mid])):
+        print("\n===== 20일선 추세 규칙과 분할 매수 · %s %d건 =====" % (nm, len(q))); d = q.tr - q.hold; print("  띠 켜진 다음 주부터 1년 그냥 보유      %s\n  20일선 이탈하면 팔고 회복하면 다시 삼 (1년) %s | 거래 중앙 %.0f번 · 거래 하나가 이익인 비율 %.0f%% · 보유보다 나음 %.0f%% (%.0f~%.0f)\n  20일선 처음 이탈 때 팔고 끝            %s" % ((g(q.hold), g(q.tr), q.nt.median(), q.win.mean(), pc(d > 0)) + boot((d > 0).values * 100., q.t.values) + (g(q.one),)))
+        z = q.dropna(subset=["sp"]); d = z["sp"] - z.all20; e_ = z.tr20 - z["sp"]; print("  [20%% 빠진 뒤 1년 · %d건] 20%%에서 한 번에 %s\n     20·30·50%%에서 3분의 1씩 (안 산 몫은 현금) %s | 세 번 다 삼 %.0f%% · 두 번 %.0f%% · 한 번 %.0f%% · 산 돈만 보면 %s | 한 번에보다 나음 %.0f%%\n     20일선 위일 때만 들고 있기 %s | 분할보다 나음 %.0f%% (%.0f~%.0f)" % ((len(z), g(z.all20), g(z["sp"]), pc(z.nf == 3), pc(z.nf == 2), pc(z.nf == 1), g(z.si), pc(d > 0), g(z.tr20), pc(e_ > 0)) + boot((e_ > 0).values * 100., z.t.values)))
     print("\n===== 견주기: 같은 종목들을 아무 때나 샀을 때 ====="); ln("아무 때나", Z)
 if __name__ == "__main__": main()
