@@ -4669,6 +4669,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           const ctl = mkEl("div"); ctl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"; ctl.appendChild(badge); ctl.appendChild(bfQ); wrap.appendChild(ctl); }
         { if (botSet && botSet[h.symbol] === "bot" && !(botWhy && botWhy[h.symbol])) { const nb = mkEl("div", "alertHint", "🤖 산 이유 기록 없음 (기록 기능 추가 전에 편입) · 봇 기준: 20일선 상승 전환 또는 주봉 음봉→양봉 전환"); nb.style.cssText = "margin:4px 0 6px;opacity:.8"; bfRow.appendChild(nb); } }
         { const wy = botWhy && botWhy[h.symbol]; if (wy && botSet && botSet[h.symbol] === "bot") { const wb = mkEl("div", "alertHint", "🤖 봇이 산 이유 (" + (wy.d || "") + "): " + wy.w); wb.style.cssText = "margin:4px 0 6px;color:var(--fg,inherit);opacity:.9"; bfRow.appendChild(wb); } }
+        { const my = buyWhyLoad()[h.symbol]; if (my && !(botSet && botSet[h.symbol] === "bot")) { const wb = mkEl("div", "alertHint", "📝 산 이유 (" + my.d + "): " + my.w); wb.style.cssText = "margin:4px 0 6px;color:var(--fg,inherit);opacity:.9"; bfRow.appendChild(wb); } }
         bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint", "켜 두면 이 종목에 매도 신호가 뜰 때 보유 목록에서 자동으로 정리해요 (실제 주문 X)")); det.appendChild(bfRow); loadBotFollow(); }
         { const sellRow = mkEl("div", "hBtns"); sellRow.appendChild(del); sellRow.appendChild(delQ); det.appendChild(sellRow); }
         wrap.appendChild(det);
@@ -6910,6 +6911,18 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       $("actSheet").classList.add("open");
     }
     $("actSheet").addEventListener("click", (e) => { if (e.target === $("actSheet")) closeAct(); });
+    // 📝 샀어요를 누를 때 그 종목의 추천 이유(태그·점수·실적)를 이 폰에 적어 둠 → 내 종목에서 펼치면 "산 이유"로 보임
+    function buyWhyLoad() { try { return JSON.parse(localStorage.getItem("sigBuyWhy") || "{}") || {}; } catch (e) { return {}; } }
+    function buyWhySave(sym, avg) {
+      try {
+        const pk = (pickData || []).find((x) => x.s === sym) || (pickNext || []).find((x) => x.s === sym), q = qMap && qMap[sym], parts = [];
+        if (pk) { (pk.tag || []).forEach((t) => parts.push(t)); if (pk.sc != null) parts.push("매수 점수 " + pk.sc); if (pk.rr != null) parts.push("손익비 " + pk.rr); if (pk.tr) parts.push("추세 " + String(pk.tr).replace(/\|/g, "·")); }
+        if (q && q.q != null) parts.push("실적 " + q.q + "점"); if (q && q.z != null) parts.push("지금 사도 되나요 " + q.z + "/4");
+        const d = new Date(), z = (n) => String(n).padStart(2, "0"), m = buyWhyLoad();
+        m[sym] = { d: z(d.getMonth() + 1) + "/" + z(d.getDate()), w: parts.length ? parts.join(" · ") : "추천 이유를 못 찾았어요 (직접 산 종목)" };
+        localStorage.setItem("sigBuyWhy", JSON.stringify(m));
+      } catch (e) {}
+    }
     function openBuyForm(sym, anchor) {
       const host = anchor.parentNode; if (host.querySelector(".buyForm")) return;
       anchor.style.display = "none";
@@ -6921,7 +6934,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         e.stopPropagation(); ok.disabled = true; msg.textContent = "옮기는 중…";
         try {
           const r = await api({ action: "addHolding", token: myToken, symbol: sym, avgPrice: inp.value });
-          if (r && r.ok) { try { await api({ action: "removeWatch", token: myToken, symbol: sym }); } catch (_) {} loadHoldings(); loadWatch(true); }
+          if (r && r.ok) { buyWhySave(sym, inp.value); try { await api({ action: "removeWatch", token: myToken, symbol: sym }); } catch (_) {} loadHoldings(); loadWatch(true); }
           else { msg.textContent = (r && r.msg) || "옮기지 못했어요"; ok.disabled = false; }
         } catch (err) { msg.textContent = "오류가 났어요"; ok.disabled = false; }
       };
