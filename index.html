@@ -2154,6 +2154,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (isB && off && !isKr(sym) && !/-USD$/.test(sym || "")) out.push("⚠️ 홈 추천 기준에는 안 맞아요 (200일선 위 + 중기·장기 상승이어야 해요)");   // trOk 와 같은 기준
       return out;
     }
+    function myHold(sym) { try { const l = window._lastHold && window._lastHold[0] && window._lastHold[0].holdings; return (l || []).find((x) => x.symbol === sym && x.avgPrice != null) || null; } catch (e) { return null; } }
+    function myAvgTag(sym, cur) { const m = myHold(sym); if (!m) return null; const px = cur > 0 ? cur : m.price, pc = px > 0 ? (px / m.avgPrice - 1) * 100 : null; const e = mkEl("div", "myAvg", "📌 내 평단 " + pf(sym, m.avgPrice) + (pc != null ? " · " + (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%" : "")); if (pc != null) e.style.color = pc >= 0 ? "#e5484d" : "#3b82f6"; return e; }
     let FX = 0;                                                                         // 달러→원 환율 (깃허브가 1시간마다 저장한 data/fx.json)
     function krwTxt(usd) { return FX && usd > 0 ? "≈ ₩" + Math.round(usd * FX).toLocaleString("ko-KR") : ""; }
     function krwTag(sym, usd) { const e = mkEl("span", "krw", krwTxt(usd)); e.dataset.usd = usd; if (isKr(sym)) e.style.display = "none"; return e; }
@@ -2332,7 +2334,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const aiLine = (ai.split("\n")[1] || "").trim();
         let stopTxt = ""; const one = aiLine;
         const nmTxt = (/이름:\s*([^\n]+)/.exec(head) || [])[1] || "";
-        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top); { const uv = parseFloat(String(px).replace(/[^0-9.]/g, "")); if (!isKr(sym) && uv > 0) { const kt = krwTag(sym, uv); kt.style.cssText = "display:block;text-align:right;font-size:13px;color:var(--sub);margin:-4px 0 4px"; pre.appendChild(kt); } }
+        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top); { const av = myAvgTag(sym, parseFloat(String(px).replace(/[^0-9.]/g, ""))); if (av) { av.style.cssText += ";font-weight:800;font-size:14px;margin:2px 0 6px"; pre.appendChild(av); } } { const uv = parseFloat(String(px).replace(/[^0-9.]/g, "")); if (!isKr(sym) && uv > 0) { const kt = krwTag(sym, uv); kt.style.cssText = "display:block;text-align:right;font-size:13px;color:var(--sub);margin:-4px 0 4px"; pre.appendChild(kt); } }
         { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex); { const tb = tossLink(sym, "tossBtn big", "토스에서 열기", () => pxEl.textContent); if (tb) pre.appendChild(tb); { const wb0 = mkEl("button", "tossBtn big wbBtn", "👀 관심 추가"); wb0.onclick = async () => { if (!myToken) { alert("먼저 알림 받기로 등록하세요"); return; } wb0.disabled = true; wb0.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: sym }); if (r && r.ok) { wb0.textContent = "✓ 관심에 추가됨"; loadWatch(true); } else { wb0.textContent = (r && r.msg) || "추가하지 못했어요"; wb0.disabled = false; } } catch (e) { wb0.textContent = "추가하지 못했어요"; wb0.disabled = false; } }; pre.appendChild(wb0); } }                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
           if (myToken) api({ action: "getExtPrices", token: myToken, symbols: [sym] }).then((r) => { const x = r && r.ok && r.px && r.px[sym]; if (x && x.sess !== "정규장") { pxEl.textContent = pf(sym, x.px); ex.textContent = "🌙 " + x.sess + " 가격이에요 · 정규장 종가 " + px + (x.chg != null ? " 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%" : "") + " · " + x.at; } }).catch(() => {}); }
         if (nmTxt && symLabel(sym) === sym) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
@@ -7679,6 +7681,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         m.appendChild(mkEl("b", null, x.px != null ? pf(x.s, x.px) : "가격 확인 중")); if (x.px != null && !isKr(x.s)) { const kt = krwTag(x.s, Number(x.px)); kt.classList.add("pv"); m.appendChild(kt); }
         { const st = secTagOf(x.s); if (st) l.appendChild(mkEl("div", null, st)); }
         if (x.target) l.appendChild(mkEl("div", null, x.fired ? "🎯 " + pf(x.s, x.target) + " 도달" : "🎯 " + pf(x.s, x.target) + (x.dir === "down" ? " 이하" : " 이상") + (x.gap != null ? " · " + (x.gap >= 0 ? "+" : "") + x.gap + "% 남음" : "")));
+        { const av = myAvgTag(x.s, x.px != null ? Number(x.px) : 0); if (av) { av.style.fontWeight = "800"; l.appendChild(av); } }
         if (x.badge) l.appendChild(mkEl("div", null, x.badge));
         l.dataset.xsym = x.s; l.dataset.xin = "1"; m.appendChild(l);
         const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; tg.appendChild(tm);
