@@ -41,6 +41,7 @@ async function run(h) {
       const w0 = parseFloat(x.etfWeight), code = String(x.itemCode || ""); let s = null;
       if (/^[0-9A-Z]{6}$/.test(code)) { s = code + ".KS"; if (await price(s) == null) s = code + ".KQ"; } else s = await find(x.itemName);
       if (!s) { L.push({ s: x.itemName, w: w0 > 0 ? w0 : null, q: null }); log.push(x.itemName); continue; }
+      if (h.names) h.names[x.itemName] = s;
       const p = await price(s), c = parseFloat(String(x.stockCount || "").replace(/,/g, ""));
       const u = h.out[s] ? h.out[s].q : await qOf(s);
       L.push({ s: /\.K[SQ]$/.test(s) ? x.itemName : s, w: p > 0 && c > 0 ? p * c : null, w0: w0 > 0 ? w0 : null, q: u });
