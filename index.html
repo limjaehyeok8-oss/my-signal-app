@@ -3951,7 +3951,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const m = mkEl("div", null, "※ " + "미국 주식 " + t[4].toLocaleString() + "건 · 상장폐지 종목 빠진 자료"); m.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(m); return e; } catch (e) { return null; }
     }
     const PEAK_TB = [["아래에서 25%", 4, 24], ["가운데", 24, 66], ["위에서 25%", 64, 160], ["위에서 10%", 125, 358]];   // [과거 순위, 최고가에서 30% 빠지기 전 최고점 %, 1년 안 최고점 %] 기준 = +150%를 처음 넘은 다음 주 시가 (data/bt_wide.py.txt 2,132건)
-    const DROP_TB = [[20, 75, 82], [30, 61, 70], [40, 47, 58]];   // [띠가 켜진 주 종가보다 몇 % 아래, 3달 안에 거기까지 빠진 적 있는 비율, 6달 안] (data/bt_reachnow.py.txt 2,258건)
+    const HIT_TB = [[50, 51], [30, 66], [10, 84], [-20, 82], [-30, 70], [-40, 58]];   // [띠가 켜진 주 종가보다 몇 %, 6달 안에 한 번이라도 거기 닿은 비율] (data/bt_reachnow.py.txt 2,258건)
     function wkPeakOf(wd) {                                                            // 지금 40주선 +150%↑일 때만: 이번 과열에서 띠가 처음 켜진 주와 기준 값
       if (!wd || !wd.ok || !wd.c || wd.c.length < 41) return null; const d = wkClean(wd), c = d.c, n = c.length, L = 14, g = new Array(n).fill(null), r = new Array(n).fill(null); let s = 0, u = 0, l = 0;
       for (let i = 0; i < n; i++) { s += c[i]; if (i >= 40) s -= c[i - 40]; if (i >= 39) g[i] = c[i] / (s / 40) - 1; }
@@ -3961,24 +3961,22 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       for (let i = q + 1; i < n; i++) { if (d.l && d.l[i] <= top * 0.7) { end = true; break; } if (d.h[i] > top) top = d.h[i]; }
       return { base: o, nw: nw, wk: n - 1 - q, top: top, end: end };
     }
-    function wkPeakEl(wd, sym) {                                                       // 빨간 띠가 켜진 종목의 과거 최고점 범위를 가격으로 (맞히는 예상가가 아님)
-      try { const v = wkPeakOf(wd); if (!v) return null; const S = String(sym || "").toUpperCase(), kr = /\.K[SQ]$/.test(S), et = !kr && /\.[A-Z]{1,2}$/.test(S) && !/\.[AB]$/.test(S);
-        const px = (x) => kr ? Math.round(x).toLocaleString("en-US") + "원" : (et ? "" : "$") + (x >= 20 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2));
-        const e = mkEl("div", "wkPeak"); e.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,179,0,.14)";
-        e.appendChild(mkEl("b", null, "📏 빨간 띠가 켜진 뒤 최고점 · 과거 범위"));
-        e.appendChild(mkEl("div", null, v.nw ? "기준: 이번 주에 막 켜져서 지금 값 " + px(v.base) + " (다음 주 시가로 바뀌어요)" : "기준: 띠가 처음 켜진 다음 주 시가 " + px(v.base) + " (" + v.wk + "주 전 켜짐) · 그 뒤 최고 " + px(v.top) + " (+" + Math.round((v.top / v.base - 1) * 100) + "%)"));
-        let t = mkEl("table"); t.style.cssText = "width:100%;margin:6px 0;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums";
-        const row = (a, b) => { const tr = mkEl("tr"); a.forEach((x, i) => { const c = mkEl(b ? "th" : "td", null, x); c.style.cssText = "padding:4px 2px;text-align:" + (i ? "right" : "left") + ";font-weight:" + (b || a[0] === "가운데" ? 700 : 400) + ";border-bottom:1px solid rgba(154,164,181,.25)"; tr.appendChild(c); }); t.appendChild(tr); };
-        row(["과거 순위", "크게 꺾이기 전", "1년 안"], true); PEAK_TB.forEach((x) => row([x[0], px(v.base * (1 + x[1] / 100)) + " (+" + x[1] + "%)", px(v.base * (1 + x[2] / 100)) + " (+" + x[2] + "%)"])); e.appendChild(t);
-        const sub = (x) => { const b = mkEl("b", null, x); b.style.cssText = "display:block;margin-top:8px"; e.appendChild(b); t = mkEl("table"); t.style.cssText = "width:100%;margin:4px 0 6px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums"; e.appendChild(t); };
-        const PX = (k) => px(v.base * (1 + k / 100));
-        sub("📈 먼저 오르나, 바로 빠지나"); row(["띠가 켜진 뒤", "확률", "가격"], true); row(["10% 오르고 나서 20% 빠짐", "61%", PX(10) + " 넘게 갔다가"]); row(["10%도 못 오르고 20% 빠짐", "39%", PX(10) + " 못 감"]); row(["6달 안에 30% 넘게 오른 적 있음", "66%", PX(30)]); row(["6달 뒤 켜진 값보다 높음", "37%", PX(0) + " 위"]);
-        sub("📉 띠가 켜진 값보다 아래로 빠진 적 있음"); row(["얼마나", "3달 안", "6달 안"], true); DROP_TB.forEach((x) => row(["-" + x[0] + "% (" + PX(-x[0]) + ")", x[1] + "%", x[2] + "%"]));
-        sub("🔁 고점에서 20% 빠진 데서 샀다면 (6달 안)"); row(["1번째 띠", "확률"], true); row(["고점을 다시 넘음", "65%"]); row(["산 값에서 20% 더 빠진 적 있음", "79%"]);
-        e.appendChild(mkEl("div", null, "주봉이 양봉이어도 그 주 안에서 크게 빠졌을 수 있어요 · 아래꼬리까지 보세요 (확률은 매일 고가·저가로 셌어요)"));
-        if (v.end) e.appendChild(mkEl("div", null, "이미 최고가에서 30% 넘게 빠진 적이 있어서 '크게 꺾이기 전' 칸은 끝났어요"));
-        const w = mkEl("div", null, "맞히는 예상가가 아니에요 · 33%는 10%도 더 못 올랐고, 거의 모두(99%) 1년 안에 최고가에서 30% 넘게 빠졌어요"); w.style.fontWeight = "700"; e.appendChild(w);
-        const m = mkEl("div", null, "※ '크게 꺾이기 전' = 최고가에서 30% 빠지기 전 · 미국 주식 2,132건 · 아래 확률은 띠가 켜진 주 종가에서 잰 2,251~2,258건(다시 사기는 1,781건) · 상장폐지 종목 빠진 자료"); m.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(m); return e; } catch (e) { return null; }
+    function wkPeakEl(wd, sym) {                                                       // 빨간 띠가 켜진 종목의 과거 확률을 막대로 (맞히는 예상가가 아님). 빨강 = 오름, 파랑 = 빠짐
+      try { const v = wkPeakOf(wd); if (!v) return null; const S = String(sym || "").toUpperCase(), kr = /\.K[SQ]$/.test(S), et = !kr && /\.[A-Z]{1,2}$/.test(S) && !/\.[AB]$/.test(S), R = "#e5484d", B = "#3b7de0";
+        const px = (x) => kr ? Math.round(x).toLocaleString("en-US") + "원" : (et ? "" : "$") + (x >= 20 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2)), PX = (k) => px(v.base * (1 + k / 100));
+        const e = mkEl("div", "wkPeak"); e.style.cssText = "margin:6px 2px;padding:10px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,179,0,.14)";
+        const el = (p, t, x, css) => { const n = mkEl(t, null, x); n.style.cssText = css || ""; p.appendChild(n); return n; };
+        el(e, "b", "📊 빨간 띠 뒤 6달 · 과거 확률"); if (!v.nw) el(e, "div", v.wk + "주 전 " + px(v.base) + "에 켜짐 · 그 뒤 최고 " + px(v.top), "font-size:12px;opacity:.8");
+        el(e, "div", "한 번이라도 닿은 비율", "font-size:12px;opacity:.8;margin-top:6px");
+        HIT_TB.forEach((x, i) => {
+          if (x[0] < 0 && HIT_TB[i - 1][0] > 0) el(e, "div", (v.nw ? "지금 " : "켜진 값 ") + px(v.base), "font-weight:700;margin:5px 0;padding:2px 0;border-top:1px dashed rgba(154,164,181,.6);border-bottom:1px dashed rgba(154,164,181,.6)");
+          const r = el(e, "div", null, "display:flex;align-items:center;gap:8px;margin:4px 0;font-variant-numeric:tabular-nums"); el(r, "span", PX(x[0]), "flex:0 0 " + (kr ? 84 : 58) + "px;font-weight:700"); el(r, "span", (x[0] > 0 ? "+" : "") + x[0] + "%", "flex:0 0 38px;font-size:12px;opacity:.8");
+          const k = el(r, "div", null, "flex:1;height:16px;border-radius:4px;background:rgba(154,164,181,.2);overflow:hidden"); el(k, "div", null, "height:100%;width:" + x[1] + "%;background:" + (x[0] > 0 ? R : B)); el(r, "b", x[1] + "%", "flex:0 0 36px;text-align:right"); });
+        const two = (t, l, p, r) => { el(e, "div", t, "margin-top:10px;font-weight:700"); const k = el(e, "div", null, "display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:3px;color:#fff;font-size:12px;font-weight:700;line-height:26px;text-align:center;white-space:nowrap"); el(k, "div", l + " " + p + "%", "width:" + p + "%;background:" + R); el(k, "div", r + " " + (100 - p) + "%", "width:" + (100 - p) + "%;background:" + B); };
+        two("20% 빠지기 전에", "10% 먼저 오름", 61, "바로 빠짐"); two("20% 빠졌을 때 사면", "고점 다시 넘음", 65, "못 넘음"); two("6달 뒤 가격", "위", 37, "아래");
+        const d = el(e, "details", null, "margin-top:8px"); el(d, "summary", "최고점 표 보기", "cursor:pointer;font-size:12px;opacity:.85"); const t = el(d, "table", null, "width:100%;margin:4px 0;border-collapse:collapse;font-variant-numeric:tabular-nums");
+        [["과거 순위", "30% 빠지기 전", "1년 안"]].concat(PEAK_TB.map((x) => [x[0], PX(x[1]) + " (+" + x[1] + "%)", PX(x[2]) + " (+" + x[2] + "%)"])).forEach((a, i) => { const tr = el(t, "tr"); a.forEach((x, c) => el(tr, i ? "td" : "th", x, "padding:4px 2px;text-align:" + (c ? "right" : "left") + ";font-weight:" + (!i || a[0] === "가운데" ? 700 : 400) + ";border-bottom:1px solid rgba(154,164,181,.25)")); });
+        el(e, "div", "예상가 아님 · 미국 주식 과거 약 2,200건 (20% 빠졌을 때 사기 1,781건) · 상장폐지 종목 빠짐", "font-size:11px;opacity:.75;margin-top:6px"); return e; } catch (e) { return null; }
     }
     function wkZoneEl(wd, sym) {                                                       // 40주선보다 60%↑ 높으면 위험 줄 (백테스트: 미국 주식 13주 안 -20%↓ 60~100% 39~46% · 100~150% 58% · 150%↑ 75%)
       try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1.5)) return null;
