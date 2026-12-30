@@ -1,17 +1,21 @@
 name: 백테스트 자동 실행
-# 아래 SCRIPT 줄을 바꿔 올리면 그 스크립트를 돌려 data/ 에 결과를 저장해요. 앱·서버 배포와는 상관없음, 구글 호출 없음
+# 아래 script 목록을 바꿔 올리면 그 스크립트들을 동시에 돌려 data/ 에 결과를 저장해요. 앱·서버 배포와는 상관없음, 구글 호출 없음
 on:
   push:
     branches: [main]
     paths: [".github/workflows/bt.yml"]
 permissions:
   contents: write
-env:
-  SCRIPT: bt_n.py
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [bt_loss.py, bt_loss2.py, bt_mom30.py, bt_star.py, bt_star_rnd.py]
+    env:
+      SCRIPT: ${{ matrix.script }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,4 +37,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -q -m "백테스트 결과: $SCRIPT"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep 5; done
