@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-29T13:21:43+09:00",
+  "updated": "2026-12-30T11:55:57+09:00",
   "sentiment": {
-    "score": 52,
+    "score": 49,
     "rating": "neutral",
     "label": "😐 중립"
   },
   "fearStats": null,
   "macro": {
     "lines": [
-      "10년물 금리 5.04% (+1bp) · ⚠️ 위험 구간",
-      "VIX 15.4 · 안정",
-      "WTI $80.94 (+0.01%) · 정상",
-      "금 $3,626 (-0.56%) / 달러인덱스 106.43 (+0.35%)",
+      "10년물 금리 5.06% (+3bp) · ⚠️ 위험 구간",
+      "VIX 15.6 · 안정",
+      "WTI $78.30 (-1.99%) · 정상",
+      "금 $3,560 (-1.20%) / 달러인덱스 106.78 (+0.35%)",
       "🚨 종합: 위험자산 비우호적 (경계 3개)"
     ],
     "score": 3
@@ -19,31 +19,31 @@
   "strong": [
     {
       "symbol": "MCD",
-      "text": "MCD  3개월 +24.1%"
+      "text": "MCD  3개월 +24.9%"
     },
     {
       "symbol": "CME",
-      "text": "CME  3개월 +22.8%"
+      "text": "CME  3개월 +23.5%"
     },
     {
       "symbol": "V",
-      "text": "V  3개월 +21.8%"
+      "text": "V  3개월 +22.4%"
     },
     {
       "symbol": "MA",
-      "text": "MA  3개월 +20.2%"
+      "text": "MA  3개월 +21.4%"
     },
     {
-      "symbol": "ICE",
-      "text": "ICE  3개월 +19.4%"
+      "symbol": "SPGI",
+      "text": "SPGI  3개월 +20.3%"
     }
   ],
   "value": {
-    "total": 41,
+    "total": 42,
     "items": [
       {
         "symbol": "MU",
-        "star": false
+        "star": true
       },
       {
         "symbol": "SMCI",
