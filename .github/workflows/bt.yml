@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [bt_mu_top.py]
+        script: [bt_tridiv.py]
     env:
       SCRIPT: ${{ matrix.script }}
     steps:
