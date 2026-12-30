@@ -23,7 +23,7 @@ def one6(t, x):
         v = dict(t=t, d=w["d"][q], dv=dv[b-1], gap=(o[b] / m[b-1] - 1) * 100)
         for k, (_, y) in enumerate(WAY):
             for s in (1, 0):
-                i, B, p = play(o, h, l, c, m, b, b + 251, y, bool(s)); v["n%d%d" % (k, s)] = len(B); v["a%d%d" % (k, s)] = sum(p / u - 1 for u in B) / len(y) * 100; v["i%d%d" % (k, s)] = (sum(p / u for u in B) / len(B) - 1) * 100 if B else np.nan; v["w%d%d" % (k, s)] = (i - b) / 5
+                i, B, p = play(o, h, l, c, m, b, b + 125, y, bool(s)); v["n%d%d" % (k, s)] = len(B); v["a%d%d" % (k, s)] = sum(p / u - 1 for u in B) / len(y) * 100; v["i%d%d" % (k, s)] = (sum(p / u for u in B) / len(B) - 1) * 100 if B else np.nan; v["w%d%d" % (k, s)] = (i - b) / 5
         R.append(v)
     return R
 def main():
@@ -32,11 +32,11 @@ def main():
         n += 1
         try: R += one6(t, x)
         except Exception as e: print("  계산 실패 %s %s" % (t, repr(e)[:80]))
-    R = pd.DataFrame(R); mid = R.d.median(); g = lambda v: "중앙 %+.1f%% 평균 %+.1f%% (위아래 1%% 누른 평균 %+.1f%%) 이익 %.0f%% 나쁜 10%% %+.0f%% 좋은 10%% %+.0f%%" % (v.median(), v.mean(), v.clip(v.quantile(.01), v.quantile(.99)).mean(), pc(v > 0), v.quantile(.1), v.quantile(.9)); print("종목 %d개 · 빨간 띠 %d건 · 띠 켜진 다음 주 시가는 20일선보다 중앙 %+.0f%% · 사고파는 비용 0.25%% · ⚠ 상장폐지 종목 없음" % (n, len(R), R.gap.median()))
+    R = pd.DataFrame(R); mid = R.d.median(); g = lambda v: "중앙 %+.1f%% 평균 %+.1f%% (위아래 1%% 누른 평균 %+.1f%%) 이익 %.0f%% 나쁜 10%% %+.0f%% 좋은 10%% %+.0f%%" % (v.median(), v.mean(), v.clip(v.quantile(.01), v.quantile(.99)).mean(), pc(v > 0), v.quantile(.1), v.quantile(.9)); print("6개월 기준. 종목 %d개 · 빨간 띠 %d건 · 띠 켜진 다음 주 시가는 20일선보다 중앙 %+.0f%% · 사고파는 비용 0.25%% · ⚠ 상장폐지 종목 없음" % (n, len(R), R.gap.median()))
     for nm, q in (("모두", R), ("앞 절반", R[R.d < mid]), ("뒤 절반", R[R.d >= mid]), ("거래대금 하루 100만 달러 이상", R[R.dv >= DV])):
         if len(q) < 20: continue
         print("\n===== %s %d건 =====" % (nm, len(q)))
         for k, (x, y) in enumerate(WAY):
-            for s, sx in ((1, "20일선 위에서만 사고 이탈하면 팖"), (0, "20일선 안 보고 1년 보유")):
+            for s, sx in ((1, "20일선 위에서만 사고 이탈하면 팖"), (0, "20일선 안 보고 6개월 보유")):
                 a = q["i%d%d" % (k, s)].dropna(); print("  %s · %s\n     산 적 있음 %.0f%% · 다 삼 %.0f%% · 파는 때 중앙 %.1f주 | 산 돈 기준 %s | 준비한 돈 전체 기준 중앙 %+.1f%% 평균 %+.1f%% 나쁜 10%% %+.0f%%" % (x, sx, pc(q["n%d%d" % (k, s)] > 0), pc(q["n%d%d" % (k, s)] == len(y)), q["w%d%d" % (k, s)].median(), g(a), q["a%d%d" % (k, s)].median(), q["a%d%d" % (k, s)].mean(), q["a%d%d" % (k, s)].quantile(.1)))
 if __name__ == "__main__": main()
