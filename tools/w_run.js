@@ -8,8 +8,8 @@ async function pool(A, k, f) { let i = 0; await Promise.all(Array.from({ length:
 const NOT = /현금|예금|예수|선물|스왑|SWAP|TRS|FUT|옵션|KOFR|\bCASH\b|\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) ?20\d\d\b|E-?MINI|\b[CP] ?\d{3,}/i;
 const UNIT = [10000, 20000, 50000, 100000, 200000, 500000, 1000000];
 (async () => {
-  const seen = {}, E = vm.runInContext("KR_ETFS", ctx).filter((e) => !SKIP_KR.test(e[1]) && !seen[e[0]] && (seen[e[0]] = 1)), S = rd(OLDNM), nm = S.nm || {}, bad = S.v === 2 ? S.bad || {} : {}, day = Math.floor(T0 / 864e5), cu = {}, find = finder(get);
-  if (S.v !== 2) Object.keys(nm).forEach((x) => { if (EU.test(nm[x])) delete nm[x]; });
+  const seen = {}, E = vm.runInContext("KR_ETFS", ctx).filter((e) => !SKIP_KR.test(e[1]) && !seen[e[0]] && (seen[e[0]] = 1)), S = rd(OLDNM), nm = S.nm || {}, bad = S.v === 3 ? S.bad || {} : {}, day = Math.floor(T0 / 864e5), cu = {}, find = finder(get);
+  Object.keys(nm).forEach((x) => { if (/\.(VI|MU|SG|DU)$/.test(nm[x])) delete nm[x]; });
   try { const K = JSON.parse(fs.readFileSync("data/krnames.json", "utf8")); (Array.isArray(K) ? K : Object.entries(K.n || K)).forEach((x) => { if (/^[0-9A-Z]{6}(\.K[SQ])?$/.test(x[0]) && typeof x[1] === "string") nm[x[1]] = nm[x[1]] || (x[0].length > 6 ? x[0] : x[0] + ".KS"); }); } catch (e) {}
   E.forEach((e) => { nm[e[1]] = nm[e[1]] || e[0] + ".KS"; });
   await pool(E, 4, async (e) => { const h = await get("https://navercomp.wisereport.co.kr/v2/ETF/index.aspx?cmp_cd=" + e[0], null, true), g = h && h.match(/CU_data = (\{.*?\});/s), L = g ? JSON.parse(g[1]).grid_data : [];
@@ -35,5 +35,5 @@ const UNIT = [10000, 20000, 50000, 100000, 200000, 500000, 1000000];
   console.log("비중 저장", Object.keys(d).length, "· 앞뒤가 안 맞아 뺌", no.length, no.join(" / "));
   const old = rd(OLDW); if (Object.keys(d).length < 0.7 * Object.keys(old.d || {}).length || !Object.keys(d).length) { console.log("너무 적어서 지난 파일 유지"); process.exit(1); }
   const at = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).format(new Date()), keep = new Set(N), ok = (o) => Object.fromEntries(Object.entries(o).filter((x) => keep.has(x[0])));
-  fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/w.json", JSON.stringify({ at, d })); fs.writeFileSync("sd/nm.json", JSON.stringify({ v: 2, nm: ok(nm), bad: ok(bad), no }));
+  fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/w.json", JSON.stringify({ at, d })); fs.writeFileSync("sd/nm.json", JSON.stringify({ v: 3, nm: ok(nm), bad: ok(bad), no }));
 })();
