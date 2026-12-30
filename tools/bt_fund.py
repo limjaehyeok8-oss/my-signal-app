@@ -34,6 +34,9 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8"); print("# 실적 점수(근사)별 · 공시 다음날 매수 → 6개월(126일)·1년(252일) 뒤 수익")
     print("⚠ 점수는 앱 배점 중 매출성장·총이익률·본업이익률·현금흐름(만점 70)만 쓴 근사 (빚·선수금 항목 빠짐) · 상장폐지 종목 없음 · 10-K(연 1회) 기준")
     D = load(); tk = get("https://www.sec.gov/files/company_tickers.json")
+    try:
+        rr = requests.get("https://www.sec.gov/files/company_tickers.json", headers=UA, timeout=30); print("SEC 응답", rr.status_code, rr.text[:120].replace("\n", " "))
+    except Exception as ex: print("SEC 연결 실패", repr(ex)[:200])
     cik = {v["ticker"].upper(): "%010d" % v["cik_str"] for v in tk.values()} if tk else {}
     rows = []; used = 0
     for nm in ("미국 대형주", "미국 아무 종목(추첨)"):
