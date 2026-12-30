@@ -6,7 +6,7 @@ for (const s in I.d) { const d = I.d[s], a = SG[s] = []; for (let i = 60; i < d.
 if (I.mode === "sig") {
   const out = {}; for (const s in I.d) { const d = I.d[s], S = []; let t = 0; d.c.forEach((v, i) => { t += v; if (i >= 200) t -= d.c[i - 200]; S.push(i >= 199 ? t / 200 : null); });
     out[s] = SG[s].map(i => { const m = S[i], m6 = S[i - 120], m3 = S[i - 60], y = i >= 250 ? d.c[i] / d.c[i - 250] - 1 : null; return [i, m == null || m6 == null || y == null ? null : (d.c[i] < m && (m / m6 - 1) * 100 < 3 && y < .15 ? 1 : 0), m == null || m3 == null ? null : (d.c[i] < m && m / m3 - 1 < -.02 ? 1 : 0), m == null ? null : (d.c[i] < m ? 1 : 0)]; }); }   // [번호, 앱 봇 화면의 장기 하락·횡보, 200일선 아래 + 선이 내려감, 200일선 아래]
-  process.stdout.write(JSON.stringify(out)); process.exit(0);
+  process.stdout.write(JSON.stringify(out)); return;   // exit 를 부르면 긴 결과가 중간에 잘림
 }
 const IX = {}, set = {}; for (const s in I.d) { IX[s] = {}; I.d[s].dates.forEach((x, i) => IX[s][x] = i); set[s] = new Set(SG[s]); }
 for (const r of I.runs) {
