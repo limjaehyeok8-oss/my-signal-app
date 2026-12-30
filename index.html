@@ -1312,7 +1312,7 @@
     #wList .wInf > div + div { margin-top: 3px; } #wList .wInf:empty { display: none; } #wList .rm .pv { font-weight: 600; font-size: 12px; color: var(--sub); }
     #wList .recAct { flex-wrap: wrap; } #wList .recAct > :is(.buyForm, .hMsg) { flex: 1 0 100%; }
     #wList .recCard .wDel { position: absolute; top: 14px; right: 16px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: rgba(20,24,32,.72); color: #c9d2e0; font-size: 12px; line-height: 26px; }
-    .recTags { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; } .recTags .qTag { font-size: 12.5px; line-height: 1.3; margin: 0; } .recTags .qTag.qWarn { color: #ffb020; } .recCard .rs.rsE { flex-wrap: wrap; justify-content: flex-start; gap: 4px 6px; } html[data-theme="light"] .recTags .qTag.qWarn { color: #b4500b; }
+    .recTags { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; } .recTags .qTag { font-size: 12.5px; line-height: 1.3; margin: 0; } .recTags .qTag.qWarn { color: #ffb020; } .qTag.qInst { color: #8fb4ff; } html[data-theme="light"] .qTag.qInst { color: #2456c4; } .recCard .rs.rsE { flex-wrap: wrap; justify-content: flex-start; gap: 4px 6px; } html[data-theme="light"] .recTags .qTag.qWarn { color: #b4500b; }
     .recTags .trMark { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0; padding: 0; background: none; font-size: 12px; font-weight: 600; color: var(--sub); white-space: normal; } .recTags .trMark i { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: rgba(127,127,127,.18); white-space: nowrap; } .recTags .trMark i.bad { color: #ffb086; background: rgba(251,146,60,.16); } .recTags .trMark i.good { color: #7ee2b0; background: rgba(46,204,143,.16); }
     html[data-theme="light"] .recTags .trMark i.bad { color: #b4500b; } html[data-theme="light"] .recTags .trMark i.good { color: #0b7a4b; }
     .recCard button { width: 100%; padding: 8px 0; }
@@ -3235,11 +3235,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (o.q != null) { const b = mkEl("span", "pkBadge qB" + (o.q >= 70 ? " g" : o.q >= 40 ? "" : " b"), (o.e ? "실적 평균 " : "실적 ") + o.q + "점"); b.title = o.n || ""; const sy = hd.querySelector(".sym"); if (rs) { rs.classList.toggle("rsE", !!o.e); rs.appendChild(b); } else if (sy) sy.after(b); else hd.prepend(b); }
       const tgs = rs && c.querySelector(".recTags");
       if (tgs && qLossBad(o)) { const w = mkEl("div", "qTag qWarn", "⚠ 적자 회사"); w.title = QL_TX; tgs.appendChild(w); }
+      if (o.e && !c.dataset.qkeep) { const w = mkEl("div", "qTag qInst", "🏛 기관 픽"); w.title = QI_TX; if (tgs) tgs.prepend(w); else hd.after(w); }
       if (isQPick(o)) { const g = mkEl("div", "qTag", tgs ? "✅ 먼저 볼 종목" : "✅ 먼저 볼 종목 · 매수 점수 4/4"); g.title = QP_TX; if (tgs) tgs.prepend(g); else hd.after(g); }
       if (o.z === 4 && o.p != null && Date.now() - qTs < 4.5 * 86400000) { const g = mkEl("div", "qTag qUp", "↗ 눌렸다 다시 오르는 중" + (isQPick(o) ? "" : " · 매수 점수 4/4")); g.title = QU_TX; const f = c.querySelector(".qTag"); if (f) f.after(g); else if (tgs) tgs.prepend(g); else hd.after(g); }   // 점수 파일이 오래되면 안 붙임
     }
     // ⚠ 적자 회사: 본업 적자이면서 (매출 성장 20% 미만이거나 현금이 나가는) 종목. 과거 시험(tools/bt_loss2.py): 1년 뒤 중앙값 -19~-36%, 2024·2025년 둘 다 마이너스
     const QL_TX = "⚠ 적자 회사 = 본업이 적자인데 매출이 20%도 안 늘거나 현금이 나가는 회사. 과거 시험에서 1년 뒤 절반 이상이 손해였고, 둘 중 하나는 20% 넘게 빠졌어요";
+    const QI_TX = "🏛 기관 픽 = 운용사나 지수 회사가 고른 종목을 묶어 둔 ETF. 기관이 최근에 샀다는 뜻은 아니에요";
     function qLossBad(o) { const n = (o && !o.e && o.n) || ""; if (n.indexOf("영업적자") < 0) return false; const g = n.match(/매출 ([+-]\d+)%/), f = n.match(/현금흐름 ([+-]\d+)%/); return (!!g && +g[1] < 20) || (!!f && f[1][0] === "-"); }
     async function qLoad() {
       if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) { qMap = p.m; qTs = p.ts || 0; } }
@@ -4176,7 +4178,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const r = await api({ action: "getEtfHold", token: myToken, symbol: sym });
         if (!r || !r.ok || !r.top || !r.top.length || anaSym !== sym) return;
         box.style.cssText = "display:block;margin:10px 0;padding:12px;border-radius:12px;background:var(--card)";
-        box.appendChild(mkEl("b", null, "📦 구성종목 TOP " + r.top.length + (r.idx ? " · " + r.idx : "")));
+        box.appendChild(mkEl("b", null, "🏛 기관 픽 · 📦 구성종목 TOP " + r.top.length + (r.idx ? " · " + r.idx : "")));
         r.top.forEach((x, i) => { const row = mkEl("div", null, ""); row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px"; row.appendChild(mkEl("span", null, (i + 1) + ". " + x.n)); row.appendChild(mkEl("b", null, x.w && x.w !== "-" ? x.w : "")); box.appendChild(row); });
         if (r.fee != null) box.appendChild(mkEl("small", "alertHint", "총보수 연 " + r.fee + "% · 네이버 증권 기준"));
       } catch (e) {}
@@ -7236,7 +7238,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     const sparkTry = {};
     function recLegend(wrap, grid) {                                               // 카드에 나온 별 표시가 무슨 뜻인지 카드 위에 한 줄로 (나온 것만)
-      const L = []; if (grid.querySelector(".recRow.ovl")) L.push("⭐ 노란 별 = 추천 신호도 떴고 AI 점수도 30위 안인 종목"); if ((grid.textContent || "").indexOf("🌟") > -1) L.push("🌟 반짝이는 별 = 내년 유망 섹터 종목"); if (grid.querySelector(".recRow.qPick")) L.push("✅ 초록 테두리 = 실적 70점 이상 + 매수 점수 4/4"); if (grid.querySelector(".mom30")) L.push("🟠 출렁임 큼 = 한 달에 30% 넘게 오른 종목. 석 달 뒤 20% 넘게 빠진 경우가 보통의 2~3배"); if (grid.querySelector(".qWarn")) L.push("⚠ 적자 회사 = 본업이 적자. 과거엔 1년 뒤 절반 이상이 손해"); if (/실적 평균/.test(grid.textContent)) L.push("실적 평균 = ETF가 많이 담은 종목들의 실적 점수 평균");
+      const L = []; if (grid.querySelector(".recRow.ovl")) L.push("⭐ 노란 별 = 추천 신호도 떴고 AI 점수도 30위 안인 종목"); if ((grid.textContent || "").indexOf("🌟") > -1) L.push("🌟 반짝이는 별 = 내년 유망 섹터 종목"); if (grid.querySelector(".recRow.qPick")) L.push("✅ 초록 테두리 = 실적 70점 이상 + 매수 점수 4/4"); if (grid.querySelector(".mom30")) L.push("🟠 출렁임 큼 = 한 달에 30% 넘게 오른 종목. 석 달 뒤 20% 넘게 빠진 경우가 보통의 2~3배"); if (grid.querySelector(".qWarn")) L.push("⚠ 적자 회사 = 본업이 적자. 과거엔 1년 뒤 절반 이상이 손해"); if (grid.querySelector(".qInst")) L.push("🏛 기관 픽 = 운용사나 지수 회사가 고른 종목을 묶어 둔 ETF"); if (/실적 평균/.test(grid.textContent)) L.push("실적 평균 = ETF가 많이 담은 종목들의 실적 점수 평균");
       clearTimeout(wrap._lgT); wrap._lgT = setTimeout(() => { if (wrap.isConnected && !wrap._lgD) { wrap._lgD = 1; recLegend(wrap, grid); } }, 4000);                      // 실적 점수 파일이 늦게 와서 초록이 나중에 칠해져도 뜻을 붙임
       let e = wrap.querySelector(":scope > .recLg"); if (!L.length) { if (e) e.remove(); return; }
       if (!e) { e = mkEl("div", "recLg"); grid.before(e); } const t = L.join("\n"); if (e.textContent !== t) e.textContent = t;
