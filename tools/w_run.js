@@ -1,6 +1,6 @@
 // 한국 상장 ETF의 구성종목 비중(w.json)을 깃허브가 계산: 전체 구성종목의 주식 수 × 주가 ÷ ETF 한 묶음(설정 단위) 금액. 네이버는 해외 종목 비중을 비워서 줌 (구글 호출 0)
 //  금액이 앞뒤가 맞을 때만 저장(구한 종목 합계가 묶음 금액의 75~104%). 국내 종목만 담은 ETF는 네이버 비중이 있어서 안 만듦
-const { vm, ctx, UA, fs } = require("./gas_harness"), { finder, SKIP_KR } = require("./q_etf");
+const { vm, ctx, UA, fs } = require("./gas_harness"), { finder, SKIP_KR, EU } = require("./q_etf");
 const OLDNM = process.argv[2], OLDW = process.argv[3], T0 = Date.now(), sleep = (ms) => new Promise((z) => setTimeout(z, ms));
 const rd = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return {}; } };
 async function get(u, h, txt) { for (let t = 0; t < 3; t++) { try { const r = await fetch(u, { headers: Object.assign({ "User-Agent": UA }, h || {}), signal: AbortSignal.timeout(20000) }); if (r.ok) return txt ? await r.text() : await r.json(); if (/^40[0134]$/.test(r.status)) return null; } catch (e) {} await sleep(1500 * (t + 1)); } return null; }
@@ -8,7 +8,10 @@ async function pool(A, k, f) { let i = 0; await Promise.all(Array.from({ length:
 const NOT = /현금|예금|예수|선물|스왑|SWAP|TRS|FUT|옵션|KOFR|\bCASH\b|\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) ?20\d\d\b|E-?MINI|\b[CP] ?\d{3,}/i;
 const UNIT = [10000, 20000, 50000, 100000, 200000, 500000, 1000000];
 (async () => {
-  const seen = {}, E = vm.runInContext("KR_ETFS", ctx).filter((e) => !SKIP_KR.test(e[1]) && !seen[e[0]] && (seen[e[0]] = 1)), S = rd(OLDNM), nm = S.nm || {}, bad = S.bad || {}, day = Math.floor(T0 / 864e5), cu = {}, find = finder(get);
+  const seen = {}, E = vm.runInContext("KR_ETFS", ctx).filter((e) => !SKIP_KR.test(e[1]) && !seen[e[0]] && (seen[e[0]] = 1)), S = rd(OLDNM), nm = S.nm || {}, bad = S.v === 2 ? S.bad || {} : {}, day = Math.floor(T0 / 864e5), cu = {}, find = finder(get);
+  if (S.v !== 2) Object.keys(nm).forEach((x) => { if (EU.test(nm[x])) delete nm[x]; });
+  try { const K = JSON.parse(fs.readFileSync("data/krnames.json", "utf8")); (Array.isArray(K) ? K : Object.entries(K.n || K)).forEach((x) => { if (/^[0-9A-Z]{6}(\.K[SQ])?$/.test(x[0]) && typeof x[1] === "string") nm[x[1]] = nm[x[1]] || (x[0].length > 6 ? x[0] : x[0] + ".KS"); }); } catch (e) {}
+  E.forEach((e) => { nm[e[1]] = nm[e[1]] || e[0] + ".KS"; });
   await pool(E, 4, async (e) => { const h = await get("https://navercomp.wisereport.co.kr/v2/ETF/index.aspx?cmp_cd=" + e[0], null, true), g = h && h.match(/CU_data = (\{.*?\});/s), L = g ? JSON.parse(g[1]).grid_data : [];
     if (!L.length || L.filter((x) => x.ETF_WEIGHT != null).length > L.length * 0.7) return;
     const j = await get("https://m.stock.naver.com/api/stock/" + e[0] + "/etfAnalysis"); if (!j || !(j.nav > 0)) return; (j.etfTop10MajorConstituentAssets || []).forEach((x) => { if (/^\d{6}$/.test(x.itemCode || "")) nm[x.itemName] = nm[x.itemName] || x.itemCode + ".KS"; });
@@ -32,5 +35,5 @@ const UNIT = [10000, 20000, 50000, 100000, 200000, 500000, 1000000];
   console.log("비중 저장", Object.keys(d).length, "· 앞뒤가 안 맞아 뺌", no.length, no.join(" / "));
   const old = rd(OLDW); if (Object.keys(d).length < 0.7 * Object.keys(old.d || {}).length || !Object.keys(d).length) { console.log("너무 적어서 지난 파일 유지"); process.exit(1); }
   const at = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).format(new Date()), keep = new Set(N), ok = (o) => Object.fromEntries(Object.entries(o).filter((x) => keep.has(x[0])));
-  fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/w.json", JSON.stringify({ at, d })); fs.writeFileSync("sd/nm.json", JSON.stringify({ nm: ok(nm), bad: ok(bad) }));
+  fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/w.json", JSON.stringify({ at, d })); fs.writeFileSync("sd/nm.json", JSON.stringify({ v: 2, nm: ok(nm), bad: ok(bad), no }));
 })();

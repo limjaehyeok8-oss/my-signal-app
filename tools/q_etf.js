@@ -5,8 +5,12 @@ const SKIP_US = /^(TLT|IEF|HYG|BND|AGG|LQD|SHY|TIP|BKLN|EMB|MUB|IBND|PFF|GLD|SLV
 const SKIP_KR = /채권|국채|미국채|금리|머니마켓|통안|회사채|금융채|국고채|금현물|SOFR|레버리지|인버스|2X/;
 const LIKE = [[/S&P500에너지/, "XLE"], [/S&P500산업재/, "XLI"], [/S&P500금융/, "XLF"], [/S&P500헬스케어/, "XLV"], [/S&P500테크놀로지/, "XLK"], [/S&P500동일가중/, "RSP"], [/S&P500배당귀족/, "NOBL"], [/배당다우존스/, "SCHD"], [/다우존스30/, "DIA"], [/필라델피아반도체/, "SOXX"], [/나스닥바이오/, "IBB"], [/나스닥100/, "QQQ"], [/미국S&P500(\(|$|데일리|타겟|변동성)|미국500(데일리|타겟)/, "SPY"]];
 const US_EX = /^(NMS|NYQ|NGM|NCM|ASE|PCX|BTS|NAS|NYS)$/, CASH = /현금|예금|예수|CASH|KRW|USD|FUT|선물|스왑|SWAP/i;
-const DROP = new Set("INC CORP CORPORATION CO COMPANY LTD LIMITED PLC CLASS CL A B C ADR ADS SP SPON SPONSORED THE HOLDINGS HOLDING HLDGS HLDG GROUP COM NV SA AG SE ORD SHS REG NEW DE".split(" "));
+const DROP = new Set("INC INCORPORATED SHARES SHR EQUITY NY CORP CORPORATION CO COMPANY LTD LIMITED PLC CLASS CL A B C ADR ADS SP SPON SPONSORED THE HOLDINGS HOLDING HLDGS HLDG GROUP COM NV SA AG SE ORD SHS REG NEW DE".split(" "));
 const ALT = { INTL: "INTERNATIONAL", TECH: "TECHNOLOGY", TECHNOLOGIES: "TECHNOLOGY", SVCS: "SERVICES", SYS: "SYSTEMS", MFG: "MANUFACTURING", COS: "COMPANIES", LABS: "LABORATORIES", FINL: "FINANCIAL" };
+const raw = (s) => String(s || "").toUpperCase().replace(/&AMP;/g, "&").replace(/_/g, " ").replace(/\([^)]*\)/g, " ").replace(/\.COM\b/g, "").replace(/['’.]/g, "").replace(/[^A-Z0-9&]+/g, " ").trim().split(" ").filter((w) => w && !DROP.has(w)).join(" ");      // 검색어용: 단어를 바꾸지 않음
+// 운용사가 특이하게 적는 큰 종목 (검색으로 잘 안 나옴)
+const ALIAS = [[/^VISA INC/, "V"], [/^P ?G ?& ?E CORP/, "PCG"], [/^SCHWAB ?\(CHARLES/, "SCHW"], [/^MERCK ?& ?CO/, "MRK"], [/^KKR ?& ?CO/, "KKR"], [/^RAYTHEON TECH/, "RTX"], [/^(GENERAL|GE) AEROSPACE|^GENERAL ELECTRIC/, "GE"], [/^AMAZON/, "AMZN"], [/^ASML HOLD.*(NY|ADR)/, "ASML"], [/^BERKSHIRE HATH?A?WAY.*B/, "BRK-B"], [/^PALANTIR/, "PLTR"], [/^UBER TECH/, "UBER"], [/^NASDAQ INC/, "NDAQ"], [/^DELL TECH/, "DELL"], [/^AT ?(&|AND) ?T/, "T"], [/^DEERE/, "DE"], [/^MCCORMICK/, "MKC"], [/^DOMINION (RES|ENE)/, "D"], [/^JOHNSON CONTROLS/, "JCI"], [/^ISHARES CORE S&P 500/, "IVV"], [/SPDR.*S&P 500 ETF/, "SPY"], [/^VANGUARD S&P 500 ETF/, "VOO"], [/^SCHWAB US DVD/, "SCHD"], [/^(BIDU|BAIDU.*ADR)/, "BIDU"], [/^WAL[-_ ]?MART/, "WMT"], [/^MASTERCARD/, "MA"], [/^TEXAS INSTR/, "TXN"], [/^UNITEDHEALTH/, "UNH"], [/^EXXON/, "XOM"], [/^QUALCOMM/, "QCOM"], [/^ALPHABET.*(CL|CLASS) ?A$/, "GOOGL"], [/^ALPHABET.*(CL|CLASS) ?C$/, "GOOG"]];
+const EU = /\.(VI|MU|SG|DU|F|BE|HM|HA|XD|NE|MX|BA|SA|L)$/;                    // 미국 회사가 유럽·남미 거래소 티커로 잡히는 경우
 const words = (s) => String(s || "").toUpperCase().replace(/&AMP;/g, "&").replace(/\.COM\b/g, "").replace(/['’.]/g, "").replace(/[^A-Z0-9]+/g, " ").trim().split(" ").map((w) => ALT[w] || w).filter((w) => w && !DROP.has(w));
 function same(a, b) {                                              // 같은 회사 이름인지: 짧은 쪽 단어가 앞에서부터 모두 맞아야 함 (잘린 이름은 4글자 이상 앞부분 일치)
   const x = words(a), y = words(b), n = Math.min(x.length, y.length, 3); if (!n) return false;
@@ -21,8 +25,8 @@ function avg(L) {                                                  // L: [{s, w(
   return { q: Math.round(ok.reduce((a, x) => a + x.q * x.w, 0) / sw), n: "많이 담은 종목 " + ok.length + "개 평균 · " + ok.slice(0, 4).map((x) => x.s + " " + x.q).join(" · "), e: 1 };
 }
 function finder(get, nm) { nm = nm || {};                              // 회사 이름 → 야후 티커
-  const find = (name) => { if (!(name in nm)) nm[name] = (async () => { const w = words(name); if (!w.length) return null;
-    for (const q of [w.join(" "), w.slice(0, 2).join(" ")]) { const j = await get("https://query1.finance.yahoo.com/v1/finance/search?quotesCount=8&newsCount=0&q=" + encodeURIComponent(q)), L = ((j && j.quotes) || []).filter((x) => /^(EQUITY|ETF)$/.test(x.quoteType) && (same(name, x.longname) || same(name, x.shortname))), ex = L.filter((x) => words(x.longname).join(" ") === w.join(" ") || words(x.shortname).join(" ") === w.join(" ")), B = ex.length ? ex : L, g = B.find((x) => US_EX.test(x.exchange)) || B[0]; if (g) return g.symbol; } return null; })().catch(() => null); return nm[name]; };
+  const find = (name) => { if (!(name in nm)) nm[name] = (async () => { const up = String(name).toUpperCase().trim(), al = ALIAS.find((x) => x[0].test(up)); if (al) return al[1]; const w = words(name), rw = raw(name).split(" "); if (!w.length) return null;
+    let sec = null; for (const q of [...new Set([rw.join(" "), rw.slice(0, 2).join(" "), rw[0].length >= 5 ? rw[0] : ""])].filter(Boolean)) { const j = await get("https://query1.finance.yahoo.com/v1/finance/search?quotesCount=8&newsCount=0&q=" + encodeURIComponent(q)), L = ((j && j.quotes) || []).filter((x) => /^(EQUITY|ETF)$/.test(x.quoteType) && (same(name, x.longname) || same(name, x.shortname))), ex = L.filter((x) => words(x.longname).join(" ") === w.join(" ") || words(x.shortname).join(" ") === w.join(" ")), B = ex.length ? ex : L, g = B.find((x) => US_EX.test(x.exchange)) || L.find((x) => US_EX.test(x.exchange)) || B[0]; if (g) { if (!EU.test(g.symbol)) return g.symbol; sec = sec || g.symbol; } } return sec; })().catch(() => null); return nm[name]; };
   return find; }
 async function pool(A, k, f) { let i = 0; await Promise.all(Array.from({ length: k }, async () => { while (i < A.length) { const x = A[i++]; try { await f(x); } catch (e) {} } })); }
 // h: {m, old, px(종목별 마지막 종가 USD), us(미국 ETF 목록), kr([코드, 이름]), get, a(야후 로그인), fin(심볼→점수|null)}
@@ -57,4 +61,4 @@ async function run(h) {
   console.log("  이름→종목:", (await Promise.all(Object.keys(nm).map(async (x) => x + "=" + (await nm[x])))).filter((x) => !/=null$/.test(x)).slice(0, 400).join(" | "));
   Object.keys(h.out).forEach((s) => console.log("  " + s, h.out[s].q, h.out[s].n));
 }
-module.exports = { run, finder, same, avg, words, LIKE, SKIP_KR };
+module.exports = { run, finder, EU, same, avg, words, LIKE, SKIP_KR };
