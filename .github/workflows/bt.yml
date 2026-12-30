@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [bt_bandno.py]
+        script: [bt_reach.py, bt_dipbuy.py, bt_split20.py, bt_trend20.py]
     env:
       SCRIPT: ${{ matrix.script }}
     steps:
