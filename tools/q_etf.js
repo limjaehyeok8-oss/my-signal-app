@@ -20,6 +20,10 @@ function avg(L) {                                                  // L: [{s, w(
   ok.sort((a, b) => b.w - a.w);
   return { q: Math.round(ok.reduce((a, x) => a + x.q * x.w, 0) / sw), n: "많이 담은 종목 " + ok.length + "개 평균 · " + ok.slice(0, 4).map((x) => x.s + " " + x.q).join(" · "), e: 1 };
 }
+function finder(get, nm) { nm = nm || {};                              // 회사 이름 → 야후 티커
+  const find = (name) => { if (!(name in nm)) nm[name] = (async () => { const w = words(name); if (!w.length) return null;
+    for (const q of [w.join(" "), w.slice(0, 2).join(" ")]) { const j = await get("https://query1.finance.yahoo.com/v1/finance/search?quotesCount=8&newsCount=0&q=" + encodeURIComponent(q)), L = ((j && j.quotes) || []).filter((x) => /^(EQUITY|ETF)$/.test(x.quoteType) && (same(name, x.longname) || same(name, x.shortname))), ex = L.filter((x) => words(x.longname).join(" ") === w.join(" ") || words(x.shortname).join(" ") === w.join(" ")), B = ex.length ? ex : L, g = B.find((x) => US_EX.test(x.exchange)) || B[0]; if (g) return g.symbol; } return null; })().catch(() => null); return nm[name]; };
+  return find; }
 async function pool(A, k, f) { let i = 0; await Promise.all(Array.from({ length: k }, async () => { while (i < A.length) { const x = A[i++]; try { await f(x); } catch (e) {} } })); }
 // h: {m, old, px(종목별 마지막 종가 USD), us(미국 ETF 목록), kr([코드, 이름]), get, a(야후 로그인), fin(심볼→점수|null)}
 async function run(h) {
@@ -27,8 +31,7 @@ async function run(h) {
   const qOf = (s) => { if (m[s] && m[s].q != null) return m[s].q; if (!(s in qs)) qs[s] = h.fin(s).catch(() => null); return qs[s]; };
   const rate = (c) => { if (!(c in fx)) fx[c] = get("https://query1.finance.yahoo.com/v8/finance/chart/" + c + "=X?range=5d&interval=1d").then((j) => 1 / j.chart.result[0].meta.regularMarketPrice).catch(() => null); return fx[c]; };
   const price = (s) => { if (!(s in pr)) pr[s] = (async () => { const j = await get("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5d&interval=1d"), t = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta; if (!t || !(t.regularMarketPrice > 0)) return null; const p = t.currency === "GBp", r = await rate(p ? "GBP" : t.currency); return r ? t.regularMarketPrice * r / (p ? 100 : 1) : null; })().catch(() => null); return pr[s]; };
-  const find = (name) => { if (!(name in nm)) nm[name] = (async () => { const w = words(name); if (!w.length) return null;
-    for (const q of [w.join(" "), w.slice(0, 2).join(" ")]) { const j = await get("https://query1.finance.yahoo.com/v1/finance/search?quotesCount=8&newsCount=0&q=" + encodeURIComponent(q)), L = ((j && j.quotes) || []).filter((x) => /^(EQUITY|ETF)$/.test(x.quoteType) && (same(name, x.longname) || same(name, x.shortname))), ex = L.filter((x) => words(x.longname).join(" ") === w.join(" ") || words(x.shortname).join(" ") === w.join(" ")), B = ex.length ? ex : L, g = B.find((x) => US_EX.test(x.exchange)) || B[0]; if (g) return g.symbol; } return null; })().catch(() => null); return nm[name]; };
+  const find = finder(get, nm);
   let nu = 0, nk = 0, like = 0, keep = 0; const none = [];
   await pool(h.us.filter((s) => !SKIP_US.test(s) && !(m[s] && m[s].q != null)), 4, async (s) => {
     const j = a && await get("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(s) + "?modules=topHoldings&crumb=" + encodeURIComponent(a.crumb), hd), r = j && j.quoteSummary && j.quoteSummary.result && j.quoteSummary.result[0], H = ((r && r.topHoldings && r.topHoldings.holdings) || []).filter((x) => x.symbol && x.holdingPercent && x.holdingPercent.raw > 0);
@@ -36,7 +39,8 @@ async function run(h) {
     const v = avg(L); if (v) { h.out[s] = v; nu++; } else if (old[s] && old[s].e && !H.length) { h.out[s] = { q: old[s].q, n: old[s].n, e: 1 }; keep++; } else none.push(s); });
   const like2 = (n) => { const f = LIKE.find((x) => x[0].test(n)), u = f && h.out[f[1]]; return u ? { q: u.q, n: "같은 지수 미국 ETF " + f[1] + " 점수", e: 1 } : null; };
   await pool(h.kr.filter((e) => !SKIP_KR.test(e[1])), 4, async (e) => {
-    const k = e[0] + ".KS", j = await get("https://m.stock.naver.com/api/stock/" + e[0] + "/etfAnalysis"), T = ((j && j.etfTop10MajorConstituentAssets) || []).filter((x) => x.itemName && !CASH.test(x.itemName)), L = [];
+    const k = e[0] + ".KS", j = await get("https://m.stock.naver.com/api/stock/" + e[0] + "/etfAnalysis"), W = h.wt && h.wt[e[0]], T = W ? [] : ((j && j.etfTop10MajorConstituentAssets) || []).filter((x) => x.itemName && !CASH.test(x.itemName)), L = [];
+    if (W) for (const x of W.t) { if (h.names) h.names[x[0]] = x[1]; L.push({ s: /\.K[SQ]$/.test(x[1]) ? x[0] : x[1], w: x[2], w0: x[2], q: h.out[x[1]] ? h.out[x[1]].q : await qOf(x[1]) }); }     // 비중 파일(tools/w_run.js)이 있으면 진짜 비중 상위 10개로
     for (const x of T) {
       const w0 = parseFloat(x.etfWeight), code = String(x.itemCode || ""); let s = null;
       if (/^[0-9A-Z]{6}$/.test(code)) { s = code + ".KS"; if (await price(s) == null) s = code + ".KQ"; } else s = await find(x.itemName);
@@ -47,10 +51,10 @@ async function run(h) {
       L.push({ s: /\.K[SQ]$/.test(s) ? x.itemName : s, w: p > 0 && c > 0 ? p * c : null, w0: w0 > 0 ? w0 : null, q: u });
     }
     if (L.length && L.every((x) => x.w0 || (x.w0 === undefined && x.w))) L.forEach((x) => { if (x.w0) x.w = x.w0; });      // 비중이 다 있으면 그 비중을 그대로 씀
-    const v = avg(L) || like2(e[1]); if (v) { h.out[k] = v; if (/^같은/.test(v.n)) like++; else nk++; } else if (old[k] && old[k].e && !T.length) { h.out[k] = { q: old[k].q, n: old[k].n, e: 1 }; keep++; } else none.push(e[1]); });
+    const v = avg(L) || like2(e[1]); if (v) { h.out[k] = v; if (/^같은/.test(v.n)) like++; else nk++; } else if (old[k] && old[k].e && !T.length && !W) { h.out[k] = { q: old[k].q, n: old[k].n, e: 1 }; keep++; } else none.push(e[1]); });
   console.log("ETF 점수: 미국", nu, "· 한국 구성종목 평균", nk, "· 같은 지수 미국 ETF 점수", like, "· 지난 값", keep, "· 점수 없음", none.length);
   console.log("  점수 없음:", none.join(" / ")); console.log("  이름을 못 찾은 종목:", [...new Set(log)].slice(0, 80).join(" / "));
   console.log("  이름→종목:", (await Promise.all(Object.keys(nm).map(async (x) => x + "=" + (await nm[x])))).filter((x) => !/=null$/.test(x)).slice(0, 400).join(" | "));
   Object.keys(h.out).forEach((s) => console.log("  " + s, h.out[s].q, h.out[s].n));
 }
-module.exports = { run, same, avg, words, LIKE, SKIP_KR };
+module.exports = { run, finder, same, avg, words, LIKE, SKIP_KR };

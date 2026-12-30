@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/q_run.js", "tools/q_etf.js", ".github/workflows/q.yml"]
+    paths: ["tools/q_run.js", "tools/q_etf.js", "tools/w_run.js", ".github/workflows/q.yml"]
   schedule:
     - cron: "15 22 * * 1-5"   # 미국 장 마감 뒤 (한국 아침 7:15)
 permissions:
@@ -20,16 +20,18 @@ jobs:
         with: { node-version: "20" }
       - run: |
           git fetch -q origin snapdata && git show FETCH_HEAD:q.json > /tmp/old.json || true
+          for f in nm w; do git show FETCH_HEAD:$f.json > /tmp/old_$f.json || true; done
+          mkdir -p sd; node tools/w_run.js /tmp/old_nm.json /tmp/old_w.json | tee /tmp/w.log; test "${PIPESTATUS[0]}" = 0 || { echo "::warning::ETF 비중 계산 실패, 지난 파일 사용"; cp /tmp/old_w.json sd/w.json; }
           node tools/q_run.js /tmp/old.json | tee /tmp/q.log; test "${PIPESTATUS[0]}" = 0
       - name: snapdata 가지에 q.json 만 추가 (다른 파일은 그대로, 그사이 바뀌었으면 다시 시도)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp sd/q.json /tmp/q.json
+          mkdir -p /tmp/o; for f in q w nm; do if [ -s sd/$f.json ]; then cp sd/$f.json /tmp/o/; fi; done
           for i in 1 2 3 4 5; do
             git fetch -q origin snapdata; OLD=$(git rev-parse FETCH_HEAD)
             git read-tree "$OLD"
-            git update-index --add --cacheinfo 100644,$(git hash-object -w /tmp/q.json),q.json
+            for p in /tmp/o/*.json; do git update-index --add --cacheinfo 100644,$(git hash-object -w $p),$(basename $p); done
             NEW=$(git commit-tree $(git write-tree) -m "저장분 갱신")
             git push --force-with-lease=snapdata:$OLD origin $NEW:refs/heads/snapdata && exit 0
             sleep 10

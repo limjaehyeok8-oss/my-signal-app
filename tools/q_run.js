@@ -46,9 +46,9 @@ if (require.main === module) (async () => {
   console.log("종목", U.length, "실적 점수", nq, "(재무 못 받음", nf + ", 지난 값 사용", kept + ") 매수 점수", ns, "로그인", !!a);
   if (nq < U.length * 0.3 || ns < U.length * 0.6) { console.log("너무 적게 받아서 저장 안 함"); process.exit(1); }
   try {                                                              // ETF 실적 점수 = 담은 종목 평균 (여기서 실패해도 종목 점수는 그대로 저장)
-    const us = [], out = {}; Object.keys(G).forEach((k) => { if (/ETF|금·채권/.test(k)) us.push(...G[k]); });
+    let wt = null; try { wt = JSON.parse(fs.readFileSync("sd/w.json", "utf8")).d; } catch (e) {} const us = [], out = {}; Object.keys(G).forEach((k) => { if (/ETF|금·채권/.test(k)) us.push(...G[k]); });
     const fin = async (s) => { const e = encodeURIComponent(s), q = finOf(await get("https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/" + e + "?type=" + types + "&period1=" + (now - 800 * 86400) + "&period2=" + now + (a ? "&crumb=" + encodeURIComponent(a.crumb) : ""), a ? { "User-Agent": a.ua, Cookie: a.cookie } : null)); return q ? q.q : null; };
-    await require("./q_etf").run({ m, old, px, us: [...new Set(us)], kr: vm.runInContext("KR_ETFS", ctx), get, a, fin, out, names });
+    await require("./q_etf").run({ m, old, px, us: [...new Set(us)], kr: vm.runInContext("KR_ETFS", ctx), get, a, fin, out, names, wt });
     Object.keys(out).forEach((s) => { m[s] = Object.assign(m[s] || {}, out[s]); });
   } catch (e) { console.log("ETF 점수 실패", e.message); Object.keys(old).forEach((s) => { if (old[s].e) m[s] = Object.assign(m[s] || {}, { q: old[s].q, n: old[s].n, e: 1 }); }); }
   if (!Object.keys(names).length) try { Object.assign(names, JSON.parse(fs.readFileSync(OLD, "utf8")).nm || {}); } catch (e) {}
