@@ -4106,7 +4106,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (wp.bull) { out.push(txt(X(bi), Math.min(ys[0][1] - 14, Yp(cd.l[bi]) + 18), wp.n >= 3 ? '💎' : '🟢', '#2ecc8f', 15, 'middle')); out.push(txt(X(bi), Math.min(ys[0][1] - 3, Yp(cd.l[bi]) + 30), wp.n >= 3 ? '주봉 삼중상승' : '주봉 상승', '#2ecc8f', 8, 'middle', ' font-weight="700"')); return; }
         out.push(txt(X(bi), Math.max(ys[0][0] + 12, Yp(cd.h[bi]) - 6), wp.n >= 3 ? '🚨' : '⚠️', '#ff5252', 15, 'middle'));
         out.push(txt(X(bi), Math.max(ys[0][0] + 24, Yp(cd.h[bi]) + 6), wp.n >= 3 ? '주봉 삼중' : '주봉 하락', '#ff7a85', 8, 'middle', ' font-weight="700"')); });
-      if (o && o.wtop) o.wtop.forEach(function (wp) {                                    // 🔥 주봉 초고점이 뜬 주의 고가 = 같은 가격의 일봉에 표시 (연속 2번째 이상이면 급등/완만 문구)
+      if (o && o.wtop && cd.u !== '주') o.wtop.forEach(function (wp) {                                    // 🔥 주봉 초고점이 뜬 주의 고가 = 같은 가격의 일봉에 표시 (연속 2번째 이상이면 급등/완만 문구)
         var bi = -1, bd = 1e9; for (var wi = 0; wi < n; wi++) { var dd = Math.abs(cd.h[wi] - wp.h); if (dd < bd) { bd = dd; bi = wi; } }
         if (bi < 0 || bd > Math.max(0.02, wp.h * 0.0006)) return;
         var ty = Math.max(ys[0][0] + 26, Yp(cd.h[bi]) - 22), rt = X(bi) > L + pw * 0.6, hc3 = wp.n >= 2 ? (wp.s ? '#ff2d4d' : '#ff9f1a') : '#ff5252';
