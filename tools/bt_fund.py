@@ -1,4 +1,4 @@
-# 실적 점수(근사)별 이후 수익. 실적은 SEC 공시(10-K)의 '공시한 날' 기준 → 그날 이후 수익 (미래 정보 안 씀). 구글 호출 없음
+# 실적 점수(근사)별 이후 수익. 실적은 야후 연간 실적, 결산 후 75일 뒤 매수. 구글 호출 없음
 from bt_c_lib import *
 import requests, time
 UA = {"User-Agent": "my-signal-app-backtest github-actions"}
@@ -32,34 +32,36 @@ def pts(rg, gm, om, cm):
     return s
 def main():
     sys.stdout.reconfigure(encoding="utf-8"); print("# 실적 점수(근사)별 · 공시 다음날 매수 → 6개월(126일)·1년(252일) 뒤 수익")
-    print("⚠ 점수는 앱 배점 중 매출성장·총이익률·본업이익률·현금흐름(만점 70)만 쓴 근사 (빚·선수금 항목 빠짐) · 상장폐지 종목 없음 · 10-K(연 1회) 기준")
-    D = load(); tk = get("https://www.sec.gov/files/company_tickers.json")
-    try:
-        rr = requests.get("https://www.sec.gov/files/company_tickers.json", headers=UA, timeout=30); print("SEC 응답", rr.status_code, rr.text[:120].replace("\n", " "))
-    except Exception as ex: print("SEC 연결 실패", repr(ex)[:200])
-    cik = {v["ticker"].upper(): "%010d" % v["cik_str"] for v in tk.values()} if tk else {}
-    rows = []; used = 0
+    print("⚠ 점수는 앱 배점 중 매출성장·총이익률·본업이익률·현금흐름(만점 70)만 쓴 근사 (빚·선수금 항목 빠짐) · 상장폐지 종목 없음 · 연간 실적(야후, 최근 약 4년치만 나와서 2022~2024 위주) · 공시일 대신 결산 후 75일 뒤 매수로 가정")
+    import yfinance as yf
+    D = load(); rows = []; used = 0
+    def row(df, names):
+        for n in names:
+            if n in df.index: return df.loc[n]
+        return None
     for nm in ("미국 대형주", "미국 아무 종목(추첨)"):
         m, S = D["G"][nm]
         for t, s0 in S.items():
-            c = cik.get(t.upper())
-            if not c: continue
-            j = get("https://data.sec.gov/api/xbrl/companyfacts/CIK%s.json" % c); time.sleep(0.12)
-            if not j: continue
-            F = j.get("facts", {}); rev = annual(F, REV); gp = annual(F, ["GrossProfit"]); op = annual(F, ["OperatingIncomeLoss"]); cf = annual(F, ["NetCashProvidedByUsedInOperatingActivities"])
-            ends = sorted(rev); used += 1
+            try:
+                tk = yf.Ticker(t); fi = tk.financials; cfs = tk.cashflow
+                rv = row(fi, ["Total Revenue", "Operating Revenue"]); gp = row(fi, ["Gross Profit"]); op = row(fi, ["Operating Income"]); cf = row(cfs, ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"])
+            except Exception: continue
+            if rv is None or op is None: continue
+            rv = rv.dropna().sort_index(); used += 1
             a = s0["Adj Close"].values.astype(float); ix = s0.index.tz_localize(None) if getattr(s0.index, "tz", None) else s0.index
             m200 = pd.Series(a).rolling(200).mean().values
-            for k in range(1, len(ends)):
-                e, e0 = ends[k], ends[k - 1]
-                if (pd.Timestamp(e) - pd.Timestamp(e0)).days > 380 or e not in op: continue
-                r1, r0 = rev[e][0], rev[e0][0]
+            for k in range(1, len(rv)):
+                e, e0 = rv.index[k], rv.index[k - 1]
+                if (e - e0).days > 380 or e not in op.index or pd.isna(op[e]): continue
+                r1, r0 = float(rv.iloc[k]), float(rv.iloc[k - 1])
                 if r0 <= 0 or r1 <= 0: continue
-                s = pts(r1 / r0 - 1, gp[e][0] / r1 if e in gp else None, op[e][0] / r1, cf[e][0] / r1 if e in cf else None)
-                i = int(ix.searchsorted(pd.Timestamp(rev[e][1]))) + 1
+                g1 = float(gp[e]) / r1 if gp is not None and e in gp.index and not pd.isna(gp[e]) else None
+                c1 = float(cf[e]) / r1 if cf is not None and e in cf.index and not pd.isna(cf[e]) else None
+                s = pts(r1 / r0 - 1, g1, float(op[e]) / r1, c1)
+                i = int(ix.searchsorted(e + pd.Timedelta(days=75))) + 1
                 if i + 252 >= len(a) or i < 200 or np.isnan(m200[i]): continue
-                rows.append((s, a[i] > m200[i], a[i + 126] / a[i] - 1, a[i + 252] / a[i] - 1, e[:4], rev[e][0] / r0 - 1))
-    print("SEC 공시를 찾은 종목 %d개 · 표본 %d건" % (used, len(rows)))
+                rows.append((s, a[i] > m200[i], a[i + 126] / a[i] - 1, a[i + 252] / a[i] - 1, str(e.year), r1 / r0 - 1))
+    print("실적을 받은 종목 %d개 · 표본 %d건" % (used, len(rows)))
     R = np.array([(r[0], r[1], r[2], r[3]) for r in rows], dtype=float)
     def show(lbl, mask):
         v = R[mask]
