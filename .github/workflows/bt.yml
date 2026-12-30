@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [bt_rsi3big.py]
+        script: [bt_rsi3app.py]
     env:
       SCRIPT: ${{ matrix.script }}
     steps:
