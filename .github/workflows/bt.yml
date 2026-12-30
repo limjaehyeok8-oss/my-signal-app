@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [bt_buydip.py]
+        script: [bt_dip3.py]
     env:
       SCRIPT: ${{ matrix.script }}
     steps:
