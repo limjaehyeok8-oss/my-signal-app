@@ -1,0 +1,23 @@
+name: 한국 종목 이름표
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 22 * * 0"   # 매주 월요일 아침
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install requests
+      - run: python tools/krnames.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/krnames.json
+          git commit -q -m "한국 종목 이름표 갱신" || exit 0
+          git pull --rebase -q && git push -q
