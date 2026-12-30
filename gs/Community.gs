@@ -63,18 +63,19 @@ function getPosts(token, ticker, cat) {
     var rc = String(cats[i][0] || "free");
     if (cat && POST_CATS.indexOf(cat) !== -1 && rc !== cat) continue;
     out.push({id: r[0], time: _fmtTs(r[1]), name: names[_dev(r[2])] || "익명", ticker: String(r[3] || ""),
-              text: String(r[4]), hasImg: cats[i][1] === 1, cat: rc, mine: _dev(r[2]) === _dev(token), cc: cnt[r[0]] || 0});
+              text: String(r[4]), hasImg: Number(cats[i][1]) >= 1, n: Number(cats[i][1]) >= 1 ? Number(cats[i][1]) : 0, cat: rc, mine: _dev(r[2]) === _dev(token), cc: cnt[r[0]] || 0});
   }
   return {ok: true, posts: out};
 }
 
 // 사진은 목록과 따로 가져옴 (글이 먼저 뜨고 사진은 뒤에서 채워짐)
-function getPostImage(token, id) {
+function getPostImage(token, id, idx) {
+  idx = Number(idx) || 0; if (idx < 0 || idx > 3) idx = 0;
   if (!isRegistered(token)) return {ok: false};
   var ps = _postsSheet(), pl = ps.getLastRow();
   if (pl < 2) return {ok: false};
   var n = Math.min(pl - 1, 300), start = pl - n + 1, ids = ps.getRange(start, 1, n, 1).getValues();
-  for (var i = ids.length - 1; i >= 0; i--) if (ids[i][0] === id) return {ok: true, image: String(ps.getRange(start + i, 7).getValue() || "")};
+  for (var i = ids.length - 1; i >= 0; i--) if (ids[i][0] === id) return {ok: true, image: String(ps.getRange(start + i, idx === 0 ? 7 : 9 + idx).getValue() || "")};   // 첫 사진은 7번 칸, 추가 사진 1~3은 10~12번 칸
   return {ok: false};
 }
 
@@ -95,7 +96,7 @@ function _saveImage(dataUrl) {
   return dataUrl;
 }
 
-function addPost(token, text, ticker, image, cat) {
+function addPost(token, text, ticker, image, cat, extra) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   text = String(text || "").trim().slice(0, 500);
   if (!text && !image) return {ok: false, msg: "내용을 적어주세요"};
@@ -108,7 +109,17 @@ function addPost(token, text, ticker, image, cat) {
     try { imgId = _saveImage(image) || ""; } catch (e) { return {ok: false, msg: "사진을 저장하지 못했어요"}; }
     if (!imgId) return {ok: false, msg: "사진이 너무 크거나 형식이 달라요"};
   }
-  _postsSheet().appendRow([pid, Date.now(), token, ticker, text, 0, imgId, cat, imgId ? 1 : 0]);
+  var ex = [];                                                      // 사진 여러 장: 첫 장 + 추가 최대 3장 (총 4장)
+  if (imgId && extra && extra.length) {
+    for (var xi = 0; xi < extra.length && ex.length < 3; xi++) {
+      var one = null; try { one = _saveImage(extra[xi]); } catch (e) {}
+      if (!one) return {ok: false, msg: "사진이 너무 크거나 형식이 달라요"};
+      ex.push(one);
+    }
+  }
+  var sh = _postsSheet();
+  if (ex.length && !sh.getRange(1, 10).getValue()) sh.getRange(1, 10, 1, 3).setValues([["image2", "image3", "image4"]]);
+  sh.appendRow([pid, Date.now(), token, ticker, text, 0, imgId, cat, imgId ? 1 + ex.length : 0, ex[0] || "", ex[1] || "", ex[2] || ""]);
   return {ok: true, id: pid};
 }
 

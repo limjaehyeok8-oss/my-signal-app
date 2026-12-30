@@ -44,7 +44,7 @@ function handleExtra(data) {
   if (data.action === "holdingStates") return holdingStates(token);
   if (data.action === "getPosts")      return getPosts(token, data.ticker, data.cat);
   if (data.action === "getComments")   return getComments(token, data.postId);
-  if (data.action === "addPost")       return addPost(token, data.text, data.ticker, data.image, data.cat);
+  if (data.action === "addPost")       return addPost(token, data.text, data.ticker, data.image, data.cat, data.images);
   if (data.action === "addComment")    return addComment(token, data.postId, data.text);
   if (data.action === "getExtPrices")  return getExtPrices(token, data.symbols);
   if (data.action === "getHeat")       return getHeat(token, data.symbols);
@@ -75,7 +75,7 @@ function handleExtra(data) {
   if (data.action === "getCoinDetail") return getCoinDetail(token, data.sym);
   if (data.action === "getBtcBottom")  return getBtcBottom(token);
   if (data.action === "getBot")        return getBot(token);
-  if (data.action === "getPostImage")  return getPostImage(token, data.id);
+  if (data.action === "getPostImage")  return getPostImage(token, data.id, data.idx);
   if (data.action === "notifyComm")    return notifyComm(token, data.id);
   if (data.action === "deletePost")    return deletePost(token, data.id);
   if (data.action === "deleteComment") return deleteComment(token, data.id);
