@@ -503,7 +503,7 @@
       /* ===== 친구·내 종목 카드 정리 ===== */
     .frCard { border: none; border-radius: 18px; padding: 14px 16px 6px; margin-top: 10px; }
     .frCard .frName { display: flex; align-items: center; justify-content: space-between; font-size: 16px; margin-bottom: 6px; }
-    .qtyLn { font-size: 12px; color: var(--accent2); padding: 3px 0; line-height: 1.5; cursor: pointer; } .qtyLn.none { display: none; } .qtyEdit .qtyLn.none { display: block; }
+    .qtyLn { font-size: 12px; color: var(--accent2); padding: 3px 0; line-height: 1.5; cursor: pointer; } .qtyLn.none { display: none; } .qtyLn.meQ.none { display: inline-block; margin: 4px 0 2px; padding: 8px 14px; border-radius: 999px; background: var(--card2); border: 1px solid var(--accent2); font-size: 13.5px; font-weight: 800; } .qtyEdit .qtyLn.none { display: block; }
     html:not(.adm) .admOnly { display: none !important; }   /* 다른 사람 돈: 관리자 모드를 켠 폰에서만 */
     .qtyBtn { font-size: 12px; padding: 6px 10px; margin: 2px 0 6px; }
     .frOn { background: none; padding: 0; font-size: 12px; font-weight: 700; color: var(--accent); }
@@ -2675,7 +2675,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       document.querySelectorAll(".qtyLn").forEach((e) => e._paint && e._paint());
     }
     function qtyLine(who, sym, avg) {                             // 적어 둔 종목만 보이고, 친구 카드는 [수량 적기]를 켜면 빈 칸도 보임
-      const e = mkEl("div", "qtyLn"); e._paint = () => { const x = qtyLoad()[who + "|" + sym]; e.textContent = x ? qtyText(sym, x, avg) : "＋ 산 수량 적기"; e.classList.toggle("none", !x); }; e._paint();
+      const e = mkEl("div", "qtyLn"); e._paint = () => { const x = qtyLoad()[who + "|" + sym]; e.textContent = x ? qtyText(sym, x, avg) : (who === "me" ? "📦 수량 적기" : "＋ 산 수량 적기"); e.classList.toggle("none", !x); }; if (who === "me") e.classList.add("meQ"); e._paint();
       e.onclick = (ev) => { ev.stopPropagation(); qtyAsk(who, sym, avg); }; return e;
     }
 
@@ -4552,7 +4552,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
         // 줄을 누르면 펼쳐지는 부분: 알림 전략, 삭제
         const det = mkEl("div"); det.style.display = "none"; det.style.padding = "6px 0 10px";
-        { const qb = mkEl("button", "qtyBtn", "📦 산 수량 적기·고치기 (나만 보임)"); qb.type = "button"; qb.onclick = (e) => { e.stopPropagation(); qtyAsk("me", h.symbol, h.avgPrice); }; det.appendChild(qb); }
+        { const qb = mkEl("button", "qtyBtn", "📦 수량 적기·고치기 (나만 보임)"); qb.type = "button"; qb.onclick = (e) => { e.stopPropagation(); qtyAsk("me", h.symbol, h.avgPrice); }; det.appendChild(qb); }
         const sel = document.createElement("select");
         stratOptions(sel, stMap[h.symbol] || "default", "🔔 ");
         sel.value = stMap[h.symbol] || "default";
