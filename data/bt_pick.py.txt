@@ -1,0 +1,38 @@
+$BK: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+
+1 Failed download:
+['BK']: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+$DARK: possibly delisted; no timezone found
+
+1 Failed download:
+['DARK']: possibly delisted; no timezone found
+$GMGI: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+
+1 Failed download:
+['GMGI']: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+$HOLX: possibly delisted; no timezone found
+
+1 Failed download:
+['HOLX']: possibly delisted; no timezone found
+$LC: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+
+1 Failed download:
+['LC']: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+$MMC: possibly delisted; no timezone found
+
+1 Failed download:
+['MMC']: possibly delisted; no timezone found
+$SKLZ: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+
+1 Failed download:
+['SKLZ']: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+$SQ: possibly delisted; no timezone found
+$SPLG: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+
+2 Failed downloads:
+['SQ']: possibly delisted; no timezone found
+['SPLG']: possibly delisted; no price data found  (1d 1994-01-01 -> 2026-12-30)
+✅ 초록 테두리 조건 세 개(실적 70점↑ + 매수 점수 4/4 + 40주선 +60% 미만)를 합친 과거 성적
+⚠ 상장폐지 종목이 없으면 결과가 좋게 나온다 (지금 살아 있는 종목만 있음). '앱 추천 후보 목록'은 지금 잘나가는 종목 위주라 특히 좋게 보임 → '같은 달 아무거나보다'를 볼 것
+실적 점수 = 앱 서버 코드 그대로, 재료는 SEC 공시. 공시 제출 다음 날부터만 씀. 매달 마지막 거래일에 고르고 다음 날 시가에 삼. 비용 0.25%, 배당 포함
+SEC 연결 실패 {403: 3}
