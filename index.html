@@ -3563,11 +3563,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           const T = f.qc.map((x) => x[0]), pick = (p) => { const t = T.find((x) => x.replace(/\s/g, "").indexOf(p) === 0); if (!t) return null; const m = t.match(/-?\d+(\.\d+)?/); return { t, v: m ? parseFloat(m[0]) : null }; };
           const rv = pick("매출"), gm = pick("총이익률"), om = pick("영업이익률") || pick("영업적자"), sb = pick("주식보상"), cf = pick("현금흐름"), nc = pick("순현금"), db = pick("부채"), dr = pick("선수금");
           const L = [];
-          if (rv && rv.v != null) L.push("📈 매출 " + (rv.v >= 20 ? "빠르게 성장 중" : rv.v >= 5 ? "꾸준히 성장" : rv.v >= 0 ? "성장이 더딤" : "줄고 있음") + "(" + (rv.v >= 0 ? "+" : "") + rv.v + "%)" + (gm && gm.v != null ? ", " + (gm.v >= 60 ? "남는 장사(총이익률 " : gm.v >= 30 ? "마진 보통(총이익률 " : "마진이 얇음(총이익률 ") + gm.v + "%)" : ""));
+          if (rv && rv.v != null) L.push("📈 매출 " + (rv.v >= 20 ? "빠르게 성장 중" : rv.v >= 10 ? "꾸준히 성장" : rv.v >= 5 ? "조금씩 성장" : rv.v >= 0 ? "성장이 더딤" : "줄고 있음") + "(" + (rv.v >= 0 ? "+" : "") + rv.v + "%)" + (gm && gm.v != null ? ", " + (gm.v >= 60 ? "남는 장사(총이익률 " : gm.v >= 30 ? "마진 보통(총이익률 " : "마진이 얇음(총이익률 ") + gm.v + "%)" : ""));
           if (om && om.v != null) L.push(om.t.indexOf("적자") > -1 ? "🔻 본업은 적자(" + om.v + "%)" + (sb && sb.v != null ? " · 주식 보상(현금 아닌 장부 비용)을 빼면 " + sb.v + "%" : "") + (om.t.indexOf("개선") > -1 ? " · 적자 줄어드는 중" : "") : "🟢 본업 이익 " + om.v + "%" + (sb && sb.v != null ? " (주식 보상 빼면 " + sb.v + "%)" : ""));
           const cs = []; if (cf && cf.v != null) cs.push("현금흐름 " + (cf.v >= 0 ? "플러스" : "마이너스") + "(" + (cf.v >= 0 ? "+" : "") + cf.v + "%)"); if (nc) cs.push("빚보다 현금이 많음"); else if (db && db.v != null) cs.push("빚이 현금의 " + db.v + "배"); if (dr && dr.v != null) cs.push("선수금 " + (dr.v >= 0 ? "늘어남" : "줄어듦"));
           if (cs.length) L.push("💰 " + cs.join(" · "));
           if (L.length) { const sm = mkEl("div"); sm.style.cssText = "margin-top:9px;font-size:12.5px;line-height:1.6;color:var(--txt)"; L.forEach((t) => sm.appendChild(mkEl("div", null, t))); qb.appendChild(sm); }
+          const W = qWeak(f.qc);                                                   // ⚠️ 점수 깎인 곳 (많이 깎인 순)
+          if (W.length) { const wk = mkEl("div", "qWeak"); wk.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6"; const wt = mkEl("b", null, "⚠️ 점수 깎인 곳"); wt.style.cssText = "display:block;font-size:13px;margin-bottom:2px"; wk.appendChild(wt);
+            W.forEach((w) => { const d = mkEl("div"); d.style.cssText = "display:flex;justify-content:space-between;gap:10px"; d.appendChild(mkEl("span", null, "· " + w.t)); const p = mkEl("b", null, w.p + "/" + w.m + "점"); p.style.cssText = "white-space:nowrap;color:" + (w.p < w.m * 0.4 ? "#f97316" : "var(--sub)"); d.appendChild(p); wk.appendChild(d); }); qb.appendChild(wk); }
         }
         if (f.qw && f.qw.length) { const wy = mkEl("div"); wy.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--sub)"; const wt = mkEl("b", null, "❓ 적자가 난 이유"); wt.style.cssText = "display:block;color:var(--txt);font-size:13px;margin-bottom:2px"; wy.appendChild(wt); f.qw.forEach((t) => wy.appendChild(mkEl("div", null, "· " + t))); qb.appendChild(wy); }
         box.parentNode.insertBefore(qb, box.nextSibling);
@@ -3921,6 +3924,20 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         var dd = o._dd; if (!dd || !dd.c || !dd.t || dd.c.length < n || dd.t.length !== dd.c.length) return null; var M = dd.c.length, k = 0;
         for (i = M - n; i < M; i++) { while (k + 1 < wd.t.length && wd.t[k + 1] <= dd.t[i]) k++; if (k < 40) { out.push(0); continue; } sm = 0; for (q = k - 39; q < k; q++) sm += wd.c[q]; out.push(lv(dd.c[i] / ((sm + dd.c[i]) / 40) - 1)); }
         return out; } catch (e) { return null; }
+    }
+    function qWeak(qc) {                                                          // 실적 점수가 깎인 항목. 배점은 서버(gs/Quality.gs _qScore)와 같음. 칩의 숫자는 반올림이라 경계에 걸치면 "3~10"처럼 적음
+      const get = (p) => { const x = (qc || []).find((x) => x[0].replace(/\s/g, "").indexOf(p) === 0); if (!x) return null; const m = x[0].match(/-?\d+(\.\d+)?/); return m ? { t: x[0], v: parseFloat(m[0]) } : null; }, out = [];
+      const add = (v, e, m, pts, t) => { const a = pts(v - e), b = pts(v + e), lo = Math.min(a, b), hi = Math.max(a, b); if (lo < m) out.push({ t, p: lo === hi ? lo : lo + "~" + hi, m, lost: m - (lo + hi) / 2 }); };
+      const step = (...s) => (v) => { for (const [k, p] of s) if (v >= k) return p; return 0; }, pc = (v) => (v >= 0 ? "+" : "") + v + "%";
+      const rv = get("매출"), gm = get("총이익률"), op = get("영업이익률"), ol = get("영업적자"), cf = get("현금흐름"), db = get("부채"), dr = get("선수금");
+      if (rv) add(rv.v, 0.49, 25, step([30, 25], [20, 20], [10, 10], [0, 3]), (rv.v < 0 ? "매출이 줄고 있어요 (" : rv.v < 10 ? "매출 성장이 느려요 (" : "매출 성장이 아주 빠르진 않아요 (") + pc(rv.v) + ")");
+      if (gm) add(gm.v, 0.49, 15, step([70, 15], [60, 12], [50, 8], [30, 4]), (gm.v < 30 ? "팔아도 남는 게 적어요 (총이익률 " : gm.v < 50 ? "남는 비율이 보통이에요 (총이익률 " : "총이익률이 최고 수준은 아니에요 (") + gm.v + "%)");
+      if (op) add(op.v, 0.49, 15, (v) => (v >= 15 ? 15 : 12), "본업 이익이 얇아요 (" + op.v + "%)");
+      if (ol) { const im = ol.t.indexOf("개선") > -1; add(ol.v, 0.49, 15, (v) => (!im ? 0 : v >= -20 ? 8 : 4), "본업이 적자예요 (" + ol.v + "%" + (im ? ", 줄어드는 중" : "") + ")"); }
+      if (cf) add(cf.v, 0.49, 15, step([20, 15], [10, 12], [0, 8]), (cf.v < 0 ? "현금이 빠져나가고 있어요 (" : "남는 현금이 넉넉하진 않아요 (") + pc(cf.v) + ")");
+      if (db) add(db.v, 0.049, 15, (v) => (v <= 2 ? 8 : v <= 4 ? 4 : 0), "빚이 현금보다 많아요 (" + db.v + "배)");
+      if (dr) add(dr.v, 0.49, 10, step([15, 10], [0, 6]), (dr.v < 0 ? "미리 받은 돈(선수금)이 줄었어요 (" : "미리 받은 돈(선수금)이 크게 늘진 않았어요 (") + pc(dr.v) + ")");
+      return out.sort((a, b) => b.lost - a.lost);
     }
     function drawAiChartSvg(cd, o) {
       o = o || {}; var cb = !!o.cb, white = !!o.white, n = cd.d.length;
