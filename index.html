@@ -1298,6 +1298,7 @@
     .recGrid { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: calc(50% - 5px); gap: 10px; margin-top: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .recGrid::-webkit-scrollbar { display: none; }
     .recGrid > .recCard:nth-child(4n+1) { scroll-snap-align: start; }
+    .recLg { font-size: 12px; line-height: 1.5; color: var(--sub); white-space: pre-line; margin: 6px 0; }
     .recHint { font-size: 11px; opacity: .6; text-align: right; margin-top: 4px; }
     :is(#todayRec,#bestHome) .recRow.recCard { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px 12px !important; margin: 0; cursor: pointer; min-width: 0; }
     .recCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
@@ -7208,6 +7209,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       }, 30);
     }
     const sparkTry = {};
+    function recLegend(wrap, grid) {                                               // 카드에 나온 별 표시가 무슨 뜻인지 카드 위에 한 줄로 (나온 것만)
+      const L = []; if (grid.querySelector(".recRow.ovl")) L.push("⭐ 노란 별 = 추천 신호도 떴고 AI 점수도 30위 안인 종목"); if ((grid.textContent || "").indexOf("🌟") > -1) L.push("🌟 반짝이는 별 = 내년 유망 섹터 종목");
+      let e = wrap.querySelector(":scope > .recLg"); if (!L.length) { if (e) e.remove(); return; }
+      if (!e) { e = mkEl("div", "recLg"); grid.before(e); } const t = L.join("\n"); if (e.textContent !== t) e.textContent = t;
+    }
     function recGridAdd(wrap, row, sy, m, bt, sym, rng) {
       row.classList.add("recCard");
       if (isOvl(sym)) { row.classList.add("ovl"); row.title = "추천 신호 + AI 점수 상위가 겹친 종목"; }
@@ -7218,7 +7224,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); { const ac = mkEl("div", "recAct"), tb = tossLink(sym, "tossBtn"); ac.appendChild(bt); if (tb) ac.appendChild(tb); row.appendChild(ac); }
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       row.dataset.qs = String(sym).toUpperCase(); qLoad(); qPaint(row);
-      grid.appendChild(row); queueSpark(sym, sp); setTimeout(() => { try { paintTrends(); } catch (e) {} }, 0);
+      grid.appendChild(row); recLegend(wrap, grid); queueSpark(sym, sp); setTimeout(() => { try { paintTrends(); } catch (e) {} }, 0);
       const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
     }
     // 🔔 추천 박스마다 알림 켜기/끄기 (새 추천이 계산되면 새로 들어온 종목 목록을 푸시로 받음)
