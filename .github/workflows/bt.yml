@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [bt_redsector.py, bt_peakpic.py]
+        script: [bt_reddow.py]
     env:
       SCRIPT: ${{ matrix.script }}
     steps:
