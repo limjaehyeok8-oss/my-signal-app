@@ -3207,6 +3207,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     // 📊 실적 점수·매수 점수: 깃허브가 하루 한 번 계산해 둔 파일(q.json)을 읽어 카드에 바로 표시 (구글 호출 0). 지난 파일을 먼저 쓰고 새 파일이 오면 바꿈
     let qMap = null, qAt = 0;
     const QP_TX = "✅ 초록 테두리 = 먼저 볼 종목 (실적 70점 이상 + 매수 점수 4/4 + 40주선보다 60% 넘게 뜨지 않음). 크게 빠질 위험을 줄이는 표시예요. 과거 시험에서 매수 점수 4/4는 -20% 넘게 빠진 경우가 절반쯤으로 줄었지만, 더 많이 오르지는 않았어요. 실적 조건은 아직 시험 못 했어요";
+    const QU_TX = "↗ 눌렸다 다시 오르는 중 = 매수 점수 4/4 종목이 한 번 오른 뒤 잠깐 내려왔다가 최근 3거래일 안에 다시 오르기 시작한 자리 (하루 한 번, 장 마감 뒤 계산). 과거 시험에서 크게 줄어드는 폭이 작았지만 10번 중 6번은 손해였고, 대형주는 수익도 줄었어요. 보안 종목은 효과가 없어서 안 붙여요";
+    let qTs = 0;
     const isQPick = (o) => !!o && o.q >= 70 && o.z === 4 && o.g != null && o.g < 60;   // 초록 테두리 = 실적 70점↑ + 매수 점수 4/4 + 40주선 +60% 미만
     function qPaint(c) {
       const sym = c.dataset.qs, o = qMap && qMap[sym], rs = c.classList.contains("recRow") ? c.querySelector(".rs") : null, hd = rs || c.querySelector(".pkHead"); if (!hd) return;
@@ -3214,11 +3216,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!o) return;
       if (o.q != null) { const b = mkEl("span", "pkBadge qB" + (o.q >= 70 ? " g" : o.q >= 40 ? "" : " b"), "실적 " + o.q + "점"); b.title = o.n || ""; const sy = hd.querySelector(".sym"); if (rs) rs.appendChild(b); else if (sy) sy.after(b); else hd.prepend(b); }
       if (isQPick(o)) { const g = mkEl("div", "qTag", "✅ 먼저 볼 종목 · 매수 점수 4/4"); g.title = QP_TX; if (rs) rs.appendChild(g); else hd.after(g); }
+      if (o.z === 4 && o.p != null && Date.now() - qTs < 4.5 * 86400000) { const g = mkEl("div", "qTag qUp", "↗ 눌렸다 다시 오르는 중" + (isQPick(o) ? "" : " · 매수 점수 4/4")); g.title = QU_TX; const f = c.querySelector(".qTag"); if (f) f.after(g); else if (rs) rs.appendChild(g); else hd.after(g); }   // 점수 파일이 오래되면 안 붙임
     }
     async function qLoad() {
-      if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) qMap = p.m; }
+      if (!qMap) { const p = lsGet("sigQ"); if (p && p.m) { qMap = p.m; qTs = p.ts || 0; } }
       if (Date.now() - qAt < 1800000) return; qAt = Date.now();
-      try { const r = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/q.json?t=" + Math.floor(Date.now() / 1800000)); if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.m) throw 0; qMap = j.m; lsSet("sigQ", { m: j.m, at: j.at }); document.querySelectorAll("[data-qs]").forEach(qPaint); } catch (e) { qAt = Date.now() - 1740000; }   // 실패하면 1분 뒤 다시
+      try { const r = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/q.json?t=" + Math.floor(Date.now() / 1800000)); if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.m) throw 0; qMap = j.m; qTs = j.ts || 0; lsSet("sigQ", { m: j.m, at: j.at, ts: j.ts }); document.querySelectorAll("[data-qs]").forEach(qPaint); } catch (e) { qAt = Date.now() - 1740000; }   // 실패하면 1분 뒤 다시
     }
     setTimeout(qLoad, 1500);
     function pkChartify(c, sym) {
@@ -3328,7 +3331,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const list = $("pickList"); list.textContent = "";
       if (!pickAi || !pickAi.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 아래 새로고침을 눌러 주세요 (계산에 몇 분 걸려요)")); return; }
       list.appendChild(mkEl("div", "alertHint", "AI 점수가 높은 종목 중 상승률(주간·월간) 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
-      list.appendChild(mkEl("div", "alertHint", QP_TX)); list.appendChild(perChips(renderAiList));
+      list.appendChild(mkEl("div", "alertHint", QP_TX)); list.appendChild(mkEl("div", "alertHint", QU_TX)); list.appendChild(perChips(renderAiList));
       appendLimited(list, pickAi.filter(trOk).slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
     // 🏭 시장 흐름에서 강한 업종 → 그 안에서 200일선 위·잡주 아님·장기 횡보 아님인 주도주를 상승률 순으로
