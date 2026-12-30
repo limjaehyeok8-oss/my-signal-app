@@ -3928,11 +3928,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     const SAFE_TB = [[[45, 17.2], [44, 22.1], [43, 24.3], [43, 25.5]], [[48, 15.1], [47, 21.7], [47, 25.3], [46, 27.5]], [[46, 11.2], [45, 16.9], [44, 20.3], [44, 22.5]], [[46, 10.6], [45, 16], [45, 19.4], [44, 21.6]], [[43, 4.7], [41, 8.4], [39, 10.8], [38, 12.6]]];   // 과거 시험: 점수(0~4)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
     // 🌡 주봉 과열 덩어리: RSI(14) 봉우리 73 이상, 봉우리에서 10 넘게 내려오면 끝. 가격 고점이 앞 덩어리보다 높고 40주 안이고 사이에 RSI가 40 아래로 안 꺾이면 번호가 이어짐 (tools/bt_rsi3big.py humps와 같은 규칙)
-    const HUMP_TB = [[30, 18, 88, 73, 1841], [60, 44, 83, 65, 1175], [100, 69, 76, 54, 479], [150, 81, 69, 48, 170], [1e9, 96, 60, 34, 146]];   // [40주선 대비 % 미만, 꼭대기에서 1년 안 -30% 넘게 빠진 비율, 1년 안에 그 꼭대기를 다시 넘은 비율, 1년 뒤 올라 있던 비율, 건수] (data/bt_rsi3app.py.txt)
+    const HUMP_TB = [[30, 13, 88, 73, 1841], [60, 27, 83, 65, 1175], [100, 44, 76, 54, 479], [150, 64, 69, 48, 170], [1e9, 80, 60, 34, 146]];   // [40주선 대비 % 미만, 꺾인 걸 확인한 다음 주 시가에서 1년 안 -30% 넘게 빠진 비율, 1년 안에 고점을 다시 넘은 비율, 1년 뒤 그 시가보다 올라 있던 비율, 건수] (data/bt_rsi3app.py.txt)
     function wkHumps(d) {
       const c = d.c, h = d.h, n = c.length, L = 14, r = new Array(n).fill(null), P = []; let g = 0, l = 0;
       for (let i = 1; i < n; i++) { const df = c[i] - c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0; if (i <= L) { g += up; l += dn; if (i < L) continue; g /= L; l /= L; } else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; } r[i] = 100 - 100 / (1 + g / (l + 1e-12)); }
-      let up = true, hi = -1, lo = -1, a = 0; const add = (p, e, on) => { let top = 0; for (let q = a; q <= e; q++) top = Math.max(top, h[q]); P.push({ a: a, p: p, e: e, top: top, on: on }); };
+      let up = true, hi = -1, lo = -1, a = 0; const add = (p, e, on) => { let top = 0; for (let q = a; q <= e; q++) top = Math.max(top, h[q]); P.push({ a: a, p: p, e: e, top: top, on: on, r: r[p] }); };
       for (let i = 0; i < n; i++) { if (r[i] == null) continue; if (hi < 0) { hi = lo = a = i; }
         if (up) { if (r[i] > r[hi]) hi = i; if (r[hi] - r[i] >= 10) { if (r[hi] >= 73) add(hi, i, false); up = false; lo = i; } }
         else { if (r[i] < r[lo]) lo = i; if (r[i] - r[lo] >= 10) { up = true; hi = i; a = lo; } } }
@@ -3945,9 +3945,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       try { if (!wd || !wd.ok || !wd.c || wd.c.length < 60) return null; const d = wkClean(wd), P = wkHumps(d), z = P[P.length - 1], n = d.c.length; if (!z || z.g == null || (!z.on && n - 1 - z.e > 13)) return null;
         const p = z.g * 100, t = HUMP_TB.find((x) => p < x[0]), hot = p >= 100, mid = p >= 60, e = mkEl("div", "wkHump"); e.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + (hot ? "rgba(255,90,106,.16)" : mid ? "rgba(255,179,0,.14)" : "rgba(154,164,181,.12)");
         e.appendChild(mkEl("b", null, "🌡 주봉 과열 " + z.k + "번째 · " + (z.on ? "진행 중" : "끝난 지 " + (n - 1 - z.e) + "주") + " · 40주선보다 최고 " + (p >= 0 ? "+" : "") + Math.round(p) + "%"));
-        e.appendChild(mkEl("div", null, "과거 이 정도 올랐을 때 1년 안에: 꼭대기에서 30% 넘게 빠짐 " + t[1] + "% · 그 꼭대기를 다시 넘음 " + t[2] + "% · 1년 뒤 올라 있음 " + t[3] + "%"));
-        const w = mkEl("div", null, hot ? "더 오르는 경우도 많아요 · 하지만 두 배 넘게 오른 자리라 크게 빠진 경우가 훨씬 많았어요 (지금이 꼭대기인지는 알 수 없어요)" : mid ? "더 오르는 경우도 많아요 · 하지만 많이 오른 자리라 크게 빠진 경우도 절반을 넘었어요" : "과열이 여러 번 와도 이 자리에서는 더 위험하지 않았어요"); w.style.fontWeight = "700"; e.appendChild(w);
-        const m = mkEl("div", null, "※ " + (z.on ? "과열이 끝난 뒤부터 잰 기록 · " : "") + "미국 주식 " + t[4].toLocaleString() + "건 · 상장폐지 종목 빠진 자료"); m.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(m); return e; } catch (e) { return null; }
+        if (z.on) e.appendChild(mkEl("div", null, "아직 안 꺾였어요 · 주봉 RSI가 " + (Math.round(z.r) - 10) + " 아래로 내려오면 꺾인 걸로 봐요 (지금까지 최고 " + Math.round(z.r) + ")"));
+        e.appendChild(mkEl("div", null, "과거에 꺾인 걸 확인한 다음 주에 팔았다면: 1년 안에 30% 넘게 더 빠짐 " + t[1] + "% · 1년 안에 고점을 다시 넘음 " + t[2] + "% · 1년 뒤 판 값보다 올라 있음 " + t[3] + "%"));
+        const w = mkEl("div", null, hot ? "더 오르는 경우도 많아요 · 하지만 두 배 넘게 오른 자리라 크게 빠진 경우가 절반을 넘었어요" : mid ? "더 오르는 경우도 많아요 · 하지만 많이 오른 자리라 크게 빠진 경우도 절반 가까이 됐어요" : "과열이 여러 번 와도 이 자리에서는 더 위험하지 않았어요"); w.style.fontWeight = "700"; e.appendChild(w);
+        const m = mkEl("div", null, "※ " + "미국 주식 " + t[4].toLocaleString() + "건 · 상장폐지 종목 빠진 자료"); m.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(m); return e; } catch (e) { return null; }
     }
     function wkZoneEl(wd, sym) {                                                       // 40주선보다 60%↑ 높으면 위험 줄 (백테스트: 미국 주식 13주 안 -20%↓ 60~100% 39~46% · 100~150% 58% · 150%↑ 75%)
       try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1.5)) return null;
