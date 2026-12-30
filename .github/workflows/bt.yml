@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [bt_drop.py]
+        script: [bt_droptime.py]
     env:
       SCRIPT: ${{ matrix.script }}
     steps:
