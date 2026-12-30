@@ -1,5 +1,6 @@
 # 실적 점수(근사)별 · 공시 다음날 매수 → 6개월(126일)·1년(252일) 뒤 수익
 ⚠ 점수는 앱 배점 중 매출성장·총이익률·본업이익률·현금흐름(만점 70)만 쓴 근사 (빚·선수금 항목 빠짐) · 상장폐지 종목 없음 · 10-K(연 1회) 기준
+SEC 응답 403 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
 SEC 공시를 찾은 종목 0개 · 표본 0건
 
 ===== 전체 =====
