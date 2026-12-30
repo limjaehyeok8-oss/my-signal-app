@@ -306,6 +306,12 @@
     .frRow .sym { font-weight: 800; color: var(--accent2); cursor: pointer; min-width: 64px; }
     .frRow .sub { color: var(--sub); font-size: 12px; margin-left: auto; }
     .frRow .pnl { font-weight: 800; min-width: 58px; text-align: right; }
+    .krw { color: var(--sub); font-size: 12px; font-weight: 600; }
+    .wCard .wRow { border-top: 1px solid var(--line); }
+    .wCard .wRow .frRow { border-top: none; padding: 10px 0 2px; font-size: 16px; }
+    .wCard .wSub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 0 10px; }
+    .wCard .wSub .sub { flex: 1 1 100%; font-size: 12.5px; color: var(--sub); margin: 0; }
+    .wCard .wDel { margin-left: auto; background: var(--card2); border: none; color: var(--sub); width: 28px; height: 28px; border-radius: 50%; padding: 0; font-size: 13px; }
     .hold .hideRow { font-size: 12px; color: var(--sub); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
     .hold .hideRow input { width: auto; margin: 0; }
     .pkCard { border-top: 1px solid var(--line); padding: 10px 0; }
@@ -2134,6 +2140,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (isB && off && !isKr(sym) && !/-USD$/.test(sym || "")) out.push("⚠️ 홈 추천 기준에는 안 맞아요 (200일선 위 + 중기·장기 상승이어야 해요)");   // trOk 와 같은 기준
       return out;
     }
+    let FX = 0;                                                                         // 달러→원 환율 (깃허브가 1시간마다 저장한 data/fx.json)
+    function krwTxt(usd) { return FX && usd > 0 ? "≈ ₩" + Math.round(usd * FX).toLocaleString("ko-KR") : ""; }
+    function krwTag(sym, usd) { const e = mkEl("span", "krw", krwTxt(usd)); e.dataset.usd = usd; if (isKr(sym)) e.style.display = "none"; return e; }
+    function paintKrw() { document.querySelectorAll(".krw[data-usd]").forEach((e) => { e.textContent = krwTxt(Number(e.dataset.usd)); }); }
+    try { fetch("data/fx.json?t=" + Math.floor(Date.now() / 600000)).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.usdkrw) { FX = j.usdkrw; paintKrw(); } }).catch(() => {}); } catch (e) {}
     function pf(s, n) { if (n == null || isNaN(n)) return "-"; return isKr(s) ? "₩" + Math.round(Number(n)).toLocaleString("ko-KR") : "$" + Number(n).toFixed(2); }   // 한국 종목은 ₩·소수점 없이, 미국은 $
 
     // ================= 메인 탭 전환 =================
@@ -2306,8 +2317,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const aiLine = (ai.split("\n")[1] || "").trim();
         let stopTxt = ""; const one = aiLine;
         const nmTxt = (/이름:\s*([^\n]+)/.exec(head) || [])[1] || "";
-        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top);
-        { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex); { const tb = tossLink(sym, "tossBtn big", "토스에서 열기", () => pxEl.textContent); if (tb) pre.appendChild(tb); }                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
+        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top); { const uv = parseFloat(String(px).replace(/[^0-9.]/g, "")); if (!isKr(sym) && uv > 0) { const kt = krwTag(sym, uv); kt.style.cssText = "display:block;text-align:right;font-size:13px;color:var(--sub);margin:-4px 0 4px"; pre.appendChild(kt); } }
+        { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex); { const tb = tossLink(sym, "tossBtn big", "토스에서 열기", () => pxEl.textContent); if (tb) pre.appendChild(tb); { const wb0 = mkEl("button", "tossBtn big", "👀 관심 추가"); wb0.style.cssText = "margin-left:8px;background:var(--card2);color:var(--text,#e8ecf3)"; wb0.onclick = async () => { if (!myToken) { alert("먼저 알림 받기로 등록하세요"); return; } wb0.disabled = true; wb0.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: sym }); if (r && r.ok) { wb0.textContent = "✓ 관심에 추가됨"; loadWatch(true); } else { wb0.textContent = (r && r.msg) || "추가하지 못했어요"; wb0.disabled = false; } } catch (e) { wb0.textContent = "추가하지 못했어요"; wb0.disabled = false; } }; pre.appendChild(wb0); } }                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
           if (myToken) api({ action: "getExtPrices", token: myToken, symbols: [sym] }).then((r) => { const x = r && r.ok && r.px && r.px[sym]; if (x && x.sess !== "정규장") { pxEl.textContent = pf(sym, x.px); ex.textContent = "🌙 " + x.sess + " 가격이에요 · 정규장 종가 " + px + (x.chg != null ? " 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%" : "") + " · " + x.at; } }).catch(() => {}); }
         if (nmTxt && symLabel(sym) === sym) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
         if (sym) api({ action: "getBbChart", token: myToken, symbol: sym, kind: "m" }).then((d) => {          // 하이킨아시 월봉이 음봉이면 종목 이름 옆에 바로 표시
@@ -7602,9 +7613,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const eb = mkEl("button", "emBtn", "🔎 추천 종목 보러 가기"); eb.onclick = () => { const b = document.querySelector("#pgNav button:nth-child(3)"); if (b) b.click(); }; em.appendChild(eb);
         box.appendChild(em); return;
       }
+      const card = mkEl("div", "frCard wCard");                                          // 내 종목과 같은 모양
+      const wn = mkEl("div", "frName"); wn.appendChild(document.createTextNode("👀 관심 " + r.items.length + "개")); card.appendChild(wn);
       r.items.forEach((x) => {
-        const it = mkEl("div", "wItem"), l = mkEl("div");
-        l.appendChild(mkEl("b", null, x.s + (x.px != null ? "  " + pf(x.s, x.px) : "")));
+        const it = mkEl("div", "wRow"), row = mkEl("div", "frRow"), l = mkEl("div", "wSub");
+        const sym = mkEl("span", "sym", symLabel(x.s)); row.appendChild(sym);
+        { const sb = mkEl("span", "sub", x.px != null ? "현재 " + pf(x.s, x.px) : ""); if (x.px != null && !isKr(x.s)) { const kt = krwTag(x.s, Number(x.px)); kt.style.marginLeft = "6px"; sb.appendChild(kt); } row.appendChild(sb); }
+        const hasT = !!x.target, up = x.gap != null && x.gap >= 0;
+        row.appendChild(mkEl("span", "pnl " + (hasT && x.gap != null ? (x.dir === "down" ? (up ? "down" : "up") : (up ? "up" : "down")) : ""), hasT && x.gap != null ? (x.gap >= 0 ? "+" : "") + x.gap + "%" : (x.fired ? "🎯" : "-")));
+        it.appendChild(row);
         if (x.target) l.appendChild(mkEl("span", "sub", x.fired ? "🎯 목표가 " + pf(x.s, x.target) + " 도달 (알림 보냄)" : "🎯 목표 " + pf(x.s, x.target) + (x.dir === "down" ? " 이하" : " 이상") + (x.gap != null ? " · 앞으로 " + (x.gap >= 0 ? "+" : "") + x.gap + "%" : "")));
         else l.appendChild(mkEl("span", "sub", "목표가 없음 · 신호만 알림"));
         if (x.badge) l.appendChild(mkEl("span", "sub", x.badge));
@@ -7612,19 +7629,20 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const buy = mkEl("button", "buyPill", "✅ 샀어요");
         buy.onclick = (e) => { e.stopPropagation(); openBuyForm(x.s, buy); };
         l.appendChild(buy); l.appendChild(bbPill(x.s, true));
-        it.appendChild(l);
-        const del = mkEl("button", null, "✕"); del.title = "관심 종목에서 빼기";
-        del.onclick = async () => { it.style.opacity = ".4"; bbOffQuiet(x.s); try { await api({ action: "removeWatch", token: myToken, symbol: x.s }); } catch (e) {} loadWatch(true); };
-        it.appendChild(del); box.appendChild(it);
+        const del = mkEl("button", "wDel", "✕"); del.title = "관심 종목에서 빼기";
+        del.onclick = async (e) => { e.stopPropagation(); it.style.opacity = ".4"; bbOffQuiet(x.s); try { await api({ action: "removeWatch", token: myToken, symbol: x.s }); } catch (er) {} loadWatch(true); };
+        l.appendChild(del);
+        it.appendChild(l); card.appendChild(it);
         const goAn = () => { symbolEl.value = x.s; analyze(x.s); const b = document.querySelector("#pgNav button:nth-child(1)"); if (b) b.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-        it.style.cursor = "pointer";
-        it.addEventListener("click", (e) => { if (e.target.closest("button, input, .buyForm")) return; goAn(); });
+        row.style.cursor = "pointer";
+        row.addEventListener("click", (e) => { if (e.target.closest("button, input, .buyForm")) return; goAn(); });
         onLong(it, () => openAct(x.s, [
           ["📈 분석 보기", goAn],
           ["✅ 샀어요 (보유 종목으로)", () => openBuyForm(x.s, buy)],
-          ["🗑 관심에서 빼기", () => del.onclick(), true]
+          ["🗑 관심에서 빼기", () => del.onclick({ stopPropagation() {} }), true]
         ]));
       });
+      box.appendChild(card);
       applyBb(); loadBb(); loadExt(); try { loadBot(); } catch (e) {}
     }
     function loadWatch(fresh) {

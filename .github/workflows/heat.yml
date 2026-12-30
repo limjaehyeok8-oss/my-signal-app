@@ -26,6 +26,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/heat.json data/px.json
+          git add data/heat.json data/px.json; [ -f data/fx.json ] && git add data/fx.json
           [ -f data/heatsec.json ] && git add data/heatsec.json
           git diff --cached --quiet || (git commit -m "히트맵 저장" && git pull -q --rebase && git push)

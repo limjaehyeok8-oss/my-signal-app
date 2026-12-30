@@ -33,6 +33,10 @@ def main():
         for r in json.load(open("data/kretf.json", encoding="utf-8")).get("rows", []):
             if r.get("s") and r.get("p") and r["s"] not in q: q[r["s"]] = {"px": r["p"], "chg": 0}
     except Exception as e: print("kretf 가격 못 붙임", e)
+    try:                                                                       # 달러→원 환율 (앱이 원화로 같이 보여줄 때 씀)
+        fc = yf.download("KRW=X", period="5d", interval="1d", progress=False, auto_adjust=False)["Close"].dropna().values.astype(float).ravel()
+        if len(fc): json.dump({"usdkrw": round(float(fc[-1]), 2), "at": now.strftime("%m/%d %H:%M")}, open("data/fx.json", "w", encoding="utf-8"))
+    except Exception as e: print("환율 못 받음", e)
     json.dump({"ok": True, "q": q, "at": now.strftime("%m/%d %H:%M"), "ts": int(time.time())}, open("data/px.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("저장:", len(q), "/", len(L))
 main()
