@@ -75,4 +75,6 @@ jobs:
           V=$(grep -o 'Created version [0-9]*' /tmp/deploy.log | grep -o '[0-9]*' | tail -1)
           echo "version=$V"
           [ -n "$V" ] || { echo "::error::새 버전이 안 만들어졌어요. Apps Script 버전 한도(200)를 확인하세요"; exit 1; }
-          if [ -n "$V" ] && [ "$V" -ge 170 ]; then echo "::warning::Apps Script 버전이 $V 개예요 (한도 200). 프로젝트 기록에서 옛 버전을 일괄 삭제하세요."; fi
+          N=$( (clasp versions 2>/dev/null || true) | grep -cE '^[0-9]+ - ' || true)   # 번호(V)가 아니라 실제로 남아 있는 버전 개수
+          echo "남은 버전 개수=$N"
+          if [ "${N:-0}" -ge 170 ]; then echo "::warning::Apps Script 버전이 실제로 $N 개 남아 있어요 (한도 200). 옛 버전을 정리하세요."; fi
