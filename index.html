@@ -2641,12 +2641,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       sym = String(sym || ""); if (!/^[0-9A-Z]{6}\.(KS|KQ)$/.test(sym)) return sym;
       const d = (typeof krData !== "undefined" && krData) || lsGet("sigKr");
       if (d !== _krNmSrc) { _krNmSrc = d; _krNmMap = {}; ((d && d.rows) || []).forEach((r) => { if (r && r.s && r.n) _krNmMap[r.s] = r.n; }); }
-      const nm = _krNmMap && _krNmMap[sym];
+      if (!_krAllReq) { _krAllReq = 1; fetch("data/krnames.json?t=" + Math.floor(Date.now() / 86400000)).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.n) { _krAll = j.n; relabelKr(); } }).catch(() => {}); }   // 한국 종목·ETF 이름표 (깃허브 저장, 구글 0)
+      const nm = (_krNmMap && _krNmMap[sym]) || (_krAll && _krAll[sym.slice(0, 6)]);
       if (!nm && !_krNmLoading) { _krNmLoading = true; api({ action: "getKrEtf", token: myToken }).then((x) => { if (x && x.ok) { krData = x; lsSet("sigKr", x); relabelKr(); } }).catch(() => {}); }
       return nm || sym;
     }
-    let _krNmLoading = false;
+    let _krNmLoading = false, _krAll = null, _krAllReq = 0;
     function relabelKr() {                                           // 이름 목록이 늦게 도착하면 이미 그려진 숫자를 이름으로 바꿈
+      document.querySelectorAll(".sym, .anSym").forEach((el) => { const t = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : ""; if (/^[0-9A-Z]{6}\.(KS|KQ)$/.test(t)) { const nm = symLabel(t); if (nm !== t) el.firstChild.nodeValue = nm; } });
       document.querySelectorAll(".frRow[data-xsym]").forEach((row) => {
         const sy = row.dataset.xsym, nm = symLabel(sy); if (nm === sy) return;
         const sp = row.querySelector(".sym"); if (sp && sp.firstChild && sp.firstChild.nodeType === 3 && sp.firstChild.nodeValue === sy) sp.firstChild.nodeValue = nm;
@@ -2853,7 +2855,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain");
       main.appendChild(mkEl("span", "pkRank", String(rank)));
       const mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
-      const sym = mkEl("span", "sym", x.s);
+      const sym = mkEl("span", "sym", symLabel(x.s));
       sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
       head.appendChild(sym);
       const st = kk === "gw" ? x.sw : x.sd, kind = kk === "gw" ? "w" : "d";
@@ -3078,7 +3080,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const main = mkEl("div", "pkMain");
       if (rank) main.appendChild(mkEl("span", "pkRank", String(rank)));
       const mid = mkEl("div", "pkMid");
-      const sym = mkEl("span", "sym", x.s);
+      const sym = mkEl("span", "sym", symLabel(x.s));
       sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
       const head = mkEl("div", "pkHead"); head.appendChild(sym);
       if (isBuyRec(x)) head.appendChild(mkEl("span", "pkBadge rr hi", BUYREC));
@@ -3246,7 +3248,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain");
       if (rank) main.appendChild(mkEl("span", "pkRank", String(rank)));
       const mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
-      const sym = mkEl("span", "sym", x.s);
+      const sym = mkEl("span", "sym", symLabel(x.s));
       sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
       head.appendChild(sym);
       head.appendChild(mkEl("span", "pkBadge rr" + (x.ai >= 7 ? " hi" : ""), "AI " + (x.ai >= 0 ? "+" : "") + x.ai));
@@ -3302,7 +3304,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (!stk.length) { list.appendChild(mkEl("div", "alertHint", "이 기준에 맞는 종목이 없어요")); return; }
         appendLimited(list, stk.slice().sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || perSort(a, b)), false, "sec" + s.s, true, (x) => {
           const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
-          const sym = mkEl("span", "sym", x.s); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          const sym = mkEl("span", "sym", symLabel(x.s)); sym.onclick = (e) => { e.stopPropagation(); showPage("home"); symbolEl.value = x.s; analyze(x.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
           head.appendChild(sym); if (x.jk) head.appendChild(mkEl("span", "pkBadge side", JK));
           if (x.tp) head.appendChild(mkEl("span", "pkBadge rr hi", "🎯 매수 타점 · " + x.tpn));
           if (x.d52 != null && x.d52 <= 3) head.appendChild(mkEl("span", "pkBadge rr hi", "신고가 근처"));
