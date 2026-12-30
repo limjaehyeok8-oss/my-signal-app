@@ -138,6 +138,23 @@ function getExtPrices(token, symbols) {
   if (!isRegistered(token)) return {ok: false};
   return {ok: true, px: _extPx(symbols)};
 }
+// 1분봉(장외 포함)을 20종목씩 한 번에 받음 (종목마다 1건 → 20종목에 1건, 값은 같음: tools/px_probe.py). 묶음에서 빠진 종목만 예전처럼 하나씩
+function _extRaw(need) {
+  var got = {}, parts = [], q = "range=1d&interval=1m&includePrePost=true";
+  for (var i = 0; i < need.length; i += 20) parts.push(need.slice(i, i + 20));
+  try {
+    _UFA(parts.map(function (p) { return {url: "https://query1.finance.yahoo.com/v7/finance/spark?symbols=" + encodeURIComponent(p.join(",")) + "&" + q, muteHttpExceptions: true}; })).forEach(function (r) {
+      try { if (r.getResponseCode() !== 200) return; (JSON.parse(r.getContentText()).spark.result || []).forEach(function (x) { if (x && x.response && x.response[0]) got[String(x.symbol).toUpperCase()] = x.response[0]; }); } catch (e) {}
+    });
+  } catch (e) {}
+  var miss = need.filter(function (s) { return !got[s]; });
+  if (miss.length) try {
+    _UFA(miss.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?" + q, muteHttpExceptions: true}; })).forEach(function (r, k) {
+      try { if (r.getResponseCode() === 200) got[miss[k]] = JSON.parse(r.getContentText()).chart.result[0]; } catch (e) {}
+    });
+  } catch (e) {}
+  return got;
+}
 // 장외 포함 최신가 (토큰 확인 없이 서버 안에서 쓰는 용도). 한 번에 40개까지.
 function _extPx(symbols) {
   var syms = (symbols || []).map(function (s) { return String(s || "").trim().toUpperCase(); })
@@ -147,17 +164,11 @@ function _extPx(symbols) {
   try { hit = cache.getAll(syms.map(function (s) { return "ext_" + s; })); } catch (e) {}
   syms.forEach(function (s) { if (hit["ext_" + s]) { try { out[s] = JSON.parse(hit["ext_" + s]); } catch (e) { need.push(s); } } else need.push(s); });
   if (need.length) {
-    var resps = [];
-    try {
-      resps = _UFA(need.map(function (s) {
-        return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=1d&interval=1m&includePrePost=true", muteHttpExceptions: true};
-      }));
-    } catch (e) {}
-    var put = {};
-    need.forEach(function (s, i) {
+    var got = _extRaw(need), put = {};
+    need.forEach(function (s) {
       try {
-        var r = resps[i]; if (!r || r.getResponseCode() !== 200) return;
-        var res = JSON.parse(r.getContentText()).chart.result[0], c = res.indicators.quote[0].close, ts = res.timestamp, reg = res.meta.regularMarketPrice;
+        var res = got[s]; if (!res) return;
+        var c = res.indicators.quote[0].close, ts = res.timestamp, reg = res.meta.regularMarketPrice;
         for (var k = c.length - 1; k >= 0; k--) {
           if (c[k] == null) continue;
           var d = new Date(ts[k] * 1000), hm = Number(_FD(d, "America/New_York", "HHmm"));

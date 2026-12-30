@@ -318,6 +318,11 @@ function refreshPicks() {
   var t0 = Date.now();
   var props = PropertiesService.getScriptProperties();
   props.setProperty("PICKS_RUN_AT", String(t0));                // 계산 중 표시
+  if (typeof GH_RUN === "undefined") {                          // 💸 깃허브가 같은 코드로 이미 계산한 결과를 가져다 씀 (약 1,530건 → 1건). 깃허브에서 돌 때는 직접 계산
+    var gh = null; try { gh = _picksFromGh(); } catch (e) {}
+    if (gh) { _picksSaved(gh.out, gh.ai, gh.bbs, t0); return gh.out; }
+    if (_picksWaitGh(t0)) return {waiting: true};               // 장 마감 뒤 4시간까지는 깃허브 결과를 기다리고, 그래도 없으면 아래에서 직접 계산
+  }
   var universe = pickUniverse();
   var items = [], highs = [], bbs = [], ais = [], nexts = [], flips = [], scanned = 0, CH = 40;
   for (var i = 0; i < universe.length; i += CH) {
@@ -443,12 +448,48 @@ function refreshPicks() {
     sh.getRange(1, 3).setValue("bbs");
     sh.getRange(2, 3).setValue(bj);
   } catch (e) {}
+  _picksSaved(out, typeof al2 === "undefined" ? [] : al2, typeof bl === "undefined" ? [] : bl, t0);
+  return out;
+}
+// 추천 목록을 저장한 뒤 하는 일: 끝난 시각 기록 → 봇 따라가기 → 추천 알림
+function _picksSaved(out, ai, bbs, t0) {
+  var props = PropertiesService.getScriptProperties();
   props.deleteProperty("PICKS_RUN_AT");
   props.setProperty("PICKS_DONE_AT", String(Date.now()));
   props.setProperty("PICKS_VER_DONE", PICKS_VER);
   try { if (Date.now() - t0 < 5.3 * 60 * 1000) botFollowRun(out); } catch (e) { try { runLog("err", "봇 따라가기 실패: " + e.message); } catch (e2) {} }
-  try { notifyRecSubs(out, typeof al2 === "undefined" ? [] : al2, typeof bl === "undefined" ? [] : bl); } catch (e) { try { runLog("err", "추천 알림 실패: " + e.message); } catch (e2) {} }
-  return out;
+  try { notifyRecSubs(out, ai, bbs); } catch (e) { try { runLog("err", "추천 알림 실패: " + e.message); } catch (e2) {} }
+}
+// 깃허브가 계산해 둔 추천 목록(snapdata/picks.json)을 시트에 옮겨 적음. 마지막 장 마감 뒤에 계산했고, 계산 방식(PICKS_VER)이 같고, 종목을 90% 넘게 받은 것만. 아니면 null
+function _picksFromGh() {
+  var r = _UF("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/picks.json", {muteHttpExceptions: true});
+  if (r.getResponseCode() !== 200) return null;
+  var j = JSON.parse(r.getContentText()), c = _lastUsClose(), o = j && j.out;
+  if (!o || !o.items || !o.items.length || !j.ai || !j.ai.length || !j.flip || !j.bbs || j.ver !== PICKS_VER || !(c > 0 && j.t0 >= c) || !(j.scanned >= j.total * 0.9)) return null;
+  var U = {}; pickUniverse().forEach(function (s) { U[s] = 1; });
+  var qa = {}; try { qa = _qAll(); } catch (e) {}
+  var known = function (x) { return !!U[x.s]; }, good = function (x) {              // 추천 후보 밖(깃허브에만 넣은 추가 종목)과 실적 50점 미만은 뺌 (직접 계산할 때와 같은 규칙)
+    if (!U[x.s]) return false; if (x.q != null) return x.q >= 50;
+    try { var q = JSON.parse(qa["Q_" + x.s] || "{}").q; return q == null || q >= 50; } catch (e) { return true; } };
+  var out = {scanned: j.scanned, total: j.total, items: o.items.filter(good), highs: (o.highs || []).filter(function (x) { return !!U[x.s || x]; }), next: (o.next || []).filter(good)};
+  var ai = j.ai.filter(known), bbs = j.bbs.filter(known), fl = j.flip.filter(good), cells = [JSON.stringify(out), JSON.stringify(bbs), JSON.stringify(ai), JSON.stringify(fl)];
+  if (cells.some(function (x) { return x.length > 49500; })) return null;                                                        // 한 칸 5만 자 제한
+  getPicksSheet().getRange(1, 3, 2, 3).setValues([["bbs", "ai", "flip"], [cells[1], cells[2], cells[3]]]);
+  getPicksSheet().getRange(2, 1, 1, 2).setValues([[_FD(new Date(j.t0), "Asia/Seoul", "yyyy-MM-dd HH:mm"), cells[0]]]);
+  out.flip = fl;
+  return {out: out, ai: ai, bbs: bbs};
+}
+// 깃허브 결과가 아직이면 20분 뒤에 다시 확인하도록 예약하고 true. 장 마감 뒤 4시간이 지났으면 false (직접 계산)
+function _picksWaitGh(now) {
+  var c = _lastUsClose(); if (!(c > 0) || now - c > 4 * 3600 * 1000) return false;
+  try {
+    if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "refreshPicksLate"; })) ScriptApp.newTrigger("refreshPicksLate").timeBased().after(20 * 60 * 1000).create();
+    return true;
+  } catch (e) { return false; }
+}
+function refreshPicksLate() {                                    // 자기 예약을 먼저 지우고 다시 확인 (아직이면 refreshPicks 가 새로 예약)
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "refreshPicksLate") ScriptApp.deleteTrigger(t); });
+  refreshPicks();
 }
 
 

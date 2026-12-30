@@ -18,6 +18,7 @@ function curlSync(url, opt) {
 }
 const fetchOne = (r, o) => { const u = typeof r === "string" ? r : r.url, op = typeof r === "string" ? o : r; return cache.get(u) || curlSync(u, op); };
 const cs = {
+  GH_RUN: true,                                                    // 깃허브에서 도는 중 (gs 코드가 깃허브 결과를 다시 가져오지 않고 직접 계산하게)
   console, Date, Math, JSON, parseInt, parseFloat, isNaN, Number, String, Array, Object, RegExp, Error, Infinity, NaN, encodeURIComponent, decodeURIComponent, escape, unescape,
   Logger: { log: () => {} },
   UrlFetchApp: { fetch: fetchOne, fetchAll: (rs) => rs.map((r) => fetchOne(r)) },
