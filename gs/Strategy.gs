@@ -172,6 +172,7 @@ function strategyEvents(symbol, key, pmPrice, etDate) {
 
 // 기본 알림 목록을, 선택한 전략 기준으로 바꿈 (장기손절가·초고점 경고는 그대로 유지)
 function applyStrategy(symbol, key, baseAlerts, pmPrice, etDate) {
+  if (isRateEtf(symbol)) return [];                                  // 예금 대용 ETF는 신호 없음
   if (!key || key === "default") return baseAlerts;
   var ev;
   try { ev = strategyEvents(symbol, key, pmPrice, etDate); } catch (e) { ev = null; }
@@ -306,6 +307,7 @@ function _badgeFromState(st) {
 // 기본 전략 기준 상태 뱃지 (종목별 20분 캐시, 안 캐시된 것만 한꺼번에 가져옴)
 function _defaultBadges(syms) {
   var cache = CacheService.getScriptCache(), out = {}, need = [], hit = {};
+  syms = syms.filter(function (s) { if (!isRateEtf(s)) return true; out[s] = "💵 예금 대용 · 신호 없음"; return false; });      // 가격도 안 받아서 호출이 줄어듦
   try { hit = cache.getAll(syms.map(function (s) { return "fst2_" + s; })); } catch (e) {}
   syms.forEach(function (s) { if (hit["fst2_" + s]) out[s] = hit["fst2_" + s]; else need.push(s); });
   if (need.length) {
@@ -339,11 +341,11 @@ function holdingStates(token) {
     if (_dev(r[0]) === _dev(token) && r[1]) mine.push({s: String(r[1]), key: r[4] ? String(r[4]) : "default"});
   });
   var out = {}, defs = [];
-  mine.forEach(function (h) { if (h.key === "default") defs.push(h.s); });
+  mine.forEach(function (h) { if (h.key === "default" || isRateEtf(h.s)) defs.push(h.s); });
   var db = defs.length ? _defaultBadges(defs) : {};
   mine.forEach(function (h) {
     try {
-      if (h.key === "default") out[h.s] = {b: db[h.s] || "⚪ 신호 없음", t: ""};
+      if (h.key === "default" || isRateEtf(h.s)) out[h.s] = {b: db[h.s] || "⚪ 신호 없음", t: ""};
       else out[h.s] = {b: _badgeFromState(getStrategyState(h.s, h.key)), t: ""};
     } catch (e) { out[h.s] = {b: "⚪ 확인 못함", t: "none"}; }
   });

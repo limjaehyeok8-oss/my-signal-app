@@ -168,7 +168,7 @@ function getSymbolAlertsPre(symbol, pmPrice, etDate, etDow) {
   if (todayBuySignal) alerts.push("▲ 추가 매수 타점 발생 (일봉 하이킨아시 반전)");
   if (cloverToday) alerts.push("☘️ 저점매수 신호 발생");
   var ctx = getSignalContext(dData, wData, haDaily, haWeekly, symbol);
-  alerts = decorateAlerts(alerts, ctx);
+  alerts = isRateEtf(symbol) ? [] : decorateAlerts(alerts, ctx);          // 예금 대용 ETF는 신호 알림 없음
   return {price: prevClose, alerts: alerts, ctx: ctx};
 }
 

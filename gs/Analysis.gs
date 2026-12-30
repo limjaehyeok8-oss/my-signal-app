@@ -425,6 +425,13 @@ function levBotView(dData, sym) {
   } catch (e) { return ""; }
 }
 
+// 💵 예금 대용 ETF (CD금리·KOFR·머니마켓·단기통안채 등): 이자만큼 조금씩 오르는 상품이라 매수·매도 신호, 다이버전스가 의미 없음 → 신호와 알림을 안 붙임. 달러 상품은 환율로 움직여서 제외
+var _RATE_SET = null, _US_CASH = {SGOV: 1, BIL: 1, SHV: 1};
+function isRateEtf(symbol) {
+  var t = String(symbol || "").toUpperCase(); if (_US_CASH[t]) return true; if (!/\.KS$/.test(t) || typeof KR_ETFS === "undefined") return false;
+  if (!_RATE_SET) { _RATE_SET = {}; KR_ETFS.forEach(function (e) { if (/머니마켓|CD금리|CD1년금리|KOFR|초단기|단기통안|단기금융채|단기채권/.test(e[1]) && !/미국|달러|SOFR|중단기/.test(e[1])) _RATE_SET[e[0] + ".KS"] = 1; }); }
+  return !!_RATE_SET[t];
+}
 // 🛡️ 채권·금리형 ETF 설명: 금리 민감도(듀레이션 대략값) · 왜 오르내리는지 · 최근 흐름. 한국 채권 ETF와 대표 미국 채권 ETF만
 var _US_BOND_DUR = {TLT: 17, IEF: 7, IEI: 4.5, SHY: 1.9, BND: 6, AGG: 6, LQD: 8.5, TIP: 6.5, SGOV: 0.1, BIL: 0.1, SHV: 0.3, VGSH: 1.9, VGIT: 5.5, VGLT: 15};
 function bondEtfView(ticker, dData) {
@@ -763,6 +770,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var sigState = getSignalState(dData, haDaily);          // ① 먼저 만들고
   var stratState = getStrategyState(ticker, stratKey);    // ② 전략 상태를 구해서
   if (stratState) sigState = stratState;                  // ③ 덮어쓴 다음에
+  if (isRateEtf(ticker)) sigState = null;                 // 예금 대용 ETF는 신호 없음
   var sigCtx = getSignalContext(dData, wData, haDaily, haWeekly, ticker);
   if (sigState) res += "\n🤖 [봇 상태] " + sigState.text + "\n";   // ④ 사용
   res += levBotView(dData, ticker);
@@ -786,6 +794,7 @@ function analyzeStock(ticker, skipChart, stratKey, withCd) {
   var _fl = haSignalFlags(dData, haDaily);
   var fullBuy = _fl.buy.slice(), fullSell = _fl.sell.slice();
   applyStrategyToMarkers(dData, ticker, stratKey, fullBuy, fullSell);
+  if (isRateEtf(ticker)) { fullBuy = fullBuy.map(function () { return false; }); fullSell = fullSell.map(function () { return false; }); }
 
   var chartMa20 = [], buyMarkers = [], sellMarkers = [];
   for (var c = len - viewLen; c < len; c++) {

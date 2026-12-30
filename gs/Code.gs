@@ -716,7 +716,7 @@ function getSymbolAlerts(symbol) {
   } catch (e) {}
   var ctx = getSignalContext(dData, wData, haDaily, haWeekly, symbol);
   try { alerts = alerts.concat(bondRiskAlerts(symbol, dData)); } catch (e) {}
-  alerts = decorateAlerts(alerts, ctx);
+  alerts = isRateEtf(symbol) ? [] : decorateAlerts(alerts, ctx);          // CD금리·KOFR 같은 예금 대용 ETF는 신호 알림을 안 보냄
   return (_signalCache[symbol] = {price: cp, alerts: alerts, ctx: ctx});
 }
 

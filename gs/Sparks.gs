@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk19_" + s);
+    var hit = cache.get("spk20_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -34,8 +34,9 @@ function getSparks(token, symbols) {
           var K2 = 390, m200 = _sma(c, 200);
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
+        if (isRateEtf(s)) { v.bs = []; v.hs = []; v.tp = []; v.wr = null; v.hot = null; delete v.dv; if (v.n90) v.n90.hs = []; v.rate = 1; }      // 예금 대용 ETF는 매매 신호·다이버 표시 없음
         map[s] = v;
-        try { cache.put("spk19_" + s, JSON.stringify(v), _symTtl(s, 1800)); } catch (e) {}
+        try { cache.put("spk20_" + s, JSON.stringify(v), _symTtl(s, 1800)); } catch (e) {}
       } catch (e) {}
     });
   }

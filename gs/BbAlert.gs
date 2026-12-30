@@ -187,6 +187,7 @@ function checkBbAlerts(force) {
     var s = String(r[1]).toUpperCase(), kd = _bbKind(r[4]);
     if (!(s in bands[kd])) bands[kd][s] = _bbBands(data[kd][s], kd);
     var b = bands[kd][s]; if (!b) return;
+    if (isRateEtf(s)) return;                                         // 예금 대용 ETF는 알림 제외
     if (_bbJunk(s, data[kd][s], kd)) return;                          // 잡주는 알림 제외
     var state = Math.max(0, Math.floor(Number(r[2]) || 0)), now = _bbState(b);
     if (now > state) {
