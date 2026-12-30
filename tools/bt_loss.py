@@ -30,8 +30,8 @@ def build(S):
             else: b = 0 if c > 0 else 1
             j = int(ix.searchsorted(e + pd.Timedelta(days=75))); i = j + 1          # j = 실적을 알 수 있는 첫 거래일, i = 다음 날 종가에 매수
             if j < 200 or i >= len(a): continue
-            R.append((t, b, a[j] > m[j], ix[i].year, *[a[i+H] / a[i] - 1 if i + H < len(a) else np.nan for H in (126, 252)]))
-    return pd.DataFrame(R, columns=["t", "b", "up", "y", "r126", "r252"]), used
+            R.append((t, b, a[j] > m[j], ix[i].year, *[a[i+H] / a[i] - 1 if i + H < len(a) else np.nan for H in (126, 252)], j))
+    return pd.DataFrame(R, columns=["t", "b", "up", "y", "r126", "r252", "j"]), used
 def show(D):
     for l, f in (("(1) 그냥 매수", D.up | ~D.up), ("(2) 200일선 위일 때만", D.up), ("(참고) 200일선 아래", ~D.up)):
         print("\n[%s]" % l)
