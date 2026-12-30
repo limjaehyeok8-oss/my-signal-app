@@ -3951,7 +3951,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const m = mkEl("div", null, "※ " + "미국 주식 " + t[4].toLocaleString() + "건 · 상장폐지 종목 빠진 자료"); m.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(m); return e; } catch (e) { return null; }
     }
     const PEAK_TB = [["아래에서 25%", 4, 24], ["가운데", 24, 66], ["위에서 25%", 64, 160], ["위에서 10%", 125, 358]];   // [과거 순위, 최고가에서 30% 빠지기 전 최고점 %, 1년 안 최고점 %] 기준 = +150%를 처음 넘은 다음 주 시가 (data/bt_wide.py.txt 2,132건)
-    const HIT_TB = [[50, 51], [30, 66], [10, 84], [-20, 82], [-30, 70], [-40, 58]];   // [띠가 켜진 주 종가보다 몇 %, 6달 안에 한 번이라도 거기 닿은 비율] (data/bt_reachnow.py.txt 2,258건)
+    const HIT_TB = [[50, 28, 42], [30, 45, 59], [10, 74, 81], [-20, 59, 75], [-30, 41, 61], [-40, 25, 47]];   // [띠가 켜진 주 종가보다 몇 %, 한 달 안에 한 번이라도 거기 닿은 비율, 3달 안] (data/bt_month1.py.txt 2,256건)
     function wkPeakOf(wd) {                                                            // 지금 40주선 +150%↑일 때만: 이번 과열에서 띠가 처음 켜진 주와 기준 값
       if (!wd || !wd.ok || !wd.c || wd.c.length < 41) return null; const d = wkClean(wd), c = d.c, n = c.length, L = 14, g = new Array(n).fill(null), r = new Array(n).fill(null); let s = 0, u = 0, l = 0;
       for (let i = 0; i < n; i++) { s += c[i]; if (i >= 40) s -= c[i - 40]; if (i >= 39) g[i] = c[i] / (s / 40) - 1; }
@@ -3966,14 +3966,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const px = (x) => kr ? Math.round(x).toLocaleString("en-US") + "원" : (et ? "" : "$") + (x >= 20 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2)), PX = (k) => px(v.base * (1 + k / 100));
         const e = mkEl("div", "wkPeak"); e.style.cssText = "margin:6px 2px;padding:10px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,179,0,.14)";
         const el = (p, t, x, css) => { const n = mkEl(t, null, x); n.style.cssText = css || ""; p.appendChild(n); return n; };
-        el(e, "b", "📊 빨간 띠 뒤 6달 · 과거 확률"); if (!v.nw) el(e, "div", v.wk + "주 전 " + px(v.base) + "에 켜짐 · 그 뒤 최고 " + px(v.top), "font-size:12px;opacity:.8");
-        el(e, "div", "한 번이라도 닿은 비율", "font-size:12px;opacity:.8;margin-top:6px");
+        el(e, "b", "📊 빨간 띠 뒤 · 과거 확률"); if (!v.nw) el(e, "div", v.wk + "주 전 " + px(v.base) + "에 켜짐 · 그 뒤 최고 " + px(v.top), "font-size:12px;opacity:.8");
+        el(e, "div", "한 번이라도 닿은 비율 · 진한 색 한 달, 연한 색 3달 안", "font-size:12px;opacity:.8;margin-top:6px");
         HIT_TB.forEach((x, i) => {
           if (x[0] < 0 && HIT_TB[i - 1][0] > 0) el(e, "div", (v.nw ? "지금 " : "켜진 값 ") + px(v.base), "font-weight:700;margin:5px 0;padding:2px 0;border-top:1px dashed rgba(154,164,181,.6);border-bottom:1px dashed rgba(154,164,181,.6)");
           const r = el(e, "div", null, "display:flex;align-items:center;gap:8px;margin:4px 0;font-variant-numeric:tabular-nums"); el(r, "span", PX(x[0]), "flex:0 0 " + (kr ? 84 : 58) + "px;font-weight:700"); el(r, "span", (x[0] > 0 ? "+" : "") + x[0] + "%", "flex:0 0 38px;font-size:12px;opacity:.8");
-          const k = el(r, "div", null, "flex:1;height:16px;border-radius:4px;background:rgba(154,164,181,.2);overflow:hidden"); el(k, "div", null, "height:100%;width:" + x[1] + "%;background:" + (x[0] > 0 ? R : B)); el(r, "b", x[1] + "%", "flex:0 0 36px;text-align:right"); });
+          const k = el(r, "div", null, "flex:1;height:16px;border-radius:4px;background:rgba(154,164,181,.2);overflow:hidden;position:relative"); [[x[2], .4], [x[1], 1]].forEach((q) => el(k, "div", null, "position:absolute;left:0;top:0;height:100%;width:" + q[0] + "%;opacity:" + q[1] + ";background:" + (x[0] > 0 ? R : B))); el(r, "b", x[1] + "→" + x[2] + "%", "flex:0 0 58px;text-align:right"); });
         const two = (t, l, p, r) => { el(e, "div", t, "margin-top:10px;font-weight:700"); const k = el(e, "div", null, "display:flex;height:26px;border-radius:6px;overflow:hidden;margin-top:3px;color:#fff;font-size:12px;font-weight:700;line-height:26px;text-align:center;white-space:nowrap"); el(k, "div", l + " " + p + "%", "width:" + p + "%;background:" + R); el(k, "div", r + " " + (100 - p) + "%", "width:" + (100 - p) + "%;background:" + B); };
-        two("20% 빠지기 전에", "10% 먼저 오름", 61, "바로 빠짐"); two("20% 빠졌을 때 사면", "고점 다시 넘음", 65, "못 넘음");
+        two("20% 빠지기 전에", "10% 먼저 오름", 61, "바로 빠짐"); two("20% 빠졌을 때 사면 (6달 안)", "고점 다시 넘음", 65, "못 넘음");
         el(e, "div", "어디까지 갔나 (크게 꺾이기 전 최고점)", "margin-top:10px;font-weight:700");
         PEAK_TB.forEach((x, i) => { const p = [75, 50, 25, 10][i], r = el(e, "div", null, "display:flex;align-items:center;gap:8px;margin:4px 0;font-variant-numeric:tabular-nums"); el(r, "span", PX(x[1]) + " 이상", "flex:0 0 " + (kr ? 130 : 104) + "px;font-weight:700"); const k = el(r, "div", null, "flex:1;height:16px;border-radius:4px;background:rgba(154,164,181,.2);overflow:hidden"); el(k, "div", null, "height:100%;width:" + p + "%;background:" + R); el(r, "b", p + "%", "flex:0 0 36px;text-align:right"); });
         el(e, "div", "예상가 아님 · 미국 주식 과거 약 2,200건 (20% 빠졌을 때 사기 1,781건) · 상장폐지 종목 빠짐", "font-size:11px;opacity:.75;margin-top:6px"); return e; } catch (e) { return null; }
