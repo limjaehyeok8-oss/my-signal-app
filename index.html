@@ -3927,6 +3927,28 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       }).catch(() => {});
     }
     const SAFE_TB = [[[45, 17.2], [44, 22.1], [43, 24.3], [43, 25.5]], [[48, 15.1], [47, 21.7], [47, 25.3], [46, 27.5]], [[46, 11.2], [45, 16.9], [44, 20.3], [44, 22.5]], [[46, 10.6], [45, 16], [45, 19.4], [44, 21.6]], [[43, 4.7], [41, 8.4], [39, 10.8], [38, 12.6]]];   // 과거 시험: 점수(0~4)별 [15·30·45·60일 뒤 내려 있던 비율, -10% 넘게 빠진 비율]
+    // 🌡 주봉 과열 덩어리: RSI(14) 봉우리 73 이상, 봉우리에서 10 넘게 내려오면 끝. 가격 고점이 앞 덩어리보다 높고 40주 안이고 사이에 RSI가 40 아래로 안 꺾이면 번호가 이어짐 (tools/bt_rsi3big.py humps와 같은 규칙)
+    const HUMP_TB = [[30, 18, 88, 73, 1841], [60, 44, 83, 65, 1175], [100, 69, 76, 54, 479], [150, 81, 69, 48, 170], [1e9, 96, 60, 34, 146]];   // [40주선 대비 % 미만, 꼭대기에서 1년 안 -30% 넘게 빠진 비율, 1년 안에 그 꼭대기를 다시 넘은 비율, 1년 뒤 올라 있던 비율, 건수] (data/bt_rsi3app.py.txt)
+    function wkHumps(d) {
+      const c = d.c, h = d.h, n = c.length, L = 14, r = new Array(n).fill(null), P = []; let g = 0, l = 0;
+      for (let i = 1; i < n; i++) { const df = c[i] - c[i - 1], up = df > 0 ? df : 0, dn = df < 0 ? -df : 0; if (i <= L) { g += up; l += dn; if (i < L) continue; g /= L; l /= L; } else { g = (g * (L - 1) + up) / L; l = (l * (L - 1) + dn) / L; } r[i] = 100 - 100 / (1 + g / (l + 1e-12)); }
+      let up = true, hi = -1, lo = -1, a = 0; const add = (p, e, on) => { let top = 0; for (let q = a; q <= e; q++) top = Math.max(top, h[q]); P.push({ a: a, p: p, e: e, top: top, on: on }); };
+      for (let i = 0; i < n; i++) { if (r[i] == null) continue; if (hi < 0) { hi = lo = a = i; }
+        if (up) { if (r[i] > r[hi]) hi = i; if (r[hi] - r[i] >= 10) { if (r[hi] >= 73) add(hi, i, false); up = false; lo = i; } }
+        else { if (r[i] < r[lo]) lo = i; if (r[i] - r[lo] >= 10) { up = true; hi = i; a = lo; } } }
+      if (up && hi >= 0 && r[hi] >= 73) add(hi, n - 1, true);                         // 아직 안 끝난 덩어리
+      let k = 0; P.forEach((z, q) => { const y = P[q - 1]; let ok = !!y && z.p - y.p <= 40 && z.top > y.top; if (ok) for (let i = y.p; i <= z.p; i++) if (r[i] < 40) { ok = false; break; } k = ok ? k + 1 : 1; z.k = k;
+        z.g = null; for (let i = Math.max(z.a, 39); i <= z.e; i++) { let m = 0; for (let j = i - 39; j <= i; j++) m += c[j]; const v = c[i] / (m / 40) - 1; if (z.g == null || v > z.g) z.g = v; } });
+      return P;
+    }
+    function wkHumpEl(wd) {                                                            // 진행 중이거나 끝난 지 13주 안인 덩어리만 안내
+      try { if (!wd || !wd.ok || !wd.c || wd.c.length < 60) return null; const d = wkClean(wd), P = wkHumps(d), z = P[P.length - 1], n = d.c.length; if (!z || z.g == null || (!z.on && n - 1 - z.e > 13)) return null;
+        const p = z.g * 100, t = HUMP_TB.find((x) => p < x[0]), hot = p >= 100, mid = p >= 60, e = mkEl("div", "wkHump"); e.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + (hot ? "rgba(255,90,106,.16)" : mid ? "rgba(255,179,0,.14)" : "rgba(154,164,181,.12)");
+        e.appendChild(mkEl("b", null, "🌡 주봉 과열 " + z.k + "번째 · " + (z.on ? "진행 중" : "끝난 지 " + (n - 1 - z.e) + "주") + " · 40주선보다 최고 " + (p >= 0 ? "+" : "") + Math.round(p) + "%"));
+        e.appendChild(mkEl("div", null, "과거 이 정도 올랐을 때 1년 안에: 꼭대기에서 30% 넘게 빠짐 " + t[1] + "% · 그 꼭대기를 다시 넘음 " + t[2] + "% · 1년 뒤 올라 있음 " + t[3] + "%"));
+        const w = mkEl("div", null, hot ? "더 오르는 경우도 많아요 · 하지만 두 배 넘게 오른 자리라 크게 빠진 경우가 훨씬 많았어요 (지금이 꼭대기인지는 알 수 없어요)" : mid ? "더 오르는 경우도 많아요 · 하지만 많이 오른 자리라 크게 빠진 경우도 절반을 넘었어요" : "과열이 여러 번 와도 이 자리에서는 더 위험하지 않았어요"); w.style.fontWeight = "700"; e.appendChild(w);
+        const m = mkEl("div", null, "※ " + (z.on ? "과열이 끝난 뒤부터 잰 기록 · " : "") + "미국 주식 " + t[4].toLocaleString() + "건 · 상장폐지 종목 빠진 자료"); m.style.cssText = "font-size:11px;opacity:.75"; e.appendChild(m); return e; } catch (e) { return null; }
+    }
     function wkZoneEl(wd, sym) {                                                       // 40주선보다 60%↑ 높으면 위험 줄 (백테스트: 미국 주식 13주 안 -20%↓ 60~100% 39~46% · 100~150% 58% · 150%↑ 75%)
       try { if (!wd || !wd.ok || !wd.c || wd.c.length < 40) return null; const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1; if (!(g >= 1.5)) return null;
         let fn = 0; try { const wc = weeklyCd(wd, sym), nn = wc.c.length; for (let q = Math.max(0, nn - 3); q < nn; q++) if (wc.hp[q] != null && wc.hpn && wc.hpn[q] > 0) fn = wc.hpn[q]; } catch (e) {}      // 최근 3주 안에 뜬 주봉 초고점이 몇 번째인지 (없으면 0)
@@ -3950,7 +3972,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 4 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
-      if (lvl === 2 && tot === 4 && got < 4) { const wr = mkEl("div", null, "⚠ 위험 구간이에요 · 사도 별로 안 오르고 떨어질 가능성만 커요 (4/4일 때보다 -10% 넘게 빠진 비율이 약 " + (SAFE_TB[got][1][1] / SAFE_TB[4][1][1]).toFixed(1) + "배)"); wr.style.cssText = "font-weight:700;margin-top:2px;color:#ff8a80"; b.appendChild(wr); }
+      if (lvl === 2 && tot === 4 && got < 4) { const wr = mkEl("div", null, "⚠ 더 오를 수도 있지만 크게 빠질 위험도 커요 · 30일 뒤 안 내린 경우 " + (100 - SAFE_TB[got][1][0]) + "% · -10% 넘게 빠진 경우는 4/4일 때의 약 " + (SAFE_TB[got][1][1] / SAFE_TB[4][1][1]).toFixed(1) + "배"); wr.style.cssText = "font-weight:700;margin-top:2px;color:#ff8a80"; b.appendChild(wr); }
       if (unk) { const un = mkEl("div", null, "※ 자료 부족으로 " + unk + "개 조건 제외"); un.style.cssText = "font-size:11px;opacity:.8"; b.appendChild(un); }
       return b;
     }
@@ -4163,7 +4185,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         out.push(mkLine(arr, Yf, lineCol, 1.3));
         var cy = (ys[pi][0] + ys[pi][1]) / 2; out.push(txt(W - 8, cy, name, lineCol, 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f(cy) + ')"'));
       };
-      osc(2, cd.rsi, 10, 90, [10, 30, 50, 70, 90], '#b388ff', '#8f78c8', 70, 30, 'RSI(9)');
+      osc(2, cd.rsi, 10, 90, [10, 30, 50, 70, 90], '#b388ff', '#8f78c8', 70, 30, cd.u === '주' || cd.u === '월' ? 'RSI(14)' : 'RSI(9)');
       if (dv) { var Yr = function (v) { return ys[2][1] - (v - 10) / 80 * (ys[2][1] - ys[2][0]); }; for (var d2 = 0; d2 + 1 < dv.pts.length; d2++) out.push(line(X(dv.pts[d2]), Yr(cd.rsi[dv.pts[d2]]), X(dv.pts[d2 + 1]), Yr(cd.rsi[dv.pts[d2 + 1]]), '#ff5252', 1.8));
         { var r1 = dv.pts[dv.pts.length - 2], r2 = dv.pts[dv.pts.length - 1], re = extLn(X(r1), Yr(cd.rsi[r1]), X(r2), Yr(cd.rsi[r2]), ys[2][0], ys[2][1]); out.push(line(X(r2), Yr(cd.rsi[r2]), re[0], re[1], '#ff5252', 1.3, '5 4')); } }
       if (dvb) { var Yb = function (v) { return ys[2][1] - (v - 10) / 80 * (ys[2][1] - ys[2][0]); }; for (var d3 = 0; d3 + 1 < dvb.pts.length; d3++) out.push(line(X(dvb.pts[d3]), Yb(cd.rsi[dvb.pts[d3]]), X(dvb.pts[d3 + 1]), Yb(cd.rsi[dvb.pts[d3 + 1]]), '#2ecc8f', 1.8));
@@ -4328,7 +4350,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
                   try { const nn = wc.c.length; let hot = false; for (let q = nn - 3; q < nn; q++) if (q >= 0 && wc.hp[q] != null && wc.hpn && wc.hpn[q] > 0) hot = true;
                     if (hot) { const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1, r = g >= .6 ? [73, 50] : g >= .3 ? [62, 35] : [24, 4], ln = mkEl("div", null, "🔥 초고점 · 과거엔 13주 안에 -10% 넘게 빠진 비율 " + r[0] + "% · -20% 넘게 " + r[1] + "% (40주선 +" + Math.round(g * 100) + "% 위)"); ln.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;background:rgba(255,90,106,.12);font-size:13px;font-weight:700"; wbox.appendChild(ln); } } catch (e) {} } } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
               q.appendChild(tfb); q.appendChild(wbox); q.appendChild(addMonthTab(tfb, bW, hold, wbox, symbol, aiO)); if (window.__algX) q.appendChild(window.__algX); }
-            bbGet(symbol, "w").then((wd) => { try { const zl = wkZoneEl(wd, symbol); if (zl && hold.isConnected && hold.parentNode && !hold.parentNode.querySelector(".wkZone")) hold.parentNode.insertBefore(zl, hold); if (wd && wd.ok && hold.isConnected) { aiO._wd = aiO._wd || wd; if (hold.style.display !== "none") hold.innerHTML = drawAiChartSvg(r.cd, aiO); } } catch (e) {} }).catch(() => {});   // 40주선 위험·분할매도 구간 안내
+            bbGet(symbol, "w").then((wd) => { try { const zl = wkZoneEl(wd, symbol); if (zl && hold.isConnected && hold.parentNode && !hold.parentNode.querySelector(".wkZone")) hold.parentNode.insertBefore(zl, hold); const hm = wkHumpEl(wd); if (hm && hold.isConnected && hold.parentNode && !hold.parentNode.querySelector(".wkHump")) hold.parentNode.insertBefore(hm, hold); if (wd && wd.ok && hold.isConnected) { aiO._wd = aiO._wd || wd; if (hold.style.display !== "none") hold.innerHTML = drawAiChartSvg(r.cd, aiO); } } catch (e) {} }).catch(() => {});   // 40주선 위험·분할매도 구간 안내
             bbGet(symbol, "w").then((wd) => { if (!wd || !wd.ok || !hold.isConnected || hold.style.display === "none") return; const pts = weeklyDiv(wd), pb = weeklyDiv(wd, true); try { if (wd.c.length >= 40) { const wc = weeklyCd(wd, symbol); aiO.wtop = []; wc.h.forEach((h, i) => { if (wc.hf[i]) aiO.wtop.push({ h: h, n: wc.hf[i], s: wc.hfs[i] }); if (wc.hct[i]) aiO.wtop.push({ h: h, n: 1, ct: 1 }); if (wc.hp[i] != null && wc.hpn[i] >= 2) aiO.wtop.push({ h: h, n: wc.hpn[i], sl: 1 }); }); } } catch (e) {} if (!pts && !pb && !(aiO.wtop && aiO.wtop.length)) return; aiO.wdiv = (pts ? pts.map((k) => ({ h: wd.h[k], n: pts.length })) : []).concat(pb ? pb.map((k) => ({ h: wd.l[k], n: pb.length, bull: 1 })) : []); hold.innerHTML = drawAiChartSvg(r.cd, aiO); }).catch(() => {});   // 주봉 다이버 피크를 일봉 차트에 위험 표시
             { const lg = mkEl("details", "btNote"); lg.style.cssText = "margin:6px 2px"; lg.appendChild(mkEl("summary", null, "ℹ️ 차트 표시 뜻 보기"));
               [["🟢 동그라미", "저점 반등 후보"],
