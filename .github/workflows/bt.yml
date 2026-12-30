@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  SCRIPT: bt_div.py
+  SCRIPT: bt_pick2.py
 jobs:
   run:
     runs-on: ubuntu-latest
