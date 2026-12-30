@@ -2,3 +2,12 @@
 
 ===== 미국 대형주 =====
 저점 38320개 | 40일 안에 다시 내려와 터치 21254 (55%)
+Traceback (most recent call last):
+  File "/home/runner/work/my-signal-app/my-signal-app/tools/bt_support.py", line 29, in <module>
+    try: main()
+         ^^^^^^
+  File "/home/runner/work/my-signal-app/my-signal-app/tools/bt_support.py", line 28, in main
+    print("터치한 뒤: 5일 안에 종가가 저점-3% 아래로 깨짐 %.0f%% · 지켜짐 %.0f%% · 지키면서 10일 안에 +5% 찍음 %.0f%% | 10일 뒤 중앙 %+.1f%% 평균 %+.1f%% 오름 %.0f%%" % (brk * 100 / max(T, 1), hold * 100 / max(T, 1), up5 * 100 / max(T, 1), np.median(r) * 100, r.mean() * 100, (r > 0).mean() * 100))
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: unsupported format character '?' (0xc544) at index 23
+
