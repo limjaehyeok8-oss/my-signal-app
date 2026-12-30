@@ -1,0 +1,91 @@
+
+##### 1번째 10:36:37 UTC
+chart meta: ['chartPreviousClose', 'currency', 'currentTradingPeriod', 'dataGranularity', 'exchangeName', 'exchangeTimezoneName', 'fiftyTwoWeekHigh', 'fiftyTwoWeekLow', 'firstTradeDate', 'fullExchangeName', 'fulldayChange', 'fulldayChangePercent', 'fulldayPrice', 'gmtoffset', 'hasPrePostMarketData', 'instrumentType', 'isCMEFuture', 'longName', 'previousClose', 'priceHint', 'range', 'regularMarketChangePercent', 'regularMarketDayHigh', 'regularMarketDayLow', 'regularMarketPrice', 'regularMarketTime', 'regularMarketVolume', 'scale', 'shortName', 'symbol', 'timezone', 'tradingPeriods', 'validRanges']
+spark meta: ['chartPreviousClose', 'currency', 'currentTradingPeriod', 'dataGranularity', 'exchangeName', 'exchangeTimezoneName', 'fiftyTwoWeekHigh', 'fiftyTwoWeekLow', 'firstTradeDate', 'fullExchangeName', 'fulldayChange', 'fulldayChangePercent', 'fulldayPrice', 'gmtoffset', 'hasPrePostMarketData', 'instrumentType', 'isCMEFuture', 'longName', 'previousClose', 'priceHint', 'range', 'regularMarketChangePercent', 'regularMarketDayHigh', 'regularMarketDayLow', 'regularMarketPrice', 'regularMarketTime', 'regularMarketVolume', 'scale', 'shortName', 'symbol', 'timezone', 'tradingPeriods', 'validRanges'] 크기 64881
+40개 한 번에: HTTP 400 b'{"spark":{"result":null,"error":{"code":"Bad Request","description":"Number of symbols needs to be less than 
+quote: {'hasPrePostMarketData': True, 'preMarketChange': 0.16999817, 'preMarketChangePercent': 0.12133193, 'preMarketPrice': 140.28, 'regularMarketChange': -1.74001, 'regularMarketChangePercent': -1.22665, 'fulldayChange': 0.16999817, 'fulldayChangePercent': 0.12133193, 'fulldayPrice': 140.28, 'regularMarketPrice': 140.11, 'regularMarketDayHigh': 143.1506, 'regularMarketDayRange': '139.33 - 143.1506', 'regularMarketDayLow': 139.33, 'regularMarketVolume': 134924561, 'regularMarketPreviousClose': 141.85, 'regularMarketOpen': 141.855, 'marketCap': 3362640101376, 'marketState': 'PRE', 'preMarketTime': 1798626993, 'regularMarketTime': 1798578000, 'market': 'us_ot_market'}
+  NVDA       같음 | 지금: 140.2800 @10:36 정규 140.11 종일 140.28 | spark: 140.2800 @10:36 정규 140.11 종일 140.28 | quote: pre 140.28 post None reg 140.11 PRE
+  TSLA       같음 | 지금: 385.1398 @10:36 정규 384.24 종일 385.14 | spark: 385.1398 @10:36 정규 384.24 종일 385.14 | quote: pre 385.1398 post None reg 384.24 PRE
+  AAPL       같음 | 지금: 342.6600 @10:31 정규 343.4 종일 342.66 | spark: 342.6600 @10:31 정규 343.4 종일 342.66 | quote: pre 342.66 post None reg 343.4 PRE
+  MSFT       같음 | 지금: 462.1800 @10:03 정규 461.84 종일 462.18 | spark: 462.1800 @10:03 정규 461.84 종일 462.18 | quote: pre 462.18 post None reg 461.84 PRE
+  AMZN       같음 | 지금: 273.8200 @10:26 정규 273.99 종일 273.82 | spark: 273.8200 @10:26 정규 273.99 종일 273.82 | quote: pre 273.82 post None reg 273.99 PRE
+  GOOGL      같음 | 지금: 284.3895 @10:31 정규 285.55 종일 284.389 | spark: 284.3895 @10:31 정규 285.55 종일 284.389 | quote: pre 284.3895 post None reg 285.55 PRE
+  META       같음 | 지금: 717.9700 @10:34 정규 722.07 종일 717.97 | spark: 717.9700 @10:34 정규 722.07 종일 717.97 | quote: pre 717.97 post None reg 722.07 PRE
+  AVGO       같음 | 지금: 402.1300 @10:32 정규 397.98 종일 402.13 | spark: 402.1300 @10:32 정규 397.98 종일 402.13 | quote: pre 402.13 post None reg 397.98 PRE
+  AMD        같음 | 지금: 479.8100 @10:34 정규 476.95 종일 479.81 | spark: 479.8100 @10:34 정규 476.95 종일 479.81 | quote: pre 479.81 post None reg 476.95 PRE
+  MU         같음 | 지금: 714.3000 @10:36 정규 712.35 종일 714.3 | spark: 714.1300 @10:36 정규 712.35 종일 714.13 | quote: pre 714.13 post None reg 712.35 PRE
+  PLTR       같음 | 지금: 209.6000 @10:17 정규 208.53 종일 209.6 | spark: 209.6000 @10:17 정규 208.53 종일 209.6 | quote: pre 209.6 post None reg 208.53 PRE
+  SNOW       같음 | 지금: 306.8400 @10:21 정규 303.62 종일 306.84 | spark: 306.8400 @10:21 정규 303.62 종일 306.84 | quote: pre 306.84 post None reg 303.62 PRE
+  NET        같음 | 지금: 410.0100 @10:32 정규 397.54 종일 410.01 | spark: 410.0100 @10:32 정규 397.54 종일 410.01 | quote: pre 410.01 post None reg 397.54 PRE
+  PANW       같음 | 지금: 526.0000 @10:33 정규 507.71 종일 526.0 | spark: 526.0000 @10:33 정규 507.71 종일 526.0 | quote: pre 526.0 post None reg 507.71 PRE
+  CRWD       같음 | 지금: 272.7000 @10:36 정규 263.13 종일 272.7 | spark: 272.7000 @10:36 정규 263.13 종일 272.7 | quote: pre 272.7 post None reg 263.13 PRE
+  COIN       같음 | 지금: 97.1100 @10:11 정규 96.4 종일 97.0 | spark: 97.1100 @10:11 정규 96.4 종일 97.0 | quote: pre 97.0 post None reg 96.4 PRE
+  MSTR       같음 | 지금: 63.4000 @10:36 정규 62.61 종일 63.4 | spark: 63.4200 @10:36 정규 62.61 종일 63.42 | quote: pre 63.42 post None reg 62.61 PRE
+  HOOD       같음 | 지금: 72.2000 @10:36 정규 72.07 종일 72.2 | spark: 72.2000 @10:36 정규 72.07 종일 72.2 | quote: pre 72.2 post None reg 72.07 PRE
+  SOFI       같음 | 지금: 12.8000 @10:11 정규 12.78 종일 12.82 | spark: 12.8000 @10:11 정규 12.78 종일 12.82 | quote: pre 12.82 post None reg 12.78 PRE
+  IONQ       같음 | 지금: 32.8300 @10:36 정규 32.05 종일 32.83 | spark: 32.8300 @10:36 정규 32.05 종일 32.83 | quote: pre 32.83 post None reg 32.05 PRE
+  QQQ        같음 | 지금: 676.6900 @10:36 정규 674.72 종일 676.69 | spark: 676.6900 @10:36 정규 674.72 종일 676.69 | quote: pre 676.69 post None reg 674.72 PRE
+  SPY        같음 | 지금: 736.3869 @10:32 정규 736.27 종일 736.387 | spark: 736.3869 @10:32 정규 736.27 종일 736.387 | quote: pre 736.3869 post None reg 736.27 PRE
+  SOXL       같음 | 지금: 37.7000 @10:36 정규 37.2 종일 37.7 | spark: 37.7000 @10:36 정규 37.2 종일 37.7 | quote: pre 37.7 post None reg 37.2 PRE
+  TQQQ       같음 | 지금: 53.4600 @10:36 정규 53.01 종일 53.46 | spark: 53.4600 @10:36 정규 53.01 종일 53.46 | quote: pre 53.46 post None reg 53.01 PRE
+  SGOV       같음 | 지금: 100.4099 @10:31 정규 100.39 종일 100.41 | spark: 100.4099 @10:31 정규 100.39 종일 100.41 | quote: pre 100.4099 post None reg 100.39 PRE
+  BRK-B      같음 | 지금: 589.9900 @09:34 정규 590.88 종일 589.99 | spark: 589.9900 @09:34 정규 590.88 종일 589.99 | quote: pre 589.99 post None reg 590.88 PRE
+  TSM        같음 | 지금: 349.0306 @10:34 정규 342.59 종일 349.031 | spark: 349.0306 @10:34 정규 342.59 종일 349.031 | quote: pre 349.0306 post None reg 342.59 PRE
+  ASML       같음 | 지금: 1384.5700 @10:16 정규 1375.28 종일 1384.26 | spark: 1384.5700 @10:16 정규 1375.28 종일 1384.26 | quote: pre 1384.26 post None reg 1375.28 PRE
+  KTOS       다름 | 지금: 없음 | spark: 없음 | quote: pre 32.11 post None reg 32.145 PRE
+  GTLB       다름 | 지금: 없음 | spark: 없음 | quote: pre None post None reg 53.18 PRE
+  005930.KS  같음 | 지금: 176100.0000 @06:00 정규 176100.0 종일 176100.0 | spark: 176100.0000 @06:00 정규 176100.0 종일 176100.0 | quote: pre None post None reg 176100.0 POSTPOST
+  418670.KS  같음 | 지금: 25620.0000 @06:00 정규 25620.0 종일 25620.0 | spark: 25620.0000 @06:00 정규 25620.0 종일 25620.0 | quote: pre None post None reg 25620.0 POSTPOST
+  0102A0.KS  같음 | 지금: 8635.0000 @06:00 정규 8635.0 종일 8635.0 | spark: 8635.0000 @06:00 정규 8635.0 종일 8635.0 | quote: pre None post None reg 8635.0 POSTPOST
+  459580.KS  같음 | 지금: 1073735.0000 @06:00 정규 1073735.0 종일 1073735.0 | spark: 1073735.0000 @06:00 정규 1073735.0 종일 1073735.0 | quote: pre None post None reg 1073735.0 POSTPOST
+  000660.KS  같음 | 지금: 1124000.0000 @06:00 정규 1124000.0 종일 1124000.0 | spark: 1124000.0000 @06:00 정규 1124000.0 종일 1124000.0 | quote: pre None post None reg 1124000.0 POSTPOST
+  BTC-USD    같음 | 지금: 48504.6992 @10:36 정규 48504.7 종일 48504.7 | spark: 48504.7000 @10:36 정규 48504.7 종일 48504.7 | quote: pre None post None reg 48504.7 REGULAR
+  ETH-USD    다름 | 지금: 1569.8400 @10:36 정규 1569.84 종일 1569.84 | spark: 1570.0500 @10:36 정규 1570.05 종일 1570.05 | quote: pre None post None reg 1570.05 REGULAR
+  ELF        다름 | 지금: 없음 | spark: 없음 | quote: pre None post None reg 99.47 PRE
+  VRSN       다름 | 지금: 없음 | spark: 없음 | quote: pre None post None reg 349.15 PRE
+  CME        같음 | 지금: 323.3000 @09:00 정규 323.66 종일 323.3 | spark: 323.3000 @09:00 정규 323.66 종일 323.3 | quote: pre 323.3 post None reg 323.66 PRE
+같은 종목 35 / 40
+
+##### 2번째 10:37:00 UTC
+40개 한 번에: HTTP 400 b'{"spark":{"result":null,"error":{"code":"Bad Request","description":"Number of symbols needs to be less than 
+  NVDA       같음 | 지금: 140.2800 @10:36 정규 140.11 종일 140.28 | spark: 140.2800 @10:36 정규 140.11 종일 140.28 | quote: pre 140.28 post None reg 140.11 PRE
+  TSLA       같음 | 지금: 385.1398 @10:36 정규 384.24 종일 385.14 | spark: 385.1398 @10:36 정규 384.24 종일 385.14 | quote: pre 385.1398 post None reg 384.24 PRE
+  AAPL       같음 | 지금: 342.6600 @10:31 정규 343.4 종일 342.66 | spark: 342.6600 @10:31 정규 343.4 종일 342.66 | quote: pre 342.66 post None reg 343.4 PRE
+  MSFT       같음 | 지금: 462.1800 @10:03 정규 461.84 종일 462.18 | spark: 462.1800 @10:03 정규 461.84 종일 462.18 | quote: pre 462.18 post None reg 461.84 PRE
+  AMZN       같음 | 지금: 273.8200 @10:26 정규 273.99 종일 273.82 | spark: 273.8200 @10:26 정규 273.99 종일 273.82 | quote: pre 273.82 post None reg 273.99 PRE
+  GOOGL      같음 | 지금: 284.3895 @10:31 정규 285.55 종일 284.389 | spark: 284.3895 @10:31 정규 285.55 종일 284.389 | quote: pre 284.3895 post None reg 285.55 PRE
+  META       같음 | 지금: 717.9700 @10:34 정규 722.07 종일 717.97 | spark: 717.9700 @10:34 정규 722.07 종일 717.97 | quote: pre 717.97 post None reg 722.07 PRE
+  AVGO       같음 | 지금: 401.7860 @10:36 정규 397.98 종일 401.786 | spark: 401.7860 @10:36 정규 397.98 종일 401.786 | quote: pre 401.786 post None reg 397.98 PRE
+  AMD        같음 | 지금: 479.8100 @10:34 정규 476.95 종일 479.81 | spark: 479.8100 @10:34 정규 476.95 종일 479.81 | quote: pre 479.81 post None reg 476.95 PRE
+  MU         같음 | 지금: 714.1100 @10:36 정규 712.35 종일 714.11 | spark: 714.1000 @10:36 정규 712.35 종일 714.1 | quote: pre 714.1 post None reg 712.35 PRE
+  PLTR       같음 | 지금: 209.6000 @10:17 정규 208.53 종일 209.6 | spark: 209.6000 @10:17 정규 208.53 종일 209.6 | quote: pre 209.6 post None reg 208.53 PRE
+  SNOW       같음 | 지금: 306.8400 @10:21 정규 303.62 종일 306.84 | spark: 306.8400 @10:21 정규 303.62 종일 306.84 | quote: pre 306.84 post None reg 303.62 PRE
+  NET        같음 | 지금: 410.0100 @10:32 정규 397.54 종일 410.01 | spark: 410.0100 @10:32 정규 397.54 종일 410.01 | quote: pre 410.01 post None reg 397.54 PRE
+  PANW       같음 | 지금: 526.0000 @10:33 정규 507.71 종일 526.0 | spark: 526.0000 @10:33 정규 507.71 종일 526.0 | quote: pre 526.0 post None reg 507.71 PRE
+  CRWD       같음 | 지금: 272.7200 @10:36 정규 263.13 종일 272.72 | spark: 272.7200 @10:36 정규 263.13 종일 272.72 | quote: pre 272.72 post None reg 263.13 PRE
+  COIN       같음 | 지금: 97.1100 @10:11 정규 96.4 종일 97.0 | spark: 97.1100 @10:11 정규 96.4 종일 97.0 | quote: pre 97.0 post None reg 96.4 PRE
+  MSTR       같음 | 지금: 63.3900 @10:36 정규 62.61 종일 63.39 | spark: 63.3900 @10:36 정규 62.61 종일 63.39 | quote: pre 63.39 post None reg 62.61 PRE
+  HOOD       같음 | 지금: 72.2000 @10:36 정규 72.07 종일 72.2 | spark: 72.2000 @10:36 정규 72.07 종일 72.2 | quote: pre 72.2 post None reg 72.07 PRE
+  SOFI       같음 | 지금: 12.8000 @10:11 정규 12.78 종일 12.82 | spark: 12.8000 @10:37 정규 12.78 종일 12.8 | quote: pre 12.8 post None reg 12.78 PRE
+  IONQ       같음 | 지금: 32.8300 @10:36 정규 32.05 종일 32.83 | spark: 32.8300 @10:36 정규 32.05 종일 32.83 | quote: pre 32.83 post None reg 32.05 PRE
+  QQQ        같음 | 지금: 676.6900 @10:36 정규 674.72 종일 676.69 | spark: 676.6900 @10:36 정규 674.72 종일 676.69 | quote: pre 676.69 post None reg 674.72 PRE
+  SPY        같음 | 지금: 736.3869 @10:32 정규 736.27 종일 736.387 | spark: 736.3869 @10:32 정규 736.27 종일 736.387 | quote: pre 736.3869 post None reg 736.27 PRE
+  SOXL       같음 | 지금: 37.6700 @10:36 정규 37.2 종일 37.67 | spark: 37.6700 @10:36 정규 37.2 종일 37.67 | quote: pre 37.67 post None reg 37.2 PRE
+  TQQQ       같음 | 지금: 53.4395 @10:36 정규 53.01 종일 53.439 | spark: 53.4395 @10:36 정규 53.01 종일 53.439 | quote: pre 53.4395 post None reg 53.01 PRE
+  SGOV       같음 | 지금: 100.4084 @10:36 정규 100.39 종일 100.408 | spark: 100.4084 @10:36 정규 100.39 종일 100.408 | quote: pre 100.4084 post None reg 100.39 PRE
+  BRK-B      같음 | 지금: 589.9900 @09:34 정규 590.88 종일 589.99 | spark: 589.9900 @09:34 정규 590.88 종일 589.99 | quote: pre 589.99 post None reg 590.88 PRE
+  TSM        같음 | 지금: 349.0306 @10:34 정규 342.59 종일 349.031 | spark: 349.0306 @10:34 정규 342.59 종일 349.031 | quote: pre 349.0306 post None reg 342.59 PRE
+  ASML       같음 | 지금: 1384.5700 @10:16 정규 1375.28 종일 1384.26 | spark: 1384.5700 @10:16 정규 1375.28 종일 1384.26 | quote: pre 1384.26 post None reg 1375.28 PRE
+  KTOS       다름 | 지금: 없음 | spark: 없음 | quote: pre 32.11 post None reg 32.145 PRE
+  GTLB       다름 | 지금: 없음 | spark: 없음 | quote: pre None post None reg 53.18 PRE
+  005930.KS  같음 | 지금: 176100.0000 @06:00 정규 176100.0 종일 176100.0 | spark: 176100.0000 @06:00 정규 176100.0 종일 176100.0 | quote: pre None post None reg 176100.0 POSTPOST
+  418670.KS  같음 | 지금: 25620.0000 @06:00 정규 25620.0 종일 25620.0 | spark: 25620.0000 @06:00 정규 25620.0 종일 25620.0 | quote: pre None post None reg 25620.0 POSTPOST
+  0102A0.KS  같음 | 지금: 8635.0000 @06:00 정규 8635.0 종일 8635.0 | spark: 8635.0000 @06:00 정규 8635.0 종일 8635.0 | quote: pre None post None reg 8635.0 POSTPOST
+  459580.KS  같음 | 지금: 1073735.0000 @06:00 정규 1073735.0 종일 1073735.0 | spark: 1073735.0000 @06:00 정규 1073735.0 종일 1073735.0 | quote: pre None post None reg 1073735.0 POSTPOST
+  000660.KS  같음 | 지금: 1124000.0000 @06:00 정규 1124000.0 종일 1124000.0 | spark: 1124000.0000 @06:00 정규 1124000.0 종일 1124000.0 | quote: pre None post None reg 1124000.0 POSTPOST
+  BTC-USD    다름 | 지금: 48492.8984 @10:36 정규 48492.9 종일 48492.9 | spark: 48492.9000 @10:36 정규 48508.72 종일 48508.72 | quote: pre None post None reg 48508.72 REGULAR
+  ETH-USD    같음 | 지금: 1569.4000 @10:36 정규 1569.4 종일 1569.4 | spark: 1569.4000 @10:36 정규 1569.4 종일 1569.4 | quote: pre None post None reg 1569.4 REGULAR
+  ELF        다름 | 지금: 없음 | spark: 없음 | quote: pre None post None reg 99.47 PRE
+  VRSN       다름 | 지금: 없음 | spark: 없음 | quote: pre None post None reg 349.15 PRE
+  CME        같음 | 지금: 323.3000 @09:00 정규 323.66 종일 323.3 | spark: 323.3000 @09:00 정규 323.66 종일 323.3 | quote: pre 323.3 post None reg 323.66 PRE
+같은 종목 35 / 40
