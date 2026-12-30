@@ -398,7 +398,11 @@ function refreshPicks() {
   }
   var _trRank = function (x) { var t = String(x.tr || "").split("|"); return (t[1] === "상승" && t[2] === "상승" && t[0] !== "하락") ? (t[0] === "상승" ? 2 : 1) : 0; };   // 추세 좋은 종목이 분야별 15개 컷에서 안 밀리게 먼저
   items.sort(function (x, y) { return _trRank(y) - _trRank(x) || y.sc - x.sc || y.ch - x.ch; });
-  try { _qualityFill(nexts, t0, 120); } catch (e) {}                 // 🌟 유망 섹터 상승추세 종목에 실적 체력 점수 붙이기 (재무는 10일 저장)
+  try { _qualityFill(nexts, t0, 120); } catch (e) {}
+  try {                                                    // 실적 체력 50점 미만은 추천에서 뺌 (백테스트: 실적 나쁨은 1년 뒤 중앙 +1.3% · -20%↓ 28%, 보통은 +12.5% · 15%). 점수를 받아 둔 종목만 해당
+    var _qa = _qAll(), _qbad = function (x) { if (x.q != null) return x.q < 50; var r = _qa["Q_" + x.s]; if (!r) return false; try { var o = JSON.parse(r); return o.q != null && o.q < 50; } catch (e) { return false; } };
+    items = items.filter(function (x) { return !_qbad(x); }); nexts = nexts.filter(function (x) { return !_qbad(x); }); flips = flips.filter(function (x) { return !_qbad(x); });
+  } catch (e) {}                 // 🌟 유망 섹터 상승추세 종목에 실적 체력 점수 붙이기 (재무는 10일 저장)
   var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150), next: nexts};
   var sh = getPicksSheet();
   sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
