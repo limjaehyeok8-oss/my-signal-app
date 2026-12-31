@@ -146,7 +146,7 @@ function _botDecideWeekly(st, data, day, weekDone) {
     var green = w.green[w.green.length - 1];
     var held = st.pos.some(function (p) { return p.s === s; });
     if (held && !green) { orders.push({act: "sell", s: s, why: "주봉 하이킨아시 음봉 전환"}); selling++; }
-    if (!held && green) { var n = d.c.length; cands.push({s: s, mom: n > 65 ? d.c[n - 1] / d.c[n - 66] - 1 : 0}); }
+    if (!held && green && !_botDownT(d)) { var n = d.c.length; cands.push({s: s, mom: n > 65 ? d.c[n - 1] / d.c[n - 66] - 1 : 0}); }   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
   });
   var slots = BOT_W_MAX - st.pos.length + selling;                  // 동시에 최대 BOT_W_MAX종목만 보유 → 양봉 종목이 많으면 최근 3개월 상승이 큰 순서로
   cands.sort(function (a, b) { return b.mom - a.mom; });
@@ -308,7 +308,7 @@ function _botList(id, st, data, day, weekDone) {
     BOT_W_LIST.forEach(function (s) {
       var d = ok(s, 60); if (!d) return;
       var g = botWeeklyHa(d.dates, d.o, d.h, d.l, d.c, weekDone).green, n = d.c.length, k = 0;
-      if (g.length < 20) return;
+      if (g.length < 20 || _botDownT(d)) return;                       // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
       while (k < g.length && g[g.length - 1 - k]) k++;
       if (k) rows.push({s: s, m: n > 65 ? Number(((d.c[n - 1] / d.c[n - 66] - 1) * 100).toFixed(1)) : 0, k: k});
     });
@@ -416,7 +416,7 @@ function botRun() {
             log.push({d: day, t: "sell", q: Number(p.qty.toFixed(2)), s: p.s, px: Number(b.open.toFixed(2)), why: o.why + " · " + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"});
           } else {
             if (st.pos.length >= def.max || st.pos.some(function (p) { return p.s === o.s; })) return;
-            if (id === "d" && !o.nd && _botDownT(data[o.s])) return;          // 이 규칙이 생기기 전에 잡힌 매수 예정도 장기 하락·횡보면 사지 않음
+            if ((id === "d" && !o.nd || id === "w") && data[o.s] && _botDownT(data[o.s])) return;          // 이 규칙이 생기기 전에 잡힌 매수 예정도 장기 하락·횡보면 사지 않음
             var cost = b.open * (1 + BOT_FEE), budget = Math.min(st.cash, (id === "v" ? _botEquity(st, fx) : BOT_START_KRW) / def.max);   // 레버리지봇만 복리(백테스트와 동일)
             var qty = Math.floor(budget / (cost * fx) * 10000) / 10000;      // 소수점 주식 허용
             if (qty * cost * fx < 50000) return;

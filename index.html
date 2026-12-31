@@ -2132,6 +2132,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     // 분석 화면의 매수·매도 이유: 신호의 실제 조건 + 이 종목의 지금 추세 값 (고정 문구로 쓰면 종목과 안 맞는 말이 나옴)
     // 미국 종목: 신호가 뜬 날 점수(지금 사도 되나요 0~4)가 1점 이하면 매수 신호를 '보류'로 표시. 점수는 신호 날 것으로 고정, 나중에 점수가 올라도 다시 안 띄움 (백테스트: 미국은 큰 손실이 2배 이상, 한국 ETF는 차이 없어 제외)
     const HOLD_MAX = 1;
+    const LEV_RE = /^(SOXL|SOXS|TQQQ|SQQQ|UPRO|SPXL|SPXS|SPXU|TECL|TECS|FNGU|FNGD|LABU|LABD|TNA|TZA|FAS|FAZ|UDOW|SDOW|YINN|YANG|NVDL|NVDU|TSLL|TSLQ|TSLS|CONL|MSTU|MSTX|AMDL|GGLL|AAPU|MSFU|AMZU|BITX|BITU|ETHU|UVXY|SVXY)$/i;
     function isUsStock(s) { return /^[A-Z][A-Z0-9.\-]*$/i.test(s || "") && !isKr(s) && !/-USD$/i.test(s); }
     function sigDayScore(d, ago, md) {                                                 // 신호 날의 점수. 오늘이면 마지막 봉, 아니면 날짜(월/일)가 같은 봉. 못 찾으면 null
       if (!d || !d.ok || !d.zs || !d.t || d.zs.length !== d.t.length) return null;
@@ -2399,6 +2400,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (score != null) { const n = +score, em = n >= 6 ? "🤩" : n >= 3 ? "😄" : n >= 1 ? "🙂" : n === 0 ? "😐" : n >= -2 ? "😕" : n >= -5 ? "😟" : "🤮"; cell("지금 매수 점수", (n > 0 ? "+" : "") + n + " " + em); }
         if (kind || mood) cell("성격·장세", (kind.trim() + " · " + mood.trim()).replace(/^ · | · $/g, ""));
         if (st.childElementCount) pre.appendChild(st);
+        if (score != null && isUsStock(sym)) bbGet(sym, "w").then((wd) => {                      // 장기 하락·횡보 종목: 봇·추천은 안 사는데 점수만 +7 🤩로 보이면 사라는 말로 읽힘 → 이름만 바꾸고 표정을 빼고 안내
+          if (!(wd && wd.heat && wd.heat.down) || !st.isConnected) return;
+          const sm = [...st.querySelectorAll("small")].find((x) => x.textContent === "지금 매수 점수"); if (sm) { sm.textContent = "지금 추세 점수"; const v = sm.nextElementSibling; if (v) v.textContent = v.textContent.split(" ")[0]; }
+          if (!pre.querySelector(".anDownT")) { const w = mk("anDownT", "📉 장기 하락·횡보 종목이에요 · 봇과 추천은 이런 종목을 사지 않아요" + (LEV_RE.test(sym) ? " · 레버리지·인버스는 오래 들고 있으면 가치가 깎여요" : "")); w.style.cssText = "margin:6px 0;padding:8px 12px;border-radius:12px;background:rgba(77,163,255,.12);color:var(--txt);font-size:13px;font-weight:700;line-height:1.5"; st.after(w); }
+        }, () => {});
         { const tv = pick("[현재 종목 상황]") || "";
           if (tv) { const L = tv.split("\n").map((x) => x.trim()).filter(Boolean), hd = L[0].replace("📍 [현재 종목 상황]", "").trim();
             const box = mk("anTrend"); box.appendChild(mk("anTrH " + (/상승 중 눌림|하락 중 반등|횡보/.test(hd) ? "" : /추세 상승/.test(hd) ? "up" : "down"), hd));
