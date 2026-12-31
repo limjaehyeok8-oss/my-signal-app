@@ -2403,7 +2403,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (score != null && isUsStock(sym)) bbGet(sym, "w").then((wd) => {                      // 장기 하락·횡보 종목: 봇·추천은 안 사는데 점수만 +7 🤩로 보이면 사라는 말로 읽힘 → 이름만 바꾸고 표정을 빼고 안내
           if (!(wd && wd.heat && wd.heat.down) || !st.isConnected) return;
           const sm = [...st.querySelectorAll("small")].find((x) => x.textContent === "지금 매수 점수"); if (sm) { sm.textContent = "지금 추세 점수"; const v = sm.nextElementSibling; if (v) v.textContent = v.textContent.split(" ")[0]; }
-          if (!pre.querySelector(".anDownT")) { const w = mk("anDownT", "📉 장기 하락·횡보 종목이에요 · 봇과 추천은 이런 종목을 사지 않아요" + (LEV_RE.test(sym) ? " · 레버리지·인버스는 오래 들고 있으면 가치가 깎여요" : "")); w.style.cssText = "margin:6px 0;padding:8px 12px;border-radius:12px;background:rgba(77,163,255,.12);color:var(--txt);font-size:13px;font-weight:700;line-height:1.5"; st.after(w); }
+          if (!pre.querySelector(".anDownT")) { const w = mk("anDownT", "📉 200일선 아래 장기 하락·횡보 종목이에요 · 봇과 추천은 이런 종목을 사지 않아요 (횡보라도 200일선 위면 살 수 있어요)" + (LEV_RE.test(sym) ? " · 레버리지·인버스는 오래 들고 있으면 가치가 깎여요" : "")); w.style.cssText = "margin:6px 0;padding:8px 12px;border-radius:12px;background:rgba(77,163,255,.12);color:var(--txt);font-size:13px;font-weight:700;line-height:1.5"; st.after(w); }
         }, () => {});
         { const tv = pick("[현재 종목 상황]") || "";
           if (tv) { const L = tv.split("\n").map((x) => x.trim()).filter(Boolean), hd = L[0].replace("📍 [현재 종목 상황]", "").trim();
