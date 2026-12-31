@@ -18,6 +18,7 @@ for (const s of L) {
   if (Date.now() - t00 > 80 * 60 * 1000) { console.log("시간 한도로 멈춤"); break; }
   const o = { s, at: Date.now() }; const f = run(`analyzeFastWeb("t","${s}",false)`);
   if (f && f.ok) { delete f.ms; delete f.fs; delete f.as; delete f.cached; o.fast = f; } else { tot++; continue; }
+  { const sp = run(`getSparks("t",["${s}"])`); if (sp && sp.ok && sp.map && sp.map[s]) o.sp = sp.map[s]; }      // 카드 미니 차트(캔들·신호·다이버 표시까지): 앱이 구글 대신 이걸 읽음
   const bd = run(`getBbChart("t","${s}","d")`), bw = run(`getBbChart("t","${s}","w")`), bm = run(`getBbChart("t","${s}","m")`);
   if (bd && bd.ok) o.bd = bd; if (bw && bw.ok) o.bw = bw; if (bm && bm.ok) o.bm = bm;
   const bt = run(`backtestForWeb("t","${s}",5)`); if (bt && bt.ok) o.bt = bt;
