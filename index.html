@@ -3771,6 +3771,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           const NMS = ["하락", "횡보", "상승"], ICO = ["📉", "➡️", "📈"], B26 = res.base, last = wd.c[wd.c.length - 1], kr = /\.(KS|KQ)$/.test(symbol);
           const fp = (v) => (kr ? Math.round(v).toLocaleString() + "원" : "$" + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(2)));
           box.textContent = ""; box.appendChild(mkEl("div", "algT", "🔮 미래 예상 (26주 뒤)"));
+          { const mlb = mkEl("div", "alertHint"); mlb.dataset.nofold = "1"; mlb.style.display = "none"; box.appendChild(mlb);          // AI 12주 전망: 확신 60%↑ 하락·횡보일 때만 (상승은 과거에 안 맞아서 안 보여줌)
+            mlPred(symbol).then((m) => { if (!m) return; const k = m.p.indexOf(Math.max.apply(null, m.p)), c = Math.round(m.p[k] * 100); if (c < 60 || k === 2) return;
+              mlb.textContent = k === 0 ? "🤖 AI 12주 전망: 하락 " + c + "% · 과거에 이 확신이면 66%가 맞았고, 12주 뒤 중앙 -24%였어요 (" + m.d + " 기준)" : "🤖 AI 12주 전망: 횡보 " + c + "% (±6% 안) · 과거에 이 확신이면 71%가 맞았어요 (" + m.d + " 기준)";
+              mlb.style.display = ""; mlb.style.fontWeight = "700"; }).catch(() => {}); }
           const sv = mkEl("div"); sv.innerHTML = algSvg(wd, res); box.appendChild(sv);
           [2, 1, 0].forEach((k) => { if (k === 2 && mbear) return; const p = res.cp[k], e = p ? p[p.length - 1].v : null; const rw = mkEl("div", "algRow"); rw.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:6px 2px;font-size:13.5px;border-top:1px solid var(--line)" + (k === res.top ? ";font-weight:800;color:#ffd166" : "");
             rw.appendChild(mkEl("span", null, ICO[k] + " " + NMS[k] + " " + Math.round(res.sh[26][k] * 100) + "% (평소 " + Math.round(B26[k] * 100) + "%)"));
@@ -7338,6 +7342,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (!d || !d.c) return null; const n = d.c.length; if (n < 30) return null;
         const sma = (e) => d.c.map((_, i) => i < e - 1 ? null : +(d.c.slice(i - e + 1, i + 1).reduce((x, y) => x + y, 0) / e).toFixed(2)), m = sma(20), m2 = sma(200), mk = (K) => ({ o: d.o.slice(-K), h: d.h.slice(-K), l: d.l.slice(-K), c: d.c.slice(-K), m: m.slice(-K), m2: m2.slice(-K) });
         const v = mk(64); v.w = mk(Math.min(n, 200)); v.snap = 1; snapSparkC[sym] = v; return v;
+      } catch (e) { return null; }
+    }
+    let mlP = null;
+    async function mlPred(sym) {                                                    // 러너가 학습·저장한 AI 12주 전망 (data/ml_pred.py.txt). 구글 호출 없음
+      try {
+        if (!mlP) mlP = fetch("data/ml_pred.py.txt?t=" + Math.floor(Date.now() / 3600000)).then((r) => r.ok ? r.text() : "").then((t) => { const ln = t.split("\n").find((x) => x.indexOf("JSON:") === 0); return ln ? JSON.parse(ln.slice(5)) : null; }).catch(() => null);
+        const j = await mlP; return j && j.m && j.m[String(sym).toUpperCase()] ? { p: j.m[String(sym).toUpperCase()].p, d: j.at } : null;
       } catch (e) { return null; }
     }
     const fullSpC = {};
