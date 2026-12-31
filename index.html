@@ -710,6 +710,15 @@
     #commView .cmIn { margin: 10px 0 4px; }
     #commView .cmIn input { background: var(--card2); border-radius: 999px; padding: 11px 16px; font-size: 14px; }
     #commView .cmIn button { border-radius: 999px; }
+    #commView .cmCmt { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0 10px; }
+    #commView .cmCmt .cmAv { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    #commView .cmCmt .cmBd { flex: 1; min-width: 0; }
+    #commView .cmCmt .cmHd { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+    #commView .cmCmt .cmHd b { font-weight: 700; }
+    #commView .cmCmt .cmHd .t { color: var(--sub); font-size: 12px; margin: 0; }
+    #commView .cmCmt .cmHd .d { margin-left: auto; }
+    #commView .cmCmt .cmTx { font-size: 14.5px; line-height: 1.5; margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+    #commView .cmEmpty { color: var(--sub); font-size: 13px; text-align: center; padding: 14px 0 6px; }
     html[data-theme="light"] #commView .cmCard { background: #fff !important; }
     html[data-theme="light"] #commView .cmFoot > button { background: #eef1f6; }
     #cmList > .alertHint { margin: 24px 16px; text-align: center; }
@@ -5567,18 +5576,20 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       c.appendChild(foot);
       return c;
     }
+    const CM_COL = ["#4da3ff", "#f5b942", "#2ec4a6", "#ff7a8a", "#a78bfa", "#ff9f43", "#5ad1e6", "#8bc34a"];
+    function mkCmt(name, text, time, onDel) {                           // 커뮤니티 느낌: 동그란 이니셜 + 이름·시간 한 줄 + 본문
+      const row = mkEl("div", "cmCmt"), nm = String(name || "?"); let h = 0; for (let i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) >>> 0;
+      const av = mkEl("div", "cmAv", nm.slice(0, 1)); av.style.background = CM_COL[h % CM_COL.length]; row.appendChild(av);
+      const bd = mkEl("div", "cmBd"), hd = mkEl("div", "cmHd"); hd.appendChild(mkEl("b", null, nm)); hd.appendChild(mkEl("span", "t", time || ""));
+      if (onDel) { const d = mkEl("button", "d", "삭제"); d.onclick = () => { d.disabled = true; onDel(row); }; hd.appendChild(d); }
+      bd.appendChild(hd); bd.appendChild(mkEl("div", "cmTx", text)); row.appendChild(bd); return row;
+    }
     async function loadComments(postId, box, cntBtn) {
       box.textContent = "";
       try {
         const r = await api({ action: "getComments", token: myToken, postId });
-        (r.comments || []).forEach((m) => {
-          const row = mkEl("div", "cmCmt");
-          row.appendChild(mkEl("span", "n", m.name));
-          row.appendChild(document.createTextNode(m.text));
-          row.appendChild(mkEl("span", "t", m.time));
-          if (m.mine) { const d = mkEl("button", "d", "삭제"); d.onclick = async () => { d.disabled = true; row.remove(); await api({ action: "deleteComment", token: myToken, id: m.id }); }; row.appendChild(d); }
-          box.appendChild(row);
-        });
+        const cl = r.comments || []; if (!cl.length) box.appendChild(mkEl("div", "cmEmpty", "아직 댓글이 없어요. 첫 댓글을 남겨보세요"));
+        cl.forEach((m) => { box.appendChild(mkCmt(m.name, m.text, m.time, m.mine ? async (row) => { row.remove(); await api({ action: "deleteComment", token: myToken, id: m.id }); } : null)); });
         const wrap = mkEl("div", "cmIn");
         const inp = document.createElement("input"); inp.placeholder = "댓글을 남겨보세요"; inp.maxLength = 300;
         const go = mkEl("button", null, "등록");
@@ -5586,10 +5597,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         go.onclick = async () => {
           const text = inp.value.trim(); if (!text) return;
           inp.value = "";
-          const row = mkEl("div", "cmCmt");                       // 서버 응답 기다리지 않고 바로 보여줌
-          row.appendChild(mkEl("span", "n", "나"));
-          row.appendChild(document.createTextNode(text));
-          row.appendChild(mkEl("span", "t", "방금"));
+          const row = mkCmt("나", text, "방금", null);              // 서버 응답 기다리지 않고 바로 보여줌
+          { const em = box.querySelector(".cmEmpty"); if (em) em.remove(); }
           row.style.opacity = "0.6";
           box.insertBefore(row, wrap);
           if (cntBtn) { const m = /\d+/.exec(cntBtn.textContent); cntBtn.textContent = "댓글 " + ((m ? +m[0] : 0) + 1); }
