@@ -117,8 +117,63 @@
       view.appendChild(el("div", { className: "note warn", textContent: "⚠️ 리포트가 " + Math.floor(ageDays) + "일 전 데이터예요. 파이썬 스크립트가 돌고 있는지 확인하세요." }));
     }
 
+    // ===== 맨 위: 오늘의 결론 · 내 종목 위험 점검 · 이번 주 일정 (백테스트로 확인된 것만) =====
+    {
+      let b = section("오늘의 결론");
+      const ml = (d.macro && d.macro.lines) || [], warns = ml.filter((t) => /⚠️|🚨/.test(t) && !/종합/.test(t)).map((t) => t.replace(/^🚨\s*/, "").replace(/\s*·\s*⚠️.*$/, "").replace(/\s*\(.*?\)/, "").trim() + " " + (/위험/.test(t) ? "(위험 구간)" : "(경계)"));
+      const sc = d.sentiment ? Math.round(d.sentiment.score) : null, nW = warns.length + (sc != null && (sc <= 20 || sc >= 80) ? 1 : 0);
+      const V = nW === 0 ? ["🟢 큰 경계 신호가 없어요", "ok"] : nW === 1 ? ["🟡 경계 신호 1개", ""] : ["🔴 경계 신호 " + nW + "개", "bad"];
+      b.appendChild(el("div", { className: "rBanner " + V[1], textContent: V[0] }));
+      warns.forEach((t) => b.appendChild(el("div", { className: "line", textContent: "· " + t })));
+      if (d.sentiment) b.appendChild(el("div", { className: "line", textContent: "· 공포·탐욕 " + sc + "점 " + d.sentiment.label.replace(/^\S+\s/, "") + (sc <= 20 || sc >= 80 ? " (경계)" : "") }));
+      if (d.fearStats && d.fearStats.text) b.appendChild(el("div", { className: "note", textContent: "과거 공포 구간 통계: " + String(d.fearStats.text).split("\n").slice(0, 2).join(" · ") }));
+      b.appendChild(el("div", { className: "note", textContent: "금리·VIX·달러·공포탐욕을 합친 현재 상태 요약이에요. 앞날을 맞히는 예측은 아니에요." }));
+
+      b = section("내 종목 위험 점검");
+      const risk = b; risk.appendChild(el("div", { className: "none", textContent: "점검 중…" }));
+      (async () => {
+        let hs = [];
+        try { const lh = window._lastHold && window._lastHold[0]; const sh = (typeof lsGet === "function") ? lsGet("sigHold") : null; const r = lh || (sh && sh.r); hs = (r && r.holdings) || []; } catch (e) {}
+        hs = hs.filter((h) => h && h.symbol && h.sold !== true && !(h.qty === 0));
+        risk.textContent = "";
+        if (!hs.length) { risk.appendChild(el("div", { className: "none", textContent: "보유 종목을 못 불러왔어요. 🏠 홈 탭을 한 번 열었다가 다시 오세요." })); return; }
+        try { if (typeof qLoad === "function") await Promise.race([qLoad(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+        let Q = null; try { Q = (typeof qMap !== "undefined" && qMap) || ((typeof lsGet === "function" && lsGet("sigQ") || {}).m) || null; } catch (e) {}
+        let ML = null;
+        try { const r = await fetch("data/ml_pred.py.txt?t=" + Math.floor(Date.now() / 3600000)); if (r.ok) { const t = await r.text(), ln = t.split("\n").find((x) => x.indexOf("JSON:") === 0); if (ln) ML = JSON.parse(ln.slice(5)); } } catch (e) {}
+        let flagged = 0, aiN = 0;
+        hs.forEach((h) => {
+          const sym = String(h.symbol).toUpperCase(), o = Q && Q[sym], f = [];
+          if (o && o.z != null && o.z <= 2) f.push("안전 점수 " + o.z + "/4 · 하락 위험 " + (o.z <= 1 ? "높음" : "보통"));
+          if (o && o.g != null && o.g >= 100) f.push("40주선보다 +" + Math.round(o.g) + "% 떠 있음 (과열)");
+          const m = ML && ML.m && ML.m[sym]; if (m) { aiN++; if (m.p[0] >= 0.6) f.push("⚠️ AI 하락 경고 " + Math.round(m.p[0] * 100) + "% (12주)"); }
+          if (!f.length) return; flagged++;
+          const row = el("div", { className: "rRow" }); row.style.cursor = "pointer"; row.onclick = () => openAnalysis(sym);
+          const l = el("div", { className: "rL", textContent: sym }); l.style.color = "var(--accent2)"; l.appendChild(el("small", { textContent: f.join(" · ") }));
+          row.appendChild(l);
+          if (h.pnl != null) row.appendChild(el("div", { className: "rR " + (h.pnl >= 0 ? "up" : "down"), textContent: (h.pnl >= 0 ? "+" : "") + Number(h.pnl).toFixed(1) + "%" }));
+          risk.appendChild(row);
+        });
+        if (!flagged) risk.appendChild(el("div", { className: "rBanner ok", textContent: "✅ 경고가 뜬 종목이 없어요 (" + hs.length + "종목 점검)" }));
+        else risk.appendChild(el("div", { className: "note", textContent: hs.length + "종목 중 " + flagged + "개에 경고가 있어요. 나머지는 특이 경고 없음." }));
+        risk.appendChild(el("div", { className: "note", textContent: "안전 점수 = 크게 빠질 위험을 재는 점수예요(대형주 30일 기준 4/4는 -10%↓ 7.5%, 0/4는 19.5%). 수익을 더 내준다는 뜻은 아니에요. AI 하락 경고는 확신 60%↑일 때 과거 66%가 맞았고" + (ML ? " (AI 점검 대상 " + aiN + "/" + hs.length + "종목 · " + ML.at + " 기준)" : " (AI 자료를 못 불러왔어요)") + "." }));
+      })();
+
+      b = section("이번 주 · 다음 주 일정");
+      const today0 = new Date(); today0.setHours(0, 0, 0, 0); const dd = (x) => Math.round((new Date(x + "T00:00:00") - today0) / 86400000);
+      const evs = [];
+      try { if (typeof ECON_EV !== "undefined") ECON_EV.forEach((v) => { const n = dd(v[0]); if (n >= 0 && n <= 14) evs.push([n, v[0], "📊 " + v[1]]); }); } catch (e) {}
+      let mine = new Set(); try { const lh = window._lastHold && window._lastHold[0]; const sh = (typeof lsGet === "function") ? lsGet("sigHold") : null; (((lh || (sh && sh.r)) || {}).holdings || []).forEach((h) => mine.add(String(h.symbol).toUpperCase())); } catch (e) {}
+      (d.earnCal || []).forEach((e) => { const n = dd(e.d); if (n >= 0 && n <= 14 && (mine.has(e.s) || evs.filter((x) => x[1] === e.d).length < 99)) evs.push([n - (mine.has(e.s) ? 0.5 : 0), e.d, (mine.has(e.s) ? "⭐ 내 종목 " : "🧾 ") + e.s + " " + (e.n || "") + " 실적", mine.has(e.s)]); });
+      evs.sort((a, c) => a[0] - c[0]);
+      const shown = evs.filter((x, i) => x[3] || x[2].indexOf("📊") === 0 || i < 14).slice(0, 14);
+      if (!shown.length) none(b, "앞으로 2주 안에 주요 일정이 없어요");
+      shown.forEach((x) => { const row = el("div", { className: "rRow" }); const dt = new Date(x[1] + "T00:00:00"); row.appendChild(el("div", { className: "rL", textContent: x[2] })); row.appendChild(el("div", { className: "rR", textContent: (dt.getMonth() + 1) + "/" + dt.getDate() + " (" + (Math.ceil(x[0]) === 0 ? "오늘" : "D-" + Math.ceil(x[0])) + ")" })); b.appendChild(row); });
+      b.appendChild(el("div", { className: "note", textContent: "⭐ = 내 보유 종목. 미국 날짜 기준이에요." }));
+    }
+
     // 시장 심리 + 공포 N일째 통계
-    let box = section("시장 심리");
+    let box = section("시장 심리 (자세히)");
     if (d.sentiment) {
       const big = el("div", { className: "rBig", textContent: String(Math.round(d.sentiment.score)) });
       big.style.color = colorOf(d.sentiment.score);
@@ -147,7 +202,7 @@
     }
 
     // 거시경제
-    box = section("거시경제");
+    box = section("거시경제 현황 (예측 아님)");
     if (d.macro) d.macro.lines.forEach((t) => {
       if (/^🚨|^✅|종합/.test(t)) { box.appendChild(el("div", { className: "rBanner " + (/🚨|비우호/.test(t) ? "bad" : ""), textContent: t.replace(/^🚨\s*/, "🚨 ") })); return; }
       const i = t.lastIndexOf(" · ");
