@@ -30,7 +30,7 @@ var BOT_D_LIST = ["SPY","QQQ","IWM","DIA","SMH","XLF","XLE","XLV","XLK","XLI","G
 
 var BOT_DEFS = {
   w: {name: "주봉봇", desc: "주봉 하이킨아시 양봉이면 보유, 음봉이 되면 매도", max: BOT_W_MAX},
-  d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수 (장기 하락·횡보 종목과 월봉 하이킨아시 음봉 종목은 사지 않음) · 이익이 위험폭(매수가−손절선)의 2배(2R)가 되면 절반 팔고, 나머지는 종가가 20일선 아래로 내려가면 매도", max: BOT_D_MAX},
+  d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수 (장기 하락·횡보 · 월봉 하이킨아시 음봉 · 최근 13주 내 52주 신저가 종목은 사지 않음) · 이익이 위험폭(매수가−손절선)의 2배(2R)가 되면 절반 팔고, 나머지는 종가가 20일선 아래로 내려가면 매도", max: BOT_D_MAX},
   m: {name: "모멘텀봇", desc: "200일·50일선 위에서 최근 6개월 상승률이 가장 강한 종목 5개를 들고, 50일선을 깨거나 순위가 15위 밖으로 밀리면 매도", max: BOT_M_MAX},
   v: {name: "레버리지봇 (200일선)", desc: "TQQQ·SOXL 중 200일선 +5% 위로 올라선 종목을 3개월 상승률 순으로 최대 2개 보유하고, 200일선 −5% 아래로 내려가면 매도, 월봉 하이킨아시 음봉이 마감되면 무조건 매도 (선 근처 횡보 구간에서는 사고팔지 않아요). 추가로 주봉 초저점(🍀)이 뜨면 200일선 아래라도 사서 주봉 RSI가 60을 넘을 때까지 들고 가요. 신호가 뜰 때마다 알림 (2010~2026 백테스트에서 VIDYA·선 하나 기준보다 좋았던 규칙)", max: BOT_V_MAX}
 };
@@ -178,10 +178,14 @@ function _botDownT(d) {
   var sma = botSma(c, 200);
   return c[n - 1] < sma && (sma / botSma(c.slice(0, n - 120), 200) - 1) * 100 < 3 && (c[n - 1] / c[n - 251] - 1) * 100 < 15;
 }
-// 새로 사지 않는 종목: 장기 하락·횡보(200일선 아래) 또는 마지막으로 마감된 월봉 하이킨아시가 음봉인 종목 (TZA 같은 인버스처럼 월봉이 계속 떨어지는 종목). 이미 산 종목은 원래 규칙대로 매도
+// 새로 사지 않는 종목: 장기 하락·횡보(200일선 아래) / 마지막으로 마감된 월봉 하이킨아시가 음봉 / 최근 13주 안 52주 신저가 갱신 (TZA 같은 인버스처럼 월봉이 계속 떨어지는 종목). 이미 산 종목은 원래 규칙대로 매도
 function _botNoBuy(d) {
   if (_botDownT(d)) return true;
   try { var m = _botMonthBear(d, false); if (m && m.bear) return true; } catch (e) {}
+  try {                                                              // 최근 13주(65거래일) 안에 52주(250거래일) 신저가를 새로 썼으면 사지 않음 (바닥을 계속 뚫는 종목 · TZA처럼)
+    var l = d.l, n = l.length;
+    if (n >= 250) { var recent = Infinity, before = Infinity, i; for (i = n - 65; i < n; i++) if (l[i] < recent) recent = l[i]; for (i = n - 250; i < n - 65; i++) if (l[i] < before) before = l[i]; if (recent <= before) return true; }
+  } catch (e) {}
   return false;
 }
 function _botDecideDaily(st, data, day) {
