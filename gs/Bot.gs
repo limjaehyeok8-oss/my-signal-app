@@ -30,7 +30,7 @@ var BOT_D_LIST = ["SPY","QQQ","IWM","DIA","SMH","XLF","XLE","XLV","XLK","XLI","G
 
 var BOT_DEFS = {
   w: {name: "주봉봇", desc: "주봉 하이킨아시 양봉이면 보유, 음봉이 되면 매도", max: BOT_W_MAX},
-  d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수 (장기 하락·횡보 종목은 사지 않음) · 이익이 위험폭(매수가−손절선)의 2배(2R)가 되면 절반 팔고, 나머지는 종가가 20일선 아래로 내려가면 매도", max: BOT_D_MAX},
+  d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수 (장기 하락·횡보 종목과 월봉 하이킨아시 음봉 종목은 사지 않음) · 이익이 위험폭(매수가−손절선)의 2배(2R)가 되면 절반 팔고, 나머지는 종가가 20일선 아래로 내려가면 매도", max: BOT_D_MAX},
   m: {name: "모멘텀봇", desc: "200일·50일선 위에서 최근 6개월 상승률이 가장 강한 종목 5개를 들고, 50일선을 깨거나 순위가 15위 밖으로 밀리면 매도", max: BOT_M_MAX},
   v: {name: "레버리지봇 (200일선)", desc: "TQQQ·SOXL 중 200일선 +5% 위로 올라선 종목을 3개월 상승률 순으로 최대 2개 보유하고, 200일선 −5% 아래로 내려가면 매도, 월봉 하이킨아시 음봉이 마감되면 무조건 매도 (선 근처 횡보 구간에서는 사고팔지 않아요). 추가로 주봉 초저점(🍀)이 뜨면 200일선 아래라도 사서 주봉 RSI가 60을 넘을 때까지 들고 가요. 신호가 뜰 때마다 알림 (2010~2026 백테스트에서 VIDYA·선 하나 기준보다 좋았던 규칙)", max: BOT_V_MAX}
 };
@@ -146,7 +146,7 @@ function _botDecideWeekly(st, data, day, weekDone) {
     var green = w.green[w.green.length - 1];
     var held = st.pos.some(function (p) { return p.s === s; });
     if (held && !green) { orders.push({act: "sell", s: s, why: "주봉 하이킨아시 음봉 전환"}); selling++; }
-    if (!held && green && !_botDownT(d)) { var n = d.c.length; cands.push({s: s, mom: n > 65 ? d.c[n - 1] / d.c[n - 66] - 1 : 0}); }   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
+    if (!held && green && !_botNoBuy(d)) { var n = d.c.length; cands.push({s: s, mom: n > 65 ? d.c[n - 1] / d.c[n - 66] - 1 : 0}); }   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
   });
   var slots = BOT_W_MAX - st.pos.length + selling;                  // 동시에 최대 BOT_W_MAX종목만 보유 → 양봉 종목이 많으면 최근 3개월 상승이 큰 순서로
   cands.sort(function (a, b) { return b.mom - a.mom; });
@@ -178,6 +178,12 @@ function _botDownT(d) {
   var sma = botSma(c, 200);
   return c[n - 1] < sma && (sma / botSma(c.slice(0, n - 120), 200) - 1) * 100 < 3 && (c[n - 1] / c[n - 251] - 1) * 100 < 15;
 }
+// 새로 사지 않는 종목: 장기 하락·횡보(200일선 아래) 또는 마지막으로 마감된 월봉 하이킨아시가 음봉인 종목 (TZA 같은 인버스처럼 월봉이 계속 떨어지는 종목). 이미 산 종목은 원래 규칙대로 매도
+function _botNoBuy(d) {
+  if (_botDownT(d)) return true;
+  try { var m = _botMonthBear(d, false); if (m && m.bear) return true; } catch (e) {}
+  return false;
+}
 function _botDecideDaily(st, data, day) {
   var orders = [], selling = 0;
   st.pos.forEach(function (p) {                                       // 매도: 손절선 이탈 → 전량 / 2R 도달 → 절반 익절 / 절반 익절 뒤엔 종가가 20일선 아래면 나머지 전량 (백테스트: 승률 49%, 거래당 +5.4%)
@@ -200,7 +206,7 @@ function _botDecideDaily(st, data, day) {
     var d = data[s];
     if (!d || d.c.length < 60 || d.dates[d.dates.length - 1] !== day) return;
     var n = d.c.length, w = botW1234(botHaGreen(d.o, d.h, d.l, d.c), d.l, n - 1);
-    if (!w || _botDownT(d)) return;                                   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
+    if (!w || _botNoBuy(d)) return;                                   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
     cands.push({s: s, l1: w.l1, risk: (d.c[n - 1] / w.l1 - 1) * 100, gr: botGrade(d)});
   });
   cands.sort(function (a, b) { return (b.gr.rank - a.gr.rank) || (a.risk - b.risk); });          // 등급 높은 순(레어→좋음→일반), 같으면 손절선이 가까운(잃을 폭이 작은) 순
@@ -308,7 +314,7 @@ function _botList(id, st, data, day, weekDone) {
     BOT_W_LIST.forEach(function (s) {
       var d = ok(s, 60); if (!d) return;
       var g = botWeeklyHa(d.dates, d.o, d.h, d.l, d.c, weekDone).green, n = d.c.length, k = 0;
-      if (g.length < 20 || _botDownT(d)) return;                       // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
+      if (g.length < 20 || _botNoBuy(d)) return;                       // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
       while (k < g.length && g[g.length - 1 - k]) k++;
       if (k) rows.push({s: s, m: n > 65 ? Number(((d.c[n - 1] / d.c[n - 66] - 1) * 100).toFixed(1)) : 0, k: k});
     });
@@ -317,7 +323,7 @@ function _botList(id, st, data, day, weekDone) {
     BOT_D_LIST.forEach(function (s) {
       var d = ok(s, 60); if (!d) return;
       var n = d.c.length, g = botHaGreen(d.o, d.h, d.l, d.c), now = botW1234(g, d.l, n - 1), w = now || (g[n - 1] ? null : botW1234(g.concat([true]), d.l.concat([d.l[n - 1]]), n));
-      if (!w || _botDownT(d)) return;                                 // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
+      if (!w || _botNoBuy(d)) return;                                 // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
       var gr = botGrade(d); rows.push({s: s, now: now ? 1 : 0, g: gr.name, gr: gr.rank, r: Number(((d.c[n - 1] / w.l1 - 1) * 100).toFixed(1))});
     });
     rows.sort(function (a, b) { return (b.now - a.now) || (b.gr - a.gr) || (a.r - b.r); });
@@ -416,7 +422,7 @@ function botRun() {
             log.push({d: day, t: "sell", q: Number(p.qty.toFixed(2)), s: p.s, px: Number(b.open.toFixed(2)), why: o.why + " · " + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"});
           } else {
             if (st.pos.length >= def.max || st.pos.some(function (p) { return p.s === o.s; })) return;
-            if ((id === "d" && !o.nd || id === "w") && data[o.s] && _botDownT(data[o.s])) return;          // 이 규칙이 생기기 전에 잡힌 매수 예정도 장기 하락·횡보면 사지 않음
+            if ((id === "d" && !o.nd || id === "w") && data[o.s] && _botNoBuy(data[o.s])) return;          // 이 규칙이 생기기 전에 잡힌 매수 예정도 장기 하락·횡보면 사지 않음
             var cost = b.open * (1 + BOT_FEE), budget = Math.min(st.cash, (id === "v" ? _botEquity(st, fx) : BOT_START_KRW) / def.max);   // 레버리지봇만 복리(백테스트와 동일)
             var qty = Math.floor(budget / (cost * fx) * 10000) / 10000;      // 소수점 주식 허용
             if (qty * cost * fx < 50000) return;
