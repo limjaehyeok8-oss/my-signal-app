@@ -599,18 +599,23 @@
     .dotTrack .dotRng { position: absolute; top: 4px; height: 6px; background: rgba(77,163,255,.35); border-radius: 3px; }
     .dotTrack .dotMed { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #4da3ff; }
     .dotTrack .dotNow { position: absolute; top: 0; width: 2px; height: 14px; background: #f5b942; text-decoration: none; }
-    .noteCard { background: var(--card); border-radius: 18px; padding: 16px 18px; margin: 0 0 12px; }
-    .noteDate { font-size: 12px; color: var(--sub); font-weight: 700; }
-    .noteTitle { font-size: 17px; font-weight: 800; margin: 4px 0 8px; }
-    .noteUl { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.55; color: var(--txt); }
-    .noteUl li { padding: 9px 0; border-top: 1px solid var(--line); }
-    .noteUl li:first-child { border-top: 0; }
-    .noteSum { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    /* 공지: 빗썸 공지사항처럼 한 장 목록 (태그 + 제목 + 날짜, 누르면 펼침) */
+    #noteList { background: var(--card); border-radius: 16px; padding: 4px 16px; }
+    .noteCard { padding: 0; margin: 0; border-bottom: 1px solid var(--line); }
+    .noteCard:last-child { border-bottom: 0; }
+    .noteSum { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 15px 0; }
     .noteSum::-webkit-details-marker { display: none; }
-    .noteSum .noteTitle { margin: 0; flex: 1; }
-    .noteCnt { font-size: 12px; color: var(--sub); }
-    .noteSum::after { content: "▾"; color: var(--sub); }
-    .noteCard[open] .noteSum::after { content: "▴"; }
+    .noteMain { flex: 1; min-width: 0; }
+    .noteTop { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .noteTag { font-size: 11px; font-weight: 700; color: #4da3ff; border: 1px solid rgba(77,163,255,.55); border-radius: 4px; padding: 1px 6px; line-height: 1.4; }
+    .noteNew { font-size: 10px; font-weight: 800; color: #fff; background: #f04452; border-radius: 4px; padding: 1px 5px; line-height: 1.4; }
+    .noteTitle { font-size: 15px; font-weight: 700; line-height: 1.4; margin: 0; }
+    .noteDate { font-size: 12px; color: var(--sub); margin-top: 3px; display: block; }
+    .noteSum::after { content: "⌄"; color: var(--sub); font-size: 18px; transition: transform .15s; }
+    .noteCard[open] .noteSum::after { transform: rotate(180deg); }
+    .noteUl { margin: 0 0 14px; padding: 12px 14px; list-style: none; font-size: 13.5px; line-height: 1.6; color: var(--txt); background: var(--card2); border-radius: 10px; }
+    .noteUl li { padding: 6px 0 6px 12px; position: relative; border: 0; }
+    .noteUl li::before { content: ""; position: absolute; left: 0; top: 14px; width: 4px; height: 4px; border-radius: 50%; background: var(--sub); }
     #noteView h3 { margin: 4px 0 12px; font-size: 18px; }
 
     .tabWrap { position: relative; }
@@ -5754,11 +5759,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     ];
     function renderNotes() {
       const box = $("noteList"); box.textContent = "";
-      box.appendChild(mkEl("h3", "", "📢 업데이트 소식"));
       NOTES.forEach((n, i) => {
-        const c = mkEl("details", "noteCard"); if (i < 2) c.open = true;
-        const sm = mkEl("summary", "noteSum"); sm.appendChild(mkEl("span", "noteDate", n.date + (i === 0 ? "  · 최신" : "")));
-        sm.appendChild(mkEl("b", "noteTitle", n.title)); sm.appendChild(mkEl("span", "noteCnt", n.items.length + "개")); c.appendChild(sm);
+        const c = mkEl("details", "noteCard"); if (i === 0) c.open = true;
+        const sm = mkEl("summary", "noteSum"), mn = mkEl("div", "noteMain"), tp = mkEl("div", "noteTop");
+        tp.appendChild(mkEl("span", "noteTag", "업데이트")); if (i === 0) tp.appendChild(mkEl("span", "noteNew", "NEW")); mn.appendChild(tp);
+        mn.appendChild(mkEl("div", "noteTitle", n.title + " · " + n.items.length + "건")); mn.appendChild(mkEl("span", "noteDate", n.date)); sm.appendChild(mn); c.appendChild(sm);
         const ul = mkEl("ul", "noteUl"); n.items.forEach((t) => ul.appendChild(mkEl("li", "", t))); c.appendChild(ul);
         box.appendChild(c);
       });
