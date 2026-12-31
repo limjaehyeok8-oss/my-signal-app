@@ -2360,7 +2360,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉 - 매도"));
         }).catch(() => {});
                 if (sym) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !symEl.isConnected) return; const dv = weeklyDiv(d), db = weeklyDiv(d, true); if (dv) symEl.appendChild(mkEl("span", "anHaM anDv", "📉 주봉 " + (dv.length >= 3 ? "삼중 " : "") + "하락 다이버")); if (db) symEl.appendChild(mkEl("span", "anHaM", "📈 주봉 " + (db.length >= 3 ? "삼중 " : "") + "상승 다이버")); }).catch(() => {});   // 주봉 하락 다이버 배지
-        { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t; ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?")); if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.dataset.none = "1"; }); }        // 이 종목이 뭐 하는 곳인지 한 줄
+        { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t;  if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds)); } else if (!t) ab.dataset.none = "1"; }); }        // 이 종목이 뭐 하는 곳인지 한 줄
         { const bb = pick("[채권 ETF로 보면]"); if (bb) {                                   // 채권 ETF: 그래프 위주 + 짧은 글
             const bx = mk("anBond"); bx.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(80,160,255,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
             const hb = document.createElement("b"); hb.textContent = "🛡️ 금리와 이 ETF"; hb.style.color = "var(--txt)"; bx.appendChild(hb);
@@ -3637,7 +3637,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const addBiz = () => {
           const pre = document.getElementById("analysisText"); if (!pre) return;
           const ab = pre.querySelector(".anAbout");
-          if (ab && !ab.firstChild && ab.dataset.none) ab.appendChild(mkEl("small", null, "🏢 이 종목은 뭐 하는 곳?"));   // 소개 목록에 없는 종목은 서버가 준 회사 설명만 보여줌
+          if (ab && !ab.firstChild && ab.dataset.none)    // 소개 목록에 없는 종목은 서버가 준 회사 설명만 보여줌
           if (!ab || !ab.firstChild) { if (++tries < 12) setTimeout(addBiz, 500); return; }
           if (ab.querySelector(".anBizTx")) return;
           const tx = mkEl("div", "anBizTx", f.biz); tx.style.cssText = "margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer";
