@@ -3665,7 +3665,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         ["앞으로 이익 대비", f.fpe != null ? f.fpe + "배" : null, f.fpe != null ? perLab(f.fpe) : null],
         ["자산 대비 주가", f.pbr != null ? f.pbr + "배" : null, f.pbr != null ? L(f.pbr, [[1.5, "낮음", "good"], [5, "보통", "mid"], [15, "높음", "bad"], [1e9, "매우 높음", "bad"]]) : null],
         [(f.sec || "업종") + " 평균 PER", f.secPe ? f.secPe + "배" : null, null],
-        ["배당금", f.div ? f.div + "%" : null, f.div ? L(f.div, [[1.5, "낮음", "mid"], [4, "보통", "mid"], [1e9, "높음", "good"]]) : null]].filter((c) => c[1] != null && c[2]);
+        [f.etf ? "배당수익률(1년)" : "배당금", f.div ? f.div + "%" : null, f.div ? L(f.div, f.etf ? [[2, "낮음", "mid"], [5, "보통", "mid"], [1e9, "높음", "good"]] : [[1.5, "낮음", "mid"], [4, "보통", "mid"], [1e9, "높음", "good"]]) : null]].filter((c) => c[1] != null && c[2]);
       if (f.svr != null) cells.push(["하락 베팅(어제)", f.svr + "%", L(f.svr, [[35, "낮음", "good"], [50, "보통", "mid"], [60, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
       if (f.sva != null) cells.push(["하락 베팅(주간)", f.sva + "%", L(f.sva, [[35, "낮음", "good"], [50, "보통", "mid"], [60, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
       if (f.sp != null) cells.push(["하락 베팅 쌓인 양", f.sp + "%", L(f.sp, [[3, "낮음", "good"], [10, "보통", "mid"], [20, "높음", "bad"], [1e9, "매우 높음", "bad"]])]);
