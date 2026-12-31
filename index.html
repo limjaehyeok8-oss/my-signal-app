@@ -4049,6 +4049,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     function drawAiChartSvg(cd, o) {
       o = o || {}; var cb = !!o.cb, white = !!o.white, n = cd.d.length;
+      var KR = !!o.kr && !cb, UPC = KR ? '#ef5350' : '#26a69a', DNC = KR ? '#4da3ff' : '#ef5350', UPA = KR ? 'rgba(239,83,80,' : 'rgba(38,166,154,', DNA = KR ? 'rgba(77,163,255,' : 'rgba(239,83,80,';   // 한국식(상승 빨강·하락 파랑) 설정이면 캔들·거래량·MACD 색을 맞춤
       var MAP = [];
       if (cb) {
         var Y = white ? "#d99a00" : "#ffd43b", Yr = white ? "rgba(217,154,0," : "rgba(255,212,59,", B = white ? "#0072b2" : "#4da3ff", Br = white ? "rgba(0,114,178," : "rgba(77,163,255,";
@@ -4145,7 +4146,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       }
       var bw = Math.max(1.6, slot * 0.5);
       for (i = 0; i < n; i++) {
-        var up = cd.c[i] >= cd.o[i], col = cd.c[i] === cd.o[i] ? '#787b86' : up ? '#26a69a' : '#ef5350', x = X(i);
+        var up = cd.c[i] >= cd.o[i], col = cd.c[i] === cd.o[i] ? '#787b86' : up ? UPC : DNC, x = X(i);
         out.push(line(x, Yp(cd.h[i]), x, Yp(cd.l[i]), col, 1));
         var yo = Yp(cd.o[i]), yc = Yp(cd.c[i]); out.push(rect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yo - yc)), col));
       }
@@ -4206,7 +4207,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       }
       // ── MACD 칸
       var mab = Math.max.apply(null, cd.macd.map(Math.abs)) || 1, mlo = -mab * 1.15, mhi = mab * 1.15, Ym = function (v) { return ys[1][1] - (v - mlo) / (mhi - mlo) * (ys[1][1] - ys[1][0]); };
-      for (i = 0; i < n; i++) { var mv = cd.macd[i], y0 = Ym(0), yv = Ym(mv); out.push(rect(X(i) - bw / 2, Math.min(y0, yv), bw, Math.max(0.6, Math.abs(y0 - yv)), mv >= 0 ? 'rgba(38,166,154,0.7)' : 'rgba(239,83,80,0.7)')); }
+      for (i = 0; i < n; i++) { var mv = cd.macd[i], y0 = Ym(0), yv = Ym(mv); out.push(rect(X(i) - bw / 2, Math.min(y0, yv), bw, Math.max(0.6, Math.abs(y0 - yv)), mv >= 0 ? UPA + '0.7)' : DNA + '0.7)')); }
       out.push(mkLine(cd.macd, Ym, '#f5a623', 1.1));
       out.push(txt(W - 8, (ys[1][0] + ys[1][1]) / 2, 'MACD', '#f5a623', 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f((ys[1][0] + ys[1][1]) / 2) + ')"'));
       // ── RSI / 스토캐스틱RSI 칸
@@ -4229,7 +4230,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       osc(3, cd.st, -8, 108, [0, 20, 50, 80, 100], '#4dd0e1', '#4aa7b3', 80, 20, '스토캐스틱RSI');
       // ── 거래량 칸
       var vmax = Math.max.apply(null, cd.v) * 1.1 || 100, Yv = function (v) { return ys[4][1] - v / vmax * (ys[4][1] - ys[4][0]); };
-      for (i = 0; i < n; i++) out.push(rect(X(i) - bw / 2, Yv(cd.v[i]), bw, Math.max(0.6, ys[4][1] - Yv(cd.v[i])), cd.c[i] >= cd.o[i] ? 'rgba(38,166,154,0.6)' : 'rgba(239,83,80,0.6)'));
+      for (i = 0; i < n; i++) out.push(rect(X(i) - bw / 2, Yv(cd.v[i]), bw, Math.max(0.6, ys[4][1] - Yv(cd.v[i])), cd.c[i] >= cd.o[i] ? UPA + '0.6)' : DNA + '0.6)'));
       for (i = 0; i < n; i++) { if (cd.sg[i] === 1) out.push(tri(X(i), Yv(cd.v[i] * 1.15), 4.5, '#ffd54f', true)); else if (cd.sg[i] === -1) out.push(dia(X(i), Yv(cd.v[i] * 1.15), 4.5, '#ffd54f')); }
       out.push(txt(W - 8, (ys[4][0] + ys[4][1]) / 2, '거래량', '#787b86', 9, 'middle', ' transform="rotate(90 ' + (W - 8) + ' ' + f((ys[4][0] + ys[4][1]) / 2) + ')"'));
       // 칸 윗변
@@ -4376,7 +4377,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           try {
             let q = $("chartQuick"); if (!q) { q = mkEl("div"); q.id = "chartQuick"; img.parentNode.insertBefore(q, img); }
             q.textContent = ""; q.style.display = "block"; wait.style.display = "none";
-            const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
+            const hold = mkEl("div"), aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", kr: ["us", "cb"].indexOf(document.documentElement.getAttribute("data-ud")) < 0, white: pref("sigChartBg", "dark") === "white" }; hold.innerHTML = drawAiChartSvg(r.cd, aiO);
             bbGet(symbol, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= r.cd.d.length) { aiO.zone = bd.zn; aiO._dd = bd; if (isUsStock(symbol)) aiO.zs = bd.zs; try { const sb = safeBadge(bd.zc, bd.zn); if (sb && hold.parentNode) hold.parentNode.insertBefore(sb, hold); bbGet(symbol, "w").then((wd2) => { const ht = superHot(wd2, symbol); if (!ht) return; const nb = safeBadge(bd.zc, bd.zn, ht); if (nb && sb && sb.parentNode) sb.replaceWith(nb); }).catch(() => {}); } catch (e) {} hold.innerHTML = drawAiChartSvg(r.cd, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= r.cd.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(r.cd, aiO); } }).catch(() => {});   // 볼린저 일봉으로 '단기 매수구간' 박스를 뒤늦게 얹음
             { const tfb = mkEl("div", "pkChips tfBar"), wbox = mkEl("div", "bbChartBox"); wbox.style.display = "none";                  // AI 타점 ↔ 주봉 차트(다이버 선 포함) 전환
               const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); { const bX = mkEl("button", "", "🔮 예상"), xbox = mkEl("div", "bbChartBox"); xbox.style.display = "none"; xbox.style.padding = "6px 2px"; bX.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bX)); hold.style.display = "none"; wbox.style.display = "none"; xbox.style.display = "block"; if (!xbox.dataset.ok) { xbox.dataset.ok = "1"; algFill(xbox, symbol, seq); } }; tfb.appendChild(bX); window.__algX = xbox; } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
@@ -8061,7 +8062,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       let cdDone = false;
         const mountCd = (cdv) => {                                                                     // 주식 분석과 같은 AI 타점 차트(앱이 직접 그림): 일봉 ↔ 주봉 전환, 다이버 선
           try {
-            const aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", white: pref("sigChartBg", "dark") === "white" };
+            const aiO = { cb: document.documentElement.getAttribute("data-ud") === "cb", kr: ["us", "cb"].indexOf(document.documentElement.getAttribute("data-ud")) < 0, white: pref("sigChartBg", "dark") === "white" };
             const q = mkEl("div"), hold = mkEl("div"), wbox = mkEl("div", "bbChartBox"), tfb = mkEl("div", "pkChips tfBar"); wbox.style.display = "none";
             hold.innerHTML = drawAiChartSvg(cdv, aiO);
             const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = cdv; ichiApply(aiO, tk, hold, wbox);
