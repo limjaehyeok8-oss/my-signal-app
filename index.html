@@ -7339,6 +7339,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const st = sparkStore()[sym];
       if (st && st.d) { try { drawSpark(el, st.d, el.dataset.mk); } catch (e) {} if (Date.now() - st.t < SPK_FRESH && sparkOk(st.d)) { sparkCache[sym] = st.d; return; } }
       (sparkWait[sym] = sparkWait[sym] || []).push(el);
+      if (!(st && st.d)) snapSpark(sym).then((v) => { if (v && !sparkCache[sym] && el.isConnected && !el.querySelector("svg")) { try { drawSpark(el, v, el.dataset.mk); } catch (x) {} } });   // 구글 응답 기다리는 동안 깃허브가 저장한 일봉으로 먼저 그림 (오면 진짜 차트로 바뀜)
       clearTimeout(sparkTimer);
       sparkTimer = setTimeout(() => {
         const syms = Object.keys(sparkWait); if (!syms.length) return;
