@@ -778,10 +778,12 @@ function processYahooData(data) {
   for (var i = 0; i < adj.length; i++) {
     if (adj[i] != null && q.open[i] != null && q.high[i] != null && q.low[i] != null && q.volume[i] != null) {
       rawc.push(q.close[i] != null ? parseFloat(q.close[i]) : parseFloat(adj[i]));
-      f.opens.push(parseFloat(q.open[i]));
+      var adk = (q.close[i] != null && q.close[i] > 0 && adj[i] > 0) ? adj[i] / q.close[i] : 1;   // 배당 조정 비율: 종가만 조정하고 시·고·저가는 그대로면 캔들이 전부 하락(파랑)으로 보임 → 같은 비율로 맞춤
+      if (!isFinite(adk) || adk <= 0 || adk > 1.5) adk = 1;
+      f.opens.push(parseFloat(q.open[i]) * adk);
       f.closes.push(parseFloat(adj[i]));
-      f.highs.push(parseFloat(q.high[i]));
-      f.lows.push(parseFloat(q.low[i]));
+      f.highs.push(parseFloat(q.high[i]) * adk);
+      f.lows.push(parseFloat(q.low[i]) * adk);
       f.volumes.push(parseFloat(q.volume[i]));
       var d = new Date(timestamps[i] * 1000);
       var m = (d.getMonth() + 1).toString().padStart(2, '0');
