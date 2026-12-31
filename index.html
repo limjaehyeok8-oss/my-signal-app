@@ -3662,7 +3662,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
                                    : L(f.mcap, [[3e8, "초소형 · 잡주 주의", "bad"], [2e9, "소형주 · 변동 큼", "mid"], [1e10, "중형주", "mid"], [2e11, "대형 우량주", "good"], [1e99, "초대형 우량주", "good"]])) : null;
       const perLab = (v) => L(v, [[15, "저렴", "good"], [30, "보통", "mid"], [50, "비쌈", "bad"], [1e9, "매우 비쌈", "bad"]]);
       const loss0 = f.pe == null && f.eps != null && f.eps < 0;
-      const cells = [["회사 크기", cap, capLab], ["이익 대비 주가", f.pe != null ? f.pe + "배" : (loss0 ? "적자" : null), f.pe != null ? perLab(f.pe) : (loss0 ? ["적자", "bad"] : null)],
+      const cells = [["회사 크기", cap, capLab], ["이익 대비 주가", f.pe != null ? f.pe + "배" : (loss0 ? "적자" : null), f.pe != null ? perLab(f.pe) : (loss0 ? ["적자", "bad"] : null), f.pe != null && f.secPe ? [f.secPe + "배", perLab(f.secPe)] : null],
         ["앞으로 이익 대비", f.fpe != null ? f.fpe + "배" : null, f.fpe != null ? perLab(f.fpe) : null],
         ["자산 대비 주가", f.pbr != null ? f.pbr + "배" : null, f.pbr != null ? L(f.pbr, [[1.5, "낮음", "good"], [5, "보통", "mid"], [15, "높음", "bad"], [1e9, "매우 높음", "bad"]]) : null],
         [(f.sec || "업종") + " 평균 PER", f.secPe ? f.secPe + "배" : null, null],
@@ -3701,9 +3701,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (hasVal && why.length) box.appendChild(mkEl("div", "afW", why.join(" · ")));
       const icon = (c) => (c === "good" ? "👍 " : c === "bad" ? "⚠️ " : "😐 ");
       const grid = (arr) => { const g = mkEl("div", "afList afG");                  // 지표별 게이지: 이름 · 등급 / 막대(점) / 값
-        arr.forEach(([k, v, lab]) => { const sc = (lab[1] === "good" ? 1 : lab[1] === "bad" ? -1 : 0) * (/매우|초/.test(lab[0]) ? 100 : lab[1] === "mid" ? 0 : 60);
+        arr.forEach(([k, v, lab, avg]) => { const scOf = (lb) => (lb[1] === "good" ? 1 : lb[1] === "bad" ? -1 : 0) * (/매우|초/.test(lb[0]) ? 100 : lb[1] === "mid" ? 0 : 60), sc = scOf(lab);
           const d = mkEl("div", "afR afGr"), t = mkEl("div", "afGt"); t.appendChild(mkEl("span", "k", k)); const rt = mkEl("span", "afGrt"); rt.appendChild(mkEl("b", null, v)); rt.appendChild(mkEl("span", "gr " + lab[1], icon(lab[1]) + lab[0])); t.appendChild(rt); d.appendChild(t);
-          const bar = mkEl("div", "afGb"), dot = mkEl("i"); dot.style.left = ((sc + 100) / 2) + "%"; bar.appendChild(dot); d.appendChild(bar); g.appendChild(d); });
+          const bar = mkEl("div", "afGb"), dot = mkEl("i"); dot.style.left = ((sc + 100) / 2) + "%"; bar.appendChild(dot); if (avg) { const tk = document.createElement("u"); tk.style.cssText = "position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dotted var(--txt,#ccc);left:" + ((scOf(avg[1]) + 100) / 2) + "%"; bar.appendChild(tk); } d.appendChild(bar); if (avg) { const ln = mkEl("div", "afW", "┆ 점선 = " + (f.sec || "업종") + " 평균 " + avg[0]); ln.style.cssText = "font-size:11.5px;margin-top:3px"; ln.dataset.nofold = "1"; d.appendChild(ln); } g.appendChild(d); });
         return g; };
       const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅(주간)": "주간 비율(5일)", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
       const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
