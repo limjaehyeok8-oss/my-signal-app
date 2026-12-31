@@ -6073,10 +6073,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const g2 = mkEl("div", "alTags"); g2.appendChild(mkEl("span", "sub", "정렬"));
       KR_SORTS.forEach(([k, nm]) => { const b = mkEl("button", k === krSort ? "on" : "", nm); b.onclick = () => { krSort = k; paintKr(); }; g2.appendChild(b); }); box.appendChild(g2);
       const pc = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cl = (v) => v == null ? "" : v >= 0 ? "up" : "down";
-      krData.rows.filter((x) => krGrp === "전체" || x.g === krGrp).sort((a, b) => (b[krSort] == null ? -1e9 : b[krSort]) - (a[krSort] == null ? -1e9 : a[krSort])).forEach((x) => {
+      const kk = (x) => String(x.n).replace(/^\S+\s+/, "").replace(/\s|\(합성\)|액티브/g, "");          // 같은 구성 = 운용사 이름 뗀 나머지가 같은 것
+      const srt = krData.rows.filter((x) => krGrp === "전체" || x.g === krGrp).sort((a, b) => (b[krSort] == null ? -1e9 : b[krSort]) - (a[krSort] == null ? -1e9 : a[krSort])), gm = {};
+      srt.forEach((x) => { (gm[kk(x)] = gm[kk(x)] || []).push(x); }); Object.keys(gm).forEach((k) => gm[k].sort((a, b) => (b.cap || 0) - (a.cap || 0)));
+      const seen = {}, ord = []; srt.forEach((x) => { const k = kk(x); if (seen[k]) return; seen[k] = 1; gm[k].forEach((y) => ord.push(y)); });   // 같은 구성은 묶어서 시총 큰 순
+      ord.forEach((x) => {
         const row = mkEl("div", "krRow");
         const top = mkEl("div", "krTop"); top.appendChild(mkEl("b", null, x.n)); top.appendChild(mkEl("span", "sub", x.p.toLocaleString() + "원")); row.appendChild(top);
-        { const sp = mkEl("div", "recSpark"); sp.style.cssText = "width:100%;height:104px;margin:6px 0 4px;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.08)"; row.appendChild(sp); queueSpark(x.s, sp); }   // 캔들 + 매수(▲)·매도(▼) 표시
+        { const g = gm[kk(x)]; if (g.length > 1) row.appendChild(mkEl("div", "sub", "같은 구성 " + g.length + "개 중 시총 " + (g.indexOf(x) + 1) + "위" + (x.cap ? " · " + x.cap.toLocaleString() + "억" : ""))); }
+        if (!x.x) { const sp = mkEl("div", "recSpark"); sp.style.cssText = "width:100%;height:104px;margin:6px 0 4px;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.08)"; row.appendChild(sp); queueSpark(x.s, sp); }   // 캔들 + 매수(▲)·매도(▼) 표시 (새로 늘린 ETF는 구글 호출을 아끼려고 차트 없음)
         const st = mkEl("div", "krSt");
         [["1개월", pc(x.m1), cl(x.m1)], ["3개월", pc(x.m3), cl(x.m3)], ["1년", pc(x.y1), cl(x.y1)], ["200일선 대비", pc(x.v200), cl(x.v200)], ["고점 대비", pc(x.dd), cl(x.dd)],
           ["12개월 분배율", x.dy > 0 ? x.dy.toFixed(1) + "%" : "-", ""], ["거래대금/일", x.tv.toLocaleString() + "억", ""]].forEach(([k, v, c]) => {
