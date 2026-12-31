@@ -3238,7 +3238,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (o.q != null) { const b = mkEl("span", "pkBadge qB" + (o.q >= 70 ? " g" : o.q >= 40 ? "" : " b"), (o.e ? "실적 평균 " : "실적 ") + o.q + "점"); b.title = o.n || ""; const sy = hd.querySelector(".sym"); if (rs) { rs.classList.toggle("rsE", !!o.e); rs.appendChild(b); } else if (sy) sy.after(b); else hd.prepend(b); }
       const tgs = rs && c.querySelector(".recTags");
       if (tgs && qLossBad(o)) { const w = mkEl("div", "qTag qWarn", "⚠ 적자 회사"); w.title = QL_TX; tgs.appendChild(w); }
-      if (o.e && !c.dataset.qkeep) { const w = mkEl("div", "qTag qInst", "🏛 기관 픽"); w.title = QI_TX; if (tgs) tgs.prepend(w); else hd.after(w); }
+      if (o.e && !c.dataset.qkeep && !/\.(KS|KQ)$/i.test(String(sym))) { const w = mkEl("div", "qTag qInst", "🏛 기관 픽"); w.title = QI_TX; if (tgs) tgs.prepend(w); else hd.after(w); }
       if (isQPick(o)) { const g = mkEl("div", "qTag", tgs ? "✅ 먼저 볼 종목" : "✅ 먼저 볼 종목 · 매수 점수 4/4"); g.title = QP_TX; if (tgs) tgs.prepend(g); else hd.after(g); }
       if (o.z === 4 && o.p != null && Date.now() - qTs < 4.5 * 86400000) { const g = mkEl("div", "qTag qUp", "↗ 눌렸다 다시 오르는 중" + (isQPick(o) ? "" : " · 매수 점수 4/4")); g.title = QU_TX; const f = c.querySelector(".qTag"); if (f) f.after(g); else if (tgs) tgs.prepend(g); else hd.after(g); }   // 점수 파일이 오래되면 안 붙임
     }
