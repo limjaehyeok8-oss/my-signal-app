@@ -403,6 +403,15 @@ function fetchPrices(symbols) {
   try { hit = CacheService.getScriptCache().getAll(symbols.map(function (s) { return "px1_" + s; })); } catch (e) {}
   symbols.forEach(function (s) { var v = Number(hit["px1_" + s]); if (v > 0) out[s] = v; else need.push(s); });
   if (!need.length) return out;
+  if (_haSession() !== "정규장") {                                                  // 💸 정규장이 아닐 땐 가격이 안 변함 → 마감 뒤 깃허브가 저장한 종가(1시간 간격)가 있으면 그걸 씀 (미국 일반 종목만, 구글 요청 절약. 값은 야후와 같음)
+    try {
+      var sn = _pxSnap();
+      if (sn && sn.__ts && sn.__ts * 1000 > _lastUsClose() + 30 * 60000) {
+        need = need.filter(function (s) { if (/^[A-Z]{1,5}(-[A-Z])?$/.test(s) && sn[s] && sn[s].px > 0) { out[s] = sn[s].px; return false; } return true; });
+        if (!need.length) return out;
+      }
+    } catch (eS) {}
+  }
   var resps = null;
   try {
     resps = _UFA(need.map(function (s) {
@@ -425,15 +434,16 @@ function fetchPrices(symbols) {
 }
 function _pxSnap() {                                                              // data/px.json (깃허브가 1시간마다 저장) 을 1시간 동안 저장해 두고 읽음
   try {
-    var cache = CacheService.getScriptCache(), hit = cache.get("pxsnap1");
+    var cache = CacheService.getScriptCache(), hit = cache.get("pxsnap2");
     if (hit) return JSON.parse(hit);
     _UF_BYPASS = true;
     var r;
     try { r = _UF("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/main/data/px.json", {muteHttpExceptions: true}); } finally { _UF_BYPASS = false; }
     if (r.getResponseCode() !== 200) return {};
-    var q = JSON.parse(r.getContentText()).q || {}, tiny = {};
+    var jj = JSON.parse(r.getContentText()), q = jj.q || {}, tiny = {};
     Object.keys(q).forEach(function (k) { tiny[k] = {px: q[k].px}; });
-    try { cache.put("pxsnap1", JSON.stringify(tiny), 3600); } catch (e) {}
+    tiny.__ts = jj.ts || 0;
+    try { cache.put("pxsnap2", JSON.stringify(tiny), 3600); } catch (e) {}
     return tiny;
   } catch (e) { return {}; }
 }
