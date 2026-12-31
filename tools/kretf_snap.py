@@ -73,6 +73,8 @@ def klass(n):                                              # 새로 넣는 ETF�
     if re.search(r"미국|글로벌|차이나|중국|일본|인도|베트남|유럽|선진|신흥|브라질|대만|항셍|MSCI|월드", n): return "글로벌 테마"
     return "한국"
 
+US = re.compile(r"미국|나스닥|NASDAQ|S&P|다우|필라델피아|브로드컴|테슬라|엔비디아|애플|마이크로소프트|구글|알파벳|아마존|메타|팔란티어|M7|빅테크|월가|뉴욕|버크셔|코인베이스|넷플릭스|AMD|TSMC|ARM|서클|리게티|아이온큐|오라클|SMR|우주항공|글로벌AI|글로벌반도체|글로벌로봇", re.I)
+NONUS = re.compile(r"중국|차이나|홍콩|항셍|일본|니케이|인도|베트남|유럽|독일|프랑스|영국|브라질|대만|신흥|인도네시아|멕시코|사우디|한국|코리아|코스피|코스닥|KRX|삼성|하이닉스|현대|국내")
 def extras(L, K):                                          # 네이버 전체 ETF 목록 중 앱 목록에 없는 것: 일 거래대금 약 5천만원↑, 시총 큰 순 900개까지
     try:
         import requests
@@ -86,8 +88,9 @@ def extras(L, K):                                          # 네이버 전체 ET
         if not c or c in have or c in K: continue
         if re.search(r"인버스|레버리지|2X|곱버스|ETN", n): continue
         if (z.get("nowVal") or 0) * (z.get("quant") or 0) < 5e7: continue
+        if not US.search(n) or NONUS.search(n): continue          # 미국 주식이 중심인 ETF만 (사용자가 국장 비선호, 미국 중심 ETF 원함)
         g = klass(n)
-        if g == "한국": continue                                 # 한국 주식형은 안 넣음 (사용자가 국장 비선호)
+        if g == "한국": g = "글로벌 테마"
         out.append([c, n, g, 1])
         if len(out) >= 900: break
     print("네이버 전체", len(items), "개 중 새로 넣을 것", len(out), "개"); return out
