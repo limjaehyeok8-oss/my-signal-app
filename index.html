@@ -2338,6 +2338,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const bs = m.base.map((b) => [Date.parse(b[0] + "T00:00:00+09:00") / 1000, b[1]]).sort((a, b) => a[0] - b[0]), rows = [];
       bs.forEach((b, i) => { if (i === 0 || b[1] <= bs[i - 1][1] || b[0] < d.t[0] || b[0] > d.t[d.t.length - 1]) return; let ia = d.t.findIndex((t) => t >= b[0] - 3 * 86400); if (ia < 0) return; const ib = Math.min(ia + 4, d.c.length - 1); if (ib - ia < 2) return;
         const mo = new Date(b[0] * 1000); rows.push({ lb: mo.getFullYear().toString().slice(2) + "." + (mo.getMonth() + 1) + "월 인상 " + bs[i - 1][1].toFixed(2) + "→" + b[1].toFixed(2) + "%", ch: (d.c[ib] / d.c[ia] - 1) * 100 }); });
+      { let lh = -1; bs.forEach((b, i) => { if (i > 0 && b[1] > bs[i - 1][1] && b[0] >= d.t[0] && b[0] <= d.t[d.t.length - 1]) lh = i; });          // 지금: 마지막 인상 → 오늘까지
+        if (lh > 0) { const ia = d.t.findIndex((t) => t >= bs[lh][0] - 3 * 86400), last = d.c.length - 1; if (ia >= 0 && last > ia) { const wk = Math.max(1, Math.round((d.t[last] - d.t[ia]) / 86400 / 7)), mo = new Date(bs[lh][0] * 1000); rows.push({ lb: "▶ 지금 (" + (mo.getMonth() + 1) + "월 인상 후 " + wk + "주째)", ch: (d.c[last] / d.c[ia] - 1) * 100, now: 1 }); } } }
       if (!rows.length) return null;
       const W = 330, rh = 24, H = 40 + rows.length * rh, mid = 215, sc = 60 / Math.max(2, Math.max.apply(null, rows.map((r) => Math.abs(r.ch))));
       const svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%" }); svg.style.cssText = "margin-top:8px;background:rgba(0,0,0,.18);border-radius:10px";
@@ -2345,7 +2347,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       svg.appendChild(el("text", { x: 10, y: 29, fill: "#8e98a8", "font-size": 9.5 }, "인상일 → 4주 뒤 가격 변화"));
       svg.appendChild(el("line", { x1: mid, x2: mid, y1: 34, y2: H - 4, stroke: "#ffffff", "stroke-opacity": 0.25 }));
       rows.forEach((r, i) => { const y = 38 + i * rh, w = Math.max(2, Math.abs(r.ch) * sc), up = r.ch >= 0;
-        svg.appendChild(el("text", { x: 10, y: y + 13, fill: "#cfd6e4", "font-size": 10 }, r.lb));
+        if (r.now) svg.appendChild(el("rect", { x: 4, y: y - 1, width: W - 8, height: rh - 2, rx: 6, fill: "#ffffff", "fill-opacity": 0.08 }));
+        svg.appendChild(el("text", { x: 10, y: y + 13, fill: r.now ? "#ffd43b" : "#cfd6e4", "font-size": 10, "font-weight": r.now ? 800 : 400 }, r.lb));
         svg.appendChild(el("rect", { x: up ? mid : mid - w, y: y + 2, width: w, height: 14, rx: 3, fill: up ? UP : DN }));
         svg.appendChild(el("text", { x: up ? mid + w + 4 : mid - w - 4, y: y + 13, fill: up ? UP : DN, "font-size": 10.5, "font-weight": 800, "text-anchor": up ? "start" : "end" }, (up ? "+" : "") + r.ch.toFixed(1) + "%")); });
       return svg;
