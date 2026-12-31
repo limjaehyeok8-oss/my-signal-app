@@ -230,8 +230,8 @@ function _aiScoreQuick(d, w, haD, haW) {
 
 // 야후 스크리너로 업종별 소형·중형주를 자동 추가 (🌟 내년 유망 섹터용). 하루 한 번만 받아서 저장하고, 실패하면 기존 목록만 씀
 var PICK_AUTO = [
-  ["🔒 보안", ["Security & Protection Services"], 30],
-  ["💻 소프트웨어·클라우드", ["Software - Infrastructure", "Software - Application"], 40],
+  ["🔒 보안", ["Security & Protection Services"], 60],
+  ["💻 소프트웨어·클라우드", ["Software - Infrastructure", "Software - Application"], 100],
   ["🎮 게임", ["Electronic Gaming & Multimedia"], 20]
 ];
 function _pickAutoFetch() {
