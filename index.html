@@ -6068,13 +6068,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function paintKr() {
       const box = $("flowKr"); box.textContent = "";
       if (!krData) return;
-      const gs = ["전체"].concat(Array.from(new Set(krData.rows.map((x) => x.g))));
+      const kr0 = krData.rows.filter((x) => x.v200 == null || x.v200 >= 0);                       // 200일선 아래는 뺌
+      const gs = ["전체"].concat(Array.from(new Set(kr0.map((x) => x.g))));
       const g1 = mkEl("div", "alTags"); gs.forEach((g) => { const b = mkEl("button", g === krGrp ? "on" : "", g); b.onclick = () => { krGrp = g; paintKr(); }; g1.appendChild(b); }); box.appendChild(g1);
       const g2 = mkEl("div", "alTags"); g2.appendChild(mkEl("span", "sub", "정렬"));
       KR_SORTS.forEach(([k, nm]) => { const b = mkEl("button", k === krSort ? "on" : "", nm); b.onclick = () => { krSort = k; paintKr(); }; g2.appendChild(b); }); box.appendChild(g2);
       const pc = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cl = (v) => v == null ? "" : v >= 0 ? "up" : "down";
       const kk = (x) => String(x.n).replace(/^\S+\s+/, "").replace(/\s|\(합성\)|액티브/g, "");          // 같은 구성 = 운용사 이름 뗀 나머지가 같은 것
-      const srt = krData.rows.filter((x) => krGrp === "전체" || x.g === krGrp).sort((a, b) => (b[krSort] == null ? -1e9 : b[krSort]) - (a[krSort] == null ? -1e9 : a[krSort])), gm = {};
+      const srt = kr0.filter((x) => krGrp === "전체" || x.g === krGrp).sort((a, b) => (b[krSort] == null ? -1e9 : b[krSort]) - (a[krSort] == null ? -1e9 : a[krSort])), gm = {};
       srt.forEach((x) => { (gm[kk(x)] = gm[kk(x)] || []).push(x); }); Object.keys(gm).forEach((k) => gm[k].sort((a, b) => (b.cap || 0) - (a.cap || 0)));
       const seen = {}, ord = []; srt.forEach((x) => { const k = kk(x); if (seen[k]) return; seen[k] = 1; gm[k].forEach((y) => ord.push(y)); });   // 같은 구성은 묶어서 시총 큰 순
       ord.forEach((x) => {
@@ -6092,7 +6093,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         row.onclick = () => goAnalyze(x.s);
         box.appendChild(row);
       });
-      box.appendChild(mkEl("div", "alertHint", "야후 기준 · " + krData.at + " · 분배율 = 최근 12개월 분배금 ÷ 현재가 (앞으로의 분배금은 달라질 수 있어요). 추천이 아니라 비교용 목록이에요. 줄을 누르면 분석 화면으로 가요."));
+      box.appendChild(mkEl("div", "alertHint", "야후 기준 · " + krData.at + " · 200일선 아래 ETF는 뺐어요 · 분배율 = 최근 12개월 분배금 ÷ 현재가 (앞으로의 분배금은 달라질 수 있어요). 추천이 아니라 비교용 목록이에요. 줄을 누르면 분석 화면으로 가요."));
     }
     async function loadKr() {
       const box = $("flowKr"); if (!krData) { const c = lsGet("sigKr"); if (c && c.rows) krData = c; }
