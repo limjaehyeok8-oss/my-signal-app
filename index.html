@@ -5189,14 +5189,18 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       } catch (e) { log("오류: " + e.message); }
     }
     function startLoads() {
-      { const xs = lsGet("sigExtS"); if (xs && xs.length) api({ action: "getExtPrices", token: myToken, symbols: xs }).then((r) => { if (r && r.ok) { lsSet("sigExt", { t: Date.now(), px: r.px }); applySavedExt(); updateSummary(); } }).catch(() => {}); }   // 가격은 목록을 기다리지 않고 맨 먼저 요청 (지난번과 같은 종목이면 뒤의 요청과 합쳐져 호출이 안 늘어남)
-      loadHoldings();
+      // 포트폴리오(내 종목)를 맨 먼저 받고, 나머지(장외 가격·알림·친구·추천)는 그게 끝난 뒤(최대 3초 뒤)에 받음: 처음 켤 때 요청이 한꺼번에 몰려 내 종목이 늦게 뜨던 것 줄임
+      let later = false; const rest = () => {
+        if (later) return; later = true;
+        { const xs = lsGet("sigExtS"); if (xs && xs.length) api({ action: "getExtPrices", token: myToken, symbols: xs }).then((r) => { if (r && r.ok) { lsSet("sigExt", { t: Date.now(), px: r.px }); applySavedExt(); updateSummary(); } }).catch(() => {}); }   // 어제 장외 가격을 오늘 것으로 갱신
+        loadAlerts();
+        loadFriends();
+        loadTodayRec();                                                     // 추천(오늘 매수 신호)은 미리 받아서 관심 종목 아래에도 보여줌
+      };
+      Promise.resolve(loadHoldings()).catch(() => {}).then(rest); setTimeout(rest, 3000);
       setTimeout(loadHeat, 2500);
-      loadAlerts();
-      loadFriends();
       setTimeout(loadWatch, 0);
       setTimeout(loadPhotos, 3000);
-      loadTodayRec();                                                     // 추천(오늘 매수 신호)은 미리 받아서 관심 종목 아래에도 보여줌
       setTimeout(() => api({ action: "getPosts", token: myToken }).catch(() => {}), 4000);      // 커뮤 글 미리 받기는 가격·종목이 먼저 온 뒤에
     }
     async function verifyToken(alreadyStarted) {
