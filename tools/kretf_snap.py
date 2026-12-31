@@ -73,7 +73,7 @@ def klass(n):                                              # 새로 넣는 ETF�
     if re.search(r"미국|글로벌|차이나|중국|일본|인도|베트남|유럽|선진|신흥|브라질|대만|항셍|MSCI|월드", n): return "글로벌 테마"
     return "한국"
 
-def extras(L, K):                                          # 네이버 전체 ETF 목록 중 앱 목록에 없는 것: 일 거래대금 약 3억↑, 시총 큰 순 300개
+def extras(L, K):                                          # 네이버 전체 ETF 목록 중 앱 목록에 없는 것: 일 거래대금 약 5천만원↑, 시총 큰 순 900개까지
     try:
         import requests
         r = requests.get("https://finance.naver.com/api/sise/etfItemList.nhn", headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
@@ -85,9 +85,9 @@ def extras(L, K):                                          # 네이버 전체 ET
         c = z.get("itemcode"); n = z.get("itemname") or ""
         if not c or c in have or c in K: continue
         if re.search(r"인버스|레버리지|2X|곱버스|ETN", n): continue
-        if (z.get("nowVal") or 0) * (z.get("quant") or 0) < 3e8: continue
+        if (z.get("nowVal") or 0) * (z.get("quant") or 0) < 5e7: continue
         out.append([c, n, klass(n), 1])
-        if len(out) >= 300: break
+        if len(out) >= 900: break
     print("네이버 전체", len(items), "개 중 새로 넣을 것", len(out), "개"); return out
 
 def main():
