@@ -3452,13 +3452,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (krFilt === "top") { rows = rows.filter((x) => x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && (x.v200 == null || x.v200 >= 0)).sort((a, b) => b.m3 - a.m3); list.appendChild(mkEl("div", "alertHint", "3개월·1년 모두 오르고 200일선 위에 있는 ETF만 3개월 상승률 순으로 보여줘요.")); if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 ETF가 없어요 (시장이 약할 때는 비어 있을 수 있어요)")); return; } }
       list.appendChild(mkEl("div", "alertHint", "200일선 아래에 있는 한국 상장 ETF는 빼고, 나머지를 1개월 상승률 순으로 보여줘요. 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (rows.length) appendLimited(list, rows, false, "krrec", true, krRecCard);
-      if (krRecGrp && krRecGrp !== KR_NEXT_G && krRecGrp !== "BD") {     // 숨기지 않고 보여줌: 200일선 아래·월봉 약세는 따로 표시
-        const hid = window._krPick(r.rows.filter((x) => gOf(x) === krRecGrp && (mbOut(x) || (x.v200 != null && x.v200 < 0))));
-        if (hid.length) {
-          list.appendChild(mkEl("div", "alertHint", (rows.length ? "" : "추천할 종목이 없어요. ") + "⚠️ 아래는 200일선 아래(또는 월봉 약세)라 추천은 아니에요. 참고만 하세요."));
-          appendLimited(list, hid.sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1)), false, "krrechid", true, krRecCard);
-        } else if (!rows.length) list.appendChild(mkEl("div", "alertHint", "조건에 맞는 ETF가 없어요."));
-      }
+      if (!rows.length && krRecGrp !== "BD") list.appendChild(mkEl("div", "alertHint", "추천할 종목이 없어요. (200일선 아래·월봉 약세 ETF는 뺐어요)"));   // 200일선 아래는 아예 안 보여줌
     }
     // 🌟 내년 유망 섹터: 소프트웨어·로봇·보안·게임 후보 종목 중 추천 탭과 같은 거름망(잡주 아님·중기/장기 상승추세·장기저점 후보 아님)을 통과한 종목만 섹터별로
     const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임", "🎨 AI 창작·광고 플랫폼"];
