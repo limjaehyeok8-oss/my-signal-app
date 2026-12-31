@@ -4499,7 +4499,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const STRATS = [
       ["default", "기본 (모든 신호 알림)"],
       ["base", "① 기본: 신호대로 사고 팔기"],
-      ["side", "② 기본 + 횡보장 거르기"],
+      ["side", "② 기본 + 횡보장 거르기 (수익↓ 낙폭↓)"],
       ["cl1", "③ 저점매수 → 매도 신호에 팔기"],
       ["cl2", "④ 강한 저점매수만 → 매도 신호에 팔기"],
       ["cl3", "⑤ 저점매수 → 반등 목표/손절로 팔기"],
@@ -4515,7 +4515,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       ["holdStrong", "⑫ 강한 저점매수 추가+보유"]
     ];
     // 화면에는 핵심 6개만 보여줌 (예전에 저장해 둔 다른 전략은 그 종목에서만 같이 보임)
-    const STRATS_SHOW = ["default", "side", "cl4", "wha", "w1234", "ma200"];
+    const STRATS_SHOW = ["default", "side"];             // 5년 백테스트(491종목): 어떤 전략도 그냥 보유를 못 이김 · 기본 +15% / 횡보장 거르기는 수익 +9%지만 낙폭 -19%(기본 -26%). 나머지는 쓸모가 없어 뺌 (이미 고른 종목은 그대로 보임)
     function stratOptions(sel, cur, prefix) {
       STRATS.filter(([k]) => STRATS_SHOW.indexOf(k) >= 0 || k === cur).forEach(([k, label]) => { const o = document.createElement("option"); o.value = k; o.textContent = (prefix || "") + label.replace(/^[①-⑮]\s*/, ""); sel.appendChild(o); });
     }
