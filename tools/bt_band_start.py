@@ -56,7 +56,7 @@ def main():
         if len(a) >= 30: print("  %-6s " % ("%d주 뒤" % h) + " ".join("%7.0f%%" % x for x in np.histogram(a, bins=CUT)[0] / len(a) * 100))
     if DV:
         dv = np.array(DV) * 100; db = np.array(DB) * 100
-        print("\n하루 등락(일봉 수익률의 표준편차, %) — 켜진 뒤 20거래일 vs 켜지기 전 20거래일: 중앙 %.1f%% vs %.1f%% · 평균 %.1f%% vs %.1f%% (%d건)" % (np.median(dv), np.median(db), dv.mean(), db.mean(), len(dv)))
+        print("\n하루 등락(일봉 수익률의 표준편차, %%) — 켜진 뒤 20거래일 vs 켜지기 전 20거래일: 중앙 %.1f%% vs %.1f%% · 평균 %.1f%% vs %.1f%% (%d건)" % (np.median(dv), np.median(db), dv.mean(), db.mean(), len(dv)))
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     try: main()
