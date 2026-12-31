@@ -86,7 +86,9 @@ def extras(L, K):                                          # 네이버 전체 ET
         if not c or c in have or c in K: continue
         if re.search(r"인버스|레버리지|2X|곱버스|ETN", n): continue
         if (z.get("nowVal") or 0) * (z.get("quant") or 0) < 5e7: continue
-        out.append([c, n, klass(n), 1])
+        g = klass(n)
+        if g == "한국": continue                                 # 한국 주식형은 안 넣음 (사용자가 국장 비선호)
+        out.append([c, n, g, 1])
         if len(out) >= 900: break
     print("네이버 전체", len(items), "개 중 새로 넣을 것", len(out), "개"); return out
 
