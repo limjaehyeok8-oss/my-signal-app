@@ -4005,7 +4005,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (hot) lvl = Math.max(lvl, hot.g >= .6 ? 2 : 1);                              // 주봉 초고점이면 최소 주의(많이 오른 뒤면 위험)
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
-      b.appendChild(mkEl("b", null, nm[0] + " 지금 사도 되나요? " + got + "/" + tot + (tot === 4 ? " · 30일 뒤 내려 있을 확률 " + SAFE_TB[got][1][0] + "% · -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
+      b.appendChild(mkEl("b", null, nm[0] + " 하락 위험 " + (got >= tot ? "낮음" : got >= tot - 1 ? "보통" : "높음") + " " + got + "/" + tot + (tot === 4 ? " · 30일 안에 -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
       if (lvl === 2 && tot === 4 && got < 4) { const wr = mkEl("div", null, "⚠ 더 오를 수도 있지만 크게 빠질 위험도 커요 · 30일 뒤 안 내린 경우 " + (100 - SAFE_TB[got][1][0]) + "% · -10% 넘게 빠진 경우는 4/4일 때의 약 " + (SAFE_TB[got][1][1] / SAFE_TB[4][1][1]).toFixed(1) + "배"); wr.style.cssText = "font-weight:700;margin-top:2px;color:#ff8a80"; b.appendChild(wr); }
@@ -4283,7 +4283,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             const m200 = m2(d.c, 200), m200b = m2(d.c.slice(0, L - 20), 200), hi = Math.max(...d.h.slice(-252)), cl = d.c[L - 1];
             let mk = null; try { const sp = await (await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/SPY.json?t=" + Math.floor(Date.now() / 900000))).json(); const s2 = m2(sp.c, 200); if (s2) mk = sp.c[sp.c.length - 1] > s2; } catch (e) {}
             const cs = [["종가>200일선", cl > m200], ["200일선 상승", m200 > m200b], ["고점-10% 밖", cl < hi * .9], ["시장 200일선 위", mk]], got = cs.filter((x) => x[1] === true).length, tot = cs.filter((x) => x[1] !== null).length, bad = tot - got;
-            const bd = mkEl("div", null, "지금 사도 되나요 " + got + "/" + tot + " · " + (bad === 0 ? "🟢 안전" : bad <= 2 ? "🟡 주의" : "🔴 위험") + "  (" + cs.map((x) => (x[1] === true ? "✅" : x[1] === false ? "❌" : "❔") + x[0]).join(" ") + ")"); bd.style.cssText = "font-size:13px;font-weight:700;margin-bottom:6px"; box.insertBefore(bd, sv);
+            const bd = mkEl("div", null, "안전 점수 " + got + "/" + tot + " · " + (bad === 0 ? "🟢 안전" : bad <= 2 ? "🟡 주의" : "🔴 위험") + "  (" + cs.map((x) => (x[1] === true ? "✅" : x[1] === false ? "❌" : "❔") + x[0]).join(" ") + ")"); bd.style.cssText = "font-size:13px;font-weight:700;margin-bottom:6px"; box.insertBefore(bd, sv);
           }
         } catch (e) {}
         const last = d.c[n - 1], chg = (last / d.c[n - 2] - 1) * 100, f = mkEl("div", null, sym + " 종가 " + last.toLocaleString() + " (" + (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%) · 주황선 20일선 · AI 타점·분석 글은 구글이 풀리면 볼 수 있어요"); f.style.cssText = "font-size:12px;opacity:.8;margin-top:4px"; box.appendChild(f); return box;
@@ -7014,7 +7014,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       try {
         const pk = (pickData || []).find((x) => x.s === sym) || (pickNext || []).find((x) => x.s === sym), q = qMap && qMap[sym], parts = [];
         if (pk) { (pk.tag || []).forEach((t) => parts.push(t)); if (pk.sc != null) parts.push("매수 점수 " + pk.sc); if (pk.rr != null) parts.push("손익비 " + pk.rr); if (pk.tr) parts.push("추세 " + String(pk.tr).replace(/\|/g, "·")); }
-        if (q && q.q != null) parts.push("실적 " + q.q + "점"); if (q && q.z != null) parts.push("지금 사도 되나요 " + q.z + "/4");
+        if (q && q.q != null) parts.push("실적 " + q.q + "점"); if (q && q.z != null) parts.push("안전 점수 " + q.z + "/4");
         const d = new Date(), z = (n) => String(n).padStart(2, "0"), m = buyWhyLoad();
         m[sym] = { d: z(d.getMonth() + 1) + "/" + z(d.getDate()), w: parts.length ? parts.join(" · ") : "추천 이유를 못 찾았어요 (직접 산 종목)" };
         localStorage.setItem("sigBuyWhy", JSON.stringify(m));
