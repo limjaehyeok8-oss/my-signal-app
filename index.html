@@ -3398,10 +3398,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         fr.appendChild(sg); list.appendChild(fr); }
       list.appendChild(mkEl("div", "alertHint", "시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 🎯 매수 타점은 ① 10일 고점에서 4~15% 눌렸다가 20일선 근처에서 양봉으로 반등(눌림 반등) ② 20일 고점을 거래량 1.5배로 돌파한 날이에요. 과거 성적으로 검증한 규칙은 아니라서 나눠서 사세요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (!r.secs.length) { list.appendChild(mkEl("div", "alertHint", "지금은 모든 기간에서 오르는 업종이 없어요")); return; }
+      const seenSec = {};                                                                                             // 같은 종목이 두 업종에 걸려 있으면 먼저 나온 업종에만 보여줌
       r.secs.forEach((s) => {
         const hd = mkEl("div", "alertHint"); hd.style.cssText = "font-weight:800;font-size:14px;margin:14px 0 2px";
         const sg = (v) => (v >= 0 ? "+" : "") + v + "%"; hd.textContent = "🏭 " + s.n + " · 1주 " + sg(s.w1) + " · 1개월 " + sg(s.m1) + " · 3개월 " + sg(s.m3); list.appendChild(hd);
-        const stk = s.stocks.filter((x) => (!secFilt || (x[secFilt] != null && x[secFilt] > 0)) && lgOk(x));                // 거름망: 6개월·1년 전보다 오른 종목만
+        const stk = s.stocks.filter((x) => (!secFilt || (x[secFilt] != null && x[secFilt] > 0)) && lgOk(x) && !seenSec[String(x.s).toUpperCase()]);
+        stk.forEach((x) => { seenSec[String(x.s).toUpperCase()] = 1; });                // 거름망: 6개월·1년 전보다 오른 종목만
         if (!stk.length) { list.appendChild(mkEl("div", "alertHint", "이 기준에 맞는 종목이 없어요")); return; }
         appendLimited(list, stk.slice().sort((a, b) => (b.tp ? 1 : 0) - (a.tp ? 1 : 0) || perSort(a, b)), false, "sec" + s.s, true, (x) => {
           const c = mkEl("div", "pkCard pkRow"), main = mkEl("div", "pkMain"), mid = mkEl("div", "pkMid"), head = mkEl("div", "pkHead");
@@ -7654,6 +7656,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       // 대장주만 (업종보다 더 오르고 · 추세 우상향 · 고점 근처), 그중 🎯 타점(눌림 반등·돌파)이 뜬 종목을 맨 앞에
       // 업종마다 2개씩 먼저, 8개가 안 되면 1위·2위… 업종에서 다음으로 잘 간 종목으로 채움
       const pool = r.secs.map((s) => s.stocks.filter((x) => !have[String(x.s).toUpperCase()] && lgOk(x)).map((x) => Object.assign({ sec: s.n, secM1: s.m1 }, x)));
+      { const seenS = {}; for (let i = 0; i < pool.length; i++) pool[i] = pool[i].filter((x) => { const k = String(x.s).toUpperCase(); if (seenS[k]) return false; seenS[k] = 1; return true; }); }       // 같은 종목이 두 업종에 걸려 있으면(PANW: 소프트웨어·AI 업무용 소프트웨어) 한 번만
       const list = []; pool.forEach((a) => a.slice(0, 2).forEach((x) => list.push(x)));
       for (let k = 2; list.length < 8 && k < 8; k++) pool.forEach((a) => { if (list.length < 8 && a[k]) list.push(a[k]); });
       list.splice(8); if (!list.length) return; list.sort(qSort);
