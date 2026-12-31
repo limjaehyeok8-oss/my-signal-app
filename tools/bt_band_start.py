@@ -48,6 +48,12 @@ def main():
         a = np.array(R[h])
         if len(a) < 30: print("  %d주 표본 부족" % h); continue
         print("  %-6s %6.1f%% %6.1f%% %6.1f%% | %6.1f%% %6.1f%% | %4.0f%%" % ("%d주 뒤" % h, a.std(ddof=1)*100, a.mean()*100, np.median(a)*100, np.percentile(a, 10)*100, np.percentile(a, 90)*100, (a > 0).mean()*100))
+    CUT = [-9, -.3, -.1, .1, .3, 99]; LB = ["-30%↓", "-30~-10", "-10~+10", "+10~+30", "+30%↑"]
+    print("\n분포 (켜진 주 종가 → N주 뒤 수익률이 어느 칸에 몇 %)")
+    print("  %-6s " % "기간" + " ".join("%8s" % x for x in LB))
+    for h in HW:
+        a = np.array(R[h])
+        if len(a) >= 30: print("  %-6s " % ("%d주 뒤" % h) + " ".join("%7.0f%%" % x for x in np.histogram(a, bins=CUT)[0] / len(a) * 100))
     if DV:
         dv = np.array(DV) * 100; db = np.array(DB) * 100
         print("\n하루 등락(일봉 수익률의 표준편차, %) — 켜진 뒤 20거래일 vs 켜지기 전 20거래일: 중앙 %.1f%% vs %.1f%% · 평균 %.1f%% vs %.1f%% (%d건)" % (np.median(dv), np.median(db), dv.mean(), db.mean(), len(dv)))
