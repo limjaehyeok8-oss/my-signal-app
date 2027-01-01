@@ -1358,6 +1358,10 @@
     .pkSlider .pkPage .pkRow:first-child { padding-top: 8px !important; }
     .coinCard .recSpark { height: 104px; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.08); }
 .anAbout{margin:8px 0 4px;padding:7px 11px;border-radius:10px;background:var(--card2);border-left:3px solid #3182f6;font-size:13.5px;line-height:1.45;color:var(--txt)}.anAbout b{color:#6ea8ff;font-weight:800}.anAbout small{display:block;font-size:10.5px;color:var(--sub);margin-bottom:1px;font-weight:700}.anAbout:empty{display:none}
+.anAbout .abHd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;font-size:15px}
+.anAbout .abG{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(127,127,127,.18)}
+.anAbout .abG0{background:rgba(61,220,151,.18);color:#2fbf85}.anAbout .abG1{background:rgba(255,200,87,.2);color:#d99a1f}
+.anAbout .abR{display:flex;gap:10px;font-size:13.5px;line-height:1.7;color:var(--txt)}.anAbout .abR i{flex:0 0 62px;font-style:normal;color:var(--sub);font-size:12.5px}
 .anShort{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(229,72,77,.22);color:#ff7378;vertical-align:middle;white-space:nowrap}.anShort.hot{background:#e5484d;color:#fff}
 .anHaM{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(59,130,246,.2);color:#6ea8ff;vertical-align:middle;white-space:nowrap}
 .anStop{margin:6px 0 0;font-size:15px;font-weight:800;color:var(--txt)}.anStop.long{margin-top:3px;color:var(--sub)}
@@ -2885,7 +2889,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           if (pc < po) symEl.appendChild(mkEl("span", "anHaM", "🕯️ 하이킨아시 월봉 음봉 - 매도"));
         }).catch(() => {});
                 if (sym) bbGet(sym, "w").then((d) => { if (!d || !d.ok || !symEl.isConnected) return; const dv = weeklyDiv(d), db = weeklyDiv(d, true); if (dv) symEl.appendChild(mkEl("span", "anHaM anDv", "📉 주봉 " + (dv.length >= 3 ? "삼중 " : "") + "하락 다이버")); if (db) symEl.appendChild(mkEl("span", "anHaM", "📈 주봉 " + (db.length >= 3 ? "삼중 " : "") + "상승 다이버")); }).catch(() => {});   // 주봉 하락 다이버 배지
-        { const ab = mk("anAbout", ""); pre.appendChild(ab); aboutFor(sym).then((t) => { if (t && ab.isConnected) { const k = t.indexOf(":"), nm = k > 0 ? t.slice(0, k) : "", ds = k > 0 ? t.slice(k + 1).trim() : t;  if (nm) ab.appendChild(mkEl("b", null, nm + " ")); ab.appendChild(document.createTextNode(ds.length > 30 ? "" : ds)); } else if (!t) ab.dataset.none = "1"; }); }        // 이 종목이 뭐 하는 곳인지 한 줄
+        { const ab = mk("anAbout", ""); pre.appendChild(ab); Promise.all([aboutFor(sym), sectorFor(sym)]).then(([t, g]) => { if (ab.isConnected) aboutCard(ab, sym, t, g); }); }        // 뭐 하는 곳 · 왜 필요 · 경쟁사 + 분야 중요도
         { const bb = pick("[채권 ETF로 보면]"); if (bb) {                                   // 채권 ETF: 그래프 위주 + 짧은 글
             const bx = mk("anBond"); bx.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(80,160,255,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
             const hb = document.createElement("b"); hb.textContent = "🛡️ 금리와 이 ETF"; hb.style.color = "var(--txt)"; bx.appendChild(hb);
@@ -4656,10 +4660,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
       if (rk) {
         b.style.cssText += ";padding:14px 16px;border-radius:20px";
-        const hd = mkEl("div"); hd.style.cssText = "display:flex;justify-content:space-between;align-items:baseline"; hd.appendChild(mkEl("b", null, "하락 위험 " + ["낮음", "보통", "높음"][lvl])); const big = mkEl("span", null, rk.p + "%"); big.style.cssText = "font-size:24px;font-weight:800"; hd.appendChild(big); b.appendChild(hd);
+        const hd = mkEl("div"); hd.style.cssText = "display:flex;justify-content:space-between;align-items:baseline"; hd.appendChild(mkEl("b", null, "30일 안에 -10% 넘게 빠질 위험 " + ["낮음", "보통", "높음"][lvl])); const big = mkEl("span", null, rk.p + "%"); big.style.cssText = "font-size:24px;font-weight:800"; hd.appendChild(big); b.appendChild(hd);
         const bar = mkEl("div"); bar.style.cssText = "display:flex;gap:4px;margin-top:8px"; ["#3ddc97", "#ffc857", "#ff6b73"].forEach((c, q) => { const sg = mkEl("div"); sg.style.cssText = "flex:1;height:10px;border-radius:99px;background:" + (q <= lvl ? c : "rgba(127,127,127,.25)"); bar.appendChild(sg); }); b.appendChild(bar);
         const lb = mkEl("div"); lb.style.cssText = "display:flex;justify-content:space-between;font-size:11.5px;opacity:.75;margin-top:4px"; ["낮음 10%↓", "보통", "높음 25%↑"].forEach((t) => lb.appendChild(mkEl("span", null, t))); b.appendChild(lb);
-        const why = mkEl("div", null, "30일 안 -10%↓ 확률 · 흔들림 연 " + Math.round(rk.vol * 100) + "% · 40주선 " + (rk.g >= 0 ? "+" : "") + Math.round(rk.g * 100) + "%"); why.style.cssText = "font-size:12px;opacity:.8;margin-top:8px"; b.appendChild(why); b.title = "과거 비슷한 흔들림·위치였던 날 기준 (미국+한국 약 440종목 5년, 11만 건, 생존 종목 위주)"; }
+        const why = mkEl("div", null, "비슷했던 과거 100번 중 " + rk.p + "번 · 흔들림 연 " + Math.round(rk.vol * 100) + "% · 40주선 " + (rk.g >= 0 ? "+" : "") + Math.round(rk.g * 100) + "%"); why.style.cssText = "font-size:12px;opacity:.8;margin-top:8px"; b.appendChild(why); b.title = "과거 비슷한 흔들림·위치였던 날 기준 (미국+한국 약 440종목 5년, 11만 건, 생존 종목 위주)"; }
       else b.appendChild(mkEl("b", null, nm[0] + " 하락 위험 " + (got >= tot ? "낮음" : got >= tot - 1 ? "보통" : "높음") + " " + got + "/" + tot + (tot === 4 ? " · 30일 안에 -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       if (!rk) b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
@@ -7989,6 +7993,22 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function aboutFor(sym) {
       if (!aboutP) aboutP = fetch("data/about.json?v=2").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
       return aboutP.then((m) => m[String(sym || "").toUpperCase()] || "");
+    }
+    // 분야 묶음·중요도 (data/sectors.json: 중요도는 "앞으로 꼭 필요한 분야인가"를 사람이 정한 값)
+    let secP = null;
+    function sectorFor(sym) {
+      if (!secP) secP = fetch("data/sectors.json?v=1").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      return secP.then((a) => a.find((g) => g.t.indexOf(String(sym || "").toUpperCase()) >= 0) || null);
+    }
+    function aboutCard(ab, sym, t, g) {
+      if (!t) { ab.dataset.none = "1"; return; }
+      const cut = (x) => { const k = x.indexOf(":"); return k > 0 ? [x.slice(0, k), x.slice(k + 1).trim()] : ["", x]; }, me = cut(t);
+      if (!g) { if (me[0]) ab.appendChild(mkEl("b", null, me[0] + " ")); ab.appendChild(document.createTextNode(me[1].length > 30 ? "" : me[1])); return; }
+      const hd = mkEl("div", "abHd"); hd.appendChild(mkEl("b", null, me[0] || sym)); hd.appendChild(mkEl("span", "abG abG" + "상중하".indexOf(g.g), "중요도 " + g.g + " · " + g.n)); ab.appendChild(hd);
+      const row = (k, v) => { const r = mkEl("div", "abR"); r.appendChild(mkEl("i", null, k)); const c = mkEl("span", null, v); r.appendChild(c); ab.appendChild(r); return c; };
+      row("하는 일", me[1]); row("쉽게", g.d); row("왜 필요", g.w);
+      const peers = g.t.filter((x) => x !== String(sym).toUpperCase()).slice(0, 3);
+      if (peers.length) { const c = row(g.c ? "경쟁사" : "비슷한 곳", peers.join(" · ")); Promise.all(peers.map(aboutFor)).then((a) => { c.textContent = a.map((x, i) => cut(x)[0] || peers[i]).join(" · "); }); }
     }
     function trendOf(d) {
       try { const t = String(d.tr || "").split("|"); if (t.length < 3 || (!t[0] && !t[1])) return null; const sh = t[0], md = t[1], lg = t[2] || null;
