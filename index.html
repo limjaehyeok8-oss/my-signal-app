@@ -7847,6 +7847,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       else if (mark === "clover") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 5, fill: "#64dd17", stroke: "#fff", "stroke-width": 0.8 });
       else if (mark === "bb") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 4.5, fill: "none", stroke: "#00e676", "stroke-width": 1.8 });
       el.textContent = ""; el.appendChild(svg);
+      if (hid && window.ResizeObserver) { const ro = new ResizeObserver(() => { if (svg.parentNode !== el) ro.disconnect(); else if (el.clientWidth) { ro.disconnect(); drawSpark(el, d, mark); } }); ro.observe(el); }   // 숨겨진 채 그려서 늘어난 글씨·점: 보이게 되면 실제 폭으로 다시 그림
     }
     // 미니차트: 지난번에 받은 차트는 폰에 저장해 두고 바로 그린 뒤(1시간 안이면 서버에 안 물어봄), 오래됐으면 뒤에서 새로 받아 바꿔 그림
     let sparkLs = null; const SPK_FRESH = 30 * 60 * 1000;
