@@ -1905,7 +1905,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .mkScore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} @media (min-width:700px){.mkScore{grid-template-columns:repeat(4,minmax(0,1fr))}}
     .mkScore>*{grid-column:1/-1;min-width:0} .mkScore>.mkRow{grid-column:auto;background:rgba(127,140,160,.12);border:0;border-radius:12px;margin:0;cursor:pointer;text-align:left}
     .mkScore>.mkRow.open{grid-column:1/-1} .mkScore>.mkRow .mkTop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:11.5px} .mkScore .mkStar{display:none}
-    .mkScore .mkNum{font-size:20px} .mkScore .sGood .mkNum{color:var(--up)} .mkScore .sBad .mkNum{color:var(--down)}
+    .mkScore .mkNum{font-size:20px} .mkScore .mkNum em{font-style:normal;font-size:11.5px;font-weight:800;margin-left:7px;padding:2px 7px;border-radius:99px;background:rgba(127,140,160,.2);vertical-align:3px} .mkScore .sGood em{background:rgba(240,68,82,.18)} .mkScore .sBad em{background:rgba(49,130,246,.2)} .mkScore .sGood .mkNum{color:var(--up)} .mkScore .sBad .mkNum{color:var(--down)}
     .mkScore>.mkRow .mkBar,.mkScore>.mkRow:not(.open) .mkVal{display:none}
     .ddSec{cursor:pointer} .ddSec:not(.open) .ddPast,.ddSec:not(.open) .mkTop+.sub{display:none!important}
     /* 업종·테마 등락: 많이 오른/내린 것만 먼저 */
@@ -8634,7 +8634,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const top = mkEl("div", "mkTop"); const nm = mkEl("span", null, x.name);
         { const IMP = [["고용", 5], ["근원", 5], ["CPI", 5], ["실업률", 4], ["소매판매", 4], ["PPI", 3], ["실업수당", 3], ["소비자 심리", 3], ["산업생산", 2]], hit = x.g === "econ" ? IMP.find((q) => x.name.indexOf(q[0]) > -1) : null;   // 시장에 미치는 영향이 큰 지표일수록 별이 많아요
           if (hit) { const st = mkEl("span", "mkStar", "★".repeat(hit[1]) + "☆".repeat(5 - hit[1])); st.title = "중요도 " + hit[1] + "/5"; nm.appendChild(document.createTextNode(" ")); nm.appendChild(st); } }
-        top.appendChild(nm); top.appendChild(mkEl("b", "mkNum", String(x.score))); row.appendChild(top); row.classList.add(x.score >= 60 ? "sGood" : x.score >= 40 ? "sMid" : "sBad");
+        top.appendChild(nm); { const v = mkEl("b", "mkNum", String(x.score)); v.appendChild(mkEl("em", null, x.score >= 60 ? "좋음" : x.score >= 40 ? "중간" : "나쁨")); top.appendChild(v); } row.appendChild(top); row.classList.add(x.score >= 60 ? "sGood" : x.score >= 40 ? "sMid" : "sBad");
         row.appendChild(mkEl("div", "mkVal", x.val));
         const bar = mkEl("div", "mkBar"); const fill = document.createElement("i"); fill.style.width = x.score + "%"; bar.appendChild(fill); bar.appendChild(document.createElement("u")); row.appendChild(bar);
         row.appendChild(mkEl("div", "mkTip", x.tip + " (" + x.good + ")"));
