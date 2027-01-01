@@ -2048,8 +2048,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     setTimeout(() => { try {
       const host = $("list"); if (!host || $("recAutoBar")) return;
       const bar = mkEl("div"); bar.id = "recAutoBar"; bar.style.cssText = "margin:0 0 8px";
-      const b = botRecBtn(), hint = mkEl("div", "alertHint", "꺼져 있어요. 켜면 추천 종목이 오를 때 보유 목록에 자동으로 들어와요."); hint.style.cssText = "font-size:12px;margin:4px 2px 0";
-      const p0 = b._paint; b._paint = () => { p0(); hint.style.display = botRec ? "none" : "block"; }; b._paint();
+      const b = botRecBtn(), hint = mkEl("div", "alertHint", "👉 추천 자동 편입을 켜 보세요. 켜면 추천 종목이 오를 때 보유 목록에 자동으로 들어오고, 내려가면 알아서 정리해요."); hint.style.cssText = "font-size:13px;font-weight:700;margin:6px 0 0;padding:9px 12px;border-radius:12px;background:rgba(61,220,151,.13);color:var(--accent,#3ddc97)";
+      let t0 = 0; try { t0 = +localStorage.getItem("sigRecNudge") || 0; if (!t0) { t0 = Date.now(); localStorage.setItem("sigRecNudge", String(t0)); } } catch (e) { t0 = Date.now(); }
+      const nudge = () => Date.now() - t0 < 7 * 7 * 86400000;      // 처음 본 날부터 7주일(49일) 동안만 권유
+      const p0 = b._paint; b._paint = () => { p0(); hint.style.display = (!botRec && nudge()) ? "block" : "none"; }; b._paint();
       bar.appendChild(b); bar.appendChild(hint); host.parentNode.insertBefore(bar, host);
     } catch (e) {} }, 0);
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
