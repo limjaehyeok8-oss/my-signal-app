@@ -1,0 +1,55 @@
+찾기 '3년후 연구소': 966923자 
+    UCytoDtGoxhSBDBs78yO0bkQ 3년후 연구소 @3YearOutlookLab 구독자 1.8만명
+    UCsU3fr78Lyzjp2RGLoQIdbw 생존연구소 @생존연구소1 구독자 113만명
+    UCCZuPaEp6mdRdb57p_JfoZw 첫집 연구소 @첫집연구소 구독자 2.44천명
+    UCQIyAcoLsO3L0RMFQk7YMYA 김영익의 경제스쿨 @김영익 구독자 35.7만명
+    UCG6xY84SKTHD3nuNvSyx-wg 월급연구소 @SALARYLAB777 구독자 6명
+    UC4p0il_X8hZKuH1HZ7KbIKg 타임라인(Timeline) 코리아,역사 꿀잼 연구소 @ngy9TimeSlip_KR 구독자 243명
+찾기 '3년 후 연구소': 994202자 
+    UCMGLnPHUBeKURQjYk9ogX5Q 이승훈부동산연구소  @leeseunghoonestatelab 구독자 14만명
+    UCytoDtGoxhSBDBs78yO0bkQ 3년후 연구소 @3YearOutlookLab 구독자 1.8만명
+    UCRBITynzcTBJqnt6VatjW0A 정주행연구소 @정주행연구소-e7o 구독자 5.84천명
+    UCJN8yfW2p6Gd8-wZ04pGAkg [제이디 부자연구소, JD Rich Lab] 소장 조던  @제이디부자연구소JDRich 구독자 9.02만명
+    UCa7CWlW9HSPFnunwNP5FuZA 대구누수연구소 @MR.water_leakage 구독자 5.08천명
+    UCcb-9l2WZuQFxIzESlHIF1Q 연애공식연구소 @shortdrama-123-i9l 구독자 7.48천명
+찾기 '삼년후연구소': 918732자 
+    UCytoDtGoxhSBDBs78yO0bkQ 3년후 연구소 @3YearOutlookLab 구독자 1.8만명
+✅ NIST 보안 0개
+    
+❌ NIST CSRC <HTTPError 404: 'Not Found'>
+✅ CISA 10개
+    Wed, 30 Dec 26 12:00:00 + | USG Follow-Up Joint Statement on Post Quantum Cryptography
+    Wed, 02 Dec 26 12:00:00 + | Joint Statement on Recent Advances in Cryptographic and Cybersecurity 
+    Mon, 09 Nov 26 12:00:00 + | CISA Announces Enhanced Reporting Form for Cyber Incidents
+✅ 비트코인 개발 Optech 10개
+    2027-01-01T00:00:00+00:00 | Bitcoin Optech Newsletter #437
+    2026-12-22T00:00:00+00:00 | Bitcoin Optech Newsletter #436 Recap Podcast
+    2026-12-18T00:00:00+00:00 | Bitcoin Optech Newsletter #436: 2026 Year-in-Review Special
+❌ 솔라나 <HTTPError 429: 'Too Many Requests'>
+❌ 코인데스크 <HTTPError 429: 'Too Many Requests'>
+✅ 한경 증권 50개
+    Fri, 01 Jan 2027 17:24:23 | M7 성적표 열어보니...애플 24% 오를 때 엔비디아 28% 급락
+    Fri, 01 Jan 2027 17:00:02 | SK하이닉스 하루 만에 1조 넘게 팔더니…개미들 돌연 '변심' [한경우의 돈 되는 데이터]
+    Fri, 01 Jan 2027 16:40:50 | 오늘의 프리미엄9 콘텐츠 다이제스트(1월 1일)
+❌ 매경 증권 <HTTPError 403: 'Forbidden'>
+✅ 연합 경제 120개
+    Fri, 1 Jan 2027 19:48:43  | 테슬라, 모델Y·모델3 가격 최대 170만원 기습 인상
+    Fri, 1 Jan 2027 18:48:47  | [부고] 정남희(기획예산처 자산운용준비단장)씨 모친상
+    Fri, 1 Jan 2027 15:00:00  | [연합뉴스 이 시각 헤드라인] - 15:00
+✅ 연합인포맥스 50개
+    2027-01-01 15:44:07 | 中 &quot;美 커넥티드 차량 안보법에 단호히 대응할 것&quot;
+    2027-01-01 15:28:52 | 캐나다 총리 &quot;美 車관세 부당…시행 땐 주저 없이 조치&quot;
+    2027-01-01 15:21:13 | 트럼프, 캐나다 車관세 25→35%로 인상…부품도 35%
+✅ CNBC 30개
+    Thu, 31 Dec 2026 23:22:08 | Trump hikes Canada auto tariffs to 35%
+    Fri, 01 Jan 2027 05:01:01 | The strongest El Niño in decades is set to push up shipping and food p
+    Fri, 01 Jan 2027 08:05:30 | Will the Iran war end in 2027? Why experts see a prolonged standoff
+❌ 토큰포스트 <HTTPError 403: 'Forbidden'>
+✅ 블록미디어 10개
+    Fri, 01 Jan 2027 12:21:34 | 비트코인 2027년 전망, 1만~14만달러…극단적 약세론 극복이 과제
+    Fri, 01 Jan 2027 10:37:33 | 엑스알피 2027년 전망 1.20~21.50달러, 전문가 편차 여전히 커
+    Fri, 01 Jan 2027 06:53:20 | 템플턴의 14가지 예측, “사토시 정체 밝혀진다”
+✅ 유튜브 RSS 시험(구글 개발자) 15개
+    2026-12-23T20:00:01+00:00 | Hardware hacking with Gemini Neon in Google Antigravity
+    2026-12-22T17:00:15+00:00 | What's new in Nano Banana 3
+    2026-12-22T00:00:31+00:00 | Introducing Gemini Titanium, a new cybersecurity model for defenders
