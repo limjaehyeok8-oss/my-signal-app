@@ -1597,6 +1597,11 @@
 #analysisText .anTop,.anText .anTop{gap:8px;flex-wrap:wrap}
 #analysisText .anTrend,.anText .anTrend{margin:10px 0 12px}
 html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}html[data-theme="light"] .tossBtn.ok:not(.big){background:#e3f7ee;color:#0b7a4b}
+
+    /* 일봉·주봉·월봉·예상·파동 탭: 한 덩어리 분할 버튼 */
+    .tfb { display: flex; gap: 3px; padding: 4px; background: var(--card2, rgba(255,255,255,.06)); border-radius: 14px; margin: 6px 0 10px; }
+    .tfb button { flex: 1 1 0; min-width: 0; padding: 8px 2px !important; border: none !important; background: transparent !important; color: var(--sub); font-size: 13px !important; font-weight: 700; border-radius: 10px; white-space: nowrap; box-shadow: none !important; transition: background .15s, color .15s; }
+    .tfb button.on { background: linear-gradient(135deg, #3ddc97, #4da3ff) !important; color: #06281c !important; box-shadow: 0 2px 8px rgba(61,220,151,.28) !important; }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -2439,10 +2444,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             const box = mk("anTrend"); box.appendChild(mk("anTrH " + (/상승 중 눌림|하락 중 반등|횡보/.test(hd) ? "" : /추세 상승/.test(hd) ? "up" : "down"), hd));
             const row = mk("anTrR");
             (/단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || "") || []).slice(1).forEach((v, i) => row.appendChild(mk("anTrC " + (v === "상승" ? "up" : v === "하락" ? "down" : ""), ["단기", "중기", "장기"][i] + " " + v)));
-            box.appendChild(row); if (L[2] && L[2].indexOf("🛑") !== 0) box.appendChild(mk("anTrP", L[2])); pre.appendChild(box); stopTxt = (L.find((x) => x.indexOf("🛑") === 0) || "");
+            box.appendChild(row); pre.appendChild(box); stopTxt = (L.find((x) => x.indexOf("🛑") === 0) || "");
             try { const m3 = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || ""); const key = String(sym || "").toUpperCase();   // 분석 화면이 방금 계산한 추세로 카드의 추세 표시도 맞춤 (카드는 최대 1시간 전 값일 수 있어서)
               if (m3 && key) { const tr = [m3[1], m3[2], m3[3] === "-" ? "" : m3[3]].join("|"); const sc0 = sparkCache[key] || ((sparkStore()[key] || {}).d); if (sc0) { sc0.tr = tr; sparkSave(); paintTrends(); } } } catch (e) {} } }
-        if (one) pre.appendChild(mk("anOne", (one.replace(/\s*\(-?\d+점\)/, "").split(/(?<=[.!?])\s/)[0] || "").replace(/\.$/, "")));   // 첫 문장만
         if (stopTxt) stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => pre.appendChild(mk("anStop" + (i ? " long" : ""), (i ? "🛡️ " : "🛑 ") + x)));   // 손절선 · 장기 손절선
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
