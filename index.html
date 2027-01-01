@@ -1656,6 +1656,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .anTrend { padding: 10px 12px; margin-top: 8px; } #analysis #analysisText .anTrH { font-size: 15px; }
     #analysis #analysisText .anWhy { font-size: 13px !important; } #analysis #analysisText .anNote { font-size: 13px; padding: 9px 12px; }
     #analysis #analysisText .tfb button { font-size: 13px; padding: 8px 4px; }
+
+    #analysis .anAbout, .anText .anAbout { border: none !important; background: none !important; padding: 2px 2px !important; font-size: 13px; color: var(--sub); }
+    #analysis .anBizTx, .anText .anBizTx { display: none !important; }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -2496,7 +2499,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           why.style.cssText = "margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,127,127,.10);font-size:12.5px;line-height:1.6;color:var(--sub)";
           const L = sigWhyLines(sym, isB, ago, bot, pick("[현재 종목 상황]"));
           why.appendChild(Object.assign(document.createElement("b"), { textContent: (isB ? "매수" : "매도") + " 이유", style: "color:var(--txt)" }));
-          { const wrp = document.createElement("div"); wrp.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"; L.join(" · ").split(" · ").map((x) => x.trim()).filter(Boolean).forEach((t) => { const c = document.createElement("span"); c.textContent = t; c.style.cssText = "padding:5px 10px;border-radius:999px;background:rgba(127,127,127,.16);font-size:12.5px;font-weight:600;color:var(--txt)"; wrp.appendChild(c); }); why.appendChild(wrp); }
+          { const wrp = document.createElement("div"); wrp.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"; L.join(" · ").split(" · ").map((x) => x.trim()).filter((x) => x && !/^(단기|중기|장기)\s?[↑↓→]$/.test(x)).forEach((t) => { const c = document.createElement("span"); c.textContent = t; c.style.cssText = "padding:5px 10px;border-radius:999px;background:rgba(127,127,127,.16);font-size:12.5px;font-weight:600;color:var(--txt)"; wrp.appendChild(c); }); why.appendChild(wrp); }
           pre.appendChild(why);
           if (isB && isUsStock(sym) && top.nextSibling) holdCheck(sym, ago, (/\((\d+\/\d+)\)/.exec(botL[1] || "") || [])[1] || "", pre.querySelector(".anSig"), why);
         }
