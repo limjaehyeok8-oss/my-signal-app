@@ -2080,6 +2080,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       } catch (e) {}
     })();
   </script>
+<style>
+#coinGuide{margin:16px 0 0}
+#coinGuide h5{margin:0 0 8px;font-size:14px}
+.cgGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:700px){.cgGrid{grid-template-columns:repeat(4,1fr)}}
+.cgT{background:rgba(127,140,160,.12);border-radius:14px;padding:12px}
+.cgT b{display:block;font-size:13px;margin-bottom:4px}
+.cgT span{display:block;font-size:12.5px;opacity:.75}
+</style>
 </head>
 <body>
   <h2 class="topBar"><span><span class="tIco">📈 </span><span class="gt">주식 알리미</span></span><span class="topR"><button id="refBtn" aria-label="새로고침">🔄</button><span id="mktChip" class="mktChip"></span><button id="toggle">알림 받기</button><button id="bellBtn" aria-label="받은 알림">🔔<i id="alertCnt"></i></button><button id="setBtn" aria-label="설정">⚙️</button></span></h2>
@@ -2399,17 +2408,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     <div class="pkChips" id="coinFav" style="margin:0 0 10px"></div>
     <div id="coinDet"></div>
     <div id="coinList"></div>
-    <details class="mkCard" id="coinGuide">
-      <summary style="font-weight:700;font-size:15px;cursor:pointer">📏 코인은 PER이 없는데, 뭘 보고 판단하나요?</summary>
-      <div class="mkP">주식은 회사가 버는 이익이 있어서 PER(주가÷이익)로 싼지 비싼지 봐요. 코인은 대부분 이익이 없어서 아래 기준들을 섞어서 봐요. 코인을 검색하면 계산할 수 있는 건 자동으로 계산해 보여줘요.</div>
-      <div class="mkP"><b>① 코인판 PER (시가총액 ÷ 1년 수수료)</b><br>사람들이 그 네트워크를 쓰면서 내는 수수료가 '매출'이에요. 배수가 낮을수록 쓰임새에 비해 싸요. 수수료가 거의 없는 코인(밈코인 등)은 이 기준으로는 값을 매길 수 없어요.</div>
-      <div class="mkP"><b>② 유통률 (풀린 물량 ÷ 전체 물량)</b><br>아직 안 풀린 물량이 많으면 앞으로 계속 시장에 나와 가격을 눌러요. 80% 이상이면 부담이 적고, 50% 아래면 주의해요.</div>
-      <div class="mkP"><b>③ 추세 배수 (현재가 ÷ 200일 평균)</b><br>0.8배 아래는 역사적으로 싼 구간, 2.4배 위는 과열로 보는 경험칙이에요. 비트코인에서 잘 맞았고 알트는 참고만 하세요.</div>
-      <div class="mkP"><b>④ 회전율 (하루 거래대금 ÷ 시가총액)</b><br>너무 낮으면 팔 때 안 팔리고, 너무 높으면 단타가 몰린 상태예요.</div>
-      <div class="mkP"><b>⑤ 비트코인만 보는 것</b><br>반감기(4년마다 새로 나오는 양이 절반), 온체인 지표(MVRV: 지금 가격 ÷ 사람들이 산 평균 가격) 등이 있어요. 이건 이 앱에서 아직 계산하지 않아요.</div>
-      <div class="mkP"><b>미래 가치를 볼 때 질문</b><br>· 실제로 쓰는 사람이 늘고 있나 (수수료·거래 수가 늘어나나)<br>· 물량이 앞으로 얼마나 더 풀리나<br>· 비슷한 일을 하는 경쟁 코인보다 왜 나은가<br>· 시가총액이 이미 너무 크지 않나 (10배 오르려면 시총이 얼마가 돼야 하나)</div>
-      <div class="mkP">이 숫자들은 참고용이에요. 코인은 주식보다 '심리와 유동성'에 훨씬 크게 움직여서, 지표가 좋아도 떨어질 수 있어요.</div>
-    </details>
+    <div id="coinGuide"><h5>📏 코인 보는 법</h5><div class="cgGrid"><div class="cgT"><b>수수료 배수</b><span>낮을수록 쌈</span></div><div class="cgT"><b>유통률</b><span>80%↑ 좋음</span><span>50%↓ 나쁨</span></div><div class="cgT"><b>200일 평균 대비</b><span>0.8배↓ 쌈</span><span>2.4배↑ 과열</span></div><div class="cgT"><b>회전율</b><span>너무 낮음·높음 주의</span></div></div></div>
   </div>
 
   <div id="fgView" style="display:none">
