@@ -1809,6 +1809,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #pickList .krSw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#aab4c3;transition:left .15s}
     #pickList .krSw.on i{background:#3ddc97}
     #pickList .krSw.on i::after{left:19px;background:#fff}
+    /* 내가 산 종목 테두리 */
+    #list .frCard{position:relative}
+    #list .frCard>i.mineFrame{display:none;position:absolute;box-sizing:border-box;border:2px solid #3ddc97;border-radius:22px;pointer-events:none;z-index:1}
     /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
     .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
     .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
@@ -7665,7 +7668,24 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (sell) { const sl = mkEl("div", "whySell"); sl.appendChild(mkEl("small", null, "팔 때 · ")); sl.appendChild(mkEl("b", null, sell)); box.appendChild(sl); }
       return box;
     }
+    let mineRO = null;
+    function mineFrame() {                                        // 내가 산 종목만 테두리 하나로 묶기 (카드는 그대로, 위에 선만 얹음)
+      const card = document.querySelector("#list .frCard"); if (!card) return;
+      let f = card.querySelector(":scope > i.mineFrame"); if (!f) { f = mkEl("i", "mineFrame"); card.appendChild(f); }
+      const draw = () => {
+        const mine = [];
+        for (const el of card.children) { if (el.classList.contains("botGrp")) break; if (el.querySelector(":scope > .frRow")) mine.push(el); }
+        const bot = card.querySelector(":scope > .botGrp");
+        if (!mine.length || !bot || !mine[0].offsetHeight) { f.style.display = "none"; return; }
+        const a = mine[0], z = mine[mine.length - 1];
+        f.style.display = "block"; f.style.top = (a.offsetTop - 5) + "px"; f.style.left = (a.offsetLeft - 5) + "px"; f.style.width = (a.offsetWidth + 10) + "px"; f.style.height = (z.offsetTop + z.offsetHeight - a.offsetTop + 10) + "px";
+      };
+      if (mineRO) mineRO.disconnect();
+      if (window.ResizeObserver) { mineRO = new ResizeObserver(draw); mineRO.observe(card); [...card.children].forEach((el) => { if (el !== f) mineRO.observe(el); }); }
+      draw();
+    }
     function updateSummary() {
+      mineFrame();
       const box = $("holdSum"); if (!box) return;
       const rows = [...document.querySelectorAll("#list .frRow[data-avg]")];
       let sum = 0, n = 0, up = 0, dn = 0;
