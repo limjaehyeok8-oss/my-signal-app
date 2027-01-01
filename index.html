@@ -7916,11 +7916,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const cUp = cvar("--up"), cDn = cvar("--down"), ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", hid ? "100%" : W); svg.setAttribute("height", hid && getComputedStyle(el).aspectRatio !== "auto" ? "100%" : H); svg.style.display = "block"; if (hid) { svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); }   // 숨겨진 탭(코인 등)에서 그리면 폭을 몰라 왼쪽에만 그려지던 문제: 칸 폭에 맞춰 늘림
       const add = (tag, at) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
-      for (let i = 0; i < n; i++) {
-        const col = d.c[i] >= d.o[i] ? cUp : cDn, x = X(i);
-        add("line", { x1: x, x2: x, y1: Y(d.h[i]), y2: Y(d.l[i]), stroke: col, "stroke-width": 1 });
-        add("rect", { x: x - cw / 2, y: Y(Math.max(d.o[i], d.c[i])), width: cw, height: Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i]))), fill: col });
-      }
+      { const wk = ["", ""], bd = ["", ""], f = (v) => v.toFixed(2);                          // 캔들을 하나씩 만들면 1년6개월 차트 한 장에 조각이 780개라 PC에서 2초 멈춤 → 색깔별로 묶어 4조각만 만듦 (모양은 같음)
+        for (let i = 0; i < n; i++) {
+          const k = d.c[i] >= d.o[i] ? 0 : 1, x = X(i);
+          wk[k] += "M" + f(x) + " " + f(Y(d.h[i])) + "V" + f(Y(d.l[i]));
+          bd[k] += "M" + f(x - cw / 2) + " " + f(Y(Math.max(d.o[i], d.c[i]))) + "h" + f(cw) + "v" + f(Math.max(1, Math.abs(Y(d.o[i]) - Y(d.c[i])))) + "h" + f(-cw) + "z";
+        }
+        [cUp, cDn].forEach((col, k) => { if (wk[k]) { add("path", { d: wk[k], stroke: col, "stroke-width": 1, fill: "none" }); add("path", { d: bd[k], fill: col }); } }); }
       const pts = d.m.map((v, i) => v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean);
       if (pts.length > 1) add("polyline", { points: pts.join(" "), fill: "none", stroke: "#ffa63c", "stroke-width": 1.3 });
       if (d.dv && d.dv.length >= 2 && d.dv.every((i) => i >= 0 && i < n)) {                                // 하락 다이버: 가격 고점끼리 잇는 선 + 오른쪽 연장 + 표시
