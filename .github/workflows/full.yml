@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/out && cp sd/picks.json /tmp/out/ && cp -r full /tmp/out/
+          mkdir -p /tmp/out && cp sd/picks.json /tmp/out/ && cp sd/breakout.json /tmp/out/ && cp -r full /tmp/out/
           git fetch origin snapdata:snapdata-old 2>/dev/null || true
           git checkout --orphan snapdata-tmp
           git rm -rf . -q; git clean -fdxq

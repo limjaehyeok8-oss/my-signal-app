@@ -2422,6 +2422,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (score != null) { const n = +score, em = n >= 6 ? "🤩" : n >= 3 ? "😄" : n >= 1 ? "🙂" : n === 0 ? "😐" : n >= -2 ? "😕" : n >= -5 ? "😟" : "🤮"; cell("지표 점수", (n > 0 ? "+" : "") + n); }
         if (kind || mood) cell("성격·장세", (kind.trim() + " · " + mood.trim()).replace(/^ · | · $/g, ""));
         if (st.childElementCount) pre.appendChild(st);
+        if (isUsStock(sym)) boLoad().then((bl) => { const x = (bl || []).find((y) => y.s === sym); if (!x || !st.isConnected || pre.querySelector(".anBox")) return; const w = mk("anBox", "📦 박스권 돌파 " + (x.ag ? x.ag + "일 전" : "오늘") + " (60일 폭 " + x.rg + "% 횡보 후 위로 뚫음) · 과거엔 20일 뒤 오른 비율이 높았지만 수익은 작았어요"); w.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(80,160,255,.12);font-size:12.5px;line-height:1.5"; st.parentNode.insertBefore(w, st.nextSibling); }).catch(() => {});
         if (score != null && isUsStock(sym)) bbGet(sym, "w").then((wd) => {                      // 장기 하락·횡보 종목: 봇·추천은 안 사는데 점수만 +7 🤩로 보이면 사라는 말로 읽힘 → 이름만 바꾸고 표정을 빼고 안내
           if (!(wd && wd.heat && wd.heat.down) || !st.isConnected) return;
           const sm = [...st.querySelectorAll("small")].find((x) => x.textContent === "지표 점수"); if (sm) { sm.textContent = "지금 추세 점수"; const v = sm.nextElementSibling; if (v) v.textContent = v.textContent.split(" ")[0]; }
@@ -7505,6 +7506,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const list = cand.filter(isToday).sort(qSort).slice(0, 6).concat(cand.filter((x) => !isToday(x)).sort(qSort).slice(0, 6)).sort(qSort).slice(0, 10);   // 오늘 신호 6개 + 며칠 전 신호 6개를 섞어서 (며칠 전 것도 밀리지 않게)   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
       paintAiRec(box, have);
       try { paintFlipRec(box, have); } catch (e) {}
+      try { paintBoxRec(box, have); } catch (e) {}
       paintSecRec(box, have);
       try { paintNextHome(box, have); } catch (e) {}
       try { paintKrHome(box); } catch (e) {}
@@ -7756,6 +7758,25 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       box.appendChild(wrap);
     }
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
+    let boList = null;                                                               // 📦 박스 돌파 목록 (러너가 하루 두 번 snapdata/breakout.json 으로 저장 · 구글 호출 없음)
+    function boLoad() { if (boList) return Promise.resolve(boList); return fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/breakout.json?t=" + Math.floor(Date.now() / 600000)).then((r) => r.ok ? r.json() : null).then((j) => { boList = (j && j.list) || []; return boList; }).catch(() => []); }
+    function paintBoxRec(box, have) {
+      boLoad().then((all) => {
+        const list = all.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 12); if (!list.length || !box.isConnected) return;
+        const wrap = mkEl("div", "recBox"), h3 = mkEl("h3", null, "📦 박스권 돌파 " + list.length); h3.style.margin = "0"; wrap.appendChild(h3);
+        wrap.appendChild(mkEl("div", "alertHint", "60일 동안 25% 폭 안에서 횡보하다 위로 뚫은 종목 (3일 이내) · 과거 기록에서 20일 뒤 오른 비율 72% (아무 날 56%), 다만 수익 크기는 평균 +1.1%로 작았어요"));
+        list.forEach((x) => {
+          const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
+          sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          const m = mkEl("div", "rm"), b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+          m.appendChild(b); m.appendChild(mkEl("div", null, "📦 " + (x.ag ? x.ag + "일 전" : "오늘") + " 돌파 · 박스폭 " + x.rg + "% · " + (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+          const bt = mkEl("button", null, "👀 관심");
+          bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "실패"; bt.disabled = false; } } catch (e) { bt.textContent = "실패"; bt.disabled = false; } };
+          recGridAdd(wrap, row, sy, m, bt, x.s);
+        });
+        const nx = box.querySelector(".recBox"); box.appendChild(wrap);
+      });
+    }
     function paintFlipRec(box, have) {                                              // 🔄 주봉 하이킨아시 음봉 → 양봉 전환 (방금 바뀐 종목 · 내년 유망 섹터 먼저)
       if (!recFlip || !recFlip.length) return;
       const all = recFlip.filter((x) => !have[String(x.s).toUpperCase()] && !x.jk && x.a200 !== 0 && lgOk(x) && !(x.tr && trParts(x)[1] === "하락")), list = all.filter((x) => !x.bk).sort(qSort).slice(0, 12), nBk = all.filter((x) => x.bk).length;
