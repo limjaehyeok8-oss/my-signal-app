@@ -1898,6 +1898,16 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #fgInds .ind .top{display:contents} #fgInds .ind .top span{grid-column:1;grid-row:1;font-size:12px;text-align:left} #fgInds .ind .track{grid-column:2;grid-row:1;margin:0} #fgInds .ind .top b{grid-column:3;grid-row:1;font-size:11.5px;text-align:right}
     #fgInds .ind small{display:none} #fgInds .ind.open small{display:block;grid-column:1/-1;grid-row:2;text-align:left}
     #frHold .frCard,html[data-theme="light"] #frHold .frCard{border:1.5px solid rgba(127,140,160,.5)}   /* 친구 테두리 진하게 */
+    /* 시장 화면: 결론 먼저, 나머지는 접기 */
+    #fgView{max-width:760px;margin-left:auto;margin-right:auto}
+    #mktTop .mkVerdict{margin:0 0 14px} .mvChips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px} .mvChips span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:rgba(127,140,160,.18)} .mvChips .bad{color:var(--down)} .mvChips .good{color:var(--up)}
+    .fgFold{background:var(--card);border-radius:14px;padding:0 14px;margin:0 0 8px;text-align:left} .fgFold summary{cursor:pointer;font-weight:700;font-size:14px;padding:13px 0} .fgFold[open]{padding-bottom:12px} .fgSafeFold:has(#fgSafe:empty){display:none}
+    .mkScore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} @media (min-width:700px){.mkScore{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .mkScore>*{grid-column:1/-1;min-width:0} .mkScore>.mkRow{grid-column:auto;background:rgba(127,140,160,.12);border:0;border-radius:12px;padding:8px 10px!important;margin:0;cursor:pointer;text-align:left}
+    .mkScore>.mkRow.open{grid-column:1/-1} .mkScore>.mkRow .mkTop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:11.5px} .mkScore .mkStar{display:none}
+    .mkScore .mkNum{font-size:20px} .mkScore .sGood .mkNum{color:var(--up)} .mkScore .sBad .mkNum{color:var(--down)}
+    .mkScore>.mkRow .mkBar,.mkScore>.mkRow:not(.open) .mkVal{display:none}
+    .ddSec{cursor:pointer} .ddSec:not(.open) .ddPast,.ddSec:not(.open) .mkTop+.sub{display:none!important}
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -2376,6 +2386,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
   </div>
 
   <div id="fgView" style="display:none">
+    <div id="mktTop"></div>
     <div class="secHead"><h3>😨 공포·탐욕 지수</h3></div>
     <div class="fgTabs">
       <button id="fgTabStock" class="on">주식 (CNN)</button>
@@ -2391,15 +2402,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
       <div class="fgCmp" id="fgCmp"></div>
 
-      <h3>최근 추이</h3>
-      <svg id="fgSpark" viewBox="0 0 300 100" preserveAspectRatio="none"></svg>
+      <details class="fgFold"><summary>최근 추이</summary>
+      <svg id="fgSpark" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></details>
 
-      <div id="fgIndBox">
-        <h3>세부 지표 7가지</h3>
+      <details id="fgIndBox" class="fgFold"><summary>세부 지표 7가지</summary>
         <div id="fgInds"></div>
-      </div>
+      </details>
 
-      <div id="fgSafe"></div>
+      <details class="fgFold fgSafeFold"><summary>🛡️ 안전자산</summary><div id="fgSafe"></div></details>
 
       <div id="fgMeta"></div>
     </div>
@@ -5971,7 +5981,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       { const sf = $("fgSafe"); sf.textContent = "";                                       // 안전자산 (공포·탐욕 단계에 맞춘 한 줄 + 대표 ETF)
         if (fgCurrent === "stock") {
           const sc = d.score, tip = sc >= 56 ? "🔥 탐욕 구간이라 현금·안전자산 비중을 조금 늘려 둘 만해요" : sc <= 44 ? "🧊 공포 구간이라 안전자산은 유지하고, 주식은 나눠서 담아볼 만해요" : "😐 중립이라 지금 비중을 유지해도 돼요";
-          sf.appendChild(mkEl("h3", null, "🛡️ 안전자산")); sf.appendChild(mkEl("div", "fgSafeTip", tip));
+          sf.appendChild(mkEl("div", "fgSafeTip", tip));
           [["SGOV", "단기국채", "가격이 거의 안 흔들리고 이자를 받아요. 주식 판 돈 잠깐 둘 때"], ["USFR", "변동금리 국채", "금리가 오르면 이자도 따라 올라요"], ["GLD", "금", "주식이 크게 빠질 때 버텨주는 편이에요"], ["TLT", "장기국채", "금리 오르면 크게 떨어져서 지금은 조심"]].forEach((x) => {
             const r = mkEl("div", "fgSafeRow"); r.appendChild(mkEl("b", null, x[0])); r.appendChild(mkEl("span", "fgSafeN", x[1])); r.appendChild(mkEl("small", null, x[2]));
             r.onclick = () => { showPage("home"); symbolEl.value = x[0]; analyze(x[0]); window.scrollTo({ top: 0, behavior: "smooth" }); }; sf.appendChild(r); });
@@ -6015,9 +6025,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
       const when = d.asOf ? new Date(d.asOf).toLocaleString("ko-KR") : "";
       $("fgMeta").textContent = (fgCurrent === "stock"
-        ? "출처: CNN Fear & Greed Index (S&P 500 등 7개 지표 종합)"
-        : "출처: alternative.me Crypto Fear & Greed Index (비트코인 기준)") +
-        (when ? " · 기준 " + when : "") + " · 투자 판단의 참고용이며 30분마다 갱신돼요.";
+        ? "CNN Fear & Greed"
+        : "alternative.me (비트코인)") +
+        (when ? " · 기준 " + when : "");
     }
 
     function fgSetTab(name) {
@@ -8580,7 +8590,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
     // ===== 🌡️ 시장 점수 + PPI =====
     function paintMarket(r) {
-      const box = $("mkBox"); box.textContent = "";
+      const box = $("mkBox"); box.textContent = ""; $("mktTop").textContent = "";
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "시장 점수를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
       const c = mkEl("div", "mkCard");
       { // 한눈에: 사도 되는 시장인지 (점수 기준, 참고용)
@@ -8589,14 +8599,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           : T >= 40 ? ["mid", "🟡 조금씩만 분할로", "평균 수준이에요 · 소액으로 나눠서, 추세 좋은 종목만"]
           : ["bad", "⛔ 지금은 사지 마세요", "시장이 나빠요 · 새로 사기보다 현금을 늘리고 손절선을 지켜요"];
         const vb = mkEl("div", "mkVerdict " + V[0]); vb.appendChild(mkEl("div", "mvT", V[1])); vb.appendChild(mkEl("div", "mvS", V[2]));
-        const srt = r.items.slice().sort((x, y) => x.score - y.score), nm = (x) => x.name.replace(/^\S+\s/, "").replace(/\s*\(.*$/, "") + " " + x.score + "점";
-        if (srt.length >= 4) vb.appendChild(mkEl("div", "mvW", "발목 잡는 것: " + srt.slice(0, 2).map(nm).join(", ") + " · 받쳐주는 것: " + srt.slice(-2).reverse().map(nm).join(", ")));
-        vb.appendChild(mkEl("div", "mvN", "점수 기준의 참고용이에요 · 투자 조언이 아니에요")); c.appendChild(vb);
+        const srt = r.items.slice().sort((x, y) => x.score - y.score), nm = (x) => x.name.replace(/^\S+\s/, "").replace(/\s*\(.*$/, "") + " " + x.score;
+        if (srt.length >= 4) { const w = mkEl("div", "mvChips"); srt.slice(0, 2).forEach((x) => w.appendChild(mkEl("span", "bad", "▼ " + nm(x)))); srt.slice(-2).reverse().forEach((x) => w.appendChild(mkEl("span", "good", "▲ " + nm(x)))); vb.appendChild(w); }
+        vb.querySelector(".mvS").textContent = "시장 점수 " + r.total + "/100 · " + r.updated; $("mktTop").appendChild(vb);
       }
       c.appendChild(mkEl("h4", null, "🌡️ 시장 점수"));
       const big = mkEl("div", "mkBig"); big.appendChild(document.createTextNode(r.total + " ")); big.appendChild(mkEl("small", null, "/ 100점")); c.appendChild(big);
       c.appendChild(mkEl("div", "mkP", (r.total >= 60 ? "▲ 좋음" : r.total >= 40 ? "● 중립" : "❗ 나쁨") + " · " + r.label + " · 평균(50점)보다 " + (r.diff >= 0 ? "+" : "") + r.diff + "점"));
-      c.appendChild(mkEl("div", "mkVal", "지난 5년과 비교해 지금이 얼마나 좋은지예요. 세로선이 평균(50점). 60점 이상 좋음 · 40~59 중립 · 39 이하 나쁨. 항목을 누르면 설명이 나와요. · " + r.updated + " 기준"));
+      c.appendChild(mkEl("div", "mkVal", "누르면 설명"));
+      c.classList.add("mkScore");
       let econHdr = false;
       const IMPW = [["고용", 5], ["근원", 5], ["CPI", 5], ["실업률", 4], ["소매판매", 4], ["PPI", 3], ["실업수당", 3], ["소비자 심리", 3], ["산업생산", 2]], impOf = (x) => { const q = IMPW.find((z) => x.name.indexOf(z[0]) > -1); return q ? q[1] : 0; };
       const econSorted = r.items.filter((y) => y.g === "econ").map((y, i) => [y, i]).sort((a, b) => impOf(b[0]) - impOf(a[0]) || a[1] - b[1]).map((a) => a[0]); let eIx = 0;
@@ -8606,7 +8617,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const top = mkEl("div", "mkTop"); const nm = mkEl("span", null, x.name);
         { const IMP = [["고용", 5], ["근원", 5], ["CPI", 5], ["실업률", 4], ["소매판매", 4], ["PPI", 3], ["실업수당", 3], ["소비자 심리", 3], ["산업생산", 2]], hit = x.g === "econ" ? IMP.find((q) => x.name.indexOf(q[0]) > -1) : null;   // 시장에 미치는 영향이 큰 지표일수록 별이 많아요
           if (hit) { const st = mkEl("span", "mkStar", "★".repeat(hit[1]) + "☆".repeat(5 - hit[1])); st.title = "중요도 " + hit[1] + "/5"; nm.appendChild(document.createTextNode(" ")); nm.appendChild(st); } }
-        top.appendChild(nm); top.appendChild(mkEl("span", null, x.score + "점 (" + (x.score >= 60 ? "▲ 좋음" : x.score >= 40 ? "● 중립" : "❗ 나쁨") + ")")); row.appendChild(top);
+        top.appendChild(nm); top.appendChild(mkEl("b", "mkNum", String(x.score))); row.appendChild(top); row.classList.add(x.score >= 60 ? "sGood" : x.score >= 40 ? "sMid" : "sBad");
         row.appendChild(mkEl("div", "mkVal", x.val));
         const bar = mkEl("div", "mkBar"); const fill = document.createElement("i"); fill.style.width = x.score + "%"; bar.appendChild(fill); bar.appendChild(document.createElement("u")); row.appendChild(bar);
         row.appendChild(mkEl("div", "mkTip", x.tip + " (" + x.good + ")"));
@@ -8624,7 +8635,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         if (p.hist && p.hist.length > 3) {                                                       // 📈 최근 2년 PPI 전년비 흐름 + 5년 평균선
           const h = p.hist, W = 320, H = 110, L = 28, R = 8, T = 10, B = 16, NS = "http://www.w3.org/2000/svg", all = h.concat(p.avg5 != null ? [p.avg5] : []), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pd = (hi - lo) * 0.15 || 1;
           const X = (k) => L + (W - L - R) * k / (h.length - 1), Y = (v) => T + (H - T - B) * (1 - (v - (lo - pd)) / ((hi + pd) - (lo - pd)));
-          const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + H); sv.style.cssText = "width:100%;height:auto;margin:6px 0 2px";
+          const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 " + W + " " + H); sv.style.cssText = "display:block;width:100%;max-width:460px;height:auto;margin:6px auto 2px";
           const ad = (tag, a, tx) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; sv.appendChild(e); return e; };
           [lo, (lo + hi) / 2, hi].forEach((v) => { ad("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "currentColor", "stroke-opacity": 0.12 }); ad("text", { x: L - 4, y: Y(v) + 3, "text-anchor": "end", "font-size": 9, fill: "currentColor", "fill-opacity": 0.6 }, v.toFixed(1) + "%"); });
           if (p.avg5 != null) { ad("line", { x1: L, x2: W - R, y1: Y(p.avg5), y2: Y(p.avg5), stroke: "#f5b942", "stroke-width": 1.2, "stroke-dasharray": "4 3" }); ad("text", { x: W - R, y: Y(p.avg5) - 3, "text-anchor": "end", "font-size": 9, fill: "#f5b942" }, "5년 평균 " + p.avg5 + "%"); }
@@ -8670,7 +8681,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!r || !r.ok) return;
       const c = mkEl("div", "mkCard"); c.appendChild(mkEl("h4", null, "📉 고점 대비 하락"));
       r.items.forEach((x) => {
-        const sec = mkEl("div"); sec.style.cssText = "margin:12px 0 4px";
+        const sec = mkEl("div", "ddSec"); sec.style.cssText = "margin:12px 0 4px"; sec.onclick = () => sec.classList.toggle("open");
         const hd = mkEl("div", "mkTop"); hd.appendChild(mkEl("span", null, x.name));
         hd.appendChild(mkEl("span", x.dd < 0 ? "down" : "up", (x.dd >= 0 ? "" : "") + x.dd.toFixed(1) + "%")); sec.appendChild(hd);
         const deep = x.past.length ? x.past.reduce((a, b) => (b.d < a.d ? b : a)) : null;
@@ -8679,7 +8690,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         rows.push({ lb: "지금", v: x.dd, now: true });
         const mx = Math.max.apply(null, rows.map((q) => Math.abs(q.v)).concat([20]));
         rows.forEach((q) => {
-          const line = mkEl("div"); line.style.cssText = "display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px";
+          const line = mkEl("div", q.now ? "ddNow" : "ddPast"); line.style.cssText = "display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px";
           const lb = mkEl("span", null, q.lb); lb.style.cssText = "flex:0 0 44px;color:var(--sub)" + (q.now ? ";color:var(--txt);font-weight:800" : "");
           const tr = mkEl("div"); tr.style.cssText = "flex:1;height:8px;border-radius:4px;background:var(--card2)";
           const fl = mkEl("div"); fl.style.cssText = "height:100%;border-radius:4px;width:" + Math.max(2, Math.abs(q.v) / mx * 100) + "%;background:" + (q.now ? "var(--accent,#f59e0b)" : "var(--sub)") + ";opacity:" + (q.now ? 1 : .5);
@@ -8688,7 +8699,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         });
         c.appendChild(sec);
       });
-      c.appendChild(mkEl("div", "mkTip", "최근 15년 중 가장 깊었던 하락 3번과 비교해요. 참고용이에요."));
+      c.appendChild(mkEl("div", "mkVal", "누르면 과거 큰 하락 3번과 비교"));
       box.appendChild(c);
     }
     function loadDD() {
