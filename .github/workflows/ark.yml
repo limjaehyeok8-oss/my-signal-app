@@ -1,0 +1,20 @@
+name: ARK 매일 매매 내역 갱신
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 23 * * 1-5"      # 미국 장 마감 뒤 ARK가 올리는 보유 종목을 받아 어제와 비교
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python tools/ark_build.py
+      - name: 바뀐 게 있으면 저장
+        run: |
+          git config user.name "ark-bot"; git config user.email "ark-bot@users.noreply.github.com"
+          git add data/ark.json data/ark_hold.json
+          git diff --cached --quiet || (git commit -m "ARK 매매 내역 갱신" && git pull --rebase -q && git push)
