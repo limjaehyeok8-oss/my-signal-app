@@ -1631,6 +1631,22 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .anAbout { font-size: 13px; color: var(--sub); border: none; margin: 2px 2px 6px; }
 
     .foldHint { margin: 2px 0 8px; } .foldHint > summary { display: inline-block; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: var(--sub); padding: 4px 10px; border-radius: 999px; background: rgba(127,127,127,.14); } .foldHint > summary::-webkit-details-marker { display: none; } .foldHint[open] > summary { margin-bottom: 6px; }
+
+    /* 전체 다듬기: 제목·카드·버튼·탭을 한 가지 규칙으로 통일 */
+    #homeView h3, .secHead h3 { font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+    #homeView .blk { border-radius: 22px; }
+    .mkCard, .pfCta { border-radius: 20px; }
+    .pfCta { transition: transform .12s ease, background .2s ease; } .pfCta:active { transform: scale(.985); }
+    .pfCta .pfT { font-size: 15.5px; font-weight: 800; letter-spacing: -.2px; } .pfCta .pfS { font-size: 12px; opacity: .72; line-height: 1.4; }
+    #pgNav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; } #pgNav::-webkit-scrollbar { display: none; }
+    #pgNav button { flex: 1 0 auto; border-radius: 999px; font-weight: 800; padding: 10px 16px; border: none; background: var(--card2); color: var(--sub); transition: background .2s ease, color .2s ease; }
+    #pgNav button.on { background: linear-gradient(135deg, #3ddc97, #4da3ff); color: #06281a; }
+    button, .tossBtn, .pfCta, .botSw, summary { -webkit-tap-highlight-color: transparent; }
+    input, select { border-radius: 14px; }
+    .emptyBox { border-radius: 20px; padding: 26px 16px; } .emptyBox .emT { font-weight: 800; font-size: 16px; }
+    .alertHint { line-height: 1.55; }
+    #list .frRow, #wList .frRow { border-radius: 14px; }
+    .tfb button { font-weight: 800; }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
