@@ -6773,7 +6773,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (nwTab === "pq") { NW_PQ.forEach(([d, t]) => { const n = Math.ceil((new Date(d + "T23:59:59") - Date.now()) / 86400000) - 1; if (n < 0) return; const w = mkEl("div", "nwD"); w.appendChild(mkEl("b", null, n ? n + "일 남음" : "오늘")); w.appendChild(mkEl("span", null, t)); box.appendChild(w); }); box.appendChild(mkEl("div", "alertHint", "비트코인은 아직 정해진 날짜가 없어요")); }
       const a = (r[nwTab] || []).filter((x) => x && /^https:\/\//.test(x.u));
       if (!a.length) box.appendChild(mkEl("div", "alertHint", "아직 새 소식이 없어요"));
-      a.slice(0, nwAll ? 10 : 4).forEach((x) => { const l = mkEl("a"); l.href = x.u; l.target = "_blank"; l.rel = "noopener noreferrer"; l.appendChild(mkEl("b", null, x.t)); l.appendChild(mkEl("span", null, x.s + " · " + nwAgo(x.d))); box.appendChild(l); });
+      a.slice(0, nwAll ? 20 : 4).forEach((x) => { const l = mkEl("a"); l.href = x.u; l.target = "_blank"; l.rel = "noopener noreferrer"; l.appendChild(mkEl("b", null, x.t)); l.appendChild(mkEl("span", null, x.s + " · " + nwAgo(x.d))); box.appendChild(l); });
       if (!nwAll && a.length > 4) { const b = mkEl("button", "nwMore", "더 보기 ▾"); b.onclick = () => { nwAll = true; paintNews(); }; box.appendChild(b); }
       if (Date.now() / 1000 - r.at > 86400) box.appendChild(mkEl("div", "alertHint", "마지막으로 모은 때: " + nwAgo(r.at)));
     }
@@ -7991,13 +7991,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     // 종목 한 줄 소개 (data/about.json: 추천에 쓰는 종목 660개. 목록에 없는 종목은 안 보여줌)
     let aboutP = null;
     function aboutFor(sym) {
-      if (!aboutP) aboutP = fetch("data/about.json?v=2").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      if (!aboutP) aboutP = fetch("data/about.json?v=3").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
       return aboutP.then((m) => m[String(sym || "").toUpperCase()] || "");
     }
     // 분야 묶음·중요도 (data/sectors.json: 중요도는 "앞으로 꼭 필요한 분야인가"를 사람이 정한 값)
     let secP = null;
     function sectorFor(sym) {
-      if (!secP) secP = fetch("data/sectors.json?v=1").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      if (!secP) secP = fetch("data/sectors.json?v=2").then((r) => (r.ok ? r.json() : [])).catch(() => []);
       return secP.then((a) => a.find((g) => g.t.indexOf(String(sym || "").toUpperCase()) >= 0) || null);
     }
     function aboutCard(ab, sym, t, g) {
@@ -8006,8 +8006,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!g) { if (me[0]) ab.appendChild(mkEl("b", null, me[0] + " ")); ab.appendChild(document.createTextNode(me[1].length > 30 ? "" : me[1])); return; }
       const hd = mkEl("div", "abHd"); hd.appendChild(mkEl("b", null, me[0] || sym)); hd.appendChild(mkEl("span", "abG abG" + "상중하".indexOf(g.g), "중요도 " + g.g + " · " + g.n)); ab.appendChild(hd);
       const row = (k, v) => { const r = mkEl("div", "abR"); r.appendChild(mkEl("i", null, k)); const c = mkEl("span", null, v); r.appendChild(c); ab.appendChild(r); return c; };
-      row("하는 일", me[1]); row("쉽게", g.d); row("왜 필요", g.w);
-      const peers = g.t.filter((x) => x !== String(sym).toUpperCase()).slice(0, 3);
+      const o = (g.o || {})[String(sym).toUpperCase()] || {};                       // 분야 공통 설명이 안 맞는 종목은 따로 적은 설명을 씀
+      row("하는 일", me[1]); row("쉽게", o.d || g.d); row("왜 필요", o.w || g.w);
+      const peers = o.p || g.t.filter((x) => x !== String(sym).toUpperCase()).slice(0, 3);
       if (peers.length) { const c = row(g.c ? "경쟁사" : "비슷한 곳", peers.join(" · ")); Promise.all(peers.map(aboutFor)).then((a) => { c.textContent = a.map((x, i) => cut(x)[0] || peers[i]).join(" · "); }); }
     }
     function trendOf(d) {
