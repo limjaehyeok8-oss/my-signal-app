@@ -7838,22 +7838,25 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       box.appendChild(wrap);
     }
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
+    let boDeep = [];
     let boList = null;                                                               // 📦 박스 돌파 목록 (러너가 하루 두 번 snapdata/breakout.json 으로 저장 · 구글 호출 없음)
-    function boLoad() { if (boList) return Promise.resolve(boList); return fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/breakout.json?t=" + Math.floor(Date.now() / 600000)).then((r) => r.ok ? r.json() : null).then((j) => { boList = (j && j.list) || []; return boList; }).catch(() => []); }
-    let boAll = false;                                                                // 📦 정배열만 / 전체
+    function boLoad() { if (boList) return Promise.resolve(boList); return fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/breakout.json?t=" + Math.floor(Date.now() / 600000)).then((r) => r.ok ? r.json() : null).then((j) => { boList = (j && j.list) || []; boDeep = (j && j.deep) || []; return boList; }).catch(() => []); }
+    let boMode = "al";                                                                // 📦 정배열 / 📉 바닥권 / 전체
     function paintBoxRec(box, have) {
       boLoad().then((all) => {
-        const base = all.filter((x) => !have[String(x.s).toUpperCase()]), hasAl = base.some((x) => x.al != null), nAl = base.filter((x) => x.al).length, list = base.filter((x) => boAll || !hasAl || x.al).slice(0, 12); if (!base.length || !box.isConnected) return;
+        const base = all.filter((x) => !have[String(x.s).toUpperCase()]), hasAl = base.some((x) => x.al != null), nAl = base.filter((x) => x.al).length, bSet = {}; all.forEach((x) => { bSet[x.s] = x; });
+        const deep = boDeep.filter((x) => !have[String(x.s).toUpperCase()]).map((x) => Object.assign({}, x, { brk: bSet[x.s] ? bSet[x.s].ag : null })).sort((a, b) => ((b.brk != null) - (a.brk != null)) || (b.bx - a.bx) || (a.up - b.up));
+        const mode = boMode === "deep" && !boDeep.length ? "al" : boMode, list = (mode === "deep" ? deep : base.filter((x) => mode === "all" || !hasAl || x.al)).slice(0, 12); if ((!base.length && !deep.length) || !box.isConnected) return;
         const old = box.querySelector(".boRec"); if (old) old.remove();
-        const wrap = mkEl("div", "recBox boRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h3 = mkEl("h3", null, "📦 박스권 돌파 · " + (boAll || !hasAl ? "전체 " + base.length : "정배열 " + nAl)); h3.style.margin = "0"; hd.appendChild(h3);
-        const tg = mkEl("button", null, boAll ? "정배열만" : "전체 보기"); tg.style.cssText = "padding:3px 10px;font-size:12px"; tg.onclick = () => { boAll = !boAll; paintBoxRec(box, have); }; hd.appendChild(tg); wrap.appendChild(hd);
-        wrap.appendChild(mkEl("div", "alertHint", "60일 25% 폭 박스를 3일 안에 위로 뚫은 종목 · 정배열 = 종가>20>60>120일선 · 과거 기록은 평소와 비슷(오른 비율 57% 대 57%)"));
-        if (!list.length) wrap.appendChild(mkEl("div", "alertHint", "정배열인 종목이 아직 없어요"));
+        const wrap = mkEl("div", "recBox boRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px"; const h3 = mkEl("h3", null, "📦 박스권 돌파"); h3.style.margin = "0"; hd.appendChild(h3);
+        const tb = mkEl("div"); tb.style.cssText = "display:flex;gap:4px"; [["al", "정배열 " + (hasAl ? nAl : base.length)], ["deep", "📉 바닥권 " + deep.length], ["all", "전체 " + base.length]].forEach(([k, t]) => { const b = mkEl("button", k === mode ? "on" : "", t); b.style.cssText = "padding:3px 9px;font-size:12px"; b.onclick = () => { boMode = k; paintBoxRec(box, have); }; tb.appendChild(b); }); hd.appendChild(tb); wrap.appendChild(hd);
+        wrap.appendChild(mkEl("div", "alertHint", mode === "deep" ? "1년 고점 대비 -40%↓ 인데 200일선 위로 올라온 종목 · 과거 120일 뒤 중앙 +19% · 사고 20일 안 -10% 찍을 확률 37% (대형 생존주 기록이라 실제보다 좋게 나왔을 수 있어요)" : "60일 25% 폭 박스를 3일 안에 위로 뚫은 종목 · 정배열 = 종가>20>60>120일선 · 과거 기록은 평소와 비슷(오른 비율 57% 대 57%)"));
+        if (!list.length) wrap.appendChild(mkEl("div", "alertHint", mode === "deep" ? "지금 조건에 맞는 종목이 없어요" : "정배열인 종목이 아직 없어요"));
         list.forEach((x) => {
           const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
           sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
           const m = mkEl("div", "rm"), b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
-          m.appendChild(b); m.appendChild(mkEl("div", null, "📦 " + (x.ag ? x.ag + "일 전" : "오늘") + " 돌파 · " + (x.al ? "📈정배열 · " : "") + "박스폭 " + x.rg + "% · " + (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+          m.appendChild(b); m.appendChild(mkEl("div", null, mode === "deep" ? "📉 고점 " + x.dd + "% · 저점 대비 +" + x.up + "% · " + (x.brk != null ? "📦 " + (x.brk ? x.brk + "일 전" : "오늘") + " 돌파" : x.bx ? "박스 안" : "박스 위") + " · " + (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") : "📦 " + (x.ag ? x.ag + "일 전" : "오늘") + " 돌파 · " + (x.al ? "📈정배열 · " : "") + "박스폭 " + x.rg + "% · " + (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
           const bt = mkEl("button", null, "👀 관심");
           bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "실패"; bt.disabled = false; } } catch (e) { bt.textContent = "실패"; bt.disabled = false; } };
           recGridAdd(wrap, row, sy, m, bt, x.s);

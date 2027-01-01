@@ -11,6 +11,6 @@ const { vm, ctx, cache, resp, sheetCells, UA, fs } = require("./gas_harness");
   const out = vm.runInContext("refreshPicks()", ctx);
   const get = (c) => { try { return JSON.parse(sheetCells["2," + c] || "null"); } catch (e) { return null; } };
   const res = { updated: sheetCells["2,1"], scanned: out && out.scanned, total: out && out.total, out: out || {}, bbs: get(3), ai: get(4), flip: get(5), groups: vm.runInContext("Object.keys(PICK_GROUPS)", ctx), ts: Date.now(), t0, ver: vm.runInContext("PICKS_VER", ctx) };
-  fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/picks.json", JSON.stringify(res)); fs.writeFileSync("sd/breakout.json", JSON.stringify({ updated: res.updated, list: (out && out.bo) || [] }));
+  fs.mkdirSync("sd", { recursive: true }); fs.writeFileSync("sd/picks.json", JSON.stringify(res)); fs.writeFileSync("sd/breakout.json", JSON.stringify({ updated: res.updated, list: (out && out.bo) || [], deep: (out && out.dp) || [] }));
   console.log("저장 완료 scanned", res.scanned, "/", res.total, "items", Object.keys((out && out.items) || {}).length, "bbs", (res.bbs || []).length, "ai", (res.ai || []).length);
 })();

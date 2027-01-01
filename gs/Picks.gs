@@ -324,7 +324,7 @@ function refreshPicks() {
     if (_picksWaitGh(t0)) return {waiting: true};               // 장 마감 뒤 4시간까지는 깃허브 결과를 기다리고, 그래도 없으면 아래에서 직접 계산
   }
   var universe = pickUniverse();
-  var items = [], highs = [], bbs = [], ais = [], nexts = [], flips = [], bos = [], scanned = 0, CH = 40;
+  var items = [], highs = [], bbs = [], ais = [], nexts = [], flips = [], bos = [], dps = [], scanned = 0, CH = 40;
   for (var i = 0; i < universe.length; i += CH) {
     if (Date.now() - t0 > 4.6 * 60 * 1000) break;               // 6분 제한 전에 멈춤 (뒤에 이탈 종목 추가 계산 시간을 남김)
     var chunk = universe.slice(i, i + CH);
@@ -354,6 +354,17 @@ function refreshPicks() {
                 if (d.closes[bn - 1] >= bhi && d.closes[bn - 1] > b200 && !_pickJunk(s, d)) bos.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[bn - 1].toFixed(2)), ch: Number(((d.closes[bn - 1] / d.closes[bn - 2] - 1) * 100).toFixed(1)), ag: bag, rg: Number(brg.toFixed(0)), m1: Number(((d.closes[bn - 1] / d.closes[bn - 22] - 1) * 100).toFixed(0)), nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, al: (d.closes[bn - 1] > bm20 && bm20 > bm60 && bm60 > bm120) ? 1 : 0});
                 break;
               }
+            }
+          }
+        } catch (e) {}
+        try {                                                          // 📉 바닥권: 1년 고점 대비 -40% 이하인데 종가가 200일선 위로 올라온 종목 (200일선 아래 장기 하락은 기존 규칙대로 제외). 기록: 120일 뒤 중앙 +19% (바닥권 전체 +15%), 20일 안 -10% 찍음 37%
+          var dn = d.closes.length;
+          if (dn >= 260 && d.closes[dn - 1] >= 5) {
+            var dhi = -Infinity, dlo = Infinity, dz; for (dz = dn - 251; dz < dn; dz++) { dhi = Math.max(dhi, d.closes[dz]); dlo = Math.min(dlo, d.closes[dz]); }
+            var ddp = (d.closes[dn - 1] / dhi - 1) * 100, d200 = 0; for (dz = dn - 200; dz < dn; dz++) d200 += d.closes[dz]; d200 /= 200;
+            if (ddp <= -40 && d.closes[dn - 1] > d200 && !_pickJunk(s, d)) {
+              var zhi = -Infinity, zlo = Infinity; for (dz = dn - 61; dz < dn - 1; dz++) { zhi = Math.max(zhi, d.closes[dz]); zlo = Math.min(zlo, d.closes[dz]); }
+              dps.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[dn - 1].toFixed(2)), ch: Number(((d.closes[dn - 1] / d.closes[dn - 2] - 1) * 100).toFixed(1)), dd: Number(ddp.toFixed(0)), up: Number(((d.closes[dn - 1] / dlo - 1) * 100).toFixed(0)), bx: (zhi / zlo - 1) * 100 <= 35 ? 1 : 0, m1: Number(((d.closes[dn - 1] / d.closes[dn - 22] - 1) * 100).toFixed(0)), nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0});
             }
           }
         } catch (e) {}
@@ -420,12 +431,12 @@ function refreshPicks() {
   try { _qualityFill(nexts, t0, 120); } catch (e) {}
   try {                                                    // 실적 체력 50점 미만은 추천에서 뺌 (백테스트: 실적 나쁨은 1년 뒤 중앙 +1.3% · -20%↓ 28%, 보통은 +12.5% · 15%). 점수를 받아 둔 종목만 해당
     var _qa = _qAll(), _qbad = function (x) { if (x.q != null) return x.q < 50; var r = _qa["Q_" + x.s]; if (!r) return false; try { var o = JSON.parse(r); return o.q != null && o.q < 50; } catch (e) { return false; } };
-    items = items.filter(function (x) { return !_qbad(x); }); nexts = nexts.filter(function (x) { return !_qbad(x); }); flips = flips.filter(function (x) { return !_qbad(x); }); bos = bos.filter(function (x) { return !_qbad(x); });
+    items = items.filter(function (x) { return !_qbad(x); }); nexts = nexts.filter(function (x) { return !_qbad(x); }); flips = flips.filter(function (x) { return !_qbad(x); }); bos = bos.filter(function (x) { return !_qbad(x); }); dps = dps.filter(function (x) { return !_qbad(x); });
   } catch (e) {}                 // 🌟 유망 섹터 상승추세 종목에 실적 체력 점수 붙이기 (재무는 10일 저장)
   var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150), next: nexts};
   var sh = getPicksSheet();
   sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
-  bos.sort(function (x, y) { return (x.ag - y.ag) || (x.rg - y.rg); }); out.bo = bos.slice(0, 80);   // 시트 저장 뒤에 붙임 (셀 크기 한도 때문에 시트엔 안 넣고 러너가 파일로 저장)
+  bos.sort(function (x, y) { return (x.ag - y.ag) || (x.rg - y.rg); }); out.bo = bos.slice(0, 80); dps.sort(function (x, y) { return (y.bx - x.bx) || (x.up - y.up); }); out.dp = dps.slice(0, 60);   // 시트 저장 뒤에 붙임 (셀 크기 한도 때문에 시트엔 안 넣고 러너가 파일로 저장)
   try {                                                    // 주봉 음봉→양봉 전환 목록은 따로 저장 (내년 유망 섹터 먼저, 다음 3개월 상승률 순)
     flips.sort(function (a, b) { return (b.nx - a.nx) || (a.jk - b.jk) || ((b.m3 == null ? -99 : b.m3) - (a.m3 == null ? -99 : a.m3)); });
     var fl = flips.slice(0, 80), fj = JSON.stringify(fl);
