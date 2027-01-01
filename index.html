@@ -1602,6 +1602,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .tfb { display: flex; gap: 3px; padding: 4px; background: var(--card2, rgba(255,255,255,.06)); border-radius: 14px; margin: 6px 0 10px; }
     .tfb button { flex: 1 1 0; min-width: 0; padding: 8px 2px !important; border: none !important; background: transparent !important; color: var(--sub); font-size: 13px !important; font-weight: 700; border-radius: 10px; white-space: nowrap; box-shadow: none !important; transition: background .15s, color .15s; }
     .tfb button.on { background: linear-gradient(135deg, #3ddc97, #4da3ff) !important; color: #06281c !important; box-shadow: 0 2px 8px rgba(61,220,151,.28) !important; }
+
+    /* 분석 화면 다듬기: 카드·칩 모양으로 통일 */
+    #analysis #analysisText .anTop { align-items: center; margin-top: 2px; } #analysis #analysisText .anSym { font-size: 24px; letter-spacing: -.3px; } #analysis #analysisText .anPx { font-size: 24px; letter-spacing: -.3px; }
+    #analysis #analysisText .anWhy { border-left: 3px solid var(--accent, #3ddc97); background: var(--card2, rgba(127,127,127,.10)) !important; border-radius: 4px 12px 12px 4px !important; }
+    #analysis #analysisText .anStats { gap: 8px; border: none; padding: 4px 0; margin-top: 12px; }
+    #analysis #analysisText .anStats > div { background: var(--card2, rgba(127,127,127,.10)); border-radius: 14px; padding: 10px 12px; }
+    #analysis #analysisText .anStats > div + div { border-left: none; padding-left: 12px; }
+    #analysis #analysisText .anTrend { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card2, rgba(127,127,127,.10)); }
+    #analysis #analysisText .anStop { margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: rgba(255,90,106,.10); font-size: 15px; font-weight: 800; }
+    #analysis #analysisText .anStop.long { background: rgba(127,127,127,.10); font-size: 13.5px; font-weight: 700; color: var(--sub); }
+    #analysis #analysisText > .anBlock { margin-top: 10px; padding: 10px 14px; border: none !important; border-radius: 12px; background: var(--card2, rgba(127,127,127,.10)); font-size: 13px; line-height: 1.6; color: var(--sub); }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -2071,7 +2082,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const ttl = API_TTL[body.action], sig = opts && opts.signal;
       const rawPost = () => gasFetch(body, sig).then((r) => r.json()).then((r) => { if (r && typeof r.msg === "string" && /urlfetch/i.test(r.msg)) r.msg = "구글 서버의 하루 시세 요청 한도를 다 썼어요. 하루쯤 지나면 풀려요 (이미 저장된 화면은 그대로 보여요)"; return r; });
       let failMsg = "";                                                              // 서버가 실패한 이유 (한도 때문인지, 그냥 실패인지 구분해서 안내)
-      const whyTx = () => (/urlfetch|한도|quota/i.test(failMsg) ? "구글 한도라" : "서버에서 바로 분석하지 못해") + (failMsg && !/urlfetch|한도|quota/i.test(failMsg) ? " [" + String(failMsg).replace(/\s+/g, " ").slice(0, 40) + "]" : "");
+      const whyTx = () => (/urlfetch|한도|quota/i.test(failMsg) ? "구글 한도라" : /abort/i.test(failMsg) ? "요청이 중간에 끊겨서" : "서버에서 바로 분석하지 못해") + (failMsg && !/urlfetch|한도|quota|abort/i.test(failMsg) ? " [" + String(failMsg).replace(/\s+/g, " ").slice(0, 40) + "]" : "");
       const SNAP = { getSectors: "sectors", getKrEtf: "krEtf", getSectorLeaders: "secLeaders" };            // 구글이 막혔을 때만 깃허브가 만들어 둔 백업 파일을 대신 읽음
       const fromPicksFile = async () => { try { const q = await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/picks.json?t=" + Math.floor(Date.now() / 600000)); if (!q.ok) return null; const x = await q.json(); if (!x || !x.out || !x.out.items) return null;
         return { ok: true, note: whyTx() + " 깃허브가 저장한 결과예요 (" + (x.updated || "") + ")", updated: x.updated || "", scanned: x.scanned || 0, total: x.total || 0, items: x.out.items, next: x.out.next || null, highs: x.out.highs || null, bbs: x.bbs, ai: x.ai, flip: x.flip, refreshing: false, groups: x.groups || [], fromSnap: true }; } catch (e) { return null; } };
