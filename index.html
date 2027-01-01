@@ -1613,6 +1613,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .anStop { margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: rgba(255,90,106,.10); font-size: 15px; font-weight: 800; }
     #analysis #analysisText .anStop.long { background: rgba(127,127,127,.10); font-size: 13.5px; font-weight: 700; color: var(--sub); }
     #analysis #analysisText > .anBlock { margin-top: 10px; padding: 10px 14px; border: none !important; border-radius: 12px; background: var(--card2, rgba(127,127,127,.10)); font-size: 13px; line-height: 1.6; color: var(--sub); }
+
+    /* 분석 화면 B 시안: 큰 가격 머리, 알약 버튼, 넓은 신호 카드, 글로 쓴 매수 이유, 손절선 2칸 */
+    #analysis #analysisText .anTop { padding: 16px 16px 14px; margin: 0 0 6px; border-radius: 22px; background: linear-gradient(180deg, rgba(77,163,255,.22), rgba(77,163,255,0)); }
+    #analysis #analysisText .anPx { font-size: 38px; letter-spacing: -1.2px; }
+    #analysis #analysisText .anSym { font-size: 20px; }
+    #analysis #analysisText .tossBtn.big { border-radius: 999px; }
+    #analysis #analysisText .anSig { display: block; border-radius: 18px; padding: 13px 16px; margin-top: 10px; font-size: 15px; }
+    #analysis #analysisText .anWhy { background: none !important; border-left: none !important; border-radius: 0 !important; padding: 2px 4px !important; font-size: 14px !important; line-height: 1.75 !important; }
+    #analysis #analysisText .anStopGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    #analysis #analysisText .anStopGrid .anStop { margin: 0; padding: 14px; border-radius: 18px; font-size: 16px; line-height: 1.4; }
+    #analysis #analysisText .anFit + *, #analysis #analysisText button.tossBtn.big:not(.wbBtn) { }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -2487,7 +2498,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             box.appendChild(row); pre.appendChild(box); stopTxt = (L.find((x) => x.indexOf("🛑") === 0) || "");
             try { const m3 = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || ""); const key = String(sym || "").toUpperCase();   // 분석 화면이 방금 계산한 추세로 카드의 추세 표시도 맞춤 (카드는 최대 1시간 전 값일 수 있어서)
               if (m3 && key) { const tr = [m3[1], m3[2], m3[3] === "-" ? "" : m3[3]].join("|"); const sc0 = sparkCache[key] || ((sparkStore()[key] || {}).d); if (sc0) { sc0.tr = tr; sparkSave(); paintTrends(); } } } catch (e) {} } }
-        if (stopTxt) stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => pre.appendChild(mk("anStop" + (i ? " long" : ""), (i ? "🛡️ " : "🛑 ") + x)));   // 손절선 · 장기 손절선
+        if (stopTxt) { const sg = mk("anStopGrid"); stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => sg.appendChild(mk("anStop" + (i ? " long" : ""), (i ? "장기 " : "단기 ") + x.trim()))); pre.appendChild(sg); }   // 손절선 · 장기 손절선
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
           pre.appendChild(mk("anNote" + (/과매도|저점|반등/.test(x) ? " good" : ""), firstS));
@@ -4170,7 +4181,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (hot) lvl = Math.max(lvl, hot.g >= .6 ? 2 : 1);                              // 주봉 초고점이면 최소 주의(많이 오른 뒤면 위험)
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
       const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
-      if (rk) { b.appendChild(mkEl("b", null, nm[0] + " 하락 위험 " + ["낮음", "보통", "높음"][lvl] + " · 30일 안에 -10% 넘게 빠질 확률 약 " + rk.p + "%")); const why = mkEl("div", null, "최근 한 달 흔들림 연 " + Math.round(rk.vol * 100) + "% · 40주선 대비 " + (rk.g >= 0 ? "+" : "") + Math.round(rk.g * 100) + "% (전체 평균 17%)"); why.style.cssText = "font-size:12px;opacity:.85;margin-top:2px"; b.appendChild(why); b.title = "과거 비슷한 흔들림·위치였던 날 기준 (미국+한국 약 440종목 5년, 11만 건, 생존 종목 위주)"; }
+      if (rk) {
+        b.style.cssText += ";padding:14px 16px;border-radius:20px";
+        const hd = mkEl("div"); hd.style.cssText = "display:flex;justify-content:space-between;align-items:baseline"; hd.appendChild(mkEl("b", null, "하락 위험 " + ["낮음", "보통", "높음"][lvl])); const big = mkEl("span", null, rk.p + "%"); big.style.cssText = "font-size:24px;font-weight:800"; hd.appendChild(big); b.appendChild(hd);
+        const bar = mkEl("div"); bar.style.cssText = "display:flex;gap:4px;margin-top:8px"; ["#3ddc97", "#ffc857", "#ff6b73"].forEach((c, q) => { const sg = mkEl("div"); sg.style.cssText = "flex:1;height:10px;border-radius:99px;background:" + (q <= lvl ? c : "rgba(127,127,127,.25)"); bar.appendChild(sg); }); b.appendChild(bar);
+        const lb = mkEl("div"); lb.style.cssText = "display:flex;justify-content:space-between;font-size:11.5px;opacity:.75;margin-top:4px"; ["낮음 10%↓", "보통", "높음 25%↑"].forEach((t) => lb.appendChild(mkEl("span", null, t))); b.appendChild(lb);
+        const why = mkEl("div", null, "30일 안에 -10% 넘게 빠질 확률이에요. 최근 한 달 흔들림 연 " + Math.round(rk.vol * 100) + "%, 40주선 대비 " + (rk.g >= 0 ? "+" : "") + Math.round(rk.g * 100) + "%. 전체 평균은 17%예요."); why.style.cssText = "font-size:12.5px;line-height:1.6;opacity:.85;margin-top:8px"; b.appendChild(why); b.title = "과거 비슷한 흔들림·위치였던 날 기준 (미국+한국 약 440종목 5년, 11만 건, 생존 종목 위주)"; }
       else b.appendChild(mkEl("b", null, nm[0] + " 하락 위험 " + (got >= tot ? "낮음" : got >= tot - 1 ? "보통" : "높음") + " " + got + "/" + tot + (tot === 4 ? " · 30일 안에 -10% 넘게 빠질 확률 " + SAFE_TB[got][1][1] + "%" : "")));
       if (!rk) b.title = (bad.length ? "못 채운 조건: " + bad.join(" · ") + "\n" : "") + "과거 같은 점수에서 산 뒤 기준 (미국 주식·한국 ETF 23만 건, 생존 종목만)";
       if (hot) { const hl = mkEl("div", null, "🔥 주봉 초고점 · 13주 안 -20% 넘게 빠진 비율 " + hot.r[1] + "%"); hl.style.cssText = "font-weight:700;margin-top:2px"; b.appendChild(hl); }
