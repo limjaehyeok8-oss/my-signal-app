@@ -1913,6 +1913,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .heatSide .hsR.hsT,.heatSide .hsR.hsT.on{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;background:var(--t);border-radius:12px;padding:8px 10px;margin:0 0 6px}
     .heatSide .hsR.hsT.on{outline:2px solid rgba(110,139,255,.8)} .heatSide .hsT span{font-size:12px;line-height:1.3} .heatSide .hsR.hsT i{font-size:17px;padding:0;min-width:0;text-align:left}
     .hsAll summary{cursor:pointer;font-weight:700;font-size:13px;text-align:center;padding:9px 0} .hsAll>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+    /* 설정 아래쪽: 한 묶음 목록 */
+    #frBox #frCnt{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:rgba(127,140,160,.18);margin-left:6px} #frCnt:empty{display:none}
+    #frBox #installApp,#frBox #copyLink{display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;background:rgba(127,140,160,.14);color:var(--txt);text-decoration:none;font-weight:700;border:0}
+    #stResetRow,#quitRow{padding:4px 16px} #stResetRow h4,#quitRow h4{display:none} #stResetRow{margin-bottom:0;border-radius:16px 16px 0 0} #quitRow{border-radius:0 0 16px 16px;border-top:1px solid var(--line)}
+    #stResetRow #stResetAll,#quitRow .quitLink{display:flex!important;justify-content:space-between;width:100%;padding:12px 0!important} #stResetAll::after,#quitOpen::after{content:"›";opacity:.5}
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -2275,15 +2280,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       <div id="quotaBox" style="font-size:13.5px;line-height:1.7;color:var(--sub)">불러오는 중…</div>
       <div class="setOpts" style="margin-top:10px"><button id="quotaBtn">🔄 새로 확인</button></div>
     </div>
-    <div class="setRow" id="stResetRow"><h4>알림 전략</h4><div class="tinyRow"><button id="stResetAll" class="linkBtn">알림 전략 모두 기본으로 되돌리기</button> <span id="stResetMsg" class="btApplyMsg"></span></div></div>
       <details id="frBox" class="alertBox" open>
-        <summary>⚙️ 설정 · 내 닉네임 <span id="frCnt"></span></summary>
-        <div class="alertHint">이 앱에 등록한 사람들끼리 서로의 종목·평단·수익률이 자동으로 공유돼요. 닉네임을 정하면 친구들에게 그 이름으로 보여요.</div>
+        <summary>👤 내 프로필 <span id="frCnt"></span></summary>
+        <div class="alertHint">🔓 서로의 종목·평단·수익률이 보여요</div>
         <div id="frMe"></div>
         <div id="frMsg" class="btApplyMsg"></div>
         <div class="tinyRow"><button id="installApp" class="linkBtn">📲 앱으로 설치하기</button> <span id="installMsg" class="btApplyMsg"></span></div>
         <div class="tinyRow"><button id="copyLink" class="linkBtn">🔗 앱 주소 복사 (친구에게 공유)</button> <span id="copyMsg" class="btApplyMsg"></span></div>
       </details>
+    <div class="setRow" id="stResetRow"><h4>알림 전략</h4><div class="tinyRow"><button id="stResetAll" class="linkBtn">↩️ 알림 전략 초기화</button> <span id="stResetMsg" class="btApplyMsg"></span></div></div>
     <div class="setRow" id="quitRow"><h4>탈퇴</h4>
       <button id="quitOpen" class="quitLink">탈퇴하기</button>
       <div id="quitBox" style="display:none">
