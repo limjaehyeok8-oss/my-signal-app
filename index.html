@@ -3753,7 +3753,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       document.querySelectorAll(":is(#todayRec, #wList) .perSeg button[data-rg]").forEach((b) => b.classList.toggle("on", b.dataset.rg === sparkRange));
       const cards = [...document.querySelectorAll(":is(#todayRec, #wList) .recCard")], tk = (window._spRdTk = (window._spRdTk || 0) + 1);   // 카드 전부를 한 번에 다시 그리면 PC에서 버벅여서, 화면에 보이는 것부터 6개씩 나눠 그림
       const vh = window.innerHeight || 800; cards.sort((x, y) => { const ax = Math.abs(x.getBoundingClientRect().top - vh / 2), ay = Math.abs(y.getBoundingClientRect().top - vh / 2); return ax - ay; });
-      let i = 0; const step = () => { if (tk !== window._spRdTk) return; const end = Math.min(cards.length, i + 6); for (; i < end; i++) { const c = cards[i], e = c.querySelector(".recSpark"), t = c.dataset.sp; if (e && t) { e.textContent = ""; queueSpark(t, e); } } if (i < cards.length) requestAnimationFrame(step); };
+      let i = 0; const step = () => { if (tk !== window._spRdTk) return; const end = Math.min(cards.length, i + 6); for (; i < end; i++) { const c = cards[i], e = c.querySelector(".recSpark"), t = c.dataset.sp; if (e && t) { const sv = e._sv && e._sv[sparkRange + "|" + e.clientWidth + "|" + (e.dataset.mk || "")]; if (sv) { e.textContent = ""; e.appendChild(sv); } else { e.textContent = ""; queueSpark(t, e); } } } if (i < cards.length) requestAnimationFrame(step); };
       step();
     }
     function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치
@@ -7897,7 +7897,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (mark === "buy") add("path", { d: "M" + lx + " " + (Y(d.l[n - 1]) + 3) + " l-5 9 h10 z", fill: "#00e676", stroke: "#fff", "stroke-width": 0.8 });
       else if (mark === "clover") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 5, fill: "#64dd17", stroke: "#fff", "stroke-width": 0.8 });
       else if (mark === "bb") add("circle", { cx: lx, cy: Y(d.l[n - 1]) + 8, r: 4.5, fill: "none", stroke: "#00e676", "stroke-width": 1.8 });
-      el.textContent = ""; el.appendChild(svg);
+      el.textContent = ""; el.appendChild(svg); if (!hid) { (el._sv = el._sv || {})[sparkRange + "|" + W + "|" + (mark || "")] = svg; }   // 기간 바꿨다 돌아올 때 다시 안 그리려고 그림을 기억
       if (hid && window.ResizeObserver) { const ro = new ResizeObserver(() => { if (svg.parentNode !== el) ro.disconnect(); else if (el.clientWidth) { ro.disconnect(); drawSpark(el, d, mark); } }); ro.observe(el); }   // 숨겨진 채 그려서 늘어난 글씨·점: 보이게 되면 실제 폭으로 다시 그림
     }
     // 미니차트: 지난번에 받은 차트는 폰에 저장해 두고 바로 그린 뒤(1시간 안이면 서버에 안 물어봄), 오래됐으면 뒤에서 새로 받아 바꿔 그림
