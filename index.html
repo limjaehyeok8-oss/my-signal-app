@@ -3791,43 +3791,57 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     let algLibP = null;
     function algLoad() { if (algLib) return Promise.resolve(algLib); return algLibP || (algLibP = fetch("data/analog_lib2.py.txt?t=" + Math.floor(Date.now() / 86400000)).then((q) => q.json()).then((j) => (algLib = j)).catch((e) => { algLibP = null; throw e; })); }
-    // 🌊 엘리엇 파동 (기계적으로 센 것): 15% 되돌림 꼭짓점으로 5파 구조(2파가 시작점 유지·3파가 1파보다 안 짧음·4파가 1파 고점과 안 겹침)를 찾아 그림
+    // 🌊 엘리엇 파동 (기계적으로 센 것): 되돌림 꼭짓점으로 5파 구조(2파가 시작점 유지·3파가 1파보다 안 짧음·4파가 1파 고점과 안 겹침)를 찾아 그림. 일봉 10% · 주봉 15% · 월봉 25% 되돌림
     function waveFill(box, sym) {
-      box.textContent = "불러오는 중…";
-      bbGet(sym, "w").then((wd) => {
-        if (!wd || !wd.ok || !wd.c || wd.c.length < 30) { box.textContent = "주봉 데이터가 부족해요"; return; }
-        const c = wd.c, n = c.length, TH = 0.15; let dir = 0, ext = c[0], ei = 0; const piv = [];   // 확정 꼭짓점 [종류, 위치, 값]
-        for (let i = 1; i < n; i++) { const x = c[i];
-          if (dir >= 0) { if (x > ext) { ext = x; ei = i; } else if (x <= ext * (1 - TH)) { piv.push(["H", ei, ext]); dir = -1; ext = x; ei = i; } if (dir === 0 && x >= c[0] * (1 + TH)) dir = 1; }
-          else { if (x < ext) { ext = x; ei = i; } else if (x >= ext * (1 + TH)) { piv.push(["L", ei, ext]); dir = 1; ext = x; ei = i; } } }
-        let state = "none", lab = [];                                                  // lab: [위치, 값, 번호]
-        if (dir === 1 && piv.length && piv[piv.length - 1][0] === "L") {
-          const P = piv.map((q) => q[2]), m = P.length, x = c[n - 1];
-          if (m >= 5 && piv[m - 5][0] === "L") { const L0 = P[m - 5], H1 = P[m - 4], L2 = P[m - 3], H3 = P[m - 2], L4 = P[m - 1];
-            if (L2 > L0 && H3 > H1 && L4 > H1 && L4 > L2 && (H3 - L2) >= (H1 - L0) && x > H3) { state = "w5"; for (let q = 0; q < 5; q++) lab.push([piv[m - 5 + q][1], piv[m - 5 + q][2], q]); lab.push([n - 1, x, 5]); } }
-          if (state === "none" && m >= 3 && piv[m - 3][0] === "L") { const L0 = P[m - 3], H1 = P[m - 2], L2 = P[m - 1];
-            if (L2 > L0 && x > H1) { state = "w3"; for (let q = 0; q < 3; q++) lab.push([piv[m - 3 + q][1], piv[m - 3 + q][2], q]); lab.push([n - 1, x, 3]); } }
-        }
-        const W = 330, H = 190, L = 8, R = 8, T = 16, B = 16, pw = W - L - R, ph = H - T - B, lo = Math.min.apply(null, c), hi = Math.max.apply(null, c), X = (i) => L + i / (n - 1) * pw, Y = (v) => T + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * ph;
-        const NS = "http://www.w3.org/2000/svg", el = (t, a, tx) => { const e = document.createElementNS(NS, t); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); if (tx != null) e.textContent = tx; return e; };
-        const svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%" }); svg.style.cssText = "background:rgba(0,0,0,.18);border-radius:10px";
-        svg.appendChild(el("polyline", { points: c.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" "), fill: "none", stroke: "#5aa2ff", "stroke-width": 1.4, "stroke-opacity": 0.8 }));
-        if (lab.length) {
-          svg.appendChild(el("polyline", { points: lab.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 2.4 }));
-          lab.forEach((q) => { const up = q[2] % 2 === 1, cx = X(q[0]), cy = Y(q[1]) + (up ? -9 : 10);
-            svg.appendChild(el("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3.2, fill: "#ffb020" })); svg.appendChild(el("circle", { cx: cx, cy: cy, r: 7.5, fill: q[2] === 5 || q[2] === 3 && state === "w3" ? "#ef5350" : "#2a3040", stroke: "#ffb020", "stroke-width": 1 }));
-            svg.appendChild(el("text", { x: cx, y: cy + 3.5, fill: "#fff", "font-size": 10, "font-weight": 800, "text-anchor": "middle" }, String(q[2]))); });
-        } else piv.forEach((q) => svg.appendChild(el("circle", { cx: X(q[1]), cy: Y(q[2]), r: 3, fill: "#8e98a8" })));
-        box.textContent = ""; box.appendChild(mkEl("div", "algT", "🌊 엘리엇 파동 (최근 " + n + "주 · 15% 이상 되돌림을 한 파동으로 셈)")); box.appendChild(svg);
-        const msg = state === "w5" ? ["🔴 5파 진행 중 (정식 규칙 충족)", "과거엔 60거래일 안에 -10% 넘게 빠진 비율 24% (그 외 17%) · -20% 넘게 12% (그 외 7%) · 중앙 수익 +1.0% (그 외 +3.1%). 큰 파동 기준(20%)이면 35%까지 올라가요.", "rgba(255,90,106,.14)"]
-          : state === "w3" ? ["🟡 3파 진행 중 (2파가 시작점을 지킴)", "과거엔 60거래일 뒤 -10%↓ 17% (그 외 17%)로 차이가 없었어요. 조정 경고 구간은 5파부터예요.", "rgba(255,200,60,.12)"]
-          : ["⚪ 정식 5파 구조가 아니에요", "15% 기준으로 2파·4파가 규칙(시작점 유지·1파 고점과 안 겹침)을 지킨 상승이 지금은 없어요.", "rgba(255,255,255,.06)"];
-        const ln = mkEl("div", null, ""); ln.style.cssText = "margin:8px 2px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.55;background:" + msg[2]; const b = mkEl("b", null, msg[0]); ln.appendChild(b); ln.appendChild(mkEl("div", null, msg[1])); box.appendChild(ln);
-        if (n >= 13) { const r1 = (c[n - 1] / c[n - 5] - 1) * 100, r2 = (c[n - 5] / c[n - 9] - 1) * 100, r3 = (c[n - 9] / c[n - 13] - 1) * 100, dec = r1 > 0 && r2 > 0 && r3 > 0 && r3 > r2 && r2 > r1, f = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
-          const sp = mkEl("div", null, "📈 상승 속도 (4주씩): " + f(r3) + " → " + f(r2) + " → " + f(r1) + (dec ? " · 점점 느려지는 중이에요" : "")); sp.style.cssText = "margin:4px 2px;font-size:12.5px"; box.appendChild(sp);
-          if (dec) { const nt = mkEl("div", null, "다만 과거엔 상승이 둔해지던 종목도 20일 뒤 오른 비율 63%, 가속 중이던 종목은 65%로 차이가 없었어요. 꺾임을 미리 알려주는 힘은 확인 못 했어요."); nt.style.cssText = "margin:2px 2px 6px;font-size:12px;opacity:.8"; box.appendChild(nt); } }
-        const ft = mkEl("div", null, "기계적으로 센 파동이라 분석가가 붙이는 엘리엇 카운트와 다를 수 있어요 · 518종목 5년 기록 한 구간 기준"); ft.style.cssText = "margin:4px 2px;font-size:11px;opacity:.65"; box.appendChild(ft);
-      }).catch(() => { box.textContent = "불러오지 못했어요"; });
+      const CFG = { d: { nm: "일봉", th: 0.10, sp: 20, spu: "20일씩" }, w: { nm: "주봉", th: 0.15, sp: 4, spu: "4주씩" }, m: { nm: "월봉", th: 0.25, sp: 3, spu: "3달씩" } };
+      box.textContent = ""; const bar = mkEl("div", "tfb"), body = mkEl("div"); bar.style.cssText = "display:flex;gap:6px;margin:2px 0 8px"; box.appendChild(bar); box.appendChild(body);
+      const bs = {}; ["d", "w", "m"].forEach((k) => { const b = mkEl("button", k === "w" ? "on" : "", CFG[k].nm); b.style.cssText = "padding:4px 12px;font-size:13px"; b.onclick = () => { Object.keys(bs).forEach((q) => bs[q].classList.toggle("on", q === k)); draw(k); }; bs[k] = b; bar.appendChild(b); });
+      function draw(kind) {
+        const cf = CFG[kind]; body.textContent = "불러오는 중…";
+        bbGet(sym, kind).then((wd) => {
+          if (!wd || !wd.ok || !wd.c || wd.c.length < 20) { body.textContent = cf.nm + " 데이터가 부족해요"; return; }
+          const c = wd.c, n = c.length, TH = cf.th; let dir = 0, ext = c[0], ei = 0; const piv = [];
+          for (let i = 1; i < n; i++) { const x = c[i];
+            if (dir >= 0) { if (x > ext) { ext = x; ei = i; } else if (x <= ext * (1 - TH)) { piv.push(["H", ei, ext]); dir = -1; ext = x; ei = i; } if (dir === 0 && x >= c[0] * (1 + TH)) dir = 1; }
+            else { if (x < ext) { ext = x; ei = i; } else if (x >= ext * (1 + TH)) { piv.push(["L", ei, ext]); dir = 1; ext = x; ei = i; } } }
+          let state = "none", lab = [], info = [];
+          if (dir === 1 && piv.length && piv[piv.length - 1][0] === "L") {
+            const P = piv.map((q) => q[2]), m = P.length, x = c[n - 1];
+            if (m >= 5 && piv[m - 5][0] === "L") { const L0 = P[m - 5], H1 = P[m - 4], L2 = P[m - 3], H3 = P[m - 2], L4 = P[m - 1];
+              if (L2 > L0 && H3 > H1 && L4 > H1 && L4 > L2 && (H3 - L2) >= (H1 - L0) && x > H3) { state = "w5"; for (let q = 0; q < 5; q++) lab.push([piv[m - 5 + q][1], piv[m - 5 + q][2], q]); lab.push([n - 1, x, 5]);
+                const w1 = H1 - L0; info.push("2파는 1파를 " + Math.round((H1 - L2) / w1 * 100) + "% 되돌렸어요 (보통 38~62%)", "3파는 1파의 " + ((H3 - L2) / w1).toFixed(1) + "배 (보통 1.6배 안팎)", "4파는 3파를 " + Math.round((H3 - L4) / (H3 - L2) * 100) + "% 되돌렸어요 (보통 24~38%)"); lab.tgt = L4 + w1; } }
+            if (state === "none" && m >= 3 && piv[m - 3][0] === "L") { const L0 = P[m - 3], H1 = P[m - 2], L2 = P[m - 1];
+              if (L2 > L0 && x > H1) { state = "w3"; for (let q = 0; q < 3; q++) lab.push([piv[m - 3 + q][1], piv[m - 3 + q][2], q]); lab.push([n - 1, x, 3]); const w1 = H1 - L0; info.push("2파는 1파를 " + Math.round((H1 - L2) / w1 * 100) + "% 되돌렸어요 (보통 38~62%)", "3파는 지금 1파의 " + ((x - L2) / w1).toFixed(1) + "배까지 왔어요 (보통 1.6배 안팎)"); } }
+          }
+          const W = 330, H = 200, L = 6, R = 44, T = 16, B = 20, pw = W - L - R, ph = H - T - B, lo = Math.min.apply(null, c), hi = Math.max.apply(null, c), X = (i) => L + i / (n - 1) * pw, Y = (v) => T + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * ph;
+          const NS = "http://www.w3.org/2000/svg", el = (t, a, tx) => { const e = document.createElementNS(NS, t); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); if (tx != null) e.textContent = tx; return e; };
+          const fp = (v) => (v >= 100 ? v.toFixed(0) : v.toFixed(2)), svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%" }); svg.style.cssText = "background:rgba(0,0,0,.18);border-radius:10px";
+          for (let g = 0; g <= 3; g++) { const v = lo + (hi - lo) * g / 3; svg.appendChild(el("line", { x1: L, x2: L + pw, y1: Y(v), y2: Y(v), stroke: "#fff", "stroke-opacity": 0.06 })); svg.appendChild(el("text", { x: L + pw + 3, y: Y(v) + 3, fill: "#8e98a8", "font-size": 8.5 }, fp(v))); }
+          const fd = (i) => { const t = wd.t && wd.t[i]; if (t == null) return ""; const d = new Date(typeof t === "number" ? t * 1000 : t); return isNaN(d) ? String(t).slice(-5) : kind === "m" ? String(d.getFullYear()).slice(2) + "." + (d.getMonth() + 1) : (d.getMonth() + 1) + "/" + d.getDate(); };
+          [0, Math.round((n - 1) / 3), Math.round((n - 1) * 2 / 3), n - 1].forEach((i, q) => svg.appendChild(el("text", { x: X(i), y: H - 5, fill: "#8e98a8", "font-size": 8.5, "text-anchor": q === 0 ? "start" : q === 3 ? "end" : "middle" }, fd(i))));
+          svg.appendChild(el("polyline", { points: c.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" "), fill: "none", stroke: "#5aa2ff", "stroke-width": 1.4, "stroke-opacity": 0.85 }));
+          if (lab.length) {
+            if (lab.tgt && lab.tgt > c[n - 1] && lab.tgt <= hi * 1.5) { const ty = Math.max(T, Y(lab.tgt)); svg.appendChild(el("line", { x1: L, x2: L + pw, y1: ty, y2: ty, stroke: "#ffb020", "stroke-width": 1, "stroke-dasharray": "4 3", "stroke-opacity": 0.7 })); svg.appendChild(el("text", { x: L + 4, y: ty - 3, fill: "#ffb020", "font-size": 8.5 }, "5파 이론 목표 " + fp(lab.tgt) + " (검증 안 함)")); }
+            svg.appendChild(el("polyline", { points: lab.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 2.2 }));
+            lab.forEach((q) => { const up = q[2] % 2 === 1, cx = Math.min(W - R - 6, Math.max(L + 8, X(q[0]))), cy = Y(q[1]) + (up ? -10 : 11);
+              svg.appendChild(el("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ffb020" })); svg.appendChild(el("circle", { cx: cx, cy: cy, r: 7.5, fill: (q[2] === 5 || (q[2] === 3 && state === "w3")) ? "#ef5350" : "#2a3040", stroke: "#ffb020", "stroke-width": 1 }));
+              svg.appendChild(el("text", { x: cx, y: cy + 3.5, fill: "#fff", "font-size": 10, "font-weight": 800, "text-anchor": "middle" }, String(q[2])));
+              svg.appendChild(el("text", { x: Math.min(W - R - 2, X(q[0]) + 6), y: Y(q[1]) + (up ? -14 : 17), fill: "#ffd98a", "font-size": 8.5, "text-anchor": "start" }, fp(q[1]))); });
+          } else piv.forEach((q) => svg.appendChild(el("circle", { cx: X(q[1]), cy: Y(q[2]), r: 3, fill: "#8e98a8" })));
+          body.textContent = ""; body.appendChild(mkEl("div", "algT", "🌊 엘리엇 파동 · " + cf.nm + " " + n + "개 · " + Math.round(TH * 100) + "% 이상 되돌림을 한 파동으로 셈")); body.appendChild(svg);
+          const msg = state === "w5" ? ["🔴 5파 진행 중 (정식 규칙 충족)", "과거엔 60거래일 안에 -10% 넘게 빠진 비율 24% (그 외 17%) · -20% 넘게 12% (그 외 7%) · 중앙 수익 +1.0% (그 외 +3.1%). 큰 파동이면 35%까지 올라가요.", "rgba(255,90,106,.14)"]
+            : state === "w3" ? ["🟡 3파 진행 중 (2파가 시작점을 지킴)", "과거엔 60거래일 뒤 -10%↓ 17% (그 외 17%)로 차이가 없었어요. 조정 경고 구간은 5파부터예요.", "rgba(255,200,60,.12)"]
+            : ["⚪ 정식 5파 구조가 아니에요", Math.round(TH * 100) + "% 기준으로 2파·4파가 규칙(시작점 유지·1파 고점과 안 겹침)을 지킨 상승이 지금은 없어요.", "rgba(255,255,255,.06)"];
+          const ln = mkEl("div", null, ""); ln.style.cssText = "margin:8px 2px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.55;background:" + msg[2]; ln.appendChild(mkEl("b", null, msg[0])); ln.appendChild(mkEl("div", null, msg[1]));
+          info.forEach((t) => { const r = mkEl("div", null, "· " + t); r.style.cssText = "font-size:12.5px;opacity:.9"; ln.appendChild(r); }); body.appendChild(ln);
+          if (kind !== "d") { const nt = mkEl("div", null, "위 과거 확률은 일봉 기준으로 계산한 값이라 " + cf.nm + "에서는 참고용이에요"); nt.style.cssText = "margin:2px 2px;font-size:11.5px;opacity:.7"; body.appendChild(nt); }
+          const k = cf.sp; if (n >= k * 3 + 1) { const r1 = (c[n - 1] / c[n - 1 - k] - 1) * 100, r2 = (c[n - 1 - k] / c[n - 1 - 2 * k] - 1) * 100, r3 = (c[n - 1 - 2 * k] / c[n - 1 - 3 * k] - 1) * 100, dec = r1 > 0 && r2 > 0 && r3 > 0 && r3 > r2 && r2 > r1, f = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+            const sp = mkEl("div", null, "📈 상승 속도 (" + cf.spu + "): " + f(r3) + " → " + f(r2) + " → " + f(r1) + (dec ? " · 점점 느려지는 중이에요" : "")); sp.style.cssText = "margin:4px 2px;font-size:12.5px"; body.appendChild(sp);
+            if (dec) { const nt = mkEl("div", null, "다만 과거엔 상승이 둔해지던 종목도 20일 뒤 오른 비율 63%, 가속 중이던 종목은 65%로 차이가 없었어요. 꺾임을 미리 알려주는 힘은 확인 못 했어요."); nt.style.cssText = "margin:2px 2px 6px;font-size:12px;opacity:.8"; body.appendChild(nt); } }
+          const ft = mkEl("div", null, "기계적으로 센 파동이라 분석가가 붙이는 엘리엇 카운트(하위 파동, A-B-C 조정 등)와 다를 수 있어요 · 518종목 5년 기록 한 구간 기준"); ft.style.cssText = "margin:4px 2px;font-size:11px;opacity:.65"; body.appendChild(ft);
+        }).catch(() => { body.textContent = "불러오지 못했어요"; });
+      }
+      draw("w");
     }
     async function algFill(box, symbol, seq) {                                       // 예상 차트를 box 안에 그림 (🔮 예상 칩이 일봉·주봉 차트 자리를 바꿔 보여줌)
       box.textContent = "예상 계산 중…";
