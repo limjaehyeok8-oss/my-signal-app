@@ -1694,6 +1694,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #chartSub button{padding:6px 10px!important;font-size:12px!important;white-space:nowrap}
     #chartQuick .tfBar{flex-wrap:nowrap!important;gap:4px!important;margin:6px 0!important}
     #chartQuick .tfBar button{padding:6px 10px!important;font-size:12px!important;white-space:nowrap;margin:0!important}
+
+    /* B 시안 색감: 더 깊은 배경, 카드는 옅은 면으로 구분, 선은 얇게 */
+    :root { --bg: #0b1016; --card: #141c26; --card2: #1a2330; --line: #1c2632; --sub: #8fa1b5; }
+    html[data-theme="light"] { --bg: #e4e9f0; --card: #ffffff; --card2: #eff2f7; --line: #d3dae4; --sub: #5b6573; }
+    #homeView .blk { background: var(--card); }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
