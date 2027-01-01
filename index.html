@@ -2498,7 +2498,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             box.appendChild(row); pre.appendChild(box); stopTxt = (L.find((x) => x.indexOf("🛑") === 0) || "");
             try { const m3 = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || ""); const key = String(sym || "").toUpperCase();   // 분석 화면이 방금 계산한 추세로 카드의 추세 표시도 맞춤 (카드는 최대 1시간 전 값일 수 있어서)
               if (m3 && key) { const tr = [m3[1], m3[2], m3[3] === "-" ? "" : m3[3]].join("|"); const sc0 = sparkCache[key] || ((sparkStore()[key] || {}).d); if (sc0) { sc0.tr = tr; sparkSave(); paintTrends(); } } } catch (e) {} } }
-        if (stopTxt) { const sg = mk("anStopGrid"); stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => sg.appendChild(mk("anStop" + (i ? " long" : ""), (i ? "장기 " : "단기 ") + x.trim()))); pre.appendChild(sg); }   // 손절선 · 장기 손절선
+        if (stopTxt) { const sg = mk("anStopGrid"); stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => sg.appendChild(mk("anStop" + (i ? " long" : ""), (i ? (/^장기/.test(x.trim()) ? "" : "장기 ") : "단기 ") + x.trim()))); pre.appendChild(sg); }   // 손절선 · 장기 손절선
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
           pre.appendChild(mk("anNote" + (/과매도|저점|반등/.test(x) ? " good" : ""), firstS));
