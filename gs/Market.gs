@@ -154,12 +154,12 @@ var COIN_MORE = [["", "에이다", "ADA"], ["", "트론", "TRX"], ["", "체인�
 // 코인 목록: 업비트(안 되면 빗썸) 원화 시세 기준. 둘 다 안 되면 예전 방식(야후 달러 × 환율)으로
 function getCoins(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
-  var cache = CacheService.getScriptCache(), hit = cache.get("coin_v2");
+  var cache = CacheService.getScriptCache(), hit = cache.get("coin_v3");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var out = null;
   try { out = _coinsKrw("upbit", "업비트"); } catch (e) { out = null; }
   if (!out) { try { out = _coinsKrw("bithumb", "빗썸"); } catch (e) { out = null; } }
-  if (out) { try { cache.put("coin_v2", JSON.stringify(out), 20); } catch (e) {} return out; }
+  if (out) { try { cache.put("coin_v3", JSON.stringify(out), 20); } catch (e) {} return out; }
   return _getCoinsYahoo(token);
 }
 function _coinsKrw(host, label) {
@@ -204,7 +204,7 @@ function _coinsKrw(host, label) {
     var px = Number(t.trade_price), n = cl.length;
     cl[n - 1] = px;
     var back = function (days) { return n - 1 - days >= 0 ? (px / cl[n - 1 - days] - 1) * 100 : null; };
-    var o2 = {sym: c[2], name: c[1], krw: px, usd: null, ex: label, d1: Number(t.signed_change_rate) * 100, d7: back(7), d30: back(30), fromHigh: (px / Math.max.apply(null, h) - 1) * 100, spark: cl.slice(-60)};
+    var o2 = {sym: c[2], name: c[1], krw: px, usd: null, ex: label, d1: Number(t.signed_change_rate) * 100, d7: back(7), d30: back(30), fromHigh: (px / Math.max.apply(null, h) - 1) * 100, spark: cl.slice(-60), k: cl.slice(-60).map(function (v, i) { var j = cl.length - Math.min(60, cl.length) + i; return [o[j], h[j], l[j], v]; })};
     if (typeof botHaGreen === "function") {
       var g = botHaGreen(o, h, l, cl); o2.dayGreen = g[n - 1];
       var w = botWeeklyHa(dates, o, h, l, cl, true); o2.weekGreen = w.green[w.green.length - 1];

@@ -1927,6 +1927,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .dcTt i{flex:none;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;padding:2px 7px;background:rgba(127,140,160,.18);color:var(--sub)} .dcTt i.hot{background:rgba(61,220,151,.18);color:#3ddc97}
     .dcTt em{flex:none;font-style:normal;font-weight:800;font-size:12px;color:#3ddc97} .dcTt span{flex:none;font-size:12px} .dcSub{font-size:11.5px;color:var(--sub);margin-top:4px}
     #cmList .dcItem .cmCard{margin:0 0 10px}
+    /* 코인: 봉차트 바둑판 + 가운데 검색 */
+    .cnGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} @media (min-width:760px){.cnGrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}}
+    .cnCard{background:var(--card);border-radius:16px;padding:12px 10px 10px;cursor:pointer;min-width:0} .cnCard:hover{outline:1.5px solid rgba(110,139,255,.6)}
+    .cnHd{display:flex;align-items:baseline;gap:5px;min-width:0} .cnHd b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cnHd small{font-size:11px;color:var(--sub)} .cnHd i{margin-left:auto;font-style:normal;font-weight:800;font-size:13px}
+    .cnPx{font-size:17px;font-weight:800;margin:2px 0 6px} .cnCh{height:110px;overflow:hidden} .cnFt{display:flex;gap:6px;font-size:11.5px;margin-top:6px} .cnFt i{font-style:normal} .cnFt span{margin-left:auto}
+    #coinSearch{position:relative;max-width:560px;margin:4px auto 10px} #coinView #coinSearch #coinQ{height:52px;border-radius:99px;font-size:16px;border-width:2px;border-color:rgba(110,139,255,.55)}
+    #coinFav{justify-content:center;flex-wrap:wrap!important;gap:7px;margin:0 0 14px!important} #coinFav button{border-radius:99px;padding:8px 14px;font-weight:700}
+    #coinSug.coinSug{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;border-radius:18px;max-height:320px} #coinSug.coinSug div{flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;border-radius:12px;background:var(--card);text-align:center}
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -2384,8 +2392,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
   <!-- ===== 탭 2: 공포탐욕지수 ===== -->
   <div id="coinView" style="display:none">
     <div class="secHead"><h3>🪙 코인</h3><span class="sub" id="coinUpd"></span></div>
-    <div style="position:relative;margin:0 0 10px">
-      <input id="coinQ" placeholder="코인 검색 (업비트·빗썸) 이름이나 심볼" autocomplete="off" style="width:100%;box-sizing:border-box">
+    <div id="coinSearch">
+      <input id="coinQ" placeholder="코인 이름 검색" autocomplete="off" style="width:100%;box-sizing:border-box">
       <div id="coinSug" class="coinSug"></div>
     </div>
     <div class="pkChips" id="coinFav" style="margin:0 0 10px"></div>
@@ -8754,17 +8762,23 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const box = $("coinList"); box.textContent = "";
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "코인 시세를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
       $("coinUpd").textContent = (r.ex ? r.ex + " 원화 " : "") + r.updated + " 기준 · 자동 새로고침";
-      const list = mkEl("div", "cnList"); box.appendChild(list);
-      r.coins.forEach((x) => {                                                                    // 한 줄 목록
+      const list = mkEl("div", "cnGrid"); box.appendChild(list);
+      r.coins.forEach((x) => {                                                                    // 바둑판 봉차트 카드
         const ud = (v) => v == null ? "" : v >= 0 ? "up" : "down", sgn = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
-        const c = mkEl("div", "cnRow"); c.onclick = () => goAna(x.sym + "-USD");
-        const nm = mkEl("div", "cnNm"), sub = mkEl("small", null, x.sym); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(sub);
-        if (x.dayGreen != null) [["일", x.dayGreen], ["주", x.weekGreen]].forEach((q) => sub.appendChild(mkEl("i", q[1] ? "up" : "down", q[0] + (q[1] ? "▲" : "▼"))));
-        const sp = mkEl("div", "cnSp"); sp.dataset.line = "1"; if (x.spark && x.spark.length >= 10) drawSpark(sp, { c: x.spark }); else queueSpark(x.sym + "-USD", sp);   // 코인 응답에 든 원화 종가로 그림 (추가 호출 없음, 싼 코인도 계단 모양 안 됨)
-        const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4, usdTx = x.usd ? "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) : "";
-        const rt = mkEl("div", "cnR"), pc = mkEl("small"); rt.appendChild(mkEl("b", null, x.krw ? x.krw.toLocaleString("ko-KR") : usdTx));
-        pc.appendChild(mkEl("i", ud(x.d1), sgn(x.d1))); pc.appendChild(mkEl("i", ud(x.d30), "30일 " + sgn(x.d30))); rt.appendChild(pc);
-        c.appendChild(nm); c.appendChild(sp); c.appendChild(rt); list.appendChild(c);
+        const c = mkEl("div", "cnCard"); c.onclick = () => goAna(x.sym + "-USD");
+        const hd = mkEl("div", "cnHd"); hd.appendChild(mkEl("b", null, x.name)); hd.appendChild(mkEl("small", null, x.sym)); hd.appendChild(mkEl("i", ud(x.d1), sgn(x.d1))); c.appendChild(hd);
+        const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4;
+        c.appendChild(mkEl("div", "cnPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" : "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg })));
+        const sp = mkEl("div", "cnCh"); c.appendChild(sp);
+        const ft = mkEl("div", "cnFt"); if (x.dayGreen != null) [["일", x.dayGreen], ["주", x.weekGreen]].forEach((q) => ft.appendChild(mkEl("i", q[1] ? "up" : "down", q[0] + (q[1] ? "▲" : "▼"))));
+        ft.appendChild(mkEl("span", ud(x.d30), "30일 " + sgn(x.d30))); c.appendChild(ft);
+        list.appendChild(c);                                                                      // 화면에 붙인 뒤 그려야 칸 너비에 맞음
+        if (x.k && x.k.length >= 10) {
+          const d = { o: x.k.map((q) => q[0]), h: x.k.map((q) => q[1]), l: x.k.map((q) => q[2]), c: x.k.map((q) => q[3]) };
+          d.m = d.c.map((_, i) => i < 19 ? null : d.c.slice(i - 19, i + 1).reduce((p, v) => p + v, 0) / 20);
+          drawSpark(sp, d);
+        } else if (x.spark && x.spark.length >= 10) { sp.dataset.line = "1"; drawSpark(sp, { c: x.spark }); }
+        else queueSpark(x.sym + "-USD", sp);
       });
       if (!r.ex) box.appendChild(mkEl("div", "alertHint", "달러 시세(야후) 기준이고, 원화는 환율로 바꾼 값이라 국내 거래소 가격(김치 프리미엄)과는 조금 달라요."));
     }
@@ -8783,7 +8797,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function coinFavs() { return lsGet("sigCoinFav") || []; }
     function renderCoinFav() {
       const box = $("coinFav"); box.textContent = "";
-      coinFavs().forEach((s) => { const b = mkEl("button", s === coinSel ? "on" : "", s); b.onclick = () => openCoin(s); box.appendChild(b); });
+      const POP = { BTC: "비트코인", ETH: "이더리움", SOL: "솔라나", XRP: "리플", DOGE: "도지", ADA: "에이다", SUI: "수이", PEPE: "페페" }, fv = coinFavs();
+      fv.concat(Object.keys(POP).filter((k) => fv.indexOf(k) < 0)).slice(0, 10).forEach((s) => { const b = mkEl("button", null, (fv.indexOf(s) > -1 ? "⭐ " : "") + (POP[s] || s)); b.onclick = () => openCoin(s); box.appendChild(b); });
     }
     const krwFmt = (v) => v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 1 ? v.toFixed(2) : v.toPrecision(4);
     function paintCoinDet(r, sym) {
@@ -8887,12 +8902,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!q) { sug.style.display = "none"; return; }
       const hits = (coinMk || []).filter((m) => m[0].toLowerCase().indexOf(q) === 0 || m[1].toLowerCase().indexOf(q) > -1 || m[2].toLowerCase().indexOf(q) > -1)
         .sort((a, b) => (a[0].toLowerCase() === q ? -1 : 0) - (b[0].toLowerCase() === q ? -1 : 0)).slice(0, 12);
-      hits.forEach((m) => { const d = mkEl("div"); d.appendChild(document.createTextNode(m[1] + " " + m[0])); d.appendChild(mkEl("span", null, m[3] === "UB" ? "업비트·빗썸" : m[3] === "U" ? "업비트" : "빗썸")); d.onclick = () => openCoin(m[0]); sug.appendChild(d); });
+      hits.forEach((m) => { const d = mkEl("div"); d.appendChild(mkEl("b", null, m[1])); d.appendChild(mkEl("span", null, m[0])); d.onclick = () => openCoin(m[0]); sug.appendChild(d); });
       if (!hits.length) { const d = mkEl("div"); d.textContent = /^[a-z0-9]{2,15}$/.test(q) ? q.toUpperCase() + " 로 바로 찾기" : "찾는 코인이 없어요"; if (/^[a-z0-9]{2,15}$/.test(q)) d.onclick = () => openCoin(q.toUpperCase()); sug.appendChild(d); }
-      sug.style.display = "block";
+      sug.style.display = "grid";
     });
     $("coinQ").addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = $("coinSug").firstChild; if (f && f.onclick) f.onclick(); } });
     function showCoin() {
+      renderCoinFav();
       ["homeView", "fgView", "btView", "pickView", "commView"].forEach((id) => { $(id).style.display = "none"; });
       const rv = document.getElementById("reportView"); if (rv) rv.style.display = "none";
       document.querySelectorAll(".mainTabs button").forEach((b) => b.className = "");
