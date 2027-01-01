@@ -1092,6 +1092,9 @@
     #heatBox { position: relative; width: 100%; border-radius: 16px; overflow: hidden; }
     .heatTile { position: absolute; box-sizing: border-box; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 6px; overflow: hidden; cursor: pointer; font-size: 12px; line-height: 1.35; padding: 2px; }
     .heatTile b { font-weight: 800; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .heatTile b.hb { font-size: 18px; } .heatTile span { font-weight: 600; opacity: .95; }
+    #newsHome .nwSeg { display: flex; gap: 6px; margin: 10px 0 4px; } #newsHome .nwSeg button { flex: 1; padding: 8px 0; font-size: 13px; font-weight: 800; border: none; border-radius: 11px; background: var(--card2); color: var(--sub); } #newsHome .nwSeg button.on { background: var(--accent); color: #06130d; }
+    #newsHome a { display: block; padding: 11px 0; border-bottom: 1px solid rgba(148,163,184,.16); color: inherit; text-decoration: none; } #newsHome a:last-of-type { border-bottom: none; } #newsHome a b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; } #newsHome a span { font-size: 12px; color: var(--sub); }
+    #newsHome .nwD { display: flex; gap: 10px; padding: 7px 0; font-size: 13.5px; line-height: 1.45; } #newsHome .nwD b { flex: 0 0 84px; color: var(--accent); } #newsHome .nwMore { width: 100%; margin-top: 6px; padding: 9px 0; font-size: 13px; font-weight: 700; border: none; border-radius: 11px; background: var(--card2); color: var(--sub); }
     .econCard { margin: 0 0 8px; padding: 7px 10px; border-radius: 12px; background: var(--card, #1f2937); border: 1px solid rgba(148,163,184,.22); }
     .econTop { display: flex; align-items: center; gap: 8px; }
     .econTop b { font-size: 12.5px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2190,6 +2193,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         <div id="allocBody"></div>
       </div>
       </div>
+      <div id="newsHome" class="blk" style="display:none"></div>
 
       </div>
       <div class="pg">
@@ -6753,6 +6757,27 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       paintEarn(null);
       fetch("report.json?t=" + Math.floor(Date.now() / 3600000)).then((r) => r.json()).then((j) => paintEarn(Array.isArray(j.earnCal) ? j.earnCal : false)).catch(() => paintEarn(false));
     }
+    // ===== 📰 새 소식 (홈 맨 아래): 깃허브가 2시간마다 모은 제목·링크만 보여줌 (구글 호출 0) =====
+    const NW_T = [["yt", "📺 유튜브"], ["mk", "📈 증시"], ["co", "🪙 코인"], ["pq", "🔐 양자보안"]];
+    const NW_PQ = [["2027-03-31", "솔라나: 양자에 안전한 예비 키 등록 시작 목표"], ["2027-12-31", "솔라나: 네트워크 합의 방식 교체 목표(연말)"], ["2027-12-31", "미국 NIST: 작은 타원곡선(Ed25519·P-256) 새 서명 사용 금지 예정"]];   // 2026-12 솔라나 재단·NIST 공식 발표 기준
+    let nwTab = "yt", nwAll = false, nwData = null;
+    function nwAgo(d) { const m = Math.max(0, Math.round(Date.now() / 60000 - d / 60)); if (m < 60) return m + "분 전"; if (m < 1440) return Math.floor(m / 60) + "시간 전"; if (m < 10080) return Math.floor(m / 1440) + "일 전"; const t = new Date(d * 1000); return (t.getMonth() + 1) + "/" + t.getDate(); }
+    function paintNews() {
+      const box = $("newsHome"), r = nwData; if (!box || !r) return; box.textContent = ""; box.style.display = "";
+      box.appendChild(mkEl("h3", null, "📰 새 소식"));
+      const sg = mkEl("div", "nwSeg"); NW_T.forEach(([k, n]) => { const b = mkEl("button", k === nwTab ? "on" : "", n); b.onclick = () => { nwTab = k; nwAll = false; paintNews(); }; sg.appendChild(b); }); box.appendChild(sg);
+      if (nwTab === "pq") { NW_PQ.forEach(([d, t]) => { const n = Math.ceil((new Date(d + "T23:59:59") - Date.now()) / 86400000) - 1; if (n < 0) return; const w = mkEl("div", "nwD"); w.appendChild(mkEl("b", null, n ? n + "일 남음" : "오늘")); w.appendChild(mkEl("span", null, t)); box.appendChild(w); }); box.appendChild(mkEl("div", "alertHint", "비트코인은 아직 정해진 날짜가 없어요")); }
+      const a = (r[nwTab] || []).filter((x) => x && /^https:\/\//.test(x.u));
+      if (!a.length) box.appendChild(mkEl("div", "alertHint", "아직 새 소식이 없어요"));
+      a.slice(0, nwAll ? 10 : 4).forEach((x) => { const l = mkEl("a"); l.href = x.u; l.target = "_blank"; l.rel = "noopener noreferrer"; l.appendChild(mkEl("b", null, x.t)); l.appendChild(mkEl("span", null, x.s + " · " + nwAgo(x.d))); box.appendChild(l); });
+      if (!nwAll && a.length > 4) { const b = mkEl("button", "nwMore", "더 보기 ▾"); b.onclick = () => { nwAll = true; paintNews(); }; box.appendChild(b); }
+      if (Date.now() / 1000 - r.at > 86400) box.appendChild(mkEl("div", "alertHint", "마지막으로 모은 때: " + nwAgo(r.at)));
+    }
+    function loadNews() {
+      const c = lsGet("sigNews"); if (c && c.at) { nwData = c; paintNews(); }
+      fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/news.json?t=" + Math.floor(Date.now() / 900000)).then((q) => (q.ok ? q.json() : null)).then((r) => { if (!r || !r.at || (nwData && nwData.at === r.at)) return; nwData = r; lsSet("sigNews", r); paintNews(); }).catch(() => {});
+    }
+    setTimeout(loadNews, 1500);   // 내 종목이 먼저 뜬 뒤에
     // ===== 📊 이번 달 경제지표 요약 + 다가오는 지표 발표 (홈) =====
     const ECON_EV = [
       ["2026-12-09", "FOMC 금리 결정", "한국시간 다음날 새벽 4시(서머타임엔 3시)"], ["2026-12-10", "CPI 물가", "한국시간 밤 10시 30분(서머타임엔 9시 30분)"],
