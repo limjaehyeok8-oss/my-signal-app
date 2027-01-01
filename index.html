@@ -1804,6 +1804,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #list .frCard>div:has(>.frRow)>.hcChips>.hcMore{margin-left:auto!important;background:transparent!important;border:1px solid rgba(127,127,127,.35)!important;color:var(--sub)!important;cursor:pointer;width:auto!important;box-shadow:none!important}
     /* 누를 수 있는 건 모양으로: 시장 항목 끝에 화살표 */
     #mkBox .mkRow{cursor:pointer} #mkBox .mkTop>span:last-child::after{content:" ▾";opacity:.55} #mkBox .mkRow.open .mkTop>span:last-child::after{content:" ▴"}
+    /* 종목 검색: 제목 없이 두 줄, 낮게 */
+    h3.srH{display:none!important}
+    .blk:has(>#srRow){padding:10px!important}
+    #homeView #srRow{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important;row-gap:6px!important;margin:0!important}
+    #homeView #srRow #symbol{height:44px!important;font-size:15px!important;border-radius:12px!important;margin:0!important}
+    #homeView #srRow #avg,#homeView #srRow button{height:38px!important;border-radius:11px!important;font-size:13px!important;margin:0!important}
     /* 히트맵 (시안 C5) */
     .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
     @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
