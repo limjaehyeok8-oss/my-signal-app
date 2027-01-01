@@ -352,3 +352,33 @@ function botFollowMomentum(rank) {
   });
   return acted;
 }
+
+// 🔎 이 종목을 봇이 지금 사는지 판별: 추천 자동 편입(20선 기울기)과 장기 봇(주봉)의 실제 매수 규칙을 조건별로 확인해서 ✅/❌로 돌려줘요 (눌렀을 때만 야후 1번 호출, 10분 캐시)
+function botFitCheck(token, symbol) {
+  if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
+  symbol = String(symbol || "").trim().toUpperCase();
+  if (!/^[A-Z0-9.\-]{1,12}$/.test(symbol)) return {ok: false, msg: "티커를 확인하세요"};
+  var cache = CacheService.getScriptCache(), key = "botfit1_" + symbol, hit = cache.get(key);
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var r = _UFA([{url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + "?range=2y&interval=1d", muteHttpExceptions: true}])[0];
+  if (r.getResponseCode() !== 200) return {ok: false, msg: "시세를 못 받았어요"};
+  var dd = processYahooData(JSON.parse(r.getContentText())); if (!dd || dd.closes.length < 260) return {ok: false, msg: "기록이 1년 남짓밖에 없어서 판별할 수 없어요"};
+  var c = dd.closes, n = c.length, i = n - 1, ck = [], f1 = function (x) { return (Math.round(x * 10) / 10); };
+  var down = _botDownT({c: c});
+  ck.push({k: "장기 하락·횡보 아님", ok: !down, v: down ? "200일선 아래 + 200일선 6개월 +3% 미만 + 1년 수익 15% 미만" : ""});
+  var tr = trend130(c, i); ck.push({k: "6개월 추세 연 +10%↑", ok: tr != null && tr >= 10, v: tr == null ? "" : "연 " + f1(tr) + "%"});
+  var bh = -Infinity, bl = Infinity, q; for (q = i - 249; q <= i; q++) { if (dd.highs[q] > bh) bh = dd.highs[q]; if (dd.lows[q] < bl) bl = dd.lows[q]; }
+  var bw = bl > 0 ? (bh / bl - 1) * 100 : 0; ck.push({k: "1년 박스폭 60%↑ (안 움직인 종목 제외)", ok: bw >= 60, v: "박스폭 " + Math.round(bw) + "%"});
+  var chp = chop30(dd, i); ck.push({k: "횡보지수 50 이하", ok: chp == null ? null : chp <= 50, v: chp == null ? "" : "횡보지수 " + Math.round(chp)});
+  var m = 0, m0 = 0; for (q = i - 199; q <= i; q++) m += c[q]; for (q = i - 219; q <= i - 20; q++) m0 += c[q];
+  ck.push({k: "200일선 위 · 우상향", ok: c[i] > m / 200 && m / 200 > m0 / 200, v: "200일선 " + (c[i] > m / 200 ? "위 " : "아래 ") + f1((c[i] / (m / 200) - 1) * 100) + "% · " + (m > m0 ? "오르는 중" : "내리는 중")});
+  var s1 = sma20Slope(c, i), s0 = sma20Slope(c, i - 1);
+  ck.push({k: "20일선이 오늘 처음 +1% 넘게 오름", ok: s1 != null && s0 != null && s1 >= 1 && s0 < 1, v: s1 == null ? "" : "20선 기울기 " + f1(s1) + "%" + (s0 != null && s0 >= 1 && s1 >= 1 ? " (이미 넘은 지 오래)" : "")});
+  var mb = _haMonthBear({closes: c, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps});
+  ck.push({k: "월봉 하이킨아시 음봉 아님", ok: mb == null ? null : mb !== 1, v: mb === 1 ? "음봉" : ""});
+  var h52 = -Infinity; for (q = i - 249; q <= i; q++) if (dd.highs[q] > h52) h52 = dd.highs[q];
+  var d52 = (h52 - c[i]) / h52 * 100; ck.push({k: "52주 고점에서 40% 안", ok: d52 <= 40, v: "고점 대비 -" + Math.round(d52) + "%"});
+  var pass = ck.every(function (x) { return x.ok !== false; }), lg = false; try { lg = !!longBuyNow(c, i, dd); } catch (e) {}
+  var out = {ok: true, s: symbol, rec: {pass: pass, checks: ck}, lng: lg};
+  cache.put(key, JSON.stringify(out), 600); return out;
+}
