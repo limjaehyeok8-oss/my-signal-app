@@ -1629,6 +1629,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .wkZone > div:last-child, #analysis #analysisText .wkPeak > div:last-child { display: none; }
     #analysis #analysisText .anHint, #analysis #analysisText .ovNote { display: none; }
     #analysis #analysisText .anAbout { font-size: 13px; color: var(--sub); border: none; margin: 2px 2px 6px; }
+
+    .foldHint { margin: 2px 0 8px; } .foldHint > summary { display: inline-block; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: var(--sub); padding: 4px 10px; border-radius: 999px; background: rgba(127,127,127,.14); } .foldHint > summary::-webkit-details-marker { display: none; } .foldHint[open] > summary { margin-bottom: 6px; }
 </style>
   <script>
     // 💻 PC에서 앱 창(바로가기)으로 열면 시작하자마자 화면 가득 키우기
@@ -2035,6 +2037,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       });
     }
     async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botWhy = r.whys || {}; botRec = !!r.rec; botLong = !!r.long; botMom = !!r.mom; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && (Object.values(botSet).includes("bot") || Object.values(botSet).includes("long"))) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
+    // 긴 설명 문장은 접어 두고 "ⓘ 설명"을 눌러야 보이게
+    function foldHint(t) { const d = document.createElement("details"); d.className = "foldHint"; const sm = document.createElement("summary"); sm.textContent = "ⓘ 이 목록 설명"; d.appendChild(sm); const b = document.createElement("div"); b.className = "alertHint"; b.textContent = t; d.appendChild(b); return d; }
     function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
     function refreshBotUi() {
       try { paintBfLog(); } catch (e) {}
@@ -3468,7 +3472,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function renderAiList() {
       const list = $("pickList"); list.textContent = "";
       if (!pickAi || !pickAi.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 아래 새로고침을 눌러 주세요 (계산에 몇 분 걸려요)")); return; }
-      list.appendChild(mkEl("div", "alertHint", "AI 점수가 높은 종목 중 상승률(주간·월간) 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
+      list.appendChild(foldHint("AI 점수가 높은 종목 중 상승률(주간·월간) 높은 순 · 일봉·주봉 20선 위에서 지표가 상승 쪽인 종목이에요. 이미 오른 종목일 수 있어서 추격 매수는 조심하세요"));
       list.appendChild(mkEl("div", "alertHint", QP_TX)); list.appendChild(mkEl("div", "alertHint", QU_TX)); list.appendChild(perChips(renderAiList));
       appendLimited(list, pickAi.filter(trOk).slice(0, 100).slice().sort(perSort), true, "ai", false, aiCard);
     }
@@ -3485,7 +3489,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       { const fr = mkEl("div", "perRow"); fr.appendChild(mkEl("span", "perLb", "🧹 거름망")); const sg = mkEl("div", "perSeg");
         [["", "전체"], ["m6", "6개월 상승"], ["y1", "1년 상승"]].forEach(([k, n]) => { const bt = mkEl("button", k === secFilt ? "on" : "", n); bt.onclick = () => { secFilt = k; try { localStorage.setItem("sigSecFilt", k); } catch (e) {} renderSecLeaders(); }; sg.appendChild(bt); });
         fr.appendChild(sg); list.appendChild(fr); }
-      list.appendChild(mkEl("div", "alertHint", "시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 🎯 매수 타점은 ① 10일 고점에서 4~15% 눌렸다가 20일선 근처에서 양봉으로 반등(눌림 반등) ② 20일 고점을 거래량 1.5배로 돌파한 날이에요. 과거 성적으로 검증한 규칙은 아니라서 나눠서 사세요." + (r.at ? " (" + r.at + " 기준)" : "")));
+      list.appendChild(foldHint("시장 흐름에서 1주·1개월·3개월이 모두 오른 업종 안에서, 200일선 위에 있고 잡주·장기 횡보가 아닌 종목만 골랐어요. 🎯 매수 타점은 ① 10일 고점에서 4~15% 눌렸다가 20일선 근처에서 양봉으로 반등(눌림 반등) ② 20일 고점을 거래량 1.5배로 돌파한 날이에요. 과거 성적으로 검증한 규칙은 아니라서 나눠서 사세요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (!r.secs.length) { list.appendChild(mkEl("div", "alertHint", "지금은 모든 기간에서 오르는 업종이 없어요")); return; }
       const seenSec = {};                                                                                             // 같은 종목이 두 업종에 걸려 있으면 먼저 나온 업종에만 보여줌
       r.secs.forEach((s) => {
@@ -3561,8 +3565,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       { const BR = /^(TIGER|KODEX|ACE|RISE|SOL|PLUS|KIWOOM|HANARO|1Q|WON|TIME|KoAct|FOCUS|마이티|파워|히어로즈|BNK|DAISHIN343|UNICORN|VITA)\s*/, dk = (x) => (x.n || "").replace(BR, "").replace(/\s+/g, ""), best = {};   // 같은 종목 구성(브랜드만 다른 ETF)은 시가총액 큰 것 하나만
         const pick = (arr) => { const b = {}; arr.forEach((x) => { const k = x.g + "|" + dk(x); if (!b[k] || (x.cap || 0) > (b[k].cap || 0)) b[k] = x; }); return arr.filter((x) => b[x.g + "|" + dk(x)] === x); };
         if (krRecGrp !== "BD") rows = pick(rows); window._krPick = pick; }
-      if (krFilt === "top") { rows = rows.filter((x) => x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && (x.v200 == null || x.v200 >= 0)).sort((a, b) => b.m3 - a.m3); list.appendChild(mkEl("div", "alertHint", "3개월·1년 모두 오르고 200일선 위에 있는 ETF만 3개월 상승률 순으로 보여줘요.")); if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 ETF가 없어요 (시장이 약할 때는 비어 있을 수 있어요)")); return; } }
-      list.appendChild(mkEl("div", "alertHint", "200일선 아래에 있는 한국 상장 ETF는 빼고, 나머지를 1개월 상승률 순으로 보여줘요. 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
+      if (krFilt === "top") { rows = rows.filter((x) => x.m3 != null && x.m3 > 0 && x.y1 != null && x.y1 > 0 && (x.v200 == null || x.v200 >= 0)).sort((a, b) => b.m3 - a.m3); list.appendChild(foldHint("3개월·1년 모두 오르고 200일선 위에 있는 ETF만 3개월 상승률 순으로 보여줘요.")); if (!rows.length) { list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 ETF가 없어요 (시장이 약할 때는 비어 있을 수 있어요)")); return; } }
+      list.appendChild(foldHint("200일선 아래에 있는 한국 상장 ETF는 빼고, 나머지를 1개월 상승률 순으로 보여줘요. 분배율이 높은 커버드콜은 가격이 깎일 수 있어 1년 수익률과 같이 보세요. 참고용이에요." + (r.at ? " (" + r.at + " 기준)" : "")));
       if (rows.length) appendLimited(list, rows, false, "krrec", true, krRecCard);
       if (!rows.length && krRecGrp !== "BD") list.appendChild(mkEl("div", "alertHint", "추천할 종목이 없어요. (200일선 아래·월봉 약세 ETF는 뺐어요)"));   // 200일선 아래는 아예 안 보여줌
     }
@@ -3570,7 +3574,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const NEXT_SECS = ["💻 소프트웨어·클라우드", "🤖 로봇·자동화", "🔒 보안", "🎮 게임", "🎨 AI 창작·광고 플랫폼"];
     function renderNextSectors() {
       const list = $("pickList"); list.textContent = "";
-      list.appendChild(mkEl("div", "alertHint", "소프트웨어·로봇·보안·게임 중 상승추세(200일선 위+우상향)인 종목만 전부 보여줘요. 상승률 높은 순이에요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
+      list.appendChild(foldHint("소프트웨어·로봇·보안·게임 중 상승추세(200일선 위+우상향)인 종목만 전부 보여줘요. 상승률 높은 순이에요. 반도체는 따로 있어서 뺐어요. 추천이 아니라 참고용이에요."));
       if (!pickNext.length) { list.appendChild(mkEl("div", "alertHint", "아직 계산된 결과가 없어요. 위쪽 🔄 새로고침 뒤에 나와요")); return; }
       list.appendChild(perChips(renderNextSectors));
       const qOf = (x) => { const o = qMap && qMap[x.s], q = o && o.q != null ? o.q : x.q; return q == null ? -1 : q; };
@@ -3613,9 +3617,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (pickFilter === "clover") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("저점매수") !== -1));
       if (pickFilter === "buy") items = items.filter((x) => (x.tag || []).some((t) => t.indexOf("매수 신호") !== -1));
       if (pickFilter === "rr") items = items.filter((x) => x.rr != null && x.rr >= 1).sort((a, b) => b.rr - a.rr || b.sc - a.sc);
-      if (pickFilter === "wha") { items = items.filter((x) => !x.jk && x.wk >= 1).sort((a, b) => (a.wk === 1 ? 0 : 1) - (b.wk === 1 ? 0 : 1) || b.sc - a.sc || a.wk - b.wk); list.appendChild(mkEl("div", "alertHint", "📅 주봉 하이킨아시가 양봉인 종목이에요. 이번 주 막 음봉→양봉으로 바뀐 종목(1주차)이 맨 위, 그다음 연속 양봉 순서예요. 카드의 '주봉 N주 연속 양봉'으로 몇 주째인지 볼 수 있어요.")); }
+      if (pickFilter === "wha") { items = items.filter((x) => !x.jk && x.wk >= 1).sort((a, b) => (a.wk === 1 ? 0 : 1) - (b.wk === 1 ? 0 : 1) || b.sc - a.sc || a.wk - b.wk); list.appendChild(foldHint("📅 주봉 하이킨아시가 양봉인 종목이에요. 이번 주 막 음봉→양봉으로 바뀐 종목(1주차)이 맨 위, 그다음 연속 양봉 순서예요. 카드의 '주봉 N주 연속 양봉'으로 몇 주째인지 볼 수 있어요.")); }
       if (pickFilter === "strong") items = items.filter((x) => x.sc >= 3);
-      if (pickFilter === "top") { items = items.filter((x) => !x.jk && trOk(x) && x.m1 != null && x.m1 > 0 && x.d52 <= 10).sort((a, b) => b.m1 - a.m1); list.appendChild(mkEl("div", "alertHint", "🏆 최근 1개월 오르고, 1년 고점에서 10% 안쪽이며, 중기·장기 추세가 상승인 종목만 모았어요 (잡주 제외). 신호가 최근에 뜬 종목 중에서 골라요.")); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 종목이 없어요")); }
+      if (pickFilter === "top") { items = items.filter((x) => !x.jk && trOk(x) && x.m1 != null && x.m1 > 0 && x.d52 <= 10).sort((a, b) => b.m1 - a.m1); list.appendChild(foldHint("🏆 최근 1개월 오르고, 1년 고점에서 10% 안쪽이며, 중기·장기 추세가 상승인 종목만 모았어요 (잡주 제외). 신호가 최근에 뜬 종목 중에서 골라요.")); if (!items.length) list.appendChild(mkEl("div", "alertHint", "지금은 이 조건을 만족한 종목이 없어요")); }
       if (pickGroup) {
         const gi = items.filter((x) => x.g === pickGroup).sort(pickFilter === "rr" ? (a, b) => b.rr - a.rr : perSort);
         appendLimited(list, gi, false, "g:" + pickGroup + pickFilter);
