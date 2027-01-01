@@ -13,7 +13,7 @@ var PICK_GROUPS = {
   "🤖 로봇·자동화": ["ISRG","ROK","SYM","VPG","OUST","AEVA","SERV","PDYN","RR","EMR","TER","CGNX","KE","SSII","BOSC","MCRP","KSCP","EXYN","NAUT","TSLA","ZBRA","AZTA","NOVT","HSAI","MBLY","AMBA","LAZR","PRCT","GMED","AUR","PONY","WRD","TKR","RRX","PH","ALNT","MOG-A","AME","DE","AVAV","KTOS","ONDS","UMAC","TRMB","IPGP","MKSI","NDSN","TNC","XPEV","FANUY","ABBNY","SMCAY"],
   "🔒 보안": ["CHKP","S","VRNS","GEN","TENB","RPD","OSPN","CSCO","MSI","PANW","FTNT","REZI","CRWD","BCO","ADT","ALLE","ZS","FFIV","OKTA","NET","VYX","OSIS","VRSN","RBRK","SAIL","ALRM","YOU","NTCT","NTSK","TLS"],
   "🎮 게임": ["APP","EA","TTWO","RBLX","U","PLTK","SKLZ","MYPS","SONY","AEXE","DDI","FBGL","GRVY","GDEV","INSE","GMGI","MSGM","SNAL","PLTK","DARK","LOT"],
-  "🎨 AI 창작·광고 플랫폼": ["META","PLTR","SHOP","RDDT","PINS","ZETA","TEM","DUOL","RXRX","SNAP","MTCH","TTD","SPOT","AXON","APP","RBLX","U","TTWO"],
+  "🎨 AI 창작·광고 플랫폼": ["META","PLTR","SHOP","RDDT","PINS","ZETA","TEM","DUOL","RXRX","SNAP","MTCH","TTD","SPOT","AXON","APP","RBLX","U","TTWO","MGNI","PUBM","DSP","PERI","DV","CRTO","TBLA","ROKU","NFLX"],
   "⚡ 레버리지·인버스": ["SOXL","SOXS","TQQQ","SQQQ","UPRO","SPXL","SPXS","TECL","TECS","FNGU","FNGD","LABU","TNA","TZA","FAS","FAZ","UDOW","YINN","YANG","UVXY","SVXY"],
   "📊 지수·배당 ETF": ["SPY","QQQ","DIA","IWM","VTI","VOO","VUG","VTV","SCHD","JEPI","JEPQ","QYLD","MTUM","QUAL","SPLG","EEM","EFA","KWEB","FXI"],
   "🧩 섹터·테마 ETF": ["SOXX","SMH","XLK","XLF","XLE","XLV","XLY","XLI","XLP","XLU","XLB","XLRE","XLC","ARKK","ARKG","ARKW","XBI","IBB","TAN","ICLN","URA","LIT","COPX","XOP","OIH","KRE","XHB","ITB","JETS","HACK","CIBR","BOTZ","ROBO","SKYY","CLOU","DRIV","IGV","SOXQ","PSI","VNQ"],
