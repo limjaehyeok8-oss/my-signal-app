@@ -38,6 +38,9 @@ for fund, fn in F.items():
         new_tr.setdefault(date, []).extend(tr)
     if not old or old["date"] < date: hold[fund] = {"date": date, "pos": pos}
     print(fund, date, len(pos), "종목")
+mx = max([h["date"] for h in hold.values()] or [""])
+for f in list(hold):                                           # 공개 자료가 오래 멈춘 펀드(날짜가 5일 넘게 뒤처짐)는 뺌
+    if (int(mx[:4]) * 372 + int(mx[5:7]) * 31 + int(mx[8:])) - (int(hold[f]["date"][:4]) * 372 + int(hold[f]["date"][5:7]) * 31 + int(hold[f]["date"][8:])) > 5: print("오래된 자료 제외", f, hold[f]["date"]); hold.pop(f)
 byd = {d["date"]: d for d in out["days"]}
 for d, tr in new_tr.items():
     byd[d] = {"date": d, "tr": [x for x in byd.get(d, {}).get("tr", []) if x["f"] not in {t["f"] for t in tr}] + tr}

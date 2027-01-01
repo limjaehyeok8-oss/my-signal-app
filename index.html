@@ -1719,6 +1719,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         <button id="allocBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">🧭</span><span class="pfT">투자 대가 포트폴리오</span><span class="pfS">버핏 · 애크먼 · 달리오 등 분기 공시 · 누가 몇 %</span></button>
       </div>
 
+      <div class="ctaRow"><button id="arkBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">📈</span><span class="pfT">ARK 매일 매매</span><span class="pfS">캐시 우드 ARK가 어제 뭘 사고 팔았나 · 매일 공개</span></button></div>
+      <div id="arkBox" style="display:none"><div class="secHead"><h3>📈 ARK 어제 매매</h3><button id="arkClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div><div id="arkBody"></div></div>
+
       <div id="allocBox">
         <div class="secHead"><h3>🏦 투자 대가 포트폴리오</h3><button id="allocClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div>
         <div id="allocBody"></div>
@@ -5339,6 +5342,24 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     $("allocBtn").onclick = () => { const bx = $("allocBox"); if (bx.style.display === "block") bx.style.display = "none"; else { renderAlloc(); bx.style.display = "block"; bx.scrollIntoView({ behavior: "smooth", block: "nearest" }); } };
     $("allocClose").onclick = () => { $("allocBox").style.display = "none"; };
+    $("arkClose").onclick = () => { $("arkBox").style.display = "none"; };
+    $("arkBtn").onclick = async () => {
+      const bx = $("arkBox"), body = $("arkBody"); if (bx.style.display === "block") { bx.style.display = "none"; return; } bx.style.display = "block"; body.textContent = "불러오는 중…";
+      try { const r = await fetch("data/ark.json?t=" + Date.now(), { cache: "no-store" }), j = r.ok ? await r.json() : null; body.textContent = "";
+        if (!j || !j.days || !j.days.length) { body.appendChild(mkEl("div", "alLine", "처음 저장해 둔 날이에요" + (j && j.updated ? " (" + j.updated + ")" : "") + ". 다음 거래일부터 어제와 비교한 매수·매도가 여기 보여요.")); return; }
+        j.days.slice(0, 5).forEach((d) => {
+          body.appendChild(mkEl("div", "alLine", "📅 " + d.date)).style.cssText = "font-weight:800;margin:10px 0 4px";
+          [["new", "🟢 새로 샀어요"], ["buy", "🔺 더 샀어요"], ["sell", "🔻 줄였어요"], ["out", "🔴 다 팔았어요"]].forEach((g) => {
+            const L = d.tr.filter((x) => x.k === g[0]); if (!L.length) return;
+            body.appendChild(mkEl("div", "alLine", g[1])).style.cssText = "font-weight:700;font-size:13px;margin-top:6px";
+            const wrap = mkEl("div"); wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:4px";
+            L.forEach((x) => { const c = mkEl("button", null, x.s + (x.p != null ? " " + (x.p > 0 ? "+" : "") + x.p + "%" : "") + " · " + x.f); c.style.cssText = "padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700"; c.title = x.n; c.onclick = () => { try { analyze(x.s); } catch (e) {} }; wrap.appendChild(c); });
+            body.appendChild(wrap);
+          });
+        });
+        body.appendChild(mkEl("div", "alLine", "※ ARK 공개 보유 종목을 어제와 비교한 거예요 · ARK가 산다고 오르는 건 아니에요 · 주문은 직접")).style.cssText = "font-size:11.5px;opacity:.7;margin-top:10px";
+      } catch (e) { body.textContent = "불러오지 못했어요: " + (e && e.message ? e.message : e); }
+    };
     pfBtn.onclick = () => { const bx = $("pfBox"); if (bx.style.display === "block" && !pfBtn.disabled) { pfSeq++; bx.style.display = "none"; } else loadPortfolio(); };
     $("pfClose").onclick = () => { pfSeq++; $("pfBox").style.display = "none"; pfBtn.disabled = false; };
 
