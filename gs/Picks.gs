@@ -347,10 +347,10 @@ function refreshPicks() {
           var bn = d.closes.length;
           if (bn >= 215 && d.closes[bn - 1] >= 3) {
             var b200 = 0, bz; for (bz = bn - 200; bz < bn; bz++) b200 += d.closes[bz]; b200 /= 200;
-            for (var bag = 0; bag <= 2; bag++) {
+            for (var bag = 0; bag <= 4; bag++) {
               var be = bn - 1 - bag, bhi = -Infinity, blo = Infinity; for (bz = be - 60; bz < be; bz++) { bhi = Math.max(bhi, d.closes[bz]); blo = Math.min(blo, d.closes[bz]); }
               var brg = (bhi / blo - 1) * 100, bm20 = 0, bm60 = 0, bm120 = 0; for (bz = bn - 120; bz < bn; bz++) { bm120 += d.closes[bz]; if (bz >= bn - 60) bm60 += d.closes[bz]; if (bz >= bn - 20) bm20 += d.closes[bz]; } bm20 /= 20; bm60 /= 60; bm120 /= 120;
-              if (brg <= 25 && d.closes[be] > bhi) {
+              if (brg <= 35 && d.closes[be] > bhi) {
                 if (d.closes[bn - 1] >= bhi && d.closes[bn - 1] > b200 && !_pickJunk(s, d)) bos.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[bn - 1].toFixed(2)), ch: Number(((d.closes[bn - 1] / d.closes[bn - 2] - 1) * 100).toFixed(1)), ag: bag, rg: Number(brg.toFixed(0)), m1: Number(((d.closes[bn - 1] / d.closes[bn - 22] - 1) * 100).toFixed(0)), nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, al: (d.closes[bn - 1] > bm20 && bm20 > bm60 && bm60 > bm120) ? 1 : 0});
                 break;
               }
@@ -436,7 +436,7 @@ function refreshPicks() {
   var out = {scanned: scanned, total: universe.length, items: _splitPicks(items), highs: highs.slice(0, 150), next: nexts};
   var sh = getPicksSheet();
   sh.getRange(2, 1, 1, 2).setValues([[_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), JSON.stringify(out)]]);
-  bos.sort(function (x, y) { return (x.ag - y.ag) || (x.rg - y.rg); }); out.bo = bos.slice(0, 80); dps.sort(function (x, y) { return (y.bx - x.bx) || (x.up - y.up); }); out.dp = dps.slice(0, 60);   // 시트 저장 뒤에 붙임 (셀 크기 한도 때문에 시트엔 안 넣고 러너가 파일로 저장)
+  bos.sort(function (x, y) { return (x.ag - y.ag) || (x.rg - y.rg); }); out.bo = bos.slice(0, 150); dps.sort(function (x, y) { return (y.bx - x.bx) || (x.up - y.up); }); out.dp = dps.slice(0, 60);   // 시트 저장 뒤에 붙임 (셀 크기 한도 때문에 시트엔 안 넣고 러너가 파일로 저장)
   try {                                                    // 주봉 음봉→양봉 전환 목록은 따로 저장 (내년 유망 섹터 먼저, 다음 3개월 상승률 순)
     flips.sort(function (a, b) { return (b.nx - a.nx) || (a.jk - b.jk) || ((b.m3 == null ? -99 : b.m3) - (a.m3 == null ? -99 : a.m3)); });
     var fl = flips.slice(0, 80), fj = JSON.stringify(fl);

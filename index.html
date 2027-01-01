@@ -7850,7 +7850,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const old = box.querySelector(".boRec"); if (old) old.remove();
         const wrap = mkEl("div", "recBox boRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px"; const h3 = mkEl("h3", null, "📦 박스권 돌파"); h3.style.margin = "0"; hd.appendChild(h3);
         const tb = mkEl("div"); tb.style.cssText = "display:flex;gap:4px"; [["al", "정배열 " + (hasAl ? nAl : base.length)], ["deep", "📉 바닥권 " + deep.length], ["all", "전체 " + base.length]].forEach(([k, t]) => { const b = mkEl("button", k === mode ? "on" : "", t); b.style.cssText = "padding:3px 9px;font-size:12px"; b.onclick = () => { boMode = k; paintBoxRec(box, have); }; tb.appendChild(b); }); hd.appendChild(tb); wrap.appendChild(hd);
-        wrap.appendChild(mkEl("div", "alertHint", mode === "deep" ? "1년 고점 대비 -40%↓ 인데 200일선 위로 올라온 종목 · 과거 120일 뒤 중앙 +19% · 사고 20일 안 -10% 찍을 확률 37% (대형 생존주 기록이라 실제보다 좋게 나왔을 수 있어요)" : "60일 25% 폭 박스를 3일 안에 위로 뚫은 종목 · 정배열 = 종가>20>60>120일선 · 과거 기록은 평소와 비슷(오른 비율 57% 대 57%)"));
+        wrap.appendChild(mkEl("div", "alertHint", mode === "deep" ? "1년 고점 대비 -40%↓ 인데 200일선 위로 올라온 종목 · 과거 120일 뒤 중앙 +19% · 사고 20일 안 -10% 찍을 확률 37% (대형 생존주 기록이라 실제보다 좋게 나왔을 수 있어요)" : "60일 35% 폭 박스를 5일 안에 위로 뚫은 종목 · 정배열 = 종가>20>60>120일선 · 과거 기록은 평소와 비슷(오른 비율 57% 대 57%)"));
         if (!list.length) wrap.appendChild(mkEl("div", "alertHint", mode === "deep" ? "지금 조건에 맞는 종목이 없어요" : "정배열인 종목이 아직 없어요"));
         list.forEach((x) => {
           const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
