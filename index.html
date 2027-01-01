@@ -1850,12 +1850,6 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #frHold .frItem .frRow .sub{order:5;font-size:11.5px!important;margin-right:2px!important}
     #frHold .frItem>.qtyLn{order:10}
     #frHold .frCard .frGrp{margin:12px 0 0!important;padding:0 2px!important;border:none!important;font-size:12px!important}
-    /* 여러 줄 필터 → 드롭다운 한 줄 */
-    :is(#_x,*).dd.dd.dd{display:inline-flex!important;width:auto!important;margin:0 5px 6px 0!important;padding:0!important;gap:0!important;vertical-align:top;background:transparent!important;flex-wrap:nowrap!important;overflow:visible!important}
-    :is(#_x,*).dd.dd.dd>:not(.ddP){display:none!important}
-    .ddP{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 11px;border-radius:99px;background:var(--card2);font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
-    :is(#_x,*) .ddP select{width:auto!important;height:30px!important;margin:0!important;padding:0 18px 0 2px!important;field-sizing:content;min-width:0!important;background-position:right 3px center!important;border:none!important;background-color:transparent!important;box-shadow:none!important;color:var(--txt)!important;font-size:12.5px!important;font-weight:800!important}
-    .ddP option{background:#1a2029;color:#fff}
     #pickChips.pkChips{gap:4px!important;margin:6px 0!important}
     #pickChips.pkChips button{padding:7px 4px!important;font-size:12px!important}
     #pickQ~a[href="today.html"]{padding:6px 11px;border-radius:99px;background:rgba(49,130,246,.14);font-size:11.5px!important;margin:0 0 7px!important}
@@ -3824,7 +3818,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       { const fr = mkEl("div", "perRow"), sg = mkEl("div", "perSeg"); [["", "전체"], ["top", "🏆 성적 좋은 것만"]].forEach(([k, n]) => { const bt = mkEl("button", k === krFilt ? "on" : "", n); bt.onclick = () => { krFilt = k; paintKrRec(); }; sg.appendChild(bt); }); fr.appendChild(sg); list.appendChild(fr); }
       const BIG = {"나스닥100": "US", "S&P500": "US", "미국 혼합": "US", "빅테크·개별종목": "US", "배당·커버드콜": "DV", "나스닥 커버드콜": "DV", "채권·안전자산": "BD", "채권·금": "BD", "인버스·레버리지": "ETC"};
       const gOf = (x) => BIG[x.g] || "TH";   // 큰 분야 5개: 미국 지수 · 테마 · 배당·커버드콜 · 채권·금 · 유망
-      { const gs = [["전체", ""], ["미국 지수", "US"], ["테마", "TH"], ["배당·커버드콜", "DV"], ["채권·금", "BD"], [KR_NEXT_G, KR_NEXT_G]], gr = mkEl("div", "pkChips ddSrc"); gr.style.margin = "4px 0 8px";
+      { const gs = [["전체", ""], ["미국 지수", "US"], ["테마", "TH"], ["배당·커버드콜", "DV"], ["채권·금", "BD"], [KR_NEXT_G, KR_NEXT_G]], gr = mkEl("div", "pkChips"); gr.style.margin = "4px 0 8px";
         gs.forEach(([n, k]) => { const bt = mkEl("button", k === krRecGrp ? "on" : "", n); bt.onclick = () => { krRecGrp = k; paintKrRec(); }; gr.appendChild(bt); }); list.appendChild(gr); }
       if (krRecGrp === KR_NEXT_G) rows = rows.filter((x) => KR_NEXT[String(x.s).replace(/\.KS$/, "")]);   // 유망 ETF: 1개월 상승률 순 (위에서 이미 정렬됨)
       else if (krRecGrp === "BD") rows = r.rows.filter((x) => gOf(x) === "BD");   // 채권·금: 200일선 상관없이 전부
@@ -9116,31 +9110,6 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         };
         window.addEventListener("load", () => setTimeout(init, 800));
       } catch (e) {}
-    })();
-  
-    // 필터 버튼 줄을 드롭다운으로 (원래 버튼은 숨기고, 고르면 그 버튼을 눌러줌)
-    (function () {
-      let t = null;
-      const run = () => {
-        document.querySelectorAll(".perRow, #pickGroups, .pkChips.ddSrc").forEach((el) => {
-          const btns = [...el.querySelectorAll("button")], old = el.querySelector(":scope > .ddP");
-          if (btns.length < 2) { if (old) old.remove(); el.classList.remove("dd"); return; }
-          const names = btns.map((b) => b.textContent.trim()), on = btns.findIndex((b) => b.classList.contains("on")), sig = names.join("|") + "#" + on;
-          if (old && el.dataset.ddSig === sig) return;
-          if (old) old.remove();
-          const all = names.join(" "), lb = el.querySelector(".perLb");
-          const label = /3개월/.test(all) ? "기간" : /성적/.test(all) ? "성적" : (el.id === "pickGroups" || /미국 지수/.test(all)) ? "분류" : lb ? lb.textContent.replace(/[^가-힣A-Za-z0-9 ]/g, "").trim() : "";
-          const p = document.createElement("label"); p.className = "ddP"; if (label) p.appendChild(document.createTextNode(label));
-          const sel = document.createElement("select");
-          names.forEach((n, i) => sel.add(new Option(n, i, false, i === on)));
-          if (on < 0) sel.selectedIndex = -1;
-          sel.onchange = () => { const b = btns[+sel.value]; if (b) b.click(); };
-          p.appendChild(sel); p.addEventListener("click", (e) => e.stopPropagation());
-          el.dataset.ddSig = sig; el.classList.add("dd"); el.appendChild(p);
-        });
-      };
-      new MutationObserver(() => { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
-      run();
     })();
   </script>
 </body>
