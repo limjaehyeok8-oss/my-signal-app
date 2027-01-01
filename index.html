@@ -1791,6 +1791,24 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #commView .cmCol .cmFoot{padding:0!important}
     #commView .cmCol .cmFoot>button{background:none!important;padding:5px 4px!important;font-size:12px}
     #commView .cmCol .cmCmt{border-radius:0}
+    /* 한국 ETF 필터 (시안 K 2번) */
+    #pickList .krIcons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0}
+    #pickList .krIcons>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+    #pickList .krIcons i{font-style:normal;width:46px;height:46px;max-width:100%;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card);color:var(--txt)}
+    #pickList .krIcons span{font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
+    #pickList .krIcons>button.on i{background:rgba(61,220,151,.18);box-shadow:inset 0 0 0 1.5px #3ddc97}
+    #pickList .krIcons>button.on span{color:#3ddc97}
+    #pickList .krCard{background:var(--card);border-radius:18px;padding:12px;margin:0 0 10px;display:flex;flex-direction:column;gap:10px}
+    #pickList .krCard .perRow{margin:0!important}
+    #pickList .krCard .perLb{display:none!important}
+    #pickList .krCard .perSeg{display:flex;width:100%;border-radius:12px!important;background:var(--bg)!important}
+    #pickList .krCard .perSeg button{flex:1 1 0;min-width:0;text-align:center;padding:8px 2px!important;font-size:12.5px;border-radius:10px!important}
+    #pickList .krCard .perSeg button.on{background:var(--card2)!important;color:var(--txt)!important}
+    #pickList .krSw{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:2px 4px;font-size:13px;font-weight:800}
+    #pickList .krSw i{width:40px;height:24px;border-radius:99px;background:var(--card2);position:relative}
+    #pickList .krSw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#aab4c3;transition:left .15s}
+    #pickList .krSw.on i{background:#3ddc97}
+    #pickList .krSw.on i::after{left:19px;background:#fff}
     /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
     .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
     .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
@@ -3854,14 +3872,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     function paintKrRec() {
       const list = $("pickList"); list.textContent = ""; const r = krData; if (!r || !r.rows) return;
-      list.appendChild(sparkRangeRow(paintKrRec));
+      const krIcons = mkEl("div", "krIcons"), krCard = mkEl("div", "krCard"); list.appendChild(krIcons); list.appendChild(krCard);   // 시안 K 2번: 종류는 아이콘, 기간·성적은 한 상자
+      { const pr = sparkRangeRow(paintKrRec); pr.querySelectorAll("button[data-rg]").forEach((b) => { if (b.dataset.rg === "hw") b.textContent = "주봉"; if (b.dataset.rg === "hm") b.textContent = "월봉"; }); krCard.appendChild(pr); }
       const BOND_G = "🛡️ 채권·안전자산";
       let rows = r.rows.filter((x) => x.g !== BOND_G && !mbOut(x) && (x.v200 == null || x.v200 >= 0)).sort((a, b) => (b.m1 == null ? -1e9 : b.m1) - (a.m1 == null ? -1e9 : a.m1));   // 200일선 아래는 숨김, 나머지는 1개월 상승률 순
-      { const fr = mkEl("div", "perRow"), sg = mkEl("div", "perSeg"); [["", "전체"], ["top", "🏆 성적 좋은 것만"]].forEach(([k, n]) => { const bt = mkEl("button", k === krFilt ? "on" : "", n); bt.onclick = () => { krFilt = k; paintKrRec(); }; sg.appendChild(bt); }); fr.appendChild(sg); list.appendChild(fr); }
+      { const sw = mkEl("button", "krSw" + (krFilt === "top" ? " on" : "")); sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", krFilt === "top" ? "true" : "false"); sw.appendChild(mkEl("span", null, "🏆 성적 좋은 것만")); sw.appendChild(mkEl("i")); sw.onclick = () => { krFilt = krFilt === "top" ? "" : "top"; paintKrRec(); }; krCard.appendChild(sw); }
       const BIG = {"나스닥100": "US", "S&P500": "US", "미국 혼합": "US", "빅테크·개별종목": "US", "배당·커버드콜": "DV", "나스닥 커버드콜": "DV", "채권·안전자산": "BD", "채권·금": "BD", "인버스·레버리지": "ETC"};
       const gOf = (x) => BIG[x.g] || "TH";   // 큰 분야 5개: 미국 지수 · 테마 · 배당·커버드콜 · 채권·금 · 유망
-      { const gs = [["전체", ""], ["미국 지수", "US"], ["테마", "TH"], ["배당·커버드콜", "DV"], ["채권·금", "BD"], [KR_NEXT_G, KR_NEXT_G]], gr = mkEl("div", "pkChips"); gr.style.margin = "4px 0 8px";
-        gs.forEach(([n, k]) => { const bt = mkEl("button", k === krRecGrp ? "on" : "", n); bt.onclick = () => { krRecGrp = k; paintKrRec(); }; gr.appendChild(bt); }); list.appendChild(gr); }
+      [["▦", "전체", ""], ["🇺🇸", "지수", "US"], ["🚀", "테마", "TH"], ["💰", "배당", "DV"], ["🪙", "채권·금", "BD"], ["🌟", "유망", KR_NEXT_G]].forEach(([ic, n, k]) => { const bt = mkEl("button", k === krRecGrp ? "on" : ""); bt.appendChild(mkEl("i", null, ic)); bt.appendChild(mkEl("span", null, n)); bt.onclick = () => { krRecGrp = k; paintKrRec(); }; krIcons.appendChild(bt); });
       if (krRecGrp === KR_NEXT_G) rows = rows.filter((x) => KR_NEXT[String(x.s).replace(/\.KS$/, "")]);   // 유망 ETF: 1개월 상승률 순 (위에서 이미 정렬됨)
       else if (krRecGrp === "BD") rows = r.rows.filter((x) => gOf(x) === "BD");   // 채권·금: 200일선 상관없이 전부
       else if (krRecGrp) rows = rows.filter((x) => gOf(x) === krRecGrp);
