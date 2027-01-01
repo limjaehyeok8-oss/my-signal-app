@@ -9243,13 +9243,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           const hd = mkEl("div", "heatHead"); hd.appendChild(mkEl("h3", null, "💪 업종 강도"));
           const seg = mkEl("div", "heatSeg"); [["w1", "1주"], ["m1", "1달"], ["m3", "3달"]].forEach(([k, t]) => { const b = mkEl("button", per === k ? "on" : "", t); b.onclick = () => { per = k; paint(); }; seg.appendChild(b); }); hd.appendChild(seg); box.appendChild(hd);
           const rows = secData.rows.slice().sort((a, b) => b[per] - a[per]), mx = Math.max.apply(null, rows.map((r) => Math.abs(r[per])).concat([1]));
+          const card = mkEl("div", "flowCard"); card.style.cssText = "background:transparent;padding:0;margin:0;border:0;box-shadow:none"; box.appendChild(card);
           rows.forEach((r, i) => {
             const v = r[per], row = mkEl("div", "secRow" + (r.s === "SPY" ? " base" : ""));
-            row.appendChild(mkEl("span", "secNo", String(i + 1)));
+            row.appendChild(mkEl("span", "secNo", secIcon(r.n)));
             const mid = mkEl("div", "secMid"); mid.appendChild(mkEl("b", null, r.n));
             const bar = mkEl("div", "secBar"), fill = mkEl("i", v >= 0 ? "up" : "down"); fill.style.width = Math.max(Math.abs(v) / mx * 100, 2) + "%"; bar.appendChild(fill); mid.appendChild(bar);
-            row.appendChild(mid); row.appendChild(mkEl("b", "secVal " + (v >= 0 ? "up" : "down"), (v >= 0 ? "+" : "") + v.toFixed(1) + "%")); row.appendChild(mkEl("span", "secArr", open === r.s ? "▴" : "▾")); box.appendChild(row);
-            const host = mkEl("div", "ssBox"); host.style.display = open === r.s ? "block" : "none"; box.appendChild(host);
+            row.appendChild(mid); row.appendChild(mkEl("b", "secVal " + (v >= 0 ? "up" : "down"), (v >= 0 ? "+" : "") + v.toFixed(1) + "%")); row.appendChild(mkEl("span", "secArr", open === r.s ? "▴" : "▾")); card.appendChild(row);
+            const host = mkEl("div", "ssBox"); host.style.display = open === r.s ? "block" : "none"; card.appendChild(host);
             if (open === r.s) paintSecStocks(host, r.s);
             row.onclick = () => { open = open === r.s ? null : r.s; paint(); if (open) { const e = open; loadSecStocks(e, () => { if (open === e) paint(); }); } };
           });
