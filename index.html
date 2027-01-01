@@ -1870,6 +1870,21 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .whyBox small{font-size:11.5px;color:var(--sub)}
     .whyRow>span{background:rgba(127,127,127,.16);border-radius:99px;padding:4px 9px;font-size:11.5px;font-weight:700}
     .whySell{margin-top:6px;font-size:12px}
+    /* 보유 목록: 묶음 상자 두 개 + 얇은 줄 (시안 I 2번) */
+    #list .frCard>.botGrp.grpHd{display:flex;align-items:center;gap:8px;margin:12px 0 0!important;padding:11px 14px!important;border:none!important;border-radius:16px 16px 0 0!important;background:var(--card2)!important;color:var(--txt)!important;font-size:13px;font-weight:800}
+    #list .grpHd .gAvg{font-size:13px}
+    #list .grpHd .botCapSel{margin-left:auto}
+    #list .grpHd:not(:has(.botCapSel)) .gAvg{margin-left:auto}
+    #list .frCard>div.hItem:has(>.frRow){margin:0!important;border:none!important;border-top:1px solid rgba(255,255,255,.09)!important;border-radius:0!important;background:var(--card2)!important;box-shadow:none!important;padding:0 14px 12px!important}
+    #list .frCard>div.hItem:has(>.frRow).gEnd{border-radius:0 0 16px 16px!important}
+    #list .frCard>div.hItem:has(>.frRow):not(.hcOpen){padding:0 14px!important}
+    #list .frCard>div.hItem:has(>.frRow):not(.hcOpen)>:not(.frRow){display:none!important}
+    #list .frCard>div.hItem:has(>.frRow):not(.hcOpen)>.frRow{min-height:0!important;padding:0!important;margin:0!important;height:46px;overflow:hidden;align-content:center}
+    #list .frCard>div.hItem:has(>.frRow):not(.hcOpen)>.frRow .sub{display:none!important}
+    #list .frCard>div.hItem:has(>.frRow):not(.hcOpen)>.frRow .pnl{background:transparent!important;padding:0!important;font-size:14.5px!important;min-width:64px;text-align:right}
+    #list .frCard>div.hItem:has(>.frRow):not(.hcOpen)>.frRow .sym{font-size:15px!important}
+    #list .frCard>div.hItem:has(>.frRow).hcOpen>.frRow{padding-top:12px!important;margin-top:0!important}
+    #list .frCard>div.hItem:has(>.frRow).isSell>.frRow .sym::after{content:"매도";margin-left:6px;font-size:10px;font-weight:800;color:#ff9f43;background:rgba(255,159,67,.16);border-radius:6px;padding:2px 5px;vertical-align:2px}
     /* 히트맵 (시안 C5) */
     .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
     @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
@@ -5006,6 +5021,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     function paintBadge(el, t) {
       el.textContent = t || ""; el.style.cssText = "";
       { const row = el.closest && el.closest(".frRow"); if (row) { const fl = /매수 유지|매도 유지/.test(t || "") && /오늘|\b[1-3]일째/.test(t || ""); row.style.boxShadow = fl ? "0 0 0 2px rgba(" + (/매도 유지/.test(t) ? "255,159,67" : "46,204,113") + ",.85)" : ""; row.style.borderRadius = fl ? "16px" : ""; } }   // 신호가 바뀐 지 3일 안이면 카드에 테두리 (매수=초록, 매도=주황)
+      { const ch = el.closest && el.closest(".hcChips"); if (ch && ch.parentElement) ch.parentElement.classList.toggle("isSell", /매도 유지/.test(t || "")); }
       if (!t || /신호 없음|확인 못함/.test(t)) return;
       const buy = /매수 유지/.test(t), sell = /매도 유지/.test(t), clv = /저점매수/.test(t), fresh = /오늘|\b1일째/.test(t);
       const col = sell ? "255,159,67" : "46,204,113";
@@ -5132,7 +5148,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       else if (sortMode === "lo") hs.sort((a, b) => (a.pnl == null ? 1e9 : a.pnl) - (b.pnl == null ? 1e9 : b.pnl));
       else if (sortMode === "name") hs.sort((a, b) => String(a.symbol).localeCompare(String(b.symbol)));
       window._lastHold = [r, sr, fromCache];
-      { const isBot = (h) => botSet && botSet[h.symbol] === "bot"; hs.sort((a, b) => (isBot(a) ? 1 : 0) - (isBot(b) ? 1 : 0)); }
+      { const rank = (h) => botSet && botSet[h.symbol] === "bot" ? 2 : botSet && botSet[h.symbol] === "long" ? 1 : 0; hs.sort((a, b) => rank(a) - rank(b)); }   // 내가 산 → 장기 봇 → 봇
       const card = mkEl("div", "frCard");                       // 친구들 종목과 같은 모양
       const meNm = mkEl("div", "frName");
       meNm.appendChild(document.createTextNode("나"));
@@ -5141,11 +5157,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       { const bn = mkEl("div", "botBanner"); bn.id = "botBanner"; bn.style.display = "none"; bn.appendChild(mkEl("span", "botDot")); const bd = mkEl("div"); bd.appendChild(mkEl("span", "bb", "")); bd.appendChild(mkEl("small", null, "")); bn.appendChild(bd); card.appendChild(bn); const bl = mkEl("div"); bl.id = "bfLog"; card.appendChild(bl); }
       let botHdr = false, botHdrL = false;
       hs.forEach((h) => {
-        const wrap = mkEl("div");
-        if (botSet && botSet[h.symbol] === "bot" && !botHdr) { botHdr = true; const bh = mkEl("div", "botGrp"); bh.appendChild(mkEl("span", null, "🤖 봇이 편입한 종목")); const cp = mkEl("span", "botCapSel"); cp.appendChild(mkEl("small", null, "최대"));
+        const wrap = mkEl("div", "hItem");
+        if ((!botSet || (botSet[h.symbol] !== "bot" && botSet[h.symbol] !== "long")) && !card.querySelector(".grpMine")) { const mh = mkEl("div", "botGrp grpHd grpMine"); mh.appendChild(mkEl("span", "gNm", "🙋 내가 산")); card.appendChild(mh); }
+        if (botSet && botSet[h.symbol] === "bot" && !botHdr) { botHdr = true; const bh = mkEl("div", "botGrp grpHd"); bh.appendChild(mkEl("span", "gNm", "🤖 봇이 산")); const cp = mkEl("span", "botCapSel"); cp.appendChild(mkEl("small", null, "최대"));
           [3, 5, 10].forEach((n) => { const cb = mkEl("button", n === botCap ? "on" : "", n + "개"); cb.onclick = async (e) => { e.stopPropagation(); if (n === botCap) return; try { const r = await api({ action: "setBotCap", token: myToken, n }); if (r && r.ok) { botCap = r.cap; cp.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.textContent === botCap + "개")); } } catch (_) {} }; cp.appendChild(cb); });
           bh.appendChild(cp); card.appendChild(bh); }
-        if (botSet && botSet[h.symbol] === "long" && !botHdrL) { botHdrL = true; const bh2 = mkEl("div", "botGrp"); bh2.appendChild(mkEl("span", null, "🐢 장기 매수 봇 편입 종목 (최대 3개 · 55일 저가 깨면 정리)")); card.appendChild(bh2); }
+        if (botSet && botSet[h.symbol] === "long" && !botHdrL) { botHdrL = true; const bh2 = mkEl("div", "botGrp grpHd"); bh2.appendChild(mkEl("span", "gNm", "🐢 장기 봇이 산")); card.appendChild(bh2); }
         const row = mkEl("div", "frRow"); row.dataset.xsym = h.symbol; if (h.avgPrice != null) row.dataset.avg = h.avgPrice; row.dataset.px = h.price; row.dataset.cur = h.price;
         const sym = mkEl("span", "sym", symLabel(h.symbol));
         sym.onclick = (e) => { e.stopPropagation(); symbolEl.value = h.symbol; analyze(h.symbol); };
@@ -7626,7 +7643,23 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (sell) { const sl = mkEl("div", "whySell"); sl.appendChild(mkEl("small", null, "팔 때 · ")); sl.appendChild(mkEl("b", null, sell)); box.appendChild(sl); }
       return box;
     }
+    function groupHeads() {                                        // 묶음 제목에 개수·평균, 마지막 줄은 아래 모서리 둥글게
+      document.querySelectorAll("#list .grpHd").forEach((hd) => {
+        let el = hd.nextElementSibling, last = null, n = 0, k = 0, sum = 0;
+        while (el && !el.classList.contains("grpHd")) {
+          if (el.classList.contains("hItem")) { last = el; n++; el.classList.remove("gEnd"); const r = el.querySelector(":scope > .frRow"), a = r ? +r.dataset.avg : 0, c = r ? +(r.dataset.cur || r.dataset.px) : 0; if (a > 0 && c > 0) { sum += (c / a - 1) * 100; k++; } }
+          el = el.nextElementSibling;
+        }
+        if (last) last.classList.add("gEnd");
+        const nm = hd.querySelector(".gNm"); if (!nm) return;
+        if (!nm.dataset.t) nm.dataset.t = nm.textContent;
+        nm.textContent = nm.dataset.t + " " + n;
+        let av = hd.querySelector(".gAvg"); if (!av) { av = mkEl("b", "gAvg"); nm.after(av); }
+        const v = k ? sum / k : null; av.className = "gAvg " + (v == null ? "" : v >= 0 ? "up" : "down"); av.textContent = v == null ? "" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+      });
+    }
     function updateSummary() {
+      groupHeads();
       const box = $("holdSum"); if (!box) return;
       const rows = [...document.querySelectorAll("#list .frRow[data-avg]")];
       let sum = 0, n = 0, up = 0, dn = 0;
