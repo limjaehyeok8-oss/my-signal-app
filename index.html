@@ -1671,6 +1671,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #list .frRow{padding:4px 0 0!important;min-height:0!important}
     #list .frRow .sym{font-size:16px!important}
     #list .frRow .pnl{font-size:16px!important}
+    /* 히트맵 (시안 C5) */
+    .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
+    @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
+    .heatRatio { display: flex; gap: 3px; margin-top: 4px; } .heatRatio i { height: 8px; border-radius: 99px; }
+    .heatSide { border-radius: 22px; padding: 12px 16px; } .heatSide .hsR { min-height: 0; padding: 7px 0; font-size: 14px; } .heatSide .hsR i { background: none; font-size: 14px; text-align: right; padding: 0; }
     /* 추천: 2개 이하면 나란히 */
     .recGrid:has(>:nth-child(2):last-child){grid-template-rows:auto!important}
     #list .frRow .pnl{margin-bottom:2px}
@@ -1823,7 +1828,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       </div>
       <div class="pg"><div id="todayRec"></div></div>
       <div class="pg"><div id="frHold"></div></div>
-      <div class="pg" id="homeHeat"><div class="heatHead"><h3>🗺 미국 시장 히트맵</h3></div><div class="heatWrap"><div id="heatMap2"><div id="heatBox2" style="position:relative;width:100%;border-radius:16px;overflow:hidden"></div><div class="heatSub" id="heatSub2"></div></div><div class="heatSide" id="heatSideB"></div></div></div>
+      <div class="pg" id="homeHeat"><div class="heatHead"><h3>오늘 미국 시장</h3></div><div class="heatWrap"><div id="heatMap2"><div id="heatBox2" style="position:relative;width:100%;border-radius:16px;overflow:hidden"></div><div class="heatSub" id="heatSub2"></div></div><div class="heatSide" id="heatSideB"></div></div></div>
       </div>
 
 
@@ -1971,7 +1976,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
   <div id="heatView" style="display:none">
     <div class="flowSeg" id="flowSeg"><button data-v="heat" class="on">히트맵</button><button data-v="sec">업종 강도</button><button data-v="hi">신고가</button><button data-v="earn">실적 일정</button><button data-v="kr">🇰🇷 한국 ETF</button></div>
     <div id="flowHeat">
-    <div class="heatHead"><h3>🗺 미국 시장 히트맵</h3><div class="heatSeg" id="heatN"><button data-n="15">Top 15</button><button data-n="30" class="on">Top 30</button></div></div>
+    <div class="heatHead"><h3>오늘 미국 시장</h3><div class="heatSeg" id="heatN"><button data-n="15">Top 15</button><button data-n="30" class="on">Top 30</button></div></div>
     <div class="heatWrap"><div><div id="heatBox"></div>
     <div class="heatSub" id="heatSub"></div></div><div class="heatSide" id="heatSideA"></div></div>
     </div>
@@ -6105,7 +6110,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     function heatColor(c) {
       const a = Math.min(Math.abs(c) / 3, 1), up = c >= 0, kr = document.documentElement.getAttribute("data-ud") !== "us";
-      const red = [244, 76, 90], blue = [30, 116, 238], base = [58, 66, 80];
+      const red = [240, 68, 82], blue = [49, 130, 246], base = [58, 66, 80];
       const col = (up === kr) ? red : blue, mix = base.map((b, i) => Math.round(b + (col[i] - b) * (0.35 + 0.65 * a)));
       return "rgb(" + mix.join(",") + ")";
     }
@@ -6113,14 +6118,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!bid) { paintHeat("heatBox", "heatSub"); paintHeat("heatBox2", "heatSub2"); return; }
       const box = $(bid); if (!box) return; box.textContent = "";
       heatSecBar(box); const sc = heatSec && heatSecD;
-      let list = sc ? heatSecD.sec[heatSec.s].filter((s) => heatSecD.q[s]).map((s) => ({ s, n: s, v: heatSecD.q[s][1], c: heatSecD.q[s][0] })) : HEAT.slice(0, heatN).filter((h) => heatQ && heatQ[h[0]]).map((h) => ({ s: h[0], n: h[1], v: h[2], c: heatQ[h[0]].chg }));
+      let list = sc ? heatSecD.sec[heatSec.s].filter((s) => heatSecD.q[s]).map((s) => ({ s, n: s, v: heatSecD.q[s][1], c: heatSecD.q[s][0] })) : HEAT.slice(0, bid === "heatBox2" ? 15 : heatN).filter((h) => heatQ && heatQ[h[0]]).map((h) => ({ s: h[0], n: h[1], v: h[2], c: heatQ[h[0]].chg }));
       if (sc) { const tot = list.reduce((a, b) => a + b.v, 0); list.forEach((x) => { x.v = Math.max(x.v, tot * 0.004); }); }      // 너무 작은 회사도 누를 수 있게 최소 크기만 줌
       if (!list.length) { box.appendChild(mkEl("div", "alertHint", "시세를 불러오는 중이거나, 서버 업데이트가 필요해요.")); return; }
       const W = Math.min(box.clientWidth || 358, 1100), H = Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
       box.style.height = H + "px";
       squarify(list.slice().sort((a, b) => b.v - a.v), 0, 0, W, H).forEach((r) => {
         const d = mkEl("div", "heatTile"); const it = r.it;
-        d.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + Math.max(r.w - 3, 0) + "px;height:" + Math.max(r.h - 3, 0) + "px;background:" + heatColor(it.c);
+        d.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + Math.max(r.w - 4, 0) + "px;height:" + Math.max(r.h - 4, 0) + "px;border-radius:" + (Math.min(r.w, r.h) > 60 ? 14 : 8) + "px;background:" + heatColor(it.c);
         const big = r.w > 110 && r.h > 80, mid = r.w > 64 && r.h > 44;
         d.appendChild(mkEl("b", big ? "hb" : "", it.n)); if (mid) d.appendChild(mkEl("span", null, (it.c >= 0 ? "+" : "") + it.c.toFixed(1) + "%"));
         if (!mid) d.style.fontSize = "10px";
@@ -6128,7 +6133,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         box.appendChild(d);
       });
       const adv = list.filter((x) => x.c >= 0).length;
-      $(sid).textContent = "상승 " + adv + " · 하락 " + (list.length - adv) + (sc ? " · 크기는 시가총액, 색은 전일 대비 등락 · " + heatSecD.at + " 기준 · 이 업종 대표 " + list.length + "종목" : " · 크기는 시가총액 비중(대략), 색은 전일 대비 등락");
+      const hd = box.closest(".heatWrap").previousElementSibling, h3 = hd && hd.querySelector("h3");
+      if (h3) {                                                    // 머리: 오른 종목 : 내린 종목 + 비율 막대
+        h3.textContent = ""; h3.className = "heatSum";
+        h3.appendChild(mkEl("small", null, sc ? heatSec.n + " 업종" : "오늘 미국 시장"));
+        const n = mkEl("b"), dn = list.length - adv, u = mkEl("span", null, String(adv)), d = mkEl("span", null, String(dn)), bar = mkEl("div", "heatRatio"), bu = mkEl("i"), bd = mkEl("i");
+        u.style.color = bu.style.background = heatColor(3); d.style.color = bd.style.background = heatColor(-3); bu.style.flex = adv; bd.style.flex = dn;
+        n.appendChild(u); n.appendChild(mkEl("em", null, " : ")); n.appendChild(d); h3.appendChild(n); bar.appendChild(bu); bar.appendChild(bd); h3.appendChild(bar);
+      }
+      $(sid).textContent = "크기 시가총액 · 색 전일 대비" + (sc ? " · " + heatSecD.at : "");
     }
     function paintHeatSide() {
       const rows = secData && secData.rows ? secData.rows.filter((r) => r.d1 != null).slice().sort((a, b) => b.d1 - a.d1) : [];
@@ -6137,7 +6150,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         bx.appendChild(mkEl("h4", null, "📊 오늘 업종·테마 등락"));
         if (!rows.length) { bx.appendChild(mkEl("div", "heatSub", "불러오는 중...")); return; }
         rows.forEach((r) => {
-          const d = mkEl("div", "hsR" + (heatSec && heatSec.s === r.s ? " on" : "")), pill = mkEl("i", null, (r.d1 >= 0 ? "+" : "") + r.d1.toFixed(1) + "%"); pill.style.background = heatColor(r.d1);
+          const d = mkEl("div", "hsR" + (heatSec && heatSec.s === r.s ? " on" : "")), pill = mkEl("i", null, (r.d1 >= 0 ? "+" : "") + r.d1.toFixed(1) + "%"); pill.style.color = heatColor(r.d1 >= 0 ? 3 : -3);
           d.appendChild(mkEl("span", null, r.n)); d.appendChild(pill); d.onclick = () => openHeatSec(r, id);
           bx.appendChild(d);
         });
