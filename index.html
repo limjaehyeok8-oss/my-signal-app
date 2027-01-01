@@ -1716,7 +1716,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #frHold .frItem>.qtyLn{order:9;width:100%;margin:0!important}
     #frHold .frCard .frGrp{margin:8px 0 0!important;padding:6px 0!important}
     /* 관심 위쪽: 제목 한 줄 + 기간 스위치만 (차트는 그대로) */
-    .blk:has(#wList .wHd)>.secHead,.blk:has(#wList .wHd)>.alertHint,.blk:has(#wList .wHd)>.foldHint{display:none!important}
+    .blk:has(#wList .wHd)>.secHead:not(.botHead),.blk:has(#wList .wHd)>.alertHint,.blk:has(#wList .wHd)>.foldHint{display:none!important}
     #wList .wHd{margin:0 0 10px!important} #wList .wHd small,#wList .perLb{display:none!important} #wList .wHd b{font-size:20px!important}
     #wList .perRow{margin:0!important} #wList .perSeg{display:flex;width:100%;background:var(--card2);border-radius:12px!important;padding:3px!important}
     #wList .perSeg>*{flex:1 1 0;min-width:0;border-radius:9px!important;padding:8px 2px!important;font-size:12px!important;white-space:nowrap}
@@ -1839,6 +1839,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .anFit .anNote{padding:10px 12px;font-size:12px;line-height:1.45}
     #analysis #analysisText .anFit .anNote>b{font-size:12.5px}
     #analysis #analysisText .anFit .anNote>div{font-size:11.5px!important;font-weight:600!important}
+    /* 관심 종목과 시뮬봇 사이 구분선 */
+    #homeView .blk .secHead.secDiv.botHead, .blk .secHead.secDiv.botHead{display:flex!important;margin:28px 0 8px!important;padding:22px 0 0!important;border-top:3px solid rgba(127,140,160,.4)!important}
     /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
     .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
     .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
@@ -2097,7 +2099,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         <button id="wAdd">추가</button>
       </div>
       <div id="wMsg" class="alertHint"></div>
-      <div class="secHead secDiv" style="margin-top:22px"><h3>🤖 시뮬봇</h3></div>
+      <div class="secHead secDiv botHead"><h3>🤖 시뮬봇</h3></div>
       <div class="botNote">가상 매매예요. 실제 거래가 아니에요.</div>
       <div id="botBody"></div>
       </div>
