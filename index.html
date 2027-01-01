@@ -1831,6 +1831,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #botBody .bhMore summary{cursor:pointer;text-align:right;list-style:none}
     #botBody .bhMore summary::after{content:" ▾"}
     #botBody .bhMore[open] summary::after{content:" ▴"}
+    /* 친구 종목: 다닥다닥 붙지 않게 간격 */
+    #frHold .frItem{padding:15px 14px 14px!important;margin:12px 0 0!important;row-gap:6px!important;border-radius:16px}
+    #frHold .frItem .frRow .sym .trMark{flex-basis:100%;margin:0!important;font-size:12px!important;line-height:1.4}
+    /* 봇이 지금 사나요: 작게 */
+    #analysis #analysisText button.tossBtn.big.fitBtn{width:auto!important;min-height:0;padding:7px 14px!important;font-size:12.5px!important;margin:8px 0 0!important;background:var(--card2);color:var(--txt)}
+    #analysis #analysisText .anFit .anNote{padding:10px 12px;font-size:12px;line-height:1.45}
+    #analysis #analysisText .anFit .anNote>b{font-size:12.5px}
+    #analysis #analysisText .anFit .anNote>div{font-size:11.5px!important;font-weight:600!important}
     /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
     .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
     .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
@@ -2807,7 +2815,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           pre.appendChild(why);
           if (isB && isUsStock(sym) && top.nextSibling) holdCheck(sym, ago, (/\((\d+\/\d+)\)/.exec(botL[1] || "") || [])[1] || "", pre.querySelector(".anSig"), why);
         }
-        { const fb = mkEl("button", "tossBtn big", "🤖 봇이 지금 사나요? 확인"); fb.style.cssText = "margin:8px 0 0;width:100%"; const fbox = mk("anFit"); fbox.style.cssText = "margin-top:6px";
+        { const fb = mkEl("button", "tossBtn big fitBtn", "🤖 봇이 지금 사나요?"); const fbox = mk("anFit"); fbox.style.cssText = "margin-top:6px";
           fb.onclick = () => { fb.disabled = true; fb.textContent = "확인 중…"; fbox.textContent = "";
             api({ action: "botFitCheck", token: myToken, symbol: sym }).then((r) => {
               fb.disabled = false; fb.textContent = "🤖 다시 확인";
@@ -2817,7 +2825,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
               bad.forEach((x) => { const row = mk("", "· " + x.k.replace(/\s*\(.*?\)/, "") + (x.v ? " (" + x.v.replace(/^.*?(?= \d|연 |박스폭|횡보지수|20선|200일선|고점|음봉)/, "") + ")" : "")); row.style.cssText = "font-size:12.5px;font-weight:600;margin-top:3px"; card.appendChild(row); });
               if (!r.rec.pass) { const ok = mk("", "나머지 " + (r.rec.checks.length - bad.length) + "개는 통과"); ok.style.cssText = "font-size:12px;opacity:.7;margin-top:3px"; card.appendChild(ok); }
               const lg = mk("", r.lng ? "✅ 🐢 장기 봇: 지금 사요" : "❌ 🐢 장기 봇: 안 사요"); lg.style.cssText = "font-size:13px;font-weight:700;margin-top:6px"; card.appendChild(lg); fbox.appendChild(card);
-            }).catch((e) => { fb.disabled = false; fb.textContent = "🤖 봇이 지금 사나요? 확인"; fbox.appendChild(mk("alertHint", "확인하지 못했어요: " + (e && e.message ? e.message : e))); }); };
+            }).catch((e) => { fb.disabled = false; fb.textContent = "🤖 봇이 지금 사나요?"; fbox.appendChild(mk("alertHint", "확인하지 못했어요: " + (e && e.message ? e.message : e))); }); };
           pre.appendChild(fb); pre.appendChild(fbox); }
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
