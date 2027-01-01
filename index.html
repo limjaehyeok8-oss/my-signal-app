@@ -3751,7 +3751,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     }
     function sparkRedraw() {                                                       // 추천 화면의 모든 칸 차트를 고른 기간으로 (목록은 다시 안 부름)
       document.querySelectorAll(":is(#todayRec, #wList) .perSeg button[data-rg]").forEach((b) => b.classList.toggle("on", b.dataset.rg === sparkRange));
-      document.querySelectorAll(":is(#todayRec, #wList) .recCard").forEach((c) => { const e = c.querySelector(".recSpark"), t = c.dataset.sp; if (e && t) { e.textContent = ""; queueSpark(t, e); } });
+      const cards = [...document.querySelectorAll(":is(#todayRec, #wList) .recCard")], tk = (window._spRdTk = (window._spRdTk || 0) + 1);   // 카드 전부를 한 번에 다시 그리면 PC에서 버벅여서, 화면에 보이는 것부터 6개씩 나눠 그림
+      const vh = window.innerHeight || 800; cards.sort((x, y) => { const ax = Math.abs(x.getBoundingClientRect().top - vh / 2), ay = Math.abs(y.getBoundingClientRect().top - vh / 2); return ax - ay; });
+      let i = 0; const step = () => { if (tk !== window._spRdTk) return; const end = Math.min(cards.length, i + 6); for (; i < end; i++) { const c = cards[i], e = c.querySelector(".recSpark"), t = c.dataset.sp; if (e && t) { e.textContent = ""; queueSpark(t, e); } } if (i < cards.length) requestAnimationFrame(step); };
+      step();
     }
     function perChips(onChange) {                                                  // 상승률 기준 전환: 작은 라벨 + 둥근 2칸 스위치
       const row = mkEl("div", "perRow");
