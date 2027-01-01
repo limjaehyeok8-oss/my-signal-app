@@ -1833,6 +1833,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #list .frCard>div:has(>.frRow) .hBtn small{font-size:10px}
     #bfLog:empty{display:none!important}
     #list .frCard>div:has(>.frRow) .hSec .botSw{width:100%;border:none!important;background:transparent!important;padding:0!important}
+    /* 친구 종목: 한 종목 = 한 칸, 두 줄 */
+    #frHold .frItem{background:var(--card);border:none!important;border-radius:13px;padding:10px 11px!important;margin:6px 0 0;row-gap:4px}
+    #frHold .frItem::after{display:none}
+    #frHold .frItem .frRow .sym .trMark{order:8;background:transparent!important;padding:0!important;font-size:11px!important}
+    #frHold .frItem .frRow .sym .hmMark{order:9}
+    #frHold .frItem .frRow .sub{order:5;font-size:11.5px!important;margin-right:2px!important}
+    #frHold .frItem>.qtyLn{order:10}
+    #frHold .frCard .frGrp{margin:12px 0 0!important;padding:0 2px!important;border:none!important;font-size:12px!important}
     /* 히트맵 (시안 C5) */
     .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
     @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
@@ -3143,7 +3151,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         });
         const byPnl = (a, b) => parseFloat(b.dataset.pnl) - parseFloat(a.dataset.pnl);
         G.chg.sort((a, b) => a._d - b._d || byPnl(a, b)); ["buy", "sell", "etc"].forEach((k) => G[k].sort(byPnl));
-        [["chg", "🔔 최근 바뀐 것 (일주일 동안 여기 둬요)"], ["buy", "▲ 매수 유지"], ["sell", "▼ 매도 유지"], ["etc", "· 신호 없음·기타"]].forEach(([k, label]) => {
+        [["chg", "🔔 최근 바뀜"], ["buy", "▲ 매수 유지"], ["sell", "▼ 매도 유지"], ["etc", "· 신호 없음·기타"]].forEach(([k, label]) => {
           if (!G[k].length) return; const h = mkEl("div", "botGrp frGrp"); h.appendChild(mkEl("span", null, label + " · " + G[k].length)); card.appendChild(h); G[k].forEach((it) => card.appendChild(it));
         });
       });
