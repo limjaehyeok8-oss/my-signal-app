@@ -1690,6 +1690,101 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #list .frCard>div:has(>.frRow):has(>.qtyLn:not(.none)) .botBtn.sm{grid-column:1/3!important}
     #list .frCard>div:has(>.frRow) .expHint.mini{grid-column:3!important;position:static!important}
     #list .frCard>div:has(>.frRow)>div:last-child:not(.hcChips):not(.frRow):not(.hcCtl){grid-row:6}
+    /* 추천 화면: 라벨 없이 스위치만, 카드는 촘촘하게 */
+    #todayRec .perRow .perLb{display:none!important}
+    #todayRec .perRow{justify-content:flex-start!important;margin:6px 0 0!important}
+    #todayRec .perRow .perSeg{width:100%;display:flex} #todayRec .perRow .perSeg>*{flex:1 1 0;min-width:0;padding:7px 2px!important;font-size:12px!important;white-space:nowrap;text-align:center}
+    #todayRec .recCard{gap:6px!important;border-radius:18px!important;padding:8px 8px 10px!important}
+    #todayRec .recCard .rm{row-gap:3px} #todayRec .recCard .rm b{font-size:16px}
+    #todayRec .recCard .recTags{gap:4px} #todayRec .recCard .recTags .trMark{font-size:11px} #todayRec .recCard .recTags .qTag{font-size:11px}
+    #todayRec .recCard .recAct>*{border:none!important;min-height:36px}
+    #todayRec .recCard .recAct>:not(.tossBtn){background:rgba(127,127,127,.14)!important}
+    #todayRec .recLg{display:none!important}
+    /* 친구 카드: 이름·🤖·신호일수·수익률 / 추세 / 평단·현재 */
+    #frHold .frItem{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:3px;padding:9px 0;border-top:1px solid rgba(128,128,128,.18)}
+    #frHold .frItem>.frRow,#frHold .frItem .frRow .sym{display:contents!important}
+    #frHold .frItem .frRow .sym{font-size:16px!important}
+    #frHold .frItem::before,#frHold .frItem::after{content:"";width:100%;height:0;order:4} #frHold .frItem::after{order:7}
+    #frHold .frItem .frRow .sym .botMark{order:1;margin:0!important;font-size:13px!important}
+    #frHold .frItem>.alertHint[data-fsym]{order:2;margin:0!important;padding:1px 7px;border-radius:99px;background:rgba(127,127,127,.14);font-size:11.5px!important;white-space:nowrap}
+    #frHold .frItem>.alertHint[data-fsym]:empty{display:none}
+    #frHold .frItem>.frLn{order:2;margin-left:auto;line-height:0;height:36px}
+    #frHold .frItem .frRow .pnl{order:3;min-width:62px!important;text-align:right;font-size:16px!important}
+    #frHold .frItem:not(:has(>.frLn)) .frRow .pnl{margin-left:auto!important}
+    #frHold .frItem .frRow .sym .trMark{order:5;margin:0} #frHold .frItem .frRow .sym .hmMark{order:6;margin:0!important;font-size:11px!important}
+    #frHold .frItem .frRow .sub{order:8;margin:0!important;font-size:12px!important}
+    #frHold .frItem>.qtyLn{order:9;width:100%;margin:0!important}
+    #frHold .frCard .frGrp{margin:8px 0 0!important;padding:6px 0!important}
+    /* 관심 위쪽: 제목 한 줄 + 기간 스위치만 (차트는 그대로) */
+    .blk:has(#wList .wHd)>.secHead,.blk:has(#wList .wHd)>.alertHint,.blk:has(#wList .wHd)>.foldHint{display:none!important}
+    #wList .wHd{margin:0 0 10px!important} #wList .wHd small,#wList .perLb{display:none!important} #wList .wHd b{font-size:20px!important}
+    #wList .perRow{margin:0!important} #wList .perSeg{display:flex;width:100%;background:var(--card2);border-radius:12px!important;padding:3px!important}
+    #wList .perSeg>*{flex:1 1 0;min-width:0;border-radius:9px!important;padding:8px 2px!important;font-size:12px!important;white-space:nowrap}
+    /* 추천 위 칩 줄: 한 통 안의 칸 */
+    #todayTabs{background:var(--card);border-radius:13px;padding:4px!important;gap:2px!important;margin:6px 0 8px!important}
+    #todayTabs button{flex:1 0 auto;border:none!important;border-radius:10px!important;background:transparent!important;color:var(--sub)!important;padding:8px 10px!important;font-size:12.5px!important;font-weight:700!important;box-shadow:none!important;margin:0!important}
+    #todayTabs button.on{background:rgba(61,220,151,.16)!important;color:#3ddc97!important}
+    #todayRec .botSw:not(.sm){padding:4px 10px 4px 6px!important;font-size:12px!important}
+    #todayRec .recSubBtn{padding:6px 11px!important;font-size:12px!important}
+    /* 관심·추천 카드: 글씨 줄 대신 칩 */
+    :is(#todayRec,#wList) .recCard .wInf{display:flex!important;flex-wrap:wrap;gap:4px;order:2;flex:1 0 100%}
+    :is(#todayRec,#wList) .recCard .wInf>*,:is(#todayRec,#wList) .recCard .rm>div:not(.wInf):not(.pv),:is(#todayRec,#wList) .recCard .recTags .trMark:not(:empty){flex:0 0 auto!important;width:auto;margin:0!important;padding:3px 8px!important;border-radius:7px!important;background:rgba(127,127,127,.14)!important;font-size:11px!important;font-weight:700!important;line-height:1.4!important}
+    :is(#todayRec,#wList) .recCard .rm .sgBuy{background:rgba(61,220,151,.15)!important;color:#3ddc97!important}
+    :is(#todayRec,#wList) .recCard .rm .sgSell{background:rgba(255,169,77,.15)!important;color:#ffa94d!important}
+    :is(#todayRec,#wList) .recCard .wInf>.myAvg{background:rgba(255,90,103,.14)!important}
+    #todayRec .recCard .rm>.pv{padding:2px 8px!important;border-radius:7px;background:rgba(127,127,127,.12);font-size:11.5px}
+    /* 업종·테마 등락: 이름 | 막대 | 숫자 */
+    .heatSide .hsR{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 56px;gap:10px}
+    .heatSide .hsR u{display:block;height:7px;border-radius:99px;background:rgba(127,127,127,.14);text-decoration:none;overflow:hidden}
+    .heatSide .hsR s{display:block;height:100%;border-radius:99px;text-decoration:none}
+    /* 분석: 기간 칸 → 차트 → 종류 칸 */
+    #analysis #chartImg,#analysis #chartBb,#analysis #chartQuick,#analysis #chartWait{order:2}
+    #analysis #chartTabs,#analysis #chartSub{order:2}
+    #chartQuick .tfBar{display:flex;background:var(--card);border-radius:13px;padding:4px!important;gap:2px!important}
+    #chartQuick .tfBar button{flex:1 1 0;min-width:0;border:none!important;border-radius:10px!important;background:transparent!important;color:var(--sub)!important;padding:8px 2px!important;font-weight:700!important}
+    #chartQuick .tfBar button.on{background:rgba(127,127,127,.22)!important;color:var(--txt)!important}
+    #analysis #chartTabs button.on,#analysis #chartSub button.on{background:rgba(127,127,127,.22)!important;color:var(--txt)!important}
+    /* 관심 차트 기간: 글씨 가운데 · 칩은 카드 밖으로 안 나가게 */
+    #wList .perSeg>*{text-align:center;padding-left:0!important;padding-right:0!important}
+    :is(#todayRec,#wList) .recCard .wInf>*{max-width:100%;box-sizing:border-box;white-space:normal}
+    /* 전체 스캔: 설명 줄이고 칩은 4칸 격자 */
+    #pickView>.alertHint:not(#pickUpd){display:none}
+    #pickUpd{font-size:11px!important;margin:0 0 6px!important;opacity:.7}
+    #pickChips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;background:var(--card);border-radius:16px;padding:6px;margin:4px 0 8px!important}
+    #pickChips button{border:none!important;border-radius:11px!important;background:transparent;padding:10px 2px!important;font-size:12px!important;font-weight:700;white-space:nowrap;overflow:hidden;margin:0!important;box-shadow:none!important}
+    #pickChips button.on{background:rgba(61,220,151,.16)!important;color:#3ddc97!important}
+    /* 커뮤: 글마다 카드, 메뉴는 한 통 */
+    #commView>h3{display:none}
+    #cmList{padding:0 12px} #commView .cmHead .cmDel{margin-left:auto!important} #commView .cmHead .cmCat+.cmDel{margin-left:6px!important}
+    #commView .cmTabs{background:var(--card)!important;border-radius:14px;padding:4px!important;gap:2px!important;margin:10px 0!important}
+    #commView .cmTabs>button{flex:1 0 auto;border:none!important;border-radius:11px!important;background:transparent!important;color:var(--sub)!important;padding:8px 10px!important;font-size:12.5px!important;font-weight:700!important;box-shadow:none!important}
+    #commView .cmTabs>button.on{background:rgba(61,220,151,.16)!important;color:#3ddc97!important}
+    #commView .cmCard{background:var(--card)!important;border:none!important;border-radius:18px!important;margin:0 0 10px!important;padding:14px 14px 8px!important}
+    html[data-theme="light"] #commView .cmCard{background:#fff!important}
+    #commView .cmText{font-size:15px;margin:10px 0}
+    #commView .cmImg{width:100%;border-radius:14px}
+    #commView .cmCat{border-radius:7px}
+    #commView .cmTick{border-radius:8px;padding:4px 9px;font-size:12px}
+    #commView .cmFoot>button{padding:6px 12px;font-size:12px;background:rgba(127,127,127,.14)}
+    #cmFab{background:linear-gradient(135deg,#3ddc97,#4da3ff)!important;color:#06130d!important;border:none!important;border-radius:999px!important;font-weight:800!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+    /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
+    .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
+    .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
+    .flowCard .secRow .secMid>b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .flowCard .secRow .secBar{height:8px;border-radius:99px;margin:0!important}
+    .flowCard .secRow .secVal{min-width:54px;text-align:right;font-size:13.5px}
+    .flowCard .secRow .secNo{width:16px} .flowCard .secRow .secArr{display:none}
+    .secMore{display:block;width:100%;border:none!important;background:rgba(127,127,127,.12)!important;color:var(--sub)!important;border-radius:10px!important;padding:8px!important;font-size:12px!important;font-weight:700;margin:4px 0!important}
+    /* 내 종목: 처음엔 핵심만, 누르면 버튼 */
+    #list .frCard>div:has(>.frRow):not(.hcOpen)>.qtyLn.none,#list .frCard>div:has(>.frRow):not(.hcOpen) .botBtn.sm,#list .frCard>div:has(>.frRow):not(.hcOpen) .expHint.mini{display:none!important}
+    #list .frCard>div:has(>.frRow){padding-top:15px!important;padding-bottom:15px!important}
+    #list .frCard>div:has(>.frRow) .frRow .sub{font-size:11px!important;letter-spacing:-.2px}
+    /* 내 종목 위 요약: 한 줄씩 */
+    #botBanner small{display:none!important}
+    #botBanner{padding:9px 12px!important;border-radius:12px!important;margin:6px 0!important}
+    #botBanner .bb{font-size:12.5px!important}
+    #list .frOn:not(.off){display:none!important}
+    #holdSum .hsMain{font-size:28px!important} #holdSum .hsSub{font-size:12px!important}
     /* 히트맵 (시안 C5) */
     .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
     @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
@@ -1785,9 +1880,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
       <div id="analysis">
         <button id="anaClose" aria-label="분석 닫기">✕ 닫기</button>
-        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">AI 타점</button><button data-t="bb">볼린저</button><button data-t="ha">하이킨아시</button><button data-t="lev">🍀 저점봇</button></div><div id="chartSub" class="pkChips tfBar" style="display:none"><button data-f="d" class="on">일봉</button><button data-f="w">주봉</button><button data-f="m">월봉</button></div>
         <img id="chartImg" alt="차트">
         <div id="chartBb" style="display:none"></div>
+        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">AI 타점</button><button data-t="bb">볼린저</button><button data-t="ha">하이킨아시</button><button data-t="lev">🍀 저점봇</button></div><div id="chartSub" class="pkChips tfBar" style="display:none"><button data-f="d" class="on">일봉</button><button data-f="w">주봉</button><button data-f="m">월봉</button></div>
         <div id="anOvs" style="display:none"></div>
         <div id="anAlg" style="display:none"></div>
         <pre id="analysisText"></pre>
@@ -2916,8 +3011,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const sp = row.querySelector(".sym"); if (sp && sp.firstChild && sp.firstChild.nodeType === 3 && sp.firstChild.nodeValue === sy) sp.firstChild.nodeValue = nm;
       });
     }
-    function frLine(item, sym) {                                  // 줄 안의 작은 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
+    function frLine(item, sym, bars) {                                  // 줄 안의 작은 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
       const draw = (d) => {
+        if (bars && d && d.o && d.h && d.l && d.c && d.c.length >= 10) {          // 작은 캔들 30개 + 20일선
+          const n = Math.min(30, d.c.length), W = 96, H = 36, L = d.l.slice(-n), Hi = d.h.slice(-n), O = d.o.slice(-n), C = d.c.slice(-n), M = (d.m || []).slice(-n);
+          const lo = Math.min(...L), hi = Math.max(...Hi), st = W / n, Y = (v) => (2 + (hi - v) / (hi - lo || 1) * (H - 4)).toFixed(1);
+          let g = "";
+          for (let i = 0; i < n; i++) { const col = C[i] >= O[i] ? "#ff5a67" : "#4d8bff", x = (i * st + st / 2).toFixed(1); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(Hi[i]) + '" y2="' + Y(L[i]) + '" stroke="' + col + '" stroke-width=".8"/><rect x="' + (i * st + st * .18).toFixed(1) + '" y="' + Y(Math.max(O[i], C[i])) + '" width="' + (st * .64).toFixed(1) + '" height="' + Math.max(.8, Math.abs(Y(O[i]) - Y(C[i]))).toFixed(1) + '" fill="' + col + '"/>'; }
+          const ma = M.map((v, i) => v != null && v >= lo && v <= hi ? (i * st + st / 2).toFixed(1) + "," + Y(v) : "").filter(Boolean).join(" ");
+          const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-hidden="true">' + g + (ma ? '<polyline points="' + ma + '" fill="none" stroke="#ffa94d" stroke-width="1.1"/>' : "") + "</svg>";
+          item.appendChild(e); return;
+        }
         const c = d && d.c ? d.c.slice(-40).filter((v) => v > 0) : []; if (c.length < 10) return;
         const W = 64, H = 30, lo = Math.min(...c), hi = Math.max(...c), col = c[c.length - 1] >= c[0] ? "#ff5a67" : "#4d8bff";
         const p = c.map((v, i) => (i * W / (c.length - 1)).toFixed(1) + "," + (H - 3 - (v - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)).join(" ");
@@ -2966,7 +3070,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             if (f.code) { const ql = qtyLine("f:" + f.code, x.symbol, x.avgPrice); ql.classList.add("admOnly"); item.appendChild(ql); }
             const bd = mkEl("div", "alertHint", "");
             bd.dataset.fsym = x.symbol;
-            item.appendChild(bd); card.appendChild(item);
+            item.appendChild(bd); card.appendChild(item); frLine(item, x.symbol, true);
           });
           slider.appendChild(card);
         });
@@ -5063,7 +5167,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const exp = mkEl("div", "expHint mini", "⚙️ 매도·알림");                              // 펼치면 매도·목표가·알림 전략이 나온다는 안내
         const tog = () => { const open = det.style.display === "none"; det.style.display = open ? "block" : "none"; exp.textContent = open ? "▴ 접기" : "⚙️ 매도·알림"; };
         row.style.position = "relative"; row.style.minHeight = "60px"; (wrap.querySelector(":scope > .hcCtl") || row).appendChild(exp); exp.onclick = (e) => { e.stopPropagation(); tog(); };
-        row.onclick = tog;
+        row.onclick = () => { const o = wrap.classList.toggle("hcOpen"); if (!o && det.style.display !== "none") tog(); };   // 누르면 버튼이 나오고, 다시 누르면 접힘
         onLong(wrap, () => openAct(h.symbol, [
           ["📈 분석 보기", () => { symbolEl.value = h.symbol; analyze(h.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); }],
           ["🎯 목표가·손절가 알림", () => { det.style.display = "block"; wrap.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inT.focus(), 300); }],
@@ -6190,8 +6294,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         bx.appendChild(mkEl("h4", null, "📊 오늘 업종·테마 등락"));
         if (!rows.length) { bx.appendChild(mkEl("div", "heatSub", "불러오는 중...")); return; }
         rows.forEach((r) => {
+          const hbar = mkEl("u"), hfill = mkEl("s"); hfill.style.width = Math.max(3, Math.abs(r.d1) / (Math.max(...rows.map((z) => Math.abs(z.d1))) || 1) * 100) + "%"; hfill.style.background = heatColor(r.d1 >= 0 ? 3 : -3); hbar.appendChild(hfill);
           const d = mkEl("div", "hsR" + (heatSec && heatSec.s === r.s ? " on" : "")), pill = mkEl("i", null, (r.d1 >= 0 ? "+" : "") + r.d1.toFixed(1) + "%"); pill.style.color = heatColor(r.d1 >= 0 ? 3 : -3);
-          d.appendChild(mkEl("span", null, r.n)); d.appendChild(pill); d.onclick = () => openHeatSec(r, id);
+          d.appendChild(mkEl("span", null, r.n)); d.appendChild(hbar); d.appendChild(pill); d.onclick = () => openHeatSec(r, id);
           bx.appendChild(d);
         });
         bx.appendChild(mkEl("div", "heatSub", "업종 대표 ETF의 전일 대비 등락 · 누르면 그 업종 종목 히트맵"));
@@ -6224,7 +6329,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       history.replaceState(null, "", "#heat"); showFlow(flowView);
     }
     // ----- 시장 흐름: 업종 강도 / 신고가 / 실적 일정 -----
-    let flowView = "heat", secPeriod = "m1", secData = null, secOpen = null; const secStocks = {};
+    let secAll = false, flowView = "heat", secPeriod = "m1", secData = null, secOpen = null; const secStocks = {};
     // 업종 안 종목: 지난번 받은 건 폰에 저장해 바로 보여주고(30분 안이면 서버에 안 물음), 상위 업종은 미리 받아 둠
     const SSK_FRESH = 30 * 60 * 1000;
     function secStkLs() { return lsGet("sigSecStk") || {}; }
@@ -6279,7 +6384,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const rows = secData.rows.slice().sort((a, b) => b[secPeriod] - a[secPeriod]);
       const mx = Math.max(...rows.map((r) => Math.abs(r[secPeriod])), 1);
       const card = mkEl("div", "flowCard");
+      const cut = !secAll && rows.length > 10, shut = (r, i) => cut && i >= 5 && i < rows.length - 3 && r.s !== secOpen && r.s !== "SPY";   // 위 5 · 아래 3만 먼저
+      let moreDone = false;
       rows.forEach((r, i) => {
+        if (shut(r, i)) { if (!moreDone) { moreDone = true; const mb = mkEl("button", "secMore", "⋯ " + rows.filter(shut).length + "개 더보기"); mb.onclick = () => { secAll = true; paintSectors(); }; card.appendChild(mb); } return; }
         const v = r[secPeriod], row = mkEl("div", "secRow" + (r.s === "SPY" ? " base" : ""));
         row.appendChild(mkEl("span", "secNo", String(i + 1)));
         const mid = mkEl("div", "secMid"); mid.appendChild(mkEl("b", null, r.n));
@@ -6294,8 +6402,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           if (secOpen) { const etf = secOpen; loadSecStocks(etf, () => { if (secOpen === etf && flowView === "sec") paintSectors(); }); }
         };
       });
+      if (secAll && rows.length > 10) { const lb = mkEl("button", "secMore", "접기"); lb.onclick = () => { secAll = false; paintSectors(); }; card.appendChild(lb); }
       box.appendChild(card);
-      box.appendChild(mkEl("div", "heatSub", "업종 대표 ETF의 수익률이에요 · " + secData.at + " 기준 · 누르면 그 업종의 종목 순위"));
+      box.appendChild(mkEl("div", "heatSub", "업종 ETF 수익률 · " + secData.at));
     }
     function loadSectors() {
       if (!secData) { const c = lsGet("sigSec"); if (c && c.rows) secData = c; }
@@ -8168,7 +8277,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         { const st = secTagOf(x.s); if (st) l.appendChild(mkEl("div", null, st)); }
         if (x.target) l.appendChild(mkEl("div", null, x.fired ? "🎯 " + pf(x.s, x.target) + " 도달" : "🎯 " + pf(x.s, x.target) + (x.dir === "down" ? " 이하" : " 이상") + (x.gap != null ? " · " + (x.gap >= 0 ? "+" : "") + x.gap + "% 남음" : "")));
         { const av = myAvgTag(x.s, x.px != null ? Number(x.px) : 0); if (av) { av.style.fontWeight = "800"; l.appendChild(av); } }
-        if (x.badge) l.appendChild(mkEl("div", null, x.badge));
+        if (x.badge) l.appendChild(mkEl("div", /매수/.test(x.badge) ? "sgBuy" : /매도/.test(x.badge) ? "sgSell" : "", x.badge));
         l.dataset.xsym = x.s; l.dataset.xin = "1"; m.appendChild(l);
         const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; tg.appendChild(tm);
         const buy = mkEl("button", "buyPill", "✅ 샀어요");
