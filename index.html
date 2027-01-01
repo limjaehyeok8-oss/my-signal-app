@@ -1767,6 +1767,30 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #commView .cmTick{border-radius:8px;padding:4px 9px;font-size:12px}
     #commView .cmFoot>button{padding:6px 12px;font-size:12px;background:rgba(127,127,127,.14)}
     #cmFab{background:linear-gradient(135deg,#3ddc97,#4da3ff)!important;color:#06130d!important;border:none!important;border-radius:999px!important;font-weight:800!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+    /* 커뮤 말풍선 (시안 L 2번) */
+    #commView .cmTabs.cmGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible!important;margin:10px 0!important}
+    #commView #cmList{padding:0;margin:0}
+    #commView .cmTabs.cmGrid>button{padding:8px 2px!important;margin:0!important}
+    #commView .cmTabs.cmGrid>button.on{background:var(--card2)!important;color:var(--txt)!important}
+    #commView .cmCard{display:flex;gap:9px;align-items:flex-start;background:transparent!important;padding:0 0 4px!important;margin:0 0 10px!important}
+    html[data-theme="light"] #commView .cmCard{background:transparent!important}
+    #commView .cmCard>.cmAv,#commView .cmCard>:first-child{flex:0 0 34px}
+    #commView .cmCol{flex:1;min-width:0}
+    #commView .cmCol .cmHead{gap:6px;min-height:0;margin:0 0 4px 4px;align-items:center}
+    #commView .cmCol .cmHead>div{display:flex;align-items:baseline;gap:6px}
+    #commView .cmCol .cmName{font-size:12.5px}
+    #commView .cmCol .cmTime{font-size:11.5px;margin:0}
+    #commView .cmCol .cmDel{padding:0 4px;font-size:12px}
+    #commView .cmBub{display:inline-block;max-width:100%;box-sizing:border-box;background:var(--card);border-radius:4px 16px 16px 16px;padding:11px 13px}
+    html[data-theme="light"] #commView .cmBub{background:#fff}
+    #commView .cmBub.wide{display:block}
+    #commView .cmBub .cmText{margin:0;font-size:14.5px;line-height:1.5}
+    #commView .cmBub>*+.cmImg,#commView .cmBub>*+.cmTick{margin-top:8px}
+    #commView .cmBub .cmImg,#commView .cmBub .cmTick{margin-bottom:0}
+    #commView .cmBub .cmTick{display:table}
+    #commView .cmCol .cmFoot{padding:0!important}
+    #commView .cmCol .cmFoot>button{background:none!important;padding:5px 4px!important;font-size:12px}
+    #commView .cmCol .cmCmt{border-radius:0}
     /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
     .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
     .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
@@ -5981,21 +6005,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     // ================= 커뮤 탭 =================
     const CM_CATS = [["free", "💬 자유"], ["chart", "📈 차트분석"], ["pick", "🎯 종목추천"], ["ask", "❓ 질문"], ["info", "📰 정보·뉴스"], ["log", "📓 매매일지"]];
     const CM_LABEL = {}; CM_CATS.forEach(([k, l]) => { CM_LABEL[k] = l; });
-    let cmTab = "all", cmPickCat = "free", cmMenuOpen = false;
+    let cmTab = "all", cmPickCat = "free";
     function renderCmChips() {
       const tabs = $("cmTabs"); tabs.textContent = "";
       const all = [["all", "전체"], ["pop", "🔥 인기"]].concat(CM_CATS);
-      const curL = (all.find((i) => i[0] === cmTab) || all[0])[1];
-      tabs.classList.add("pkGrpBox");
-      const btn = mkEl("button", "pkGrpBtn" + (cmMenuOpen ? " open" : "")); btn.appendChild(mkEl("span", null, "게시판 · " + curL)); btn.appendChild(mkEl("span", "arr", "▾"));
-      const menu = mkEl("div", "pkGrpMenu"); menu.style.display = cmMenuOpen ? "block" : "none";
+      const SHORT = { all: "전체", pop: "🔥 인기", free: "자유", chart: "차트", pick: "추천", ask: "질문", info: "뉴스", log: "일지" };
+      tabs.classList.remove("pkGrpBox"); tabs.classList.add("cmGrid");        // 게시판: 눌러서 바로 고르는 8칸 (목록 ▾ 대신)
       all.forEach(([k, l]) => {
-        const b = mkEl("button", k === cmTab ? "on" : "", l);
-        b.onclick = () => { cmTab = k; cmMenuOpen = false; renderCmChips(); loadPosts(); };
-        menu.appendChild(b);
+        const b = mkEl("button", k === cmTab ? "on" : "", SHORT[k] || l);
+        b.onclick = () => { cmTab = k; renderCmChips(); loadPosts(); };
+        tabs.appendChild(b);
       });
-      btn.onclick = () => { cmMenuOpen = !cmMenuOpen; renderCmChips(); };
-      tabs.appendChild(btn); tabs.appendChild(menu);
       const cats = $("cmCats"); cats.textContent = "";
       CM_CATS.forEach(([k, l]) => { const b = mkEl("button", k === cmPickCat ? "on" : "", l); b.onclick = () => { cmPickCat = k; renderCmChips(); }; cats.appendChild(b); });
     }
@@ -6056,32 +6076,33 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       head.appendChild(who);
       if (p.cat && p.cat !== "free" && CM_LABEL[p.cat]) head.appendChild(mkEl("span", "cmCat", CM_LABEL[p.cat]));
       if (p.mine) { const d = mkEl("button", "cmDel", "삭제"); d.onclick = async () => { if (!confirm("이 글을 지울까요?")) return; c.remove(); await api({ action: "deletePost", token: myToken, id: p.id }); }; head.appendChild(d); }
-      c.appendChild(head);
-      if (p.text) c.appendChild(mkEl("div", "cmText", p.text));
+      const col = mkEl("div", "cmCol"), bub = mkEl("div", "cmBub" + (p.hasImg || p.image || (p.images || []).length ? " wide" : ""));
+      c.appendChild(head.firstChild); col.appendChild(head); col.appendChild(bub); c.appendChild(col);
+      if (p.text) bub.appendChild(mkEl("div", "cmText", p.text));
       if (p.hasImg && !p.image) {                              // 사진은 글이 뜬 뒤에 따로 불러옴 (여러 장이면 차례로)
         const nImg = Math.min(4, p.n || 1);
         for (let ix = 0; ix < nImg; ix++) {
-          const ph = document.createElement("img"); ph.className = "cmImg"; ph.style.minHeight = "180px"; c.appendChild(ph);
+          const ph = document.createElement("img"); ph.className = "cmImg"; ph.style.minHeight = "180px"; bub.appendChild(ph);
           cmImgLoad(p.id, ix).then((src) => {
             if (!src) { ph.remove(); return; }
             ph.style.minHeight = ""; ph.src = src; ph.onclick = () => bigImg(src);
           }).catch(() => { delete cmImgMemo[ix ? p.id + "#" + ix : p.id]; ph.remove(); });
         }
       }
-      (p.images || []).forEach((src) => { const im2 = document.createElement("img"); im2.className = "cmImg"; im2.src = src; im2.onclick = () => bigImg(src); c.appendChild(im2); });
+      (p.images || []).forEach((src) => { const im2 = document.createElement("img"); im2.className = "cmImg"; im2.src = src; im2.onclick = () => bigImg(src); bub.appendChild(im2); });
       if (p.image) {
         const im = document.createElement("img"); im.className = "cmImg"; im.loading = "lazy";
         im.src = p.image.indexOf("data:") === 0 ? p.image : "https://lh3.googleusercontent.com/d/" + p.image + "=w1000";
         im.onclick = () => bigImg(p.image.indexOf("data:") === 0 ? p.image : "https://lh3.googleusercontent.com/d/" + p.image);
-        c.appendChild(im);
+        bub.appendChild(im);
       }
-      if (p.ticker) { const t = mkEl("span", "cmTick", "$" + p.ticker); t.onclick = () => { showPage("home"); symbolEl.value = p.ticker; analyze(p.ticker); window.scrollTo({ top: 0, behavior: "smooth" }); }; c.appendChild(t); }
+      if (p.ticker) { const t = mkEl("span", "cmTick", "$" + p.ticker); t.onclick = () => { showPage("home"); symbolEl.value = p.ticker; analyze(p.ticker); window.scrollTo({ top: 0, behavior: "smooth" }); }; bub.appendChild(t); }
       const foot = mkEl("div", "cmFoot");
-      const tg = mkEl("button", null, "댓글 " + p.cc);
+      const tg = mkEl("button", null, "💬 " + p.cc);
       const cbox = mkEl("div"); cbox.style.display = "none";
       tg.onclick = () => { if (cbox.style.display === "none") { cbox.style.display = "block"; loadComments(p.id, cbox, tg); } else cbox.style.display = "none"; };
       foot.appendChild(tg); foot.appendChild(cbox);
-      c.appendChild(foot);
+      col.appendChild(foot);
       return c;
     }
     const CM_COL = ["#4da3ff", "#f5b942", "#2ec4a6", "#ff7a8a", "#a78bfa", "#ff9f43", "#5ad1e6", "#8bc34a"];
@@ -6109,7 +6130,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           { const em = box.querySelector(".cmEmpty"); if (em) em.remove(); }
           row.style.opacity = "0.6";
           box.insertBefore(row, wrap);
-          if (cntBtn) { const m = /\d+/.exec(cntBtn.textContent); cntBtn.textContent = "댓글 " + ((m ? +m[0] : 0) + 1); }
+          if (cntBtn) { const m = /\d+/.exec(cntBtn.textContent); cntBtn.textContent = "💬 " + ((m ? +m[0] : 0) + 1); }
           try {
             const x = await api({ action: "addComment", token: myToken, postId, text });
             if (x.ok) { row.style.opacity = "1"; if (x.id) api({ action: "notifyComm", token: myToken, id: x.id }).catch(() => {}); }
