@@ -28,6 +28,14 @@ h2::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-
 .card .nm{font-size:19px;font-weight:800;letter-spacing:-.3px}.card .px{font-size:19px;font-weight:800}
 .sig{border-radius:14px;padding:12px 14px}
 .act a{border-radius:14px;padding:13px 12px}
+/* 카드 바둑판: PC는 2~3칸, 폰은 1칸 */
+body{max-width:1040px}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+#out>h2,#out>small,#out>div:not(.card),#out>.err,#out>.big{grid-column:1/-1}
+#out>h2{margin:14px 0 0}
+#out>.card{margin:0;padding:14px 14px}
+.card .nm{font-size:16px}.card .px{font-size:16px}.sig{margin-top:8px;padding:8px 12px;font-size:14px}.sig small{display:none}.ch{margin:8px 0 2px}.act{margin-top:10px}.act a{padding:10px}
+body>button{width:auto;margin:0 0 4px auto;padding:8px 14px;font-size:13px}
 </style></head>
 <body>
 <h1>오늘 살 후보 · 한국 ETF</h1>
