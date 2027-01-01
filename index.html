@@ -8669,10 +8669,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
               if (base != null) { const bl = document.createElement("u"); bl.style.left = (Math.abs(base) / max * 100) + "%"; tr.appendChild(bl); } row.appendChild(tr); row.appendChild(mkEl("span", "bVl", (q[1] > 0 && unit === "%" && max < 5 ? "+" : "") + q[1] + (unit === "%" ? "%" : unit))); c2.appendChild(row); });
           };
           const dch = p.yoy - p.prevYoy, hotN = dch >= 0.3, coolN = dch <= -0.3, hiN = dv >= 0;
-          { const st = mkEl("div", "mkNowBox", "📍 지금 상황: " + (hotN ? "🔥 뜨거운 때 (전월보다 " + dch.toFixed(1) + "%p 상승)" : coolN ? "🧊 식는 때 (전월보다 " + Math.abs(dch).toFixed(1) + "%p 하락)" : "😐 보통 (전월과 " + (dch >= 0 ? "+" : "") + dch.toFixed(1) + "%p, ±0.3%p 안쪽)") + " · 5년 평균보다 " + (hiN ? "높음" : "낮음")); c2.appendChild(st); }
-          bars("📆 PPI 발표 하루 뒤, 주가가 내린 비율 (S&P500 2010~2026)", [["평소", 45.3, "#8a94a6", !hotN && !coolN], ["뜨거울 때 ↑", 52.0, "#ff5a6a", hotN], ["식을 때 ↓", 44.2, "#4da3ff", coolN]], "%", 60, 45.3);
-          bars("📆 발표 한 달 뒤 평균 수익률", [["평소", 0.92, "#8a94a6", !hotN && !coolN], ["뜨거울 때", 0.38, "#ff5a6a", hotN], ["식을 때", 0.70, "#4da3ff", coolN], ["5년 평균보다 높을 때", 0.20, "#ff5a6a", hiN], ["5년 평균보다 낮을 때", 1.43, "#3cb371", !hiN]], "%", 1.6, 0.92);
-          c2.appendChild(mkEl("div", "mkVal", "세로선 = 평소 값. 월 1번이라 표본이 190개뿐이고 발표일은 대략 잡은 값이라, 뜨거울 때 하루 내릴 확률이 조금 높은 정도의 약한 경향이에요."));
+          { const st = mkEl("div", "mkNowBox", "📍 지금 상황: " + (hotN ? "🔥 물가가 더 빨리 오름 (지난달보다 +" + dch.toFixed(1) + "%p)" : coolN ? "🧊 물가 오르는 속도가 느려짐 (지난달보다 -" + Math.abs(dch).toFixed(1) + "%p)" : "😐 물가 오르는 속도 비슷 (지난달과 " + (dch >= 0 ? "+" : "") + dch.toFixed(1) + "%p 차이)") + " · 5년 평균보다 " + (hiN ? "높음" : "낮음")); c2.appendChild(st); }
+          bars("📆 PPI 발표 하루 뒤, 주가가 내린 비율 (S&P500 2010~2026)", [["평소", 45.3, "#8a94a6", !hotN && !coolN], ["더 빨리 오를 때", 52.0, "#ff5a6a", hotN], ["느려질 때", 44.2, "#4da3ff", coolN]], "%", 60, 45.3);
+          bars("📆 발표 한 달 뒤 평균 수익률", [["평소", 0.92, "#8a94a6", !hotN && !coolN], ["더 빨리 오를 때", 0.38, "#ff5a6a", hotN], ["느려질 때", 0.70, "#4da3ff", coolN], ["5년 평균보다 높을 때", 0.20, "#ff5a6a", hiN], ["5년 평균보다 낮을 때", 1.43, "#3cb371", !hiN]], "%", 1.6, 0.92);
+          c2.appendChild(mkEl("div", "mkVal", "세로선 = 평소 값. 월 1번이라 표본이 190개뿐이고 발표일은 대략 잡은 값이라, 물가가 더 빨리 오를 때 하루 내릴 확률이 조금 높은 정도의 약한 경향이에요."));
         }
         box.appendChild(c2);
       }
