@@ -1493,6 +1493,12 @@
     .ovTr { position: relative; height: 22px; border-radius: 8px; background: rgba(127,127,127,.14); overflow: hidden; }
     .ovTr i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(127,127,127,.4); border-radius: 8px; } .ovTr i.up { background: rgba(255,90,106,.45); } .ovTr i.down { background: rgba(77,163,255,.45); }
     .ovTr span { position: relative; z-index: 1; line-height: 22px; padding-left: 8px; font-size: 11.5px; font-weight: 700; }
+    /* 과매수 통계 카드: 칸 적게 (패딩·줄 간격·"자세히" 줄여서) */
+    #analysis #anOvs { padding: 8px 12px; margin-top: 8px; } #anOvs .ovSec + .ovSec { margin-top: 6px; padding-top: 6px; }
+    #anOvs .afT { margin-bottom: 4px; font-size: 13px; } #anOvs .afV { font-size: 12px; padding: 2px 9px; }
+    #anOvs .ovLs { margin-top: 2px; } #anOvs .ovLn { padding: 1px 0; font-size: 12px; gap: 8px; grid-template-columns: 44px 1fr 56px; }
+    #anOvs .ovTr { height: 18px; } #anOvs .ovTr span { line-height: 18px; font-size: 11px; }
+    #anOvs .anMore { margin-top: 0; } #anOvs .anMore summary { padding: 3px 0 !important; margin-top: 2px !important; background: none !important; font-size: 11px; color: var(--sub); text-align: left; }
     #triBox[style*="block"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
     #triBox > :not(.triCard) { grid-column: 1 / -1; } #triBox > .triCard { margin: 0; min-width: 0; padding: 8px 8px 6px; }
     #triBox .triFt { font-size: 11px; gap: 4px; } #triBox .triHd b { font-size: 14px; }
@@ -3887,8 +3893,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             const tr = mkEl("div", "ovTr"), fi = mkEl("i", k[1]); fi.style.width = Math.max(3, Math.min(100, x.w)) + "%"; tr.appendChild(fi); tr.appendChild(mkEl("span", null, k[0])); ln.appendChild(tr);
             ln.appendChild(mkEl("em", x.m >= 0 ? "up" : "down", pc(x.m))); lst.appendChild(ln); });
           sec.appendChild(lst); }
-        sec.appendChild(mkEl("div", "ovNote", "이 종목이 지금과 비슷했던 " + (at.length ? st.at.n + u : st.cnt + "번") + "을 모은 과거 기록 · 수익률은 중앙값"));
-        const dt = mkEl("details", "anMore"); dt.appendChild(mkEl("summary", null, "자세히"));
+        const dt = mkEl("details", "anMore"); dt.appendChild(mkEl("summary", null, "자세히 · 비슷했던 " + (at.length ? st.at.n + u : st.cnt + "번") + " 기록, 중앙값"));
         const hs = rows.map((r) => r.h), pre = mkEl("div", "rsD");
         const bar = (w) => { const t = mkEl("div", "rsBar"), f = mkEl("i"); f.style.width = Math.max(2, Math.min(100, w)) + "%"; f.className = w >= 55 ? "up" : w <= 45 ? "down" : ""; t.appendChild(f); return t; };
         if (rows.length) {
