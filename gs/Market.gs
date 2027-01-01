@@ -150,6 +150,7 @@ function getMarket(token) {
 
 // ---------- 🪙 코인 ----------
 var COIN_LIST = [["BTC-USD", "비트코인", "BTC"], ["ETH-USD", "이더리움", "ETH"], ["SOL-USD", "솔라나", "SOL"], ["XRP-USD", "리플", "XRP"], ["DOGE-USD", "도지코인", "DOGE"]];
+var COIN_MORE = [["", "에이다", "ADA"], ["", "트론", "TRX"], ["", "체인링크", "LINK"], ["", "아발란체", "AVAX"], ["", "수이", "SUI"], ["", "폴카닷", "DOT"], ["", "비트코인캐시", "BCH"], ["", "스텔라루멘", "XLM"], ["", "헤데라", "HBAR"], ["", "시바이누", "SHIB"], ["", "니어프로토콜", "NEAR"], ["", "앱토스", "APT"], ["", "유니스왑", "UNI"], ["", "이더리움클래식", "ETC"], ["", "코스모스", "ATOM"], ["", "온도파이낸스", "ONDO"], ["", "페페", "PEPE"], ["", "에이브", "AAVE"], ["", "폴리곤", "POL"]];   // 업비트·빗썸 원화 목록에만 추가 (야후 대체 방식은 위 5개)
 // 코인 목록: 업비트(안 되면 빗썸) 원화 시세 기준. 둘 다 안 되면 예전 방식(야후 달러 × 환율)으로
 function getCoins(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
@@ -162,19 +163,44 @@ function getCoins(token) {
   return _getCoinsYahoo(token);
 }
 function _coinsKrw(host, label) {
-  var H = {accept: "application/json"}, base = "https://api." + host + ".com/v1/", mks = COIN_LIST.map(function (c) { return "KRW-" + c[2]; });
-  var reqs = [{url: base + "ticker?markets=" + mks.join(","), muteHttpExceptions: true, headers: H}];
-  mks.forEach(function (m) { reqs.push({url: base + "candles/days?market=" + m + "&count=200", muteHttpExceptions: true, headers: H}); });
-  var resps = _UFA(reqs), tk = _jsonOr(resps[0], null);
+  var H = {accept: "application/json"}, base = "https://api." + host + ".com/v1/", cache = CacheService.getScriptCache();
+  // 상장 목록(6시간 캐시): 없는 코인이 하나라도 섞이면 시세 요청 전체가 실패해서 먼저 거름
+  var has = null, hk = "coin_has_" + host;
+  try { has = JSON.parse(cache.get(hk)); } catch (e) {}
+  if (!has) {
+    var ml = _jsonOr(_UFA([{url: base + "market/all", muteHttpExceptions: true, headers: H}])[0], null);
+    if (!ml || !ml.length) return null;
+    has = {}; ml.forEach(function (m) { if (String(m.market).indexOf("KRW-") === 0) has[String(m.market).slice(4)] = 1; });
+    try { cache.put(hk, JSON.stringify(has), 21600); } catch (e) {}
+  }
+  var list = COIN_LIST.concat(COIN_MORE).filter(function (c) { return has[c[2]]; });
+  if (!list.length) return null;
+  var tk = _jsonOr(_UFA([{url: base + "ticker?markets=" + list.map(function (c) { return "KRW-" + c[2]; }).join(","), muteHttpExceptions: true, headers: H}])[0], null);
   if (!tk || !tk.length) return null;
   var byM = {}; tk.forEach(function (t) { byM[t.market] = t; });
+  // 일봉은 코인마다 따로 6시간 캐시 (새로고침 때는 시세 1번만 요청)
+  var day = new Date().toISOString().slice(0, 10), key = function (c) { return "cd_" + host + "_" + c[2] + "_" + day; };
+  var got = cache.getAll(list.map(key)) || {}, miss = list.filter(function (c) { return !got[key(c)]; });
+  for (var i = 0; i < miss.length; i += 8) {                                     // 거래소 초당 요청 제한 때문에 8개씩
+    if (i) Utilities.sleep(1100);
+    var part = miss.slice(i, i + 8), rs = _UFA(part.map(function (c) { return {url: base + "candles/days?market=KRW-" + c[2] + "&count=200", muteHttpExceptions: true, headers: H}; }));
+    part.forEach(function (c, k) {
+      var cd = _jsonOr(rs[k], null); if (!cd || cd.length < 40) return;
+      var v = JSON.stringify(cd.map(function (x) { return [String(x.candle_date_time_utc || "").slice(0, 10), x.opening_price, x.high_price, x.low_price, x.trade_price]; }));
+      got[key(c)] = v; try { cache.put(key(c), v, 21600); } catch (e) {}
+    });
+  }
   var coins = [];
-  COIN_LIST.forEach(function (c, k) {
-    var t = byM["KRW-" + c[2]], cd = _jsonOr(resps[k + 1], []);
+  list.forEach(function (c) {
+    var t = byM["KRW-" + c[2]], cd = null;
+    try { cd = JSON.parse(got[key(c)]); } catch (e) {}
     if (!t || !t.trade_price || !cd || cd.length < 40) return;
     cd = cd.slice().reverse();
     var o = [], h = [], l = [], cl = [], dates = [];
-    cd.forEach(function (x) { if (x.trade_price == null) return; o.push(Number(x.opening_price)); h.push(Number(x.high_price)); l.push(Number(x.low_price)); cl.push(Number(x.trade_price)); dates.push(String(x.candle_date_time_utc || "").slice(0, 10)); });
+    cd.forEach(function (x) { if (x[4] == null) return; dates.push(x[0]); o.push(Number(x[1])); h.push(Number(x[2])); l.push(Number(x[3])); cl.push(Number(x[4])); });
+    var z = cl.length - 1;                                                          // 오늘 봉 고가·저가는 방금 받은 시세로 갱신
+    if (t.high_price) h[z] = Math.max(h[z], Number(t.high_price));
+    if (t.low_price) l[z] = Math.min(l[z], Number(t.low_price));
     var px = Number(t.trade_price), n = cl.length;
     cl[n - 1] = px;
     var back = function (days) { return n - 1 - days >= 0 ? (px / cl[n - 1 - days] - 1) * 100 : null; };

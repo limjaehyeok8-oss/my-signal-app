@@ -1897,6 +1897,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #fgInds .ind{display:grid;grid-template-columns:104px minmax(0,1fr) 72px;gap:0 8px;align-items:center;min-height:30px;margin:0;padding:3px 0;border:0;cursor:pointer}
     #fgInds .ind .top{display:contents} #fgInds .ind .top span{grid-column:1;grid-row:1;font-size:12px;text-align:left} #fgInds .ind .track{grid-column:2;grid-row:1;margin:0} #fgInds .ind .top b{grid-column:3;grid-row:1;font-size:11.5px;text-align:right}
     #fgInds .ind small{display:none} #fgInds .ind.open small{display:block;grid-column:1/-1;grid-row:2;text-align:left}
+    #frHold .frCard,html[data-theme="light"] #frHold .frCard{border:1.5px solid rgba(127,140,160,.5)}   /* 친구 테두리 진하게 */
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -8715,7 +8716,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const c = mkEl("div", "cnRow"); c.onclick = () => goAna(x.sym + "-USD");
         const nm = mkEl("div", "cnNm"), sub = mkEl("small", null, x.sym); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(sub);
         if (x.dayGreen != null) [["일", x.dayGreen], ["주", x.weekGreen]].forEach((q) => sub.appendChild(mkEl("i", q[1] ? "up" : "down", q[0] + (q[1] ? "▲" : "▼"))));
-        const sp = mkEl("div", "cnSp"); sp.dataset.line = "1"; queueSpark(x.sym + "-USD", sp);
+        const sp = mkEl("div", "cnSp"); sp.dataset.line = "1"; if (x.spark && x.spark.length >= 10) drawSpark(sp, { c: x.spark }); else queueSpark(x.sym + "-USD", sp);   // 코인 응답에 든 원화 종가로 그림 (추가 호출 없음, 싼 코인도 계단 모양 안 됨)
         const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4, usdTx = x.usd ? "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) : "";
         const rt = mkEl("div", "cnR"), pc = mkEl("small"); rt.appendChild(mkEl("b", null, x.krw ? x.krw.toLocaleString("ko-KR") : usdTx));
         pc.appendChild(mkEl("i", ud(x.d1), sgn(x.d1))); pc.appendChild(mkEl("i", ud(x.d30), "30일 " + sgn(x.d30))); rt.appendChild(pc);
