@@ -3829,16 +3829,16 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
               svg.appendChild(el("text", { x: Math.min(W - R - 2, X(q[0]) + 6), y: Y(q[1]) + (up ? -14 : 17), fill: "#ffd98a", "font-size": 8.5, "text-anchor": "start" }, fp(q[1]))); });
           } else piv.forEach((q) => svg.appendChild(el("circle", { cx: X(q[1]), cy: Y(q[2]), r: 3, fill: "#8e98a8" })));
           body.textContent = ""; body.appendChild(mkEl("div", "algT", "🌊 엘리엇 파동 · " + cf.nm + " " + n + "개 · " + Math.round(TH * 100) + "% 이상 되돌림을 한 파동으로 셈")); body.appendChild(svg);
-          const msg = state === "w5" ? ["🔴 5파 진행 중 (정식 규칙 충족)", "과거엔 60거래일 안에 -10% 넘게 빠진 비율 24% (그 외 17%) · -20% 넘게 12% (그 외 7%) · 중앙 수익 +1.0% (그 외 +3.1%). 큰 파동이면 35%까지 올라가요.", "rgba(255,90,106,.14)"]
-            : state === "w3" ? ["🟡 3파 진행 중 (2파가 시작점을 지킴)", "과거엔 60거래일 뒤 -10%↓ 17% (그 외 17%)로 차이가 없었어요. 조정 경고 구간은 5파부터예요.", "rgba(255,200,60,.12)"]
-            : ["⚪ 정식 5파 구조가 아니에요", Math.round(TH * 100) + "% 기준으로 2파·4파가 규칙(시작점 유지·1파 고점과 안 겹침)을 지킨 상승이 지금은 없어요.", "rgba(255,255,255,.06)"];
-          const ln = mkEl("div", null, ""); ln.style.cssText = "margin:8px 2px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.55;background:" + msg[2]; ln.appendChild(mkEl("b", null, msg[0])); ln.appendChild(mkEl("div", null, msg[1]));
-          info.forEach((t) => { const r = mkEl("div", null, "· " + t); r.style.cssText = "font-size:12.5px;opacity:.9"; ln.appendChild(r); }); body.appendChild(ln);
-          if (kind !== "d") { const nt = mkEl("div", null, "위 과거 확률은 일봉 기준으로 계산한 값이라 " + cf.nm + "에서는 참고용이에요"); nt.style.cssText = "margin:2px 2px;font-size:11.5px;opacity:.7"; body.appendChild(nt); }
-          const k = cf.sp; if (n >= k * 3 + 1) { const r1 = (c[n - 1] / c[n - 1 - k] - 1) * 100, r2 = (c[n - 1 - k] / c[n - 1 - 2 * k] - 1) * 100, r3 = (c[n - 1 - 2 * k] / c[n - 1 - 3 * k] - 1) * 100, dec = r1 > 0 && r2 > 0 && r3 > 0 && r3 > r2 && r2 > r1, f = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
-            const sp = mkEl("div", null, "📈 상승 속도 (" + cf.spu + "): " + f(r3) + " → " + f(r2) + " → " + f(r1) + (dec ? " · 점점 느려지는 중이에요" : "")); sp.style.cssText = "margin:4px 2px;font-size:12.5px"; body.appendChild(sp);
-            if (dec) { const nt = mkEl("div", null, "다만 과거엔 상승이 둔해지던 종목도 20일 뒤 오른 비율 63%, 가속 중이던 종목은 65%로 차이가 없었어요. 꺾임을 미리 알려주는 힘은 확인 못 했어요."); nt.style.cssText = "margin:2px 2px 6px;font-size:12px;opacity:.8"; body.appendChild(nt); } }
-          const ft = mkEl("div", null, "기계적으로 센 파동이라 분석가가 붙이는 엘리엇 카운트(하위 파동, A-B-C 조정 등)와 다를 수 있어요 · 518종목 5년 기록 한 구간 기준"); ft.style.cssText = "margin:4px 2px;font-size:11px;opacity:.65"; body.appendChild(ft);
+          const ST = kind === "d" ? [39, 15, -7.5, 32, 12, -5.6] : [44, 20, -8.5, 34, 13, -6.2];                  // 5파 진행 중 진입 후 60거래일: [-10%↓ %, -20%↓ %, 최대낙폭 중앙, 같은 값(그 외 종목)]
+          const box2 = mkEl("div", null, ""); box2.style.cssText = "margin:8px 2px;padding:10px 12px;border-radius:10px;line-height:1.6;background:" + (state === "w5" ? "rgba(255,90,106,.14)" : state === "w3" ? "rgba(255,200,60,.12)" : "rgba(255,255,255,.06)");
+          if (state === "w5") { box2.appendChild(mkEl("b", null, "🔴 5파 진행 중 · 여기서 사면"));
+            [["60일 안에 -10% 넘게 빠질 확률", ST[0] + "%", ST[3] + "%"], ["-20% 넘게 빠질 확률", ST[1] + "%", ST[4] + "%"], ["한 번은 빠지는 폭 (중앙)", ST[2] + "%", ST[5] + "%"]].forEach((r) => { const d = mkEl("div", null, ""); d.style.cssText = "display:flex;justify-content:space-between;font-size:13.5px"; d.appendChild(mkEl("span", null, r[0])); const v = mkEl("span", null, ""); v.appendChild(mkEl("b", null, r[1])); v.appendChild(mkEl("span", null, " (평소 " + r[2] + ")")); d.appendChild(v); box2.appendChild(d); }); }
+          else box2.appendChild(mkEl("b", null, state === "w3" ? "🟡 3파 진행 중 · 조정 경고는 5파부터" : "⚪ 정식 5파 구조가 아니에요"));
+          body.appendChild(box2);
+          if (info.length) { const r = mkEl("div", null, info.join(" · ").replace(/ \(보통[^)]*\)/g, "")); r.style.cssText = "margin:2px 2px 4px;font-size:12px;opacity:.8"; body.appendChild(r); }
+          const k = cf.sp; if (n >= k * 3 + 1) { const r1 = (c[n - 1] / c[n - 1 - k] - 1) * 100, r2 = (c[n - 1 - k] / c[n - 1 - 2 * k] - 1) * 100, r3 = (c[n - 1 - 2 * k] / c[n - 1 - 3 * k] - 1) * 100, dec = r1 > 0 && r2 > 0 && r3 > 0 && r3 > r2 && r2 > r1, f = (v) => (v >= 0 ? "+" : "") + v.toFixed(0) + "%";
+            const sp = mkEl("div", null, "📈 상승 속도 (" + cf.spu + ") " + f(r3) + " → " + f(r2) + " → " + f(r1) + (dec ? " · 느려지는 중 (꺾임 예측은 확인 못 함)" : "")); sp.style.cssText = "margin:2px 2px;font-size:12.5px"; body.appendChild(sp); }
+          const ft = mkEl("div", null, "기계적으로 센 파동 · 확률은 5년 기록(일봉 기준" + (kind === "d" ? "" : ", " + cf.nm + "은 참고용") + ")"); ft.style.cssText = "margin:2px 2px;font-size:11px;opacity:.6"; body.appendChild(ft);
         }).catch(() => { body.textContent = "불러오지 못했어요"; });
       }
       draw("w");
