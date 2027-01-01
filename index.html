@@ -2862,7 +2862,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const all = blk2.join("\n\n"), out = [], nm = (x) => x.replace(/\s*\([+\-]\d+\)\s*$/, "").replace(/\s*[-–]\s.*$/, "").replace(/\(([^)]*)\)/g, "").replace(/\s+/g, " ").trim();
         const grab = (re) => { const m = re.exec(all); return m ? m[1] : ""; };
         const lines = (t) => t.split("\n").map((x) => x.replace(/^\s*•\s*/, "").trim()).filter(Boolean);
-        const srL = [], tl = []; [["장기저항", "저항(장기)"], ["단기저항", "저항(단기)"], ["단기지지", "지지(단기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([$₩][\\d.,]+)\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) { tl.push(k[1] + " " + m[1] + " " + m[2]); const pv = parseFloat(m[1].replace(/[^0-9.]/g, "")); if (pv > 0) srL.push([pv, k[1] + (m[2] ? " " + m[2].trim() : ""), /지지/.test(k[1]) ? "#3cb371" : "#ff9800"]); } });
+        const srL = [], tl = []; [["장기저항", "저항(장기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([$₩][\\d.,]+)\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) { tl.push(k[1] + " " + m[1] + " " + m[2]); const pv = parseFloat(m[1].replace(/[^0-9.]/g, "")); if (pv > 0) srL.push([pv, k[1] + (m[2] ? " " + m[2].trim() : ""), /지지/.test(k[1]) ? "#3cb371" : "#ff9800"]); } });
         window._anaSR = { sym: anaSym, list: srL };          // 저항·지지 글 줄은 없애고 AI 타점 차트에 가로선으로 그림
         const hist = []; all.split("\n").forEach((x) => { const m = /(초고점|초저점)\([^)]*\)\s*(\d+)번\s*→\s*4주 뒤 평균\s*([+\-]?\d+)%.*?13주 뒤 평균\s*([+\-]?\d+)%/.exec(x); if (m) hist.push((m[1] === "초고점" ? "🔥" : "🍀") + m[1] + " " + m[2] + "번 → 4주 " + m[3] + "% · 13주 " + m[4] + "%"); });
         if (hist.length) out.push("📊 과거 주봉: " + hist.join(" / "));
