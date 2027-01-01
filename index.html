@@ -1870,6 +1870,33 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .botPosCard .bpChip,html[data-theme="light"] .botPosCard .bpChip{background:transparent;border-radius:0;padding:2px 4px;text-align:center;min-width:0}
     .botPosCard .bpChip+.bpChip{border-left:1px solid rgba(127,140,160,.3)} .botPosCard .bpChip:first-child{flex:1.4}
     .botPosCard .bpChip small{font-size:11px;margin:0} .botPosCard .bpChip b{font-size:14px;white-space:nowrap}
+    /* 시안 Q·R: 알림·설정·코인·ETF·신고가·시장 */
+    #alertView .alCard{border-left:0} #alertView .alIc,#alertView .alTg{display:none}
+    .alGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px}
+    .alCell{border:0;border-radius:10px;padding:7px 2px;background:rgba(127,140,160,.16);color:var(--txt);display:flex;flex-direction:column;align-items:center;min-width:0}
+    .alCell b{font-size:13px} .alCell span{font-size:11px;color:var(--sub)}
+    .setGrp{padding:4px 12px} .setLine{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)} .setLine:first-child{border-top:0}
+    .setLine h4{margin:0;width:74px;flex:none;font-size:13px;color:var(--txt);font-weight:600}
+    .setLine .setOpts{flex:1;gap:2px;padding:3px;border-radius:11px;background:rgba(127,140,160,.12);min-width:0}
+    .setLine .setOpts button{padding:7px 2px;font-size:12px;border:0;border-radius:9px;background:transparent;color:var(--sub);min-width:0}
+    .setLine .setOpts button.on{background:var(--accent2);color:#fff}
+    .setAdm summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer;font-size:13px} .setAdm summary::-webkit-details-marker{display:none} .setAdm summary b{font-size:12px}
+    #coinList{display:block!important} .cnList{background:var(--card);border-radius:16px;padding:2px 12px}
+    .cnRow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:58px;border-top:1px solid var(--line);cursor:pointer} .cnRow:first-child{border-top:0}
+    .cnNm{min-width:0} .cnNm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cnNm small{font-size:11px;color:var(--sub)} .cnNm i,.cnR i{font-style:normal;margin-left:4px}
+    .cnSp{height:30px} .cnR{text-align:right} .cnR b{display:block;font-size:14px} .cnR small{font-size:11px;white-space:nowrap}
+    .krRow.krCard{background:var(--card);border:0;border-radius:16px;padding:12px;margin:0 0 8px}
+    .krSt.krSt3{grid-template-columns:repeat(3,1fr);gap:6px} .krSt3 div{align-items:center;background:rgba(127,140,160,.13);border-radius:9px;padding:5px} .krSt3 b{font-size:14px}
+    .krLine{font-size:11px;margin-top:6px} .krTags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px} .krTags span{font-size:11px;font-weight:700;color:#ffa94d;background:rgba(255,169,77,.16);border-radius:99px;padding:3px 8px}
+    #flowHi .hiChips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px} #flowHi .hiChip{flex-direction:column;align-items:center;gap:0;padding:6px 2px;min-width:0}
+    #flowHi .hiChips:not(.all) .hiChip:nth-child(n+9){display:none} #flowHi .hiChip span{color:var(--txt);font-size:11px}
+    .hiBar{height:6px;border-radius:9px;background:rgba(127,140,160,.2);margin:4px 0 8px} .hiBar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+    .hiMore{display:block;width:100%;border:0;background:transparent;color:var(--sub);font-size:12px;padding:2px 0 6px}
+    #fgView #fgCard{text-align:center} #fgView #fgScore,#fgView #fgLabel{display:inline-block;vertical-align:baseline} #fgView #fgScore{font-size:46px;margin-right:6px} #fgView #fgLabel{font-size:16px;margin:0}
+    #fgView #fgCard>h3,#fgView #fgIndBox,#fgView #fgSafe,#fgView #fgMeta{text-align:left}
+    #fgInds .ind{display:grid;grid-template-columns:104px minmax(0,1fr) 72px;gap:0 8px;align-items:center;min-height:30px;margin:0;padding:3px 0;border:0;cursor:pointer}
+    #fgInds .ind .top{display:contents} #fgInds .ind .top span{grid-column:1;grid-row:1;font-size:12px;text-align:left} #fgInds .ind .track{grid-column:2;grid-row:1;margin:0} #fgInds .ind .top b{grid-column:3;grid-row:1;font-size:11.5px;text-align:right}
+    #fgInds .ind small{display:none} #fgInds .ind.open small{display:block;grid-column:1/-1;grid-row:2;text-align:left}
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -2191,8 +2218,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
   <div id="alertView" class="botView">
     <div class="botTop"><button id="alertBack">← 뒤로</button><b>🔔 받은 알림</b><span style="width:60px"></span></div>
-    <div class="alertHint" style="margin:0 0 10px">알림을 실수로 지워도 여기서 다시 볼 수 있어요. 최근 100개까지 보여줘요. 봇·고저점 알림도 여기 모여요.</div>
-    <div id="alertTags" class="alTags"></div>
+        <div id="alertTags" class="alTags"></div>
     <div id="alertList"><div class="alertHint">현재는 알림이 없어요</div></div>
     <button id="alertRefresh" style="font-size:13px;padding:10px 14px;margin-top:12px">새로고침</button>
     <button id="alertRecent" style="font-size:13px;padding:10px 14px;margin-top:12px;margin-left:6px">📋 최근 3일 신호 다시 받기</button>
@@ -2203,33 +2229,35 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
   <div id="setView" class="botView">
     <div class="botTop"><button id="setBack">← 뒤로</button><b>⚙️ 설정</b><span style="width:60px"></span></div>
-    <div class="setRow"><h4>화면 모드</h4>
+    <div class="setRow setGrp">
+    <div class="setLine"><h4>화면</h4>
       <div class="setOpts" id="themeOpts">
-        <button data-m="dark">🌙 다크</button><button data-m="light">☀️ 화이트</button><button data-m="auto">📱 기기 따라</button>
+        <button data-m="dark">다크</button><button data-m="light">화이트</button><button data-m="auto">기기</button>
       </div>
     </div>
-    <div class="setRow"><h4>등락 색상</h4>
-      <div class="setOpts" id="udOpts"><button data-v="kr">🇰🇷 상승 빨강 · 하락 파랑</button><button data-v="us">🇺🇸 상승 초록 · 하락 빨강</button><button data-v="cb">👁 색약 모드 · 상승 노랑 · 하락 파랑</button></div>
+    <div class="setLine"><h4>등락 색</h4>
+      <div class="setOpts" id="udOpts"><button data-v="kr">빨강/파랑</button><button data-v="us">초록/빨강</button><button data-v="cb">색약</button></div>
     </div>
-    <div class="setRow"><h4>👥 서버 등록 사용자</h4><div id="userStats" class="alertHint" style="margin:4px 0 0">설정을 열면 불러와요</div>
+    <div class="setLine"><h4>차트 배경</h4>
+      <div class="setOpts" id="chartBgOpts"><button data-v="dark">검정</button><button data-v="white">하양</button></div>
+    </div>
+    <div class="setLine"><h4>옆으로 밀기</h4>
+      <div class="setOpts" id="swipeOpts"><button data-v="1">켜기</button><button data-v="0">끄기</button></div>
+    </div>
+    <div class="setLine"><h4>글자 크기</h4>
+      <div class="setOpts" id="fontOpts"><button data-v="n">보통</button><button data-v="l">크게</button></div>
+    </div>
+    <div class="setLine"><h4>자동 갱신</h4>
+      <div class="setOpts" id="liveOpts"><button data-v="1">1분마다</button><button data-v="0">끄기</button></div>
+    </div>
+    </div>
+    <details class="setRow setAdm"><summary><span>👥 <span id="userStats">설정을 열면 불러와요</span></span><b>🔐 관리자 ›</b></summary>
       <div style="display:flex;gap:6px;margin-top:8px"><input id="admPw" type="password" placeholder="비밀번호" autocomplete="off" style="flex:1;min-width:0"><button id="admGo" class="admOnly" type="button" style="flex:1">👥 사용자 관리</button></div>
       <button id="admMode" type="button" style="width:100%;margin-top:8px;padding:11px"></button><div class="alertHint" id="admMsg"></div>
-      <div id="admList" style="margin-top:8px"></div></div>
-    <div class="setRow"><h4>차트 배경</h4>
-      <div class="setOpts" id="chartBgOpts"><button data-v="dark">⬛ 검정</button><button data-v="white">⬜ 하양</button></div>
-    </div>
-    <div class="setRow"><h4>옆으로 밀어서 넘기기</h4>
-      <div class="setOpts" id="swipeOpts"><button data-v="1">켜기</button><button data-v="0">끄기 (버튼으로만 넘김)</button></div>
-    </div>
+      <div id="admList" style="margin-top:8px"></div></details>
     <div class="setRow"><h4>📊 구글 요청 사용량</h4>
       <div id="quotaBox" style="font-size:13.5px;line-height:1.7;color:var(--sub)">불러오는 중…</div>
       <div class="setOpts" style="margin-top:10px"><button id="quotaBtn">🔄 새로 확인</button></div>
-    </div>
-    <div class="setRow"><h4>글자 크기</h4>
-      <div class="setOpts" id="fontOpts"><button data-v="n">보통</button><button data-v="l">크게</button></div>
-    </div>
-    <div class="setRow"><h4>가격 자동 갱신</h4>
-      <div class="setOpts" id="liveOpts"><button data-v="1">켜기 (1분마다)</button><button data-v="0">끄기</button></div>
     </div>
     <div class="setRow" id="stResetRow"><h4>알림 전략</h4><div class="tinyRow"><button id="stResetAll" class="linkBtn">알림 전략 모두 기본으로 되돌리기</button> <span id="stResetMsg" class="btApplyMsg"></span></div></div>
       <details id="frBox" class="alertBox" open>
@@ -3137,9 +3165,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           flush();
           const nt = /^(※|\()/.test(ln);
           const ln2 = mkEl("div", "alLn" + (nt ? " nt" : ""), ln); const tm = ln.match(/^[^A-Za-z0-9]*([A-Z][A-Z0-9]{0,9}(?:[.\-][A-Z0-9]{1,3})?|[0-9]{6}\.(?:KS|KQ))\s+(?:\$|\(|·)/);
+          const pm = !nt && ln.match(/^([A-Z0-9.\-]{1,12})\s+(\$[\d.,]+)\s*·\s*(.*)$/); if (pm) { ln2.dataset.sym = pm[1]; ln2.dataset.px = pm[2]; ln2.dataset.why = pm[3]; }
           if (tm && !nt) { ln2.style.cursor = "pointer"; ln2.onclick = () => goAna(tm[1]); ln2.textContent = ln + "  ›"; }
           bd.appendChild(ln2); });
         flush();
+        { let g = null; [...bd.children].forEach((e) => { if (!e.dataset.sym) { g = null; return; }      // 종목 줄은 4칸 격자로
+            if (!g || g.dataset.why !== e.dataset.why) { g = mkEl("div", "alGrid"); g.dataset.why = e.dataset.why; bd.insertBefore(g, e); }
+            const c = mkEl("button", "alCell"); c.appendChild(mkEl("b", null, e.dataset.sym)); c.appendChild(mkEl("span", null, e.dataset.px)); const sym = e.dataset.sym; c.onclick = () => goAna(sym); g.appendChild(c); e.remove(); });
+          const gs = bd.querySelectorAll(".alGrid"); if (gs.length > 1) gs.forEach((x) => bd.insertBefore(mkEl("div", "alWhy", x.dataset.why), x)); }
         if (bd.childNodes.length) d.appendChild(bd);
         list.appendChild(d);
       });
@@ -5972,9 +6005,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           const top = el("div", { className: "top" }, [el("span", { textContent: i.name }), val]);
           const fill = el("div", { className: "fill" });
           fill.style.width = Math.min(100, Math.max(0, i.score)) + "%"; fill.style.background = l.color;
-          inds.appendChild(el("div", { className: "ind" }, [
-            top, el("small", { textContent: i.desc }), el("div", { className: "track" }, [fill])
-          ]));
+          const row = el("div", { className: "ind" }, [top, el("small", { textContent: i.desc }), el("div", { className: "track" }, [fill])]);
+          row.onclick = () => row.classList.toggle("open"); inds.appendChild(row);
         });
       } else {
         indBox.style.display = "none";
@@ -6607,18 +6639,22 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!r.highs.length) { box.appendChild(mkEl("div", "alertHint", "최근 5거래일 안에 신고가를 찍은 종목이 없어요.")); return; }
       const by = {}; r.highs.forEach((x) => { (by[x.g] = by[x.g] || []).push(x); });
       const groups = Object.keys(by).sort((a, b) => by[b].length - by[a].length);
-      box.appendChild(mkEl("div", "flowLead", "총 " + r.highs.length + "개 · 한 분야에 몰려 있으면 그쪽으로 돈이 가는 중이에요"));
+      box.appendChild(mkEl("div", "flowLead", "총 " + r.highs.length + "개")); const most = by[groups[0]].length;
       groups.forEach((g) => {
         const card = mkEl("div", "flowCard"); const t = mkEl("div", "hiT"); t.appendChild(mkEl("b", null, g)); t.appendChild(mkEl("span", "hiCnt", by[g].length + "개")); card.appendChild(t);
         const wrap = mkEl("div", "hiChips");
         by[g].sort((a, b) => (b.m1 || 0) - (a.m1 || 0)).forEach((x) => {
           const c = mkEl("button", "hiChip"); c.appendChild(mkEl("b", null, x.s));
           if (x.m1 != null) c.appendChild(mkEl("span", x.m1 >= 0 ? "up" : "down", (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+          if (x.m1 != null) c.style.background = "color-mix(in srgb, var(" + (x.m1 >= 0 ? "--up" : "--down") + ") " + Math.round(Math.min(45, 8 + Math.abs(x.m1) * .6)) + "%, transparent)";
           c.onclick = () => goAnalyze(x.s); wrap.appendChild(c);
         });
-        card.appendChild(wrap); box.appendChild(card);
+        const meter = mkEl("div", "hiBar"), fill = mkEl("i"); fill.style.width = (by[g].length / most * 100) + "%"; meter.appendChild(fill); card.appendChild(meter);
+        card.appendChild(wrap);
+        if (by[g].length > 8) { const more = mkEl("button", "hiMore", (by[g].length - 8) + "개 더 ▾"); more.onclick = () => { const o = wrap.classList.toggle("all"); more.textContent = o ? "접기 ▴" : (by[g].length - 8) + "개 더 ▾"; }; card.appendChild(more); }
+        box.appendChild(card);
       });
-      box.appendChild(mkEl("div", "heatSub", "최근 5거래일 안에 1년 최고가를 찍은 종목 · 옆 숫자는 최근 1달 수익률 · " + (r.updated || "")));
+      box.appendChild(mkEl("div", "heatSub", "최근 5거래일 신고가 · %는 1달 · " + (r.updated || "")));
     }
     function loadHighs() {
       const ch = lsGet("sigHi"); paintHighs(ch || null);
@@ -6714,21 +6750,19 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       srt.forEach((x) => { (gm[kk(x)] = gm[kk(x)] || []).push(x); }); Object.keys(gm).forEach((k) => gm[k].sort((a, b) => (b.cap || 0) - (a.cap || 0)));
       const seen = {}, ord = []; srt.forEach((x) => { const k = kk(x); if (seen[k]) return; seen[k] = 1; gm[k].forEach((y) => ord.push(y)); });   // 같은 구성은 묶어서 시총 큰 순
       ord.forEach((x) => {
-        const row = mkEl("div", "krRow");
+        const row = mkEl("div", "krRow krCard");
         const top = mkEl("div", "krTop"); top.appendChild(mkEl("b", null, x.n)); top.appendChild(mkEl("span", "sub", x.p.toLocaleString() + "원")); row.appendChild(top);
         { const g = gm[kk(x)]; if (g.length > 1) row.appendChild(mkEl("div", "sub", "같은 구성 " + g.length + "개 중 시총 " + (g.indexOf(x) + 1) + "위" + (x.cap ? " · " + x.cap.toLocaleString() + "억" : ""))); }
         if (!x.x) { const sp = mkEl("div", "recSpark"); sp.style.cssText = "width:100%;height:104px;margin:6px 0 4px;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.08)"; row.appendChild(sp); queueSpark(x.s, sp); }   // 캔들 + 매수(▲)·매도(▼) 표시 (새로 늘린 ETF는 구글 호출을 아끼려고 차트 없음)
-        const st = mkEl("div", "krSt");
-        [["1개월", pc(x.m1), cl(x.m1)], ["3개월", pc(x.m3), cl(x.m3)], ["1년", pc(x.y1), cl(x.y1)], ["200일선 대비", pc(x.v200), cl(x.v200)], ["고점 대비", pc(x.dd), cl(x.dd)],
-          ["12개월 분배율", x.dy > 0 ? x.dy.toFixed(1) + "%" : "-", ""], ["거래대금/일", x.tv.toLocaleString() + "억", ""]].forEach(([k, v, c]) => {
-          const d = mkEl("div"); d.appendChild(mkEl("span", "sub", k)); d.appendChild(mkEl("b", c, v)); st.appendChild(d); });
+        const st = mkEl("div", "krSt krSt3");
+        [["1개월", x.m1], ["3개월", x.m3], ["1년", x.y1]].forEach(([k, v]) => { const d = mkEl("div"); d.appendChild(mkEl("span", "sub", k)); d.appendChild(mkEl("b", cl(v), pc(v))); st.appendChild(d); });
         row.appendChild(st);
-        if (x.dy >= 8) row.appendChild(mkEl("div", "krWarn", "분배율이 높아도 가격이 같이 깎이면 총수익은 낮을 수 있어요 (1년 수익률과 같이 보세요)"));
-        if (x.tv < 10) row.appendChild(mkEl("div", "krWarn", "거래대금이 작아서 사고팔 때 호가 차이가 클 수 있어요"));
+        row.appendChild(mkEl("div", "sub krLine", "200일선 " + pc(x.v200) + " · 고점 " + pc(x.dd) + " · 분배 " + (x.dy > 0 ? x.dy.toFixed(1) + "%" : "-") + " · 거래 " + x.tv.toLocaleString() + "억"));
+        if (x.dy >= 8 || x.tv < 10) { const w = mkEl("div", "krTags"); if (x.dy >= 8) w.appendChild(mkEl("span", null, "⚠️ 분배율 높음 · 총수익 확인")); if (x.tv < 10) w.appendChild(mkEl("span", null, "⚠️ 거래 적음")); row.appendChild(w); }
         row.onclick = () => goAnalyze(x.s);
         box.appendChild(row);
       });
-      box.appendChild(mkEl("div", "alertHint", "야후 기준 · " + krData.at + " · 200일선 아래 ETF는 뺐어요 · 분배율 = 최근 12개월 분배금 ÷ 현재가 (앞으로의 분배금은 달라질 수 있어요). 추천이 아니라 비교용 목록이에요. 줄을 누르면 분석 화면으로 가요."));
+      box.appendChild(mkEl("div", "alertHint", "야후 " + krData.at + " · 200일선 아래 제외 · 분배율은 최근 12개월 기준"));
     }
     async function loadKr() {
       const box = $("flowKr"); if (!krData) { const c = lsGet("sigKr"); if (c && c.rows) krData = c; }
@@ -7805,6 +7839,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       d = sparkClean(d);
       if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
+      if (el.dataset.line) {                                                                  // 목록용 작은 선 그래프
+        const lo = Math.min(...d.c), hi = Math.max(...d.c), n0 = d.c.length, col = d.c[n0 - 1] >= d.c[0] ? cvar("--up") : cvar("--down");
+        el.innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="none" width="100%" height="30"><polyline fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + d.c.map((v, i) => (i * 100 / (n0 - 1)).toFixed(1) + "," + (28 - 26 * (v - lo) / (hi - lo || 1)).toFixed(1)).join(" ") + '"/></svg>'; return; }
       const n = d.c.length, hid = !el.clientWidth, W = Math.max(120, el.clientWidth || (el.closest && el.closest(".coinCard") ? 330 : 150)), H = Math.max(104, Math.min(el.clientHeight || 104, 320)), T = 6, B = 8;   // 칸이 더 높으면(PC 4:3) 그 높이까지 채움
       let lo = Math.min(...d.l), hi = Math.max(...d.h);
       if (d.m2) { const lastC = d.c[n - 1]; d.m2.forEach((v) => { if (v != null && v > lastC * 0.8 && v < lastC * 1.25) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }   // 200일선이 가까우면 그 선까지 보이게 범위를 넓힘
@@ -8672,18 +8709,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const box = $("coinList"); box.textContent = "";
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "코인 시세를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
       $("coinUpd").textContent = (r.ex ? r.ex + " 원화 " : "") + r.updated + " 기준 · 자동 새로고침";
-      r.coins.forEach((x) => {
-        const c = mkEl("div", "coinCard"); c.onclick = () => goAna(x.sym + "-USD");
+      const list = mkEl("div", "cnList"); box.appendChild(list);
+      r.coins.forEach((x) => {                                                                    // 한 줄 목록
         const ud = (v) => v == null ? "" : v >= 0 ? "up" : "down", sgn = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
-        const top = mkEl("div", "coinTop"), nm = mkEl("div", "coinNm"), rt = mkEl("div", "coinR"); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(mkEl("span", "coinSym", x.sym)); top.appendChild(nm);
+        const c = mkEl("div", "cnRow"); c.onclick = () => goAna(x.sym + "-USD");
+        const nm = mkEl("div", "cnNm"), sub = mkEl("small", null, x.sym); nm.appendChild(mkEl("b", null, x.name)); nm.appendChild(sub);
+        if (x.dayGreen != null) [["일", x.dayGreen], ["주", x.weekGreen]].forEach((q) => sub.appendChild(mkEl("i", q[1] ? "up" : "down", q[0] + (q[1] ? "▲" : "▼"))));
+        const sp = mkEl("div", "cnSp"); sp.dataset.line = "1"; queueSpark(x.sym + "-USD", sp);
         const dg = x.usd >= 100 ? 0 : x.usd >= 1 ? 2 : 4, usdTx = x.usd ? "$" + x.usd.toLocaleString("en-US", { minimumFractionDigits: dg, maximumFractionDigits: dg }) : "";
-        rt.appendChild(mkEl("div", "coinPx", x.krw ? x.krw.toLocaleString("ko-KR") + "원" : usdTx)); rt.appendChild(mkEl("div", "coinDay " + ud(x.d1), "하루 " + sgn(x.d1))); top.appendChild(rt); c.appendChild(top);
-        const sp = mkEl("div", "recSpark"); sp.dataset.mk = ""; c.appendChild(sp); queueSpark(x.sym + "-USD", sp);   // AI 타점 차트처럼 캔들 + 20일선
-        const st = mkEl("div", "coinStat");
-        [["7일", ud(x.d7), sgn(x.d7)], ["30일", ud(x.d30), sgn(x.d30)], ["고점 대비", "down", x.fromHigh.toFixed(0) + "%"]].forEach((q) => { const d = mkEl("div"); d.appendChild(mkEl("small", null, q[0])); d.appendChild(mkEl("b", q[1], q[2])); st.appendChild(d); });
-        c.appendChild(st);
-        if (x.dayGreen != null) { const cd = mkEl("div", "coinHa", "평균 캔들"); [["일봉", x.dayGreen], ["주봉", x.weekGreen]].forEach((q) => cd.appendChild(mkEl("b", q[1] ? "up" : "down", q[0] + " " + (q[1] ? "▲" : "▼")))); c.appendChild(cd); }
-        box.appendChild(c);
+        const rt = mkEl("div", "cnR"), pc = mkEl("small"); rt.appendChild(mkEl("b", null, x.krw ? x.krw.toLocaleString("ko-KR") : usdTx));
+        pc.appendChild(mkEl("i", ud(x.d1), sgn(x.d1))); pc.appendChild(mkEl("i", ud(x.d30), "30일 " + sgn(x.d30))); rt.appendChild(pc);
+        c.appendChild(nm); c.appendChild(sp); c.appendChild(rt); list.appendChild(c);
       });
       if (!r.ex) box.appendChild(mkEl("div", "alertHint", "달러 시세(야후) 기준이고, 원화는 환율로 바꾼 값이라 국내 거래소 가격(김치 프리미엄)과는 조금 달라요."));
     }

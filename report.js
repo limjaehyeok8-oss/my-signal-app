@@ -19,6 +19,9 @@
     #reportView .rL small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); margin-top: 3px; }
     #reportView .rR { text-align: right; font-size: 17px; font-weight: 800; flex: none; }
     #reportView .rR small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); margin-top: 3px; }
+    #reportView .rTiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    #reportView .rTiles div { background: var(--card2); border-radius: 12px; padding: 9px 11px; } #reportView .rTiles small { display: block; font-size: 11px; color: var(--sub); } #reportView .rTiles b { font-size: 19px; }
+    #reportView .rFl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } #reportView details.note summary { cursor: pointer; }
     #reportView .up { color: var(--up); } #reportView .down { color: var(--down); }
     #reportView .rTag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--card2); color: var(--sub); white-space: nowrap; }
     #reportView .rTag.bad { background: rgba(255,170,60,.16); color: #ffa63c; }
@@ -124,10 +127,17 @@
       const sc = d.sentiment ? Math.round(d.sentiment.score) : null, nW = warns.length + (sc != null && (sc <= 20 || sc >= 80) ? 1 : 0);
       const V = nW === 0 ? ["🟢 큰 경계 신호가 없어요", "ok"] : nW === 1 ? ["🟡 경계 신호 1개", ""] : ["🔴 경계 신호 " + nW + "개", "bad"];
       b.appendChild(el("div", { className: "rBanner " + V[1], textContent: V[0] }));
-      warns.forEach((t) => b.appendChild(el("div", { className: "line", textContent: "· " + t })));
-      if (d.sentiment) b.appendChild(el("div", { className: "line", textContent: "· 공포·탐욕 " + sc + "점 " + d.sentiment.label.replace(/^\S+\s/, "") + (sc <= 20 || sc >= 80 ? " (경계)" : "") }));
-      if (d.fearStats && d.fearStats.text) b.appendChild(el("div", { className: "note", textContent: "과거 공포 구간 통계: " + String(d.fearStats.text).split("\n").slice(0, 2).join(" · ") }));
-      b.appendChild(el("div", { className: "note", textContent: "금리·VIX·달러·공포탐욕을 합친 현재 상태 요약이에요. 앞날을 맞히는 예측은 아니에요." }));
+      const tiles = el("div", { className: "rTiles" });
+      const tile = (k, v, w) => { const t = el("div"); t.appendChild(el("small", { textContent: k })); const n = el("b", { textContent: v }); if (w) n.style.color = "#ffa63c"; t.appendChild(n); tiles.appendChild(t); };
+      warns.forEach((t) => { const m = t.match(/^(.*?)\s+([\d.,]+%?)\s*(\(.*\))?$/); if (m) tile(m[1], m[2], true); else tile("경계", t, true); });
+      if (d.sentiment) tile("공포·탐욕", sc + " " + d.sentiment.label.replace(/^\S+\s/, ""), sc <= 20 || sc >= 80);
+      b.appendChild(tiles);
+      if (d.fearStats && d.fearStats.text) {
+        const tx = String(d.fearStats.text).split("\n").slice(0, 2).join(" · "), m = tx.match(/60일 후 ([+\-][\d.]+%)\s*\(승률 (\d+%)\)/), av = tx.match(/전체 평균.*?60일 ([+\-][\d.]+%)/);
+        if (m) { b.appendChild(el("div", { className: "note", textContent: "과거 공포 때 60일 뒤" })); const c = el("div", { className: "chips" });
+          [m[1], "승률 " + m[2]].concat(av ? ["평균 " + av[1]] : []).forEach((x) => c.appendChild(el("span", { className: "chip", textContent: x }))); b.appendChild(c); }
+        else b.appendChild(el("div", { className: "note", textContent: "과거 공포 구간 통계: " + tx }));
+      }
 
       b = section("내 종목 위험 점검");
       const risk = b; risk.appendChild(el("div", { className: "none", textContent: "점검 중…" }));
@@ -144,19 +154,20 @@
         let flagged = 0, aiN = 0;
         hs.forEach((h) => {
           const sym = String(h.symbol).toUpperCase(), o = Q && Q[sym], f = [];
-          if (o && o.z != null && o.z <= 2) f.push("안전 점수 " + o.z + "/4 · 하락 위험 " + (o.z <= 1 ? "높음" : "보통"));
-          if (o && o.g != null && o.g >= 100) f.push("40주선보다 +" + Math.round(o.g) + "% 떠 있음 (과열)");
-          const m = ML && ML.m && ML.m[sym]; if (m) { aiN++; if (m.p[0] >= 0.6) f.push("⚠️ AI 하락 경고 " + Math.round(m.p[0] * 100) + "% (12주)"); }
+          if (o && o.z != null && o.z <= 2) f.push("안전 " + o.z + "/4");
+          if (o && o.g != null && o.g >= 100) f.push("과열 +" + Math.round(o.g) + "%");
+          const m = ML && ML.m && ML.m[sym]; if (m) { aiN++; if (m.p[0] >= 0.6) f.push("AI 하락 " + Math.round(m.p[0] * 100) + "%"); }
           if (!f.length) return; flagged++;
           const row = el("div", { className: "rRow" }); row.style.cursor = "pointer"; row.onclick = () => openAnalysis(sym);
-          const l = el("div", { className: "rL", textContent: sym }); l.style.color = "var(--accent2)"; l.appendChild(el("small", { textContent: f.join(" · ") }));
+          const l = el("div", { className: "rL rFl" }), nm = el("span", { textContent: sym }); nm.style.cssText = "color:var(--accent2);min-width:52px"; l.appendChild(nm); f.forEach((x) => l.appendChild(el("span", { className: "rTag bad", textContent: x })));
           row.appendChild(l);
           if (h.pnl != null) row.appendChild(el("div", { className: "rR " + (h.pnl >= 0 ? "up" : "down"), textContent: (h.pnl >= 0 ? "+" : "") + Number(h.pnl).toFixed(1) + "%" }));
           risk.appendChild(row);
         });
         if (!flagged) risk.appendChild(el("div", { className: "rBanner ok", textContent: "✅ 경고가 뜬 종목이 없어요 (" + hs.length + "종목 점검)" }));
-        else risk.appendChild(el("div", { className: "note", textContent: hs.length + "종목 중 " + flagged + "개에 경고가 있어요. 나머지는 특이 경고 없음." }));
-        risk.appendChild(el("div", { className: "note", textContent: "안전 점수 = 크게 빠질 위험을 재는 점수예요(대형주 30일 기준 4/4는 -10%↓ 7.5%, 0/4는 19.5%). 수익을 더 내준다는 뜻은 아니에요. AI 하락 경고는 확신 60%↑일 때 과거 66%가 맞았고" + (ML ? " (AI 점검 대상 " + aiN + "/" + hs.length + "종목 · " + ML.at + " 기준)" : " (AI 자료를 못 불러왔어요)") + "." }));
+        else risk.prepend(el("span", { className: "rTag", textContent: hs.length + "종목 중 " + flagged }));
+        const more = el("details", { className: "note" }); more.appendChild(el("summary", { textContent: "안전 점수란?" })); risk.appendChild(more);
+        more.appendChild(el("div", { textContent: "안전 점수 = 크게 빠질 위험을 재는 점수예요(대형주 30일 기준 4/4는 -10%↓ 7.5%, 0/4는 19.5%). 수익을 더 내준다는 뜻은 아니에요. AI 하락 경고는 확신 60%↑일 때 과거 66%가 맞았고" + (ML ? " (AI 점검 대상 " + aiN + "/" + hs.length + "종목 · " + ML.at + " 기준)" : " (AI 자료를 못 불러왔어요)") + "." }));
       })();
 
       b = section("이번 주 · 다음 주 일정");
