@@ -1841,13 +1841,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .anFit .anNote>div{font-size:11.5px!important;font-weight:600!important}
     /* 관심 종목과 시뮬봇 사이 구분선 */
     #homeView .blk .secHead.secDiv.botHead, .blk .secHead.secDiv.botHead{display:flex!important;margin:28px 0 8px!important;padding:22px 0 0!important;border-top:3px solid rgba(127,140,160,.4)!important}
-    /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
-    .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
-    .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
-    .flowCard .secRow .secMid>b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .flowCard .secRow .secBar{height:8px;border-radius:99px;margin:0!important}
-    .flowCard .secRow .secVal{min-width:54px;text-align:right;font-size:13.5px}
-    .flowCard .secRow .secNo{width:16px} .flowCard .secRow .secArr{display:none}
+    /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
+    .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
+    .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
+    .flowCard .secRow .secBar i{display:block;height:100%;border-radius:0;opacity:.3}
+    .flowCard .secRow .secMid{flex:1;min-width:0}
+    .flowCard .secRow .secMid>b{position:relative;display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .flowCard .secRow .secNo{position:relative;width:20px;font-size:14px;text-align:center}
+    .flowCard .secRow .secVal{position:relative;min-width:54px;text-align:right;font-size:14px} .flowCard .secRow .secArr{display:none}
     .secMore{display:block;width:100%;border:none!important;background:rgba(127,127,127,.12)!important;color:var(--sub)!important;border-radius:10px!important;padding:8px!important;font-size:12px!important;font-weight:700;margin:4px 0!important}
     /* 내 종목: 처음엔 핵심만, 누르면 버튼 */
     #list .frCard>div:has(>.frRow):not(.hcOpen)>.qtyLn.none,#list .frCard>div:has(>.frRow):not(.hcOpen) .botBtn.sm,#list .frCard>div:has(>.frRow):not(.hcOpen) .expHint.mini{display:none!important}
@@ -6524,6 +6525,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         fgBackBtn.onclick = () => { fgBackBtn.style.display = "none"; showPage("fg"); setTimeout(() => window.scrollTo({ top: y }), 60); };
       }
     };
+    const secIcon = (n) => { const t = [[/보안/, "🛡️"], [/구리/, "🟠"], [/업무용/, "🤖"], [/창작|광고/, "🎨"], [/소프트/, "💻"], [/반도체/, "🔲"], [/통신|미디어/, "📡"], [/방산|항공/, "✈️"], [/게임/, "🎮"], [/성장/, "🚀"], [/부동산|리츠/, "🏢"], [/로봇|로보/, "🦾"], [/에너지|석유/, "🛢️"], [/헬스|바이오/, "💊"], [/금융|은행/, "🏦"], [/금$|금\(|귀금속/, "🥇"], [/소비/, "🛒"], [/산업/, "🏭"], [/유틸/, "💡"], [/소재|원자재/, "⛏️"]].find((x) => x[0].test(n)); return t ? t[1] : "📊"; };
     function paintSectors() {
       const box = $("flowSec"); box.textContent = "";
       const head = mkEl("div", "heatHead"); head.appendChild(mkEl("h3", null, "💪 업종별 강도"));
@@ -6539,7 +6541,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       rows.forEach((r, i) => {
         if (shut(r, i)) { if (!moreDone) { moreDone = true; const mb = mkEl("button", "secMore", "⋯ " + rows.filter(shut).length + "개 더보기"); mb.onclick = () => { secAll = true; paintSectors(); }; card.appendChild(mb); } return; }
         const v = r[secPeriod], row = mkEl("div", "secRow" + (r.s === "SPY" ? " base" : ""));
-        row.appendChild(mkEl("span", "secNo", String(i + 1)));
+        row.appendChild(mkEl("span", "secNo", secIcon(r.n)));
         const mid = mkEl("div", "secMid"); mid.appendChild(mkEl("b", null, r.n));
         const bar = mkEl("div", "secBar"); const fill = mkEl("i", v >= 0 ? "up" : "down"); fill.style.width = Math.max(Math.abs(v) / mx * 100, 2) + "%"; bar.appendChild(fill); mid.appendChild(bar);
         row.appendChild(mid); row.appendChild(mkEl("b", "secVal " + (v >= 0 ? "up" : "down"), (v >= 0 ? "+" : "") + v.toFixed(1) + "%"));
