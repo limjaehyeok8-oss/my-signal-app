@@ -1853,6 +1853,23 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #pickChips.pkChips{gap:4px!important;margin:6px 0!important}
     #pickChips.pkChips button{padding:7px 4px!important;font-size:12px!important}
     #pickQ~a[href="today.html"]{padding:6px 11px;border-radius:99px;background:rgba(49,130,246,.14);font-size:11.5px!important;margin:0 0 7px!important}
+    /* 보유 요약 카드 (시안 E 1번) */
+    #holdCard{background:var(--card2);border-radius:18px;padding:13px 15px;margin:18px 0 10px}
+    #holdCard .hcTop{display:flex;justify-content:space-between;align-items:center}
+    #holdCard #holdCnt{font-size:13px;color:var(--sub);font-weight:700}
+    #holdCard .sortBtn{background:rgba(127,127,127,.16)!important}
+    #holdCard #holdSum{margin:2px 0 0!important}
+    #holdCard #holdSum .hsMain{display:inline-block;font-size:30px!important;margin-right:10px}
+    #holdCard #holdSum .hsSub{display:inline-block;margin:0}
+    #holdCard #recAutoBar{margin:10px 0 0!important;border-top:1px solid var(--line);padding-top:6px}
+    #holdCard #recAutoBar>.botSw{display:flex;width:100%;flex-direction:row-reverse;justify-content:space-between;align-items:center;border:none!important;background:transparent!important;padding:5px 0 0!important;margin:0!important}
+    #botBanner{display:none!important}
+    /* 봇이 산 이유 (시안 H 1번) */
+    .whyBox{border-top:1px solid var(--line);padding:9px 0 4px}
+    .whyRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+    .whyBox small{font-size:11.5px;color:var(--sub)}
+    .whyRow>span{background:rgba(127,127,127,.16);border-radius:99px;padding:4px 9px;font-size:11.5px;font-weight:700}
+    .whySell{margin-top:6px;font-size:12px}
     /* 히트맵 (시안 C5) */
     .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
     @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
@@ -2330,6 +2347,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         row.appendChild(on); row.appendChild(no); hint.appendChild(row); }
       const p0 = b._paint; b._paint = () => { p0(); hint.style.display = (!botRec && nudge()) ? "block" : "none"; }; b._paint();
       bar.appendChild(b); bar.appendChild(hint); host.parentNode.insertBefore(bar, host);
+      { const sum = $("holdSum"), sort = $("sortBtn"); if (sum && sort) { const card = mkEl("div"); card.id = "holdCard"; const top = mkEl("div", "hcTop"), lb = mkEl("span", null, "보유 종목"); lb.id = "holdCnt"; const old = sort.closest(".secHead"); top.appendChild(lb); top.appendChild(sort); card.appendChild(top); sum.parentNode.insertBefore(card, sum); card.appendChild(sum); card.appendChild(bar); if (old) old.style.display = "none"; updateSummary(); } }
     } catch (e) {} }, 0);
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 
@@ -5216,8 +5234,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           row.querySelectorAll(".sym .trMark, .sym .hmMark").forEach((e) => chips.appendChild(e));
           { const tg = secTagOf(h.symbol); if (tg) chips.appendChild(mkEl("span", "hcSec", tg)); }
           ctl.classList.add("hcCtl"); wrap.appendChild(chips); frLine(row, h.symbol); }
-        { if (botSet && botSet[h.symbol] === "bot" && !(botWhy && botWhy[h.symbol])) { const nb = mkEl("div", "alertHint", "🤖 산 이유 기록 없음 (기록 기능 추가 전에 편입) · 봇 기준: 20일선 상승 전환 또는 주봉 음봉→양봉 전환"); nb.style.cssText = "margin:4px 0 6px;opacity:.8"; bfRow.appendChild(nb); } }
-        { const wy = botWhy && botWhy[h.symbol]; if (wy && botSet && botSet[h.symbol] === "bot") { const wd = (() => { const t = new Date(wy.d); return wy.d && !isNaN(t) ? (t.getMonth() + 1) + "/" + t.getDate() : String(wy.d || ""); })(); const wb = mkEl("div", "alertHint", "🤖 봇이 산 이유 (" + wd + "): " + wy.w); wb.dataset.nofold = "1"; wb.style.cssText = "margin:4px 0 6px;color:var(--fg,inherit);opacity:.9"; bfRow.appendChild(wb); } }
+        { if (botSet && botSet[h.symbol] === "bot" && !(botWhy && botWhy[h.symbol])) { const nb = mkEl("div", "alertHint", "🤖 산 이유 기록 없음"); nb.style.cssText = "margin:4px 0 6px;opacity:.8"; bfRow.appendChild(nb); } }
+        { const wy = botWhy && botWhy[h.symbol]; if (wy && botSet && botSet[h.symbol] === "bot") { const wd = (() => { const t = new Date(wy.d); return wy.d && !isNaN(t) ? (t.getMonth() + 1) + "/" + t.getDate() : String(wy.d || ""); })(); bfRow.appendChild(botWhyCard(wy.w, wd)); } }
         { const my = buyWhyLoad()[h.symbol]; if (my && !(botSet && botSet[h.symbol] === "bot")) { const wb = mkEl("div", "alertHint", "📝 산 이유 (" + my.d + "): " + my.w); wb.dataset.nofold = "1"; wb.style.cssText = "margin:4px 0 6px;color:var(--fg,inherit);opacity:.9"; bfRow.appendChild(wb); } }
         bfRow.appendChild(bfB); bfRow.appendChild(mkEl("div", "alertHint bfDesc", "매도 신호 뜨면 목록에서 자동 정리 (주문 X)")); det.appendChild(bfRow); loadBotFollow(); }
         { const sellRow = mkEl("div", "hBtns"); sellRow.appendChild(del); sellRow.appendChild(delQ); det.appendChild(sellRow); }
@@ -7589,17 +7607,37 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       paintSortBtn();
       const c = lsGet("sigHold"); if (c) { try { paintHoldings(c.r, c.sr, true); } catch (e) {} }
     };
+    function botWhyCard(w, wd) {                                  // 봇이 산 이유: 긴 문장 대신 칩 + 팔 때 한 줄
+      let sell = "", main = String(w || "");
+      const k = main.indexOf("매도:");
+      if (k >= 0) { sell = main.slice(k + 3); main = main.slice(0, k); }
+      else if (/55일 저가를 깨면/.test(main)) { sell = "55일 저가를 깨면"; main = main.split("55일 저가를 깨면")[0]; }
+      sell = sell.replace("20일선 기울기가 마이너스로 바뀌면", "20일선 꺾이면").replace("50일선을 깨거나 16위 밖으로 밀리면", "50일선 깨거나 16위 밖").replace("55일 저가를 깨면", "55일 저가 깨면").replace("정리", "").trim();
+      const chips = /40주선/.test(main) ? ["40주선 돌파"] : main.split(" · ").map((t) => {
+        if (/음봉에서 양봉/.test(t)) return "주봉 양봉 전환";
+        if (/20일선 기울기가 오늘 처음/.test(t)) return "20일선 상승 전환";
+        if (/유망 섹터/.test(t)) return "🌟 유망";
+        return t.replace(/\([^)]*\)/g, "").replace("모멘텀 방식:", "").replace("최근 1달", "1달").replace("200일선·50일선 위", "").trim();
+      }).filter(Boolean);
+      const box = mkEl("div", "whyBox"), row = mkEl("div", "whyRow"); box.dataset.nofold = "1";
+      row.appendChild(mkEl("small", null, "🤖 " + wd));
+      chips.forEach((t) => row.appendChild(mkEl("span", /\+/.test(t) ? "up" : "", t)));
+      box.appendChild(row);
+      if (sell) { const sl = mkEl("div", "whySell"); sl.appendChild(mkEl("small", null, "팔 때 · ")); sl.appendChild(mkEl("b", null, sell)); box.appendChild(sl); }
+      return box;
+    }
     function updateSummary() {
       const box = $("holdSum"); if (!box) return;
       const rows = [...document.querySelectorAll("#list .frRow[data-avg]")];
       let sum = 0, n = 0, up = 0, dn = 0;
       rows.forEach((r) => { const a = +r.dataset.avg, c = +(r.dataset.cur || r.dataset.px); if (a > 0 && c > 0) { const p = (c / a - 1) * 100; sum += p; n++; if (p >= 0) up++; else dn++; } });
       box.textContent = "";
+      const cnt = $("holdCnt"); if (cnt) cnt.textContent = n ? "보유 " + n + "종목" : "보유 종목";
       if (!n) { box.style.display = "none"; return; }
       box.style.display = "block";
       const avg = sum / n;
       box.appendChild(mkEl("div", "hsMain " + (avg >= 0 ? "up" : "down"), (avg >= 0 ? "+" : "") + avg.toFixed(1) + "%"));
-      box.appendChild(mkEl("div", "hsSub", "평균 수익률 · " + n + "종목 (수익 " + up + " · 손실 " + dn + ")"));
+      box.appendChild(mkEl("div", "hsSub", "수익 " + up + " · 손실 " + dn));
     }
     paintSortBtn();
 
