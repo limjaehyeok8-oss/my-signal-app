@@ -1794,12 +1794,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #mkBox .mkTop{font-size:13px!important}
     #mkBox .mkCard>.mkP{font-size:12.5px!important;line-height:1.5}
     #mkBox .mkCard>.mkP+.mkP{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.75}
-    /* 맨 위 줄: 같은 높이의 조용한 버튼 한 통 */
-    .topBar .topR{gap:0!important;background:var(--card);border-radius:999px;padding:3px}
-    .topBar #refBtn,.topBar #bellBtn,.topBar #setBtn{width:30px!important;height:30px!important;background:transparent!important;border:none!important;box-shadow:none!important;font-size:14px!important}
-    .topBar .mktChip{background:transparent!important;box-shadow:none!important;padding:0 6px!important;font-size:11px!important}
+    /* 맨 위 줄: 버튼은 따로따로, 장 상태는 글씨만 */
+    .topBar .topR{gap:6px!important}
+    .topBar #refBtn,.topBar #bellBtn,.topBar #setBtn{width:32px!important;height:32px!important;border-radius:10px!important;background:var(--card2)!important;border:none!important;box-shadow:none!important;font-size:14px!important}
+    .topBar .mktChip{background:transparent!important;box-shadow:none!important;padding:0 2px!important;font-size:11px!important;margin-right:4px}
     .topBar .mktChip:empty{display:none}
-    .topBar #toggle{height:30px;padding:0 11px!important;font-size:12px!important;margin:0 2px!important}
+    .topBar #refBtn{order:1} .topBar .mktChip{order:0} .topBar #toggle{order:2;height:32px;padding:0 11px!important;font-size:12px!important;border-radius:10px!important;margin:0!important} .topBar #bellBtn{order:3} .topBar #setBtn{order:4}
     .topBar #toggle.quiet{background:rgba(61,220,151,.14)!important;color:#3ddc97!important}
     #list .frCard>div:has(>.frRow)>.hcChips>.hcMore{margin-left:auto!important;background:transparent!important;border:1px solid rgba(127,127,127,.35)!important;color:var(--sub)!important;cursor:pointer;width:auto!important;box-shadow:none!important}
     /* 누를 수 있는 건 모양으로: 시장 항목 끝에 화살표 */
