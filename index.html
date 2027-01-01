@@ -3798,17 +3798,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const bs = {}; ["d", "w", "m"].forEach((k) => { const b = mkEl("button", k === "w" ? "on" : "", CFG[k].nm); b.style.cssText = "padding:4px 12px;font-size:13px"; b.onclick = () => { Object.keys(bs).forEach((q) => bs[q].classList.toggle("on", q === k)); draw(k); }; bs[k] = b; bar.appendChild(b); });
       function draw(kind) {
         const cf = CFG[kind]; body.textContent = "불러오는 중…";
-        bbGet(sym, kind).then((wd) => {
+        Promise.all([bbGet(sym, kind), kind === "m" ? null : bbGet(sym, "w")]).then((rs) => { const wd = rs[0], wk = rs[1];
           if (!wd || !wd.ok || !wd.c || wd.c.length < 20) { body.textContent = cf.nm + " 데이터가 부족해요"; return; }
           const c = wd.c, n = c.length, TH = cf.th; let dir = 0, ext = c[0], ei = 0; const piv = [];
           for (let i = 1; i < n; i++) { const x = c[i];
             if (dir >= 0) { if (x > ext) { ext = x; ei = i; } else if (x <= ext * (1 - TH)) { piv.push(["H", ei, ext]); dir = -1; ext = x; ei = i; } if (dir === 0 && x >= c[0] * (1 + TH)) dir = 1; }
             else { if (x < ext) { ext = x; ei = i; } else if (x >= ext * (1 + TH)) { piv.push(["L", ei, ext]); dir = 1; ext = x; ei = i; } } }
-          let state = "none", lab = [], info = [];
+          let state = "none", lab = [], info = [], okStart = true;
           if (dir === 1 && piv.length && piv[piv.length - 1][0] === "L") {
             const P = piv.map((q) => q[2]), m = P.length, x = c[n - 1];
             if (m >= 5 && piv[m - 5][0] === "L") { const L0 = P[m - 5], H1 = P[m - 4], L2 = P[m - 3], H3 = P[m - 2], L4 = P[m - 1];
-              if (L2 > L0 && H3 > H1 && L4 > H1 && L4 > L2 && (H3 - L2) >= (H1 - L0) && x > H3) { state = "w5"; for (let q = 0; q < 5; q++) lab.push([piv[m - 5 + q][1], piv[m - 5 + q][2], q]); lab.push([n - 1, x, 5]);
+              if (L2 > L0 && H3 > H1 && L4 > H1 && L4 > L2 && (H3 - L2) >= (H1 - L0) && x > H3) { state = "w5"; okStart = L0 <= Math.min.apply(null, wk && wk.ok && wk.c ? c.concat(wk.c) : c) * 1.02; for (let q = 0; q < 5; q++) lab.push([piv[m - 5 + q][1], piv[m - 5 + q][2], q]); lab.push([n - 1, x, 5]);
                 const w1 = H1 - L0; info.push("2파는 1파를 " + Math.round((H1 - L2) / w1 * 100) + "% 되돌렸어요 (보통 38~62%)", "3파는 1파의 " + ((H3 - L2) / w1).toFixed(1) + "배 (보통 1.6배 안팎)", "4파는 3파를 " + Math.round((H3 - L4) / (H3 - L2) * 100) + "% 되돌렸어요 (보통 24~38%)"); lab.tgt = L4 + w1; } }
             if (state === "none" && m >= 3 && piv[m - 3][0] === "L") { const L0 = P[m - 3], H1 = P[m - 2], L2 = P[m - 1];
               if (L2 > L0 && x > H1) { state = "w3"; for (let q = 0; q < 3; q++) lab.push([piv[m - 3 + q][1], piv[m - 3 + q][2], q]); lab.push([n - 1, x, 3]); const w1 = H1 - L0; info.push("2파는 1파를 " + Math.round((H1 - L2) / w1 * 100) + "% 되돌렸어요 (보통 38~62%)", "3파는 지금 1파의 " + ((x - L2) / w1).toFixed(1) + "배까지 왔어요 (보통 1.6배 안팎)"); } }
@@ -3829,10 +3829,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
               svg.appendChild(el("text", { x: Math.min(W - R - 2, X(q[0]) + 6), y: Y(q[1]) + (up ? -14 : 17), fill: "#ffd98a", "font-size": 8.5, "text-anchor": "start" }, fp(q[1]))); });
           } else piv.forEach((q) => svg.appendChild(el("circle", { cx: X(q[1]), cy: Y(q[2]), r: 3, fill: "#8e98a8" })));
           body.textContent = ""; body.appendChild(mkEl("div", "algT", "🌊 엘리엇 파동 · " + cf.nm + " " + n + "개 · " + Math.round(TH * 100) + "% 이상 되돌림을 한 파동으로 셈")); body.appendChild(svg);
-          const ST = kind === "d" ? [39, 15, -7.5, 32, 12, -5.6] : [44, 20, -8.5, 34, 13, -6.2];                  // 5파 진행 중 진입 후 60거래일: [-10%↓ %, -20%↓ %, 최대낙폭 중앙, 같은 값(그 외 종목)]
-          const box2 = mkEl("div", null, ""); box2.style.cssText = "margin:8px 2px;padding:10px 12px;border-radius:10px;line-height:1.6;background:" + (state === "w5" ? "rgba(255,90,106,.14)" : state === "w3" ? "rgba(255,200,60,.12)" : "rgba(255,255,255,.06)");
-          if (state === "w5") { box2.appendChild(mkEl("b", null, "🔴 5파 진행 중 · 여기서 사면"));
-            [["60일 안에 -10% 넘게 빠질 확률", ST[0] + "%", ST[3] + "%"], ["-20% 넘게 빠질 확률", ST[1] + "%", ST[4] + "%"], ["한 번은 빠지는 폭 (중앙)", ST[2] + "%", ST[5] + "%"]].forEach((r) => { const d = mkEl("div", null, ""); d.style.cssText = "display:flex;justify-content:space-between;font-size:13.5px"; d.appendChild(mkEl("span", null, r[0])); const v = mkEl("span", null, ""); v.appendChild(mkEl("b", null, r[1])); v.appendChild(mkEl("span", null, " (평소 " + r[2] + ")")); d.appendChild(v); box2.appendChild(d); }); }
+          const BASE = [32, 13, -5.3], ST = okStart ? (kind === "d" ? [32, 10, -6.5] : [38, 13, -7.1]) : (kind === "d" ? [59, 32, -12.7] : [70, 50, -19.3]);   // 5파 진입 후 60거래일 [-10%↓ %, -20%↓ %, 최대낙폭 중앙] (시작=최근 1.5~2년 최저점이면 okStart)
+          const box2 = mkEl("div", null, ""); box2.style.cssText = "margin:8px 2px;padding:10px 12px;border-radius:10px;line-height:1.6;background:" + (state === "w5" ? (okStart ? "rgba(255,200,60,.12)" : "rgba(255,90,106,.16)") : state === "w3" ? "rgba(255,200,60,.12)" : "rgba(255,255,255,.06)");
+          if (state === "w5") { box2.appendChild(mkEl("b", null, okStart ? "🟡 5파 진행 중 · 시작이 바닥이에요" : "🔴 5파 진행 중 · 시작이 바닥이 아니에요"));
+            if (!okStart) { const w = mkEl("div", null, "더 큰 파동의 중간일 수 있어요"); w.style.cssText = "font-size:12px;opacity:.85"; box2.appendChild(w); }
+            [["60일 안에 -10% 넘게 빠질 확률", ST[0] + "%", BASE[0] + "%"], ["-20% 넘게 빠질 확률", ST[1] + "%", BASE[1] + "%"], ["한 번은 빠지는 폭 (중앙)", ST[2] + "%", BASE[2] + "%"]].forEach((r) => { const d = mkEl("div", null, ""); d.style.cssText = "display:flex;justify-content:space-between;font-size:13.5px"; d.appendChild(mkEl("span", null, r[0])); const v = mkEl("span", null, ""); v.appendChild(mkEl("b", null, r[1])); v.appendChild(mkEl("span", null, " (평소 " + r[2] + ")")); d.appendChild(v); box2.appendChild(d); }); }
           else box2.appendChild(mkEl("b", null, state === "w3" ? "🟡 3파 진행 중 · 조정 경고는 5파부터" : "⚪ 정식 5파 구조가 아니에요"));
           body.appendChild(box2);
           if (info.length) { const r = mkEl("div", null, info.join(" · ").replace(/ \(보통[^)]*\)/g, "")); r.style.cssText = "margin:2px 2px 4px;font-size:12px;opacity:.8"; body.appendChild(r); }
