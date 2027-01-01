@@ -1802,8 +1802,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .topBar #toggle{height:30px;padding:0 11px!important;font-size:12px!important;margin:0 2px!important}
     .topBar #toggle.quiet{background:rgba(61,220,151,.14)!important;color:#3ddc97!important}
     #list .frCard>div:has(>.frRow)>.hcChips>.hcMore{margin-left:auto!important;background:transparent!important;border:1px solid rgba(127,127,127,.35)!important;color:var(--sub)!important;cursor:pointer;width:auto!important;box-shadow:none!important}
-    .newTip{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.5;color:var(--sub);background:rgba(77,163,255,.1);border-radius:10px;padding:8px 10px;margin:8px 0}
-    .newTip span{flex:1} .newTip button{width:auto;margin:0;padding:2px 6px;background:transparent!important;border:none!important;color:var(--sub)!important;box-shadow:none!important}
+    /* 누를 수 있는 건 모양으로: 시장 항목 끝에 화살표 */
+    #mkBox .mkRow{cursor:pointer} #mkBox .mkTop>span:last-child::after{content:" ▾";opacity:.55} #mkBox .mkRow.open .mkTop>span:last-child::after{content:" ▴"}
     /* 히트맵 (시안 C5) */
     .heatHead h3.heatSum { flex: 1; margin: 0; } .heatSum small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); } .heatSum b { display: block; font-size: 34px; font-weight: 800; line-height: 1.2; } .heatSum em { font-style: normal; font-size: 20px; color: var(--sub); }
     @media (max-width: 860px) { .heatWrap > div:first-child { width: 100%; } }
@@ -3030,21 +3030,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const sp = row.querySelector(".sym"); if (sp && sp.firstChild && sp.firstChild.nodeType === 3 && sp.firstChild.nodeValue === sy) sp.firstChild.nodeValue = nm;
       });
     }
-    function frLine(item, sym, bars) {                                  // 줄 안의 작은 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
+    function frLine(item, sym) {                                  // 줄 안의 작은 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
       const draw = (d) => {
-        if (bars && d && d.o && d.h && d.l && d.c && d.c.length >= 10) {          // 작은 캔들 30개 + 20일선
-          const n = Math.min(30, d.c.length), W = 96, H = 36, L = d.l.slice(-n), Hi = d.h.slice(-n), O = d.o.slice(-n), C = d.c.slice(-n), M = (d.m || []).slice(-n);
-          const lo = Math.min(...L), hi = Math.max(...Hi), st = W / n, Y = (v) => (2 + (hi - v) / (hi - lo || 1) * (H - 4)).toFixed(1);
-          let g = "";
-          for (let i = 0; i < n; i++) { const col = C[i] >= O[i] ? "#ff5a67" : "#4d8bff", x = (i * st + st / 2).toFixed(1); g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(Hi[i]) + '" y2="' + Y(L[i]) + '" stroke="' + col + '" stroke-width=".8"/><rect x="' + (i * st + st * .18).toFixed(1) + '" y="' + Y(Math.max(O[i], C[i])) + '" width="' + (st * .64).toFixed(1) + '" height="' + Math.max(.8, Math.abs(Y(O[i]) - Y(C[i]))).toFixed(1) + '" fill="' + col + '"/>'; }
-          const ma = M.map((v, i) => v != null && v >= lo && v <= hi ? (i * st + st / 2).toFixed(1) + "," + Y(v) : "").filter(Boolean).join(" ");
-          const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-hidden="true">' + g + (ma ? '<polyline points="' + ma + '" fill="none" stroke="#ffa94d" stroke-width="1.1"/>' : "") + "</svg>";
-          item.appendChild(e); return;
-        }
         const c = d && d.c ? d.c.slice(-40).filter((v) => v > 0) : []; if (c.length < 10) return;
         const W = 64, H = 30, lo = Math.min(...c), hi = Math.max(...c), col = c[c.length - 1] >= c[0] ? "#ff5a67" : "#4d8bff";
         const p = c.map((v, i) => (i * W / (c.length - 1)).toFixed(1) + "," + (H - 3 - (v - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)).join(" ");
-        const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-hidden="true"><polygon points="0,' + H + " " + p + " " + W + "," + H + '" fill="' + col + '" opacity=".13"/><polyline points="' + p + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+        const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><polygon points="0,' + H + " " + p + " " + W + "," + H + '" fill="' + col + '" opacity=".13"/><polyline points="' + p + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round"/></svg>';
         item.appendChild(e);
       };
       const d = sparkCache[sym] || (sparkStore()[sym] || {}).d;
@@ -3089,7 +3080,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             if (f.code) { const ql = qtyLine("f:" + f.code, x.symbol, x.avgPrice); ql.classList.add("admOnly"); item.appendChild(ql); }
             const bd = mkEl("div", "alertHint", "");
             bd.dataset.fsym = x.symbol;
-            item.appendChild(bd); card.appendChild(item); frLine(item, x.symbol, true);
+            item.appendChild(bd); card.appendChild(item); frLine(item, x.symbol);
           });
           slider.appendChild(card);
         });
@@ -5198,10 +5189,6 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         ]));
         card.appendChild(wrap);
       });
-      if (hs.length && !lsGet("sigTipCard")) {                                      // 처음 쓰는 사람 안내 (✕로 닫으면 다시 안 나옴)
-        const tip = mkEl("div", "newTip"); tip.appendChild(mkEl("span", null, "👆 매도·설정 ▾ 누르면: 📦 산 수량 · 🤖 봇이 신호 따라 정리 · ⚙️ 매도와 가격 알림"));
-        const tx = mkEl("button", null, "✕"); tx.setAttribute("aria-label", "안내 닫기"); tx.onclick = () => { lsSet("sigTipCard", 1); tip.remove(); }; tip.appendChild(tx); box.appendChild(tip);
-      }
       box.appendChild(card);
       try { loadTrends(hs.map((h) => h.symbol)); } catch (e) {}
       const cb = lsGet("sigBadges");
@@ -8362,7 +8349,6 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const big = mkEl("div", "mkBig"); big.appendChild(document.createTextNode(r.total + " ")); big.appendChild(mkEl("small", null, "/ 100점")); c.appendChild(big);
       c.appendChild(mkEl("div", "mkP", (r.total >= 60 ? "▲ 좋음" : r.total >= 40 ? "● 중립" : "❗ 나쁨") + " · " + r.label + " · 평균(50점)보다 " + (r.diff >= 0 ? "+" : "") + r.diff + "점"));
       c.appendChild(mkEl("div", "mkVal", "지난 5년과 비교해 지금이 얼마나 좋은지예요. 세로선이 평균(50점). 60점 이상 좋음 · 40~59 중립 · 39 이하 나쁨. 항목을 누르면 설명이 나와요. · " + r.updated + " 기준"));
-      c.appendChild(mkEl("div", "newTip", "👆 항목을 누르면 설명이 나와요"));
       let econHdr = false;
       const IMPW = [["고용", 5], ["근원", 5], ["CPI", 5], ["실업률", 4], ["소매판매", 4], ["PPI", 3], ["실업수당", 3], ["소비자 심리", 3], ["산업생산", 2]], impOf = (x) => { const q = IMPW.find((z) => x.name.indexOf(z[0]) > -1); return q ? q[1] : 0; };
       const econSorted = r.items.filter((y) => y.g === "econ").map((y, i) => [y, i]).sort((a, b) => impOf(b[0]) - impOf(a[0]) || a[1] - b[1]).map((a) => a[0]); let eIx = 0;
