@@ -1,0 +1,7 @@
+OK 200 https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv 600 b'date,fund,company,ticker,cusip,shares,market value ($),weight (%)\r\n12/31/2026,ARKK,TESLA INC,TSLA,88160R101,"1,659,494","$643,120,304.80",11.71%\r\n12/31/2026,ARKK,SPACE EXPLORATION TECH CORP,SPCX,84615'
+FAIL https://house-stock-watcher-data.s3-us-west-2.amazonaws.com/data/all_transactions.json HTTP Error 403: Forbidden
+FAIL https://senate-stock-watcher-data.s3-us-west-2.amazonaws.com/aggregate/all_transactions.json HTTP Error 403: Forbidden
+FAIL https://housestockwatcher.com/api <urlopen error [Errno -5] No address associated with hostname>
+OK 200 https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026FD.zip 600 b'PK\x03\x04\x14\x00\x00\x00\x08\x00\x03H\x9f]~\n\xb8\x97so\x00\x00F\x87\x01\x00\n\x00$\x002026FD.txt\n\x00 \x00\x00\x00\x00\x00\x01\x00\x18\x00db\xbf=/\x99\xdd\x01db\xbf=/\x99\xdd\x019]\x04\x1a\xf0{\xdc\x01\x9c}\xd9r\xdbJ\xb2\xed3;\xa2\xff\x81\xd1/\xe7\xdc\x88k\x1b\xf3\xf0H\x93\xb2\x06K\xb2\xae\xa5\xb6\xe8~\x83DX\xc4\x16\x08\xa8\x01\xd02\xfd\xf57\x87BU\x168\x88\xde\x11;\xf6\xe4\\\x04PCV\x0e+\xb3n\x9a\xfcG\xf1kt\x99\xb5\xdd\xe8S\xd1\xc0\xdfo\xd7?\xf0\xff|*\xca\xa2z\xba\xdb\xbc\xe4\xa3\xdb.\xeb\xf2\x19\xfc\xd1\xf7<k\xd4\x1f\xcc\xe0\x7f\x8df\xf5\xe3\xf9\xec\x9f\xff\x18M\xb2\xa6\xaeF'
+FAIL https://www.ark-funds.com/funds/arkk HTTP Error 403: Forbidden
+FAIL https://raw.githubusercontent.com/ark-invest/holdings/main/README.md HTTP Error 404: Not Found
