@@ -3819,6 +3819,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             if (state === "none" && m >= 3 && piv[m - 3][0] === "L") { const L0 = P[m - 3], H1 = P[m - 2], L2 = P[m - 1];
               if (L2 > L0 && x > H1) { state = "w3"; for (let q = 0; q < 3; q++) lab.push([piv[m - 3 + q][1], piv[m - 3 + q][2], q]); lab.push([n - 1, x, 3]); const w1 = H1 - L0; info.push("2파는 1파를 " + Math.round((H1 - L2) / w1 * 100) + "% 되돌렸어요 (보통 38~62%)", "3파는 지금 1파의 " + ((x - L2) / w1).toFixed(1) + "배까지 왔어요 (보통 1.6배 안팎)"); } }
           }
+          let approx = false;                                                        // 정식 규칙에 안 맞으면: 창 안 최저점부터 꼭짓점을 순서대로 1~5파로 대강 붙임 (점선)
+          if (state !== "w5" && !lab.length) { let bi = 0; for (let i = 1; i < n; i++) if (c[i] < c[bi]) bi = i;
+            const after = piv.filter((q) => q[1] > bi); while (after.length && after[0][0] !== "H") after.shift();
+            if (after.length || (dir === 1 && bi < n - 1)) { lab.push([bi, c[bi], 0]); const k = Math.min(5, after.length); for (let q = 0; q < k; q++) lab.push([after[q][1], after[q][2], q + 1]);
+              if (k < 5 && k % 2 === 0 && dir === 1) lab.push([n - 1, c[n - 1], k + 1]); approx = lab.length >= 3; if (!approx) lab = []; } }
           if (state === "w5" && !okStart) lab = [];                                  // 시작이 바닥이 아니면 파동 번호를 붙이지 않음 (틀린 카운트)
           const W = 330, H = 200, L = 6, R = 44, T = 16, B = 20, pw = W - L - R, ph = H - T - B, lo = Math.min.apply(null, c), hi = Math.max.apply(null, c), X = (i) => L + i / (n - 1) * pw, Y = (v) => T + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * ph;
           const NS = "http://www.w3.org/2000/svg", el = (t, a, tx) => { const e = document.createElementNS(NS, t); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); if (tx != null) e.textContent = tx; return e; };
@@ -3829,9 +3834,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           svg.appendChild(el("polyline", { points: c.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" "), fill: "none", stroke: "#5aa2ff", "stroke-width": 1.4, "stroke-opacity": 0.85 }));
           if (lab.length) {
             if (lab.tgt && lab.tgt > c[n - 1] && lab.tgt <= hi * 1.5) { const ty = Math.max(T, Y(lab.tgt)); svg.appendChild(el("line", { x1: L, x2: L + pw, y1: ty, y2: ty, stroke: "#ffb020", "stroke-width": 1, "stroke-dasharray": "4 3", "stroke-opacity": 0.7 })); svg.appendChild(el("text", { x: L + 4, y: ty - 3, fill: "#ffb020", "font-size": 8.5 }, "5파 이론 목표 " + fp(lab.tgt) + " (검증 안 함)")); }
-            svg.appendChild(el("polyline", { points: lab.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 2.2 }));
+            svg.appendChild(el("polyline", { points: lab.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: "#ffb020", "stroke-width": 2.2, "stroke-dasharray": approx ? "5 3" : "0" }));
             lab.forEach((q) => { const up = q[2] % 2 === 1, cx = Math.min(W - R - 6, Math.max(L + 8, X(q[0]))), cy = Y(q[1]) + (up ? -10 : 11);
-              svg.appendChild(el("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ffb020" })); svg.appendChild(el("circle", { cx: cx, cy: cy, r: 7.5, fill: (q[2] === 5 || (q[2] === 3 && state === "w3")) ? "#ef5350" : "#2a3040", stroke: "#ffb020", "stroke-width": 1 }));
+              svg.appendChild(el("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: "#ffb020" })); svg.appendChild(el("circle", { cx: cx, cy: cy, r: 7.5, fill: (!approx && (q[2] === 5 || (q[2] === 3 && state === "w3"))) ? "#ef5350" : "#2a3040", stroke: "#ffb020", "stroke-width": 1 }));
               svg.appendChild(el("text", { x: cx, y: cy + 3.5, fill: "#fff", "font-size": 10, "font-weight": 800, "text-anchor": "middle" }, String(q[2])));
               svg.appendChild(el("text", { x: Math.min(W - R - 2, X(q[0]) + 6), y: Y(q[1]) + (up ? -14 : 17), fill: "#ffd98a", "font-size": 8.5, "text-anchor": "start" }, fp(q[1]))); });
           } else piv.forEach((q) => svg.appendChild(el("circle", { cx: X(q[1]), cy: Y(q[2]), r: 3, fill: "#8e98a8" })));
@@ -3841,7 +3846,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           if (state === "w5") { box2.appendChild(mkEl("b", null, okStart ? "🟡 5파 진행 중 · 시작이 바닥이에요" : "⚪ 5파 아님 · 1파 시작이 바닥이 아니에요"));
             if (!okStart) { const w = mkEl("div", null, "큰 파동의 중간이라 번호를 안 붙여요. 이런 모양은 과거에 더 많이 빠졌어요"); w.style.cssText = "font-size:12px;opacity:.85"; box2.appendChild(w); }
             [["60일 안에 -10% 넘게 빠질 확률", ST[0] + "%", BASE[0] + "%"], ["-20% 넘게 빠질 확률", ST[1] + "%", BASE[1] + "%"], ["한 번은 빠지는 폭 (중앙)", ST[2] + "%", BASE[2] + "%"]].forEach((r) => { const d = mkEl("div", null, ""); d.style.cssText = "display:flex;justify-content:space-between;font-size:13.5px"; d.appendChild(mkEl("span", null, r[0])); const v = mkEl("span", null, ""); v.appendChild(mkEl("b", null, r[1])); v.appendChild(mkEl("span", null, " (평소 " + r[2] + ")")); d.appendChild(v); box2.appendChild(d); }); }
-          else box2.appendChild(mkEl("b", null, state === "w3" ? "🟡 3파 진행 중 · 조정 경고는 5파부터" : "⚪ 정식 5파 구조가 아니에요"));
+          else box2.appendChild(mkEl("b", null, state === "w3" ? "🟡 3파 진행 중 · 조정 경고는 5파부터" : approx ? "⚪ 대강 센 파동 (점선) · 정식 5파 규칙은 안 맞아요" : "⚪ 정식 5파 구조가 아니에요"));
           body.appendChild(box2);
           if (info.length) { const r = mkEl("div", null, info.join(" · ").replace(/ \(보통[^)]*\)/g, "")); r.style.cssText = "margin:2px 2px 4px;font-size:12px;opacity:.8"; body.appendChild(r); }
           const k = cf.sp; if (n >= k * 3 + 1) { const r1 = (c[n - 1] / c[n - 1 - k] - 1) * 100, r2 = (c[n - 1 - k] / c[n - 1 - 2 * k] - 1) * 100, r3 = (c[n - 1 - 2 * k] / c[n - 1 - 3 * k] - 1) * 100, dec = r1 > 0 && r2 > 0 && r3 > 0 && r3 > r2 && r2 > r1, f = (v) => (v >= 0 ? "+" : "") + v.toFixed(0) + "%";
