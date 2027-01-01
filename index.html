@@ -1841,6 +1841,27 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #analysis #analysisText .anFit .anNote>div{font-size:11.5px!important;font-weight:600!important}
     /* 관심 종목과 시뮬봇 사이 구분선 */
     #homeView .blk .secHead.secDiv.botHead, .blk .secHead.secDiv.botHead{display:flex!important;margin:28px 0 8px!important;padding:22px 0 0!important;border-top:3px solid rgba(127,140,160,.4)!important}
+    #analysis #analysisText .anStats b{white-space:pre-line!important}
+    /* 기업 가치 한 줄씩 (시안 P 2번) */
+    #anFund .vWhy{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+    #anFund .vWhy span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--card2)}
+    #anFund .vWhy span.bad,#anFund .vTag span.bad{color:#ffa94d;background:rgba(255,169,77,.16)}
+    #anFund .vWhy span.good,#anFund .vTag span.good{color:var(--accent);background:rgba(61,220,151,.16)}
+    #anFund .vRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 66px;gap:7px;align-items:center;min-height:40px;border-top:1px solid var(--line)}
+    #anFund .vK{font-size:12px;color:var(--sub);white-space:nowrap;letter-spacing:-.3px} #anFund .vK small{display:block;font-size:10px;opacity:.8}
+    #anFund .vDots{display:flex;gap:3px} #anFund .vDots i{width:7px;height:7px;border-radius:99px;background:rgba(127,140,160,.35)} #anFund .vDots i.on{background:var(--txt)}
+    #anFund .vV{font-size:13.5px;text-align:right;min-width:58px;white-space:nowrap}
+    #anFund .vTag{text-align:right} #anFund .vTag span{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--card2);line-height:1.3}
+    /* 실적 체력: 원형 점수 (시안 P 3번) */
+    .anQual .qTop{display:flex;gap:13px;align-items:center}
+    .anQual .qRing{width:86px;height:86px;flex:none;border-radius:99px;display:flex;align-items:center;justify-content:center}
+    .anQual .qRing>div{width:72px;height:72px;border-radius:99px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+    html[data-theme="light"] .anQual .qRing>div{background:#fff}
+    .anQual .qRing b{font-size:27px;line-height:1.1} .anQual .qRing small{font-size:10px;color:var(--sub)}
+    .anQual .qSide{flex:1;min-width:0} .anQual .qSide>b{display:block;font-size:14.5px;margin-bottom:7px}
+    .anQual .qWeak{margin-top:12px;padding:10px 11px;border-radius:12px;background:var(--card2);font-size:12px;line-height:1.5}
+    .anQual .qWt{display:block;margin-bottom:4px}
+    .anQual .qWr{display:flex;justify-content:space-between;gap:10px;padding:2px 0;color:var(--sub)} .anQual .qWr b{color:#8fd19e;white-space:nowrap}
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -2776,7 +2797,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const aiLine = (ai.split("\n")[1] || "").trim();
         let stopTxt = ""; const one = aiLine;
         const nmTxt = (/이름:\s*([^\n]+)/.exec(head) || [])[1] || "";
-        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top); { const av = myAvgTag(sym, parseFloat(String(px).replace(/[^0-9.]/g, ""))); if (av) { av.style.cssText += ";font-weight:800;font-size:14px;margin:2px 0 6px"; pre.appendChild(av); } } { const uv = parseFloat(String(px).replace(/[^0-9.]/g, "")); if (!isKr(sym) && uv > 0) { const kt = krwTag(sym, uv); kt.style.cssText = "display:block;text-align:right;font-size:13px;color:var(--sub);margin:-4px 0 4px"; pre.appendChild(kt); } }
+        const top = mk("anTop"), symEl = mk("anSym", symLabel(sym)); top.appendChild(symEl); const pxEl = mk("anPx", px); top.appendChild(pxEl); pre.appendChild(top); { const av = myAvgTag(sym, parseFloat(String(px).replace(/[^0-9.]/g, ""))); if (av) { av.style.cssText += ";font-weight:800;font-size:14px;margin:2px 0 6px"; pre.appendChild(av); } } { const uv = parseFloat(String(px).replace(/[^0-9.]/g, "")); if (!isKr(sym) && uv > 0) { const kt = krwTag(sym, uv); kt.classList.add("anKrw"); kt.style.cssText = "display:block;text-align:right;font-size:13px;color:var(--sub);margin:-4px 0 4px"; pre.appendChild(kt); } }
         { const ex = mk("alertHint extLine"); ex.style.margin = "2px 0 6px"; pre.appendChild(ex); { const tb = tossLink(sym, "tossBtn big", "토스에서 열기", () => pxEl.textContent); if (tb) pre.appendChild(tb); { const wb0 = mkEl("button", "tossBtn big wbBtn", "👀 관심 추가"); wb0.onclick = async () => { if (!myToken) { alert("먼저 알림 받기로 등록하세요"); return; } wb0.disabled = true; wb0.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: sym }); if (r && r.ok) { wb0.textContent = "✓ 관심에 추가됨"; loadWatch(true); } else { wb0.textContent = (r && r.msg) || "추가하지 못했어요"; wb0.disabled = false; } } catch (e) { wb0.textContent = "추가하지 못했어요"; wb0.disabled = false; } }; pre.appendChild(wb0); } }                      // 🌙 장외(프리·애프터·데이장) 가격도 같이 (토스와 같은 값)
           if (myToken) api({ action: "getExtPrices", token: myToken, symbols: [sym] }).then((r) => { const x = r && r.ok && r.px && r.px[sym]; if (x && x.sess !== "정규장") { pxEl.textContent = pf(sym, x.px); ex.style.display = "none"; if (!top.querySelector(".extTag")) { const tg = mkEl("span", "extTag", "🌙 " + x.sess); tg.title = "정규장 종가 " + px + (x.chg != null ? " 대비 " + (x.chg >= 0 ? "+" : "") + x.chg.toFixed(1) + "%" : "") + " · " + x.at; tg.style.cssText = "font-size:12px;font-weight:700;color:var(--sub);background:var(--card2);border-radius:6px;padding:2px 7px;margin:0 8px 0 auto;align-self:center;white-space:nowrap"; pxEl.before(tg); } } }).catch(() => {}); }
         if (false && nmTxt && symLabel(sym) === sym) { const nl = mk("anNm", nmTxt); nl.style.cssText = "font-size:14px;font-weight:700;color:var(--text,#e8ecf3);margin:2px 0 6px"; pre.appendChild(nl); }
@@ -2834,7 +2855,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
         if (ret) cell("신호 후", ret, ret[0] === "-" ? "down" : "up");
         if (score != null) { const n = +score, em = n >= 6 ? "🤩" : n >= 3 ? "😄" : n >= 1 ? "🙂" : n === 0 ? "😐" : n >= -2 ? "😕" : n >= -5 ? "😟" : "🤮"; cell("지표 점수", (n > 0 ? "+" : "") + n); }
-        if (kind || mood) cell("성격·장세", (kind.trim() + " · " + mood.trim()).replace(/^ · | · $/g, ""));
+        if (kind || mood) cell("성격·장세", [kind.trim(), mood.trim()].filter(Boolean).join("\n"));
         if (st.childElementCount) pre.appendChild(st);
         if (isUsStock(sym)) boLoad().then((bl) => { const x = (bl || []).find((y) => y.s === sym); if (!x || !st.isConnected || pre.querySelector(".anBox")) return; const w = mk("anBox", "📦 박스권 돌파 " + (x.ag ? x.ag + "일 전" : "오늘") + " (60일 폭 " + x.rg + "% 횡보 후 위로 뚫음) · 과거엔 20일 뒤 오른 비율이 높았지만 수익은 작았어요"); w.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(80,160,255,.12);font-size:12.5px;line-height:1.5"; st.parentNode.insertBefore(w, st.nextSibling); }).catch(() => {});
         if (score != null && isUsStock(sym)) bbGet(sym, "w").then((wd) => {                      // 장기 하락·횡보 종목: 봇·추천은 안 사는데 점수만 +7 🤩로 보이면 사라는 말로 읽힘 → 이름만 바꾸고 표정을 빼고 안내
@@ -2851,6 +2872,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             try { const m3 = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || ""); const key = String(sym || "").toUpperCase();   // 분석 화면이 방금 계산한 추세로 카드의 추세 표시도 맞춤 (카드는 최대 1시간 전 값일 수 있어서)
               if (m3 && key) { const tr = [m3[1], m3[2], m3[3] === "-" ? "" : m3[3]].join("|"); const sc0 = sparkCache[key] || ((sparkStore()[key] || {}).d); if (sc0) { sc0.tr = tr; sparkSave(); paintTrends(); } } } catch (e) {} } }
         if (stopTxt) { const sg = mk("anStopGrid"); stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => sg.appendChild(mk("anStop" + (i ? " long" : ""), (i ? (/^장기/.test(x.trim()) ? "" : "장기 ") : "단기 ") + x.trim()))); pre.appendChild(sg); }   // 손절선 · 장기 손절선
+        { const sg = pre.querySelector(".anSig"), kw = pre.querySelector(".anKrw"), tr = pre.querySelector(".anTrend");   // 신호 후·점수·성격 + 추세는 "마지막 신호" 바로 아래로
+          if (sg) { if (kw) top.after(kw); let at = sg; if (st.childElementCount) { at.after(st); at = st; } if (tr) at.after(tr); } }
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
           pre.appendChild(mk("anNote" + (/과매도|저점|반등/.test(x) ? " good" : ""), firstS));
@@ -4062,14 +4085,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         }
       }
       { const oq = box.parentNode && box.parentNode.querySelector(".anQual"); if (oq) oq.remove(); }
-      if (f && f.ok && f.q != null && f.qc && box.parentNode) {                       // 실적 체력: 점수 막대 + 항목별 색 칩
+      if (f && f.ok && f.q != null && f.qc && box.parentNode) {                       // 실적 체력: 원형 점수 + 항목별 색 칩
         const qb = mkEl("div", "anQual");
-        const qh = mkEl("div"); qh.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800"; qh.appendChild(mkEl("b", null, "📊 실적 체력 · " + (f.q >= 70 ? "좋음" : f.q >= 40 ? "보통" : "나쁨"))); qh.appendChild(mkEl("b", null, f.q + "점"));
-        qb.appendChild(qh);
-        const bar = mkEl("div"); bar.style.cssText = "height:5px;border-radius:3px;background:rgba(127,127,127,.25);margin:6px 0"; const fl = mkEl("i"); fl.style.cssText = "display:block;height:100%;border-radius:3px;width:" + f.q + "%;background:" + (f.q >= 70 ? "#22c55e" : f.q >= 40 ? "#eab308" : "#f97316"); bar.appendChild(fl); qb.appendChild(bar);
+        const top = mkEl("div", "qTop"), ring = mkEl("div", "qRing"), rin = mkEl("div"), side = mkEl("div", "qSide");
+        ring.style.background = "conic-gradient(" + (f.q >= 70 ? "#3ddc97" : f.q >= 40 ? "#eab308" : "#f97316") + " 0 " + f.q + "%, var(--card2) 0)";
+        rin.appendChild(mkEl("b", null, f.q)); rin.appendChild(mkEl("small", null, f.q >= 70 ? "좋음" : f.q >= 40 ? "보통" : "나쁨")); ring.appendChild(rin);
+        side.appendChild(mkEl("b", null, "📊 실적 체력")); top.appendChild(ring); top.appendChild(side); qb.appendChild(top);
         const row = mkEl("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:5px";
         f.qc.forEach(([t, k]) => { const c = mkEl("span", null, t); c.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" + (k === "g" ? "rgba(34,197,94,.22);color:#4ade80" : k === "m" ? "rgba(127,127,127,.25)" : "rgba(249,115,22,.22);color:#fb923c"); row.appendChild(c); });
-        qb.appendChild(row);
+        side.appendChild(row);
         {                                                                          // 한눈 요약: 칩 숫자를 읽어서 2~4줄로
           const T = f.qc.map((x) => x[0]), pick = (p) => { const t = T.find((x) => x.replace(/\s/g, "").indexOf(p) === 0); if (!t) return null; const m = t.match(/-?\d+(\.\d+)?/); return { t, v: m ? parseFloat(m[0]) : null }; };
           const rv = pick("매출"), gm = pick("총이익률"), om = pick("영업이익률") || pick("영업적자"), sb = pick("주식보상"), cf = pick("현금흐름"), nc = pick("순현금"), db = pick("부채"), dr = pick("선수금");
@@ -4080,9 +4104,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           if (cs.length) L.push("💰 " + cs.join(" · "));
           if (L.length) { const sm = mkEl("div"); sm.style.cssText = "margin-top:9px;font-size:12.5px;line-height:1.6;color:var(--txt)"; L.forEach((t) => sm.appendChild(mkEl("div", null, t))); qb.appendChild(sm); }
           const W = qWeak(f.qc);                                                   // ⚠️ 점수 깎인 곳 (많이 깎인 순)
-          if (W.length) { const wk = mkEl("div", "qWeak"); wk.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6"; const wt = mkEl("b", null, "⚠️ 점수 깎인 곳"); wt.style.cssText = "display:block;font-size:13px;margin-bottom:2px"; wk.appendChild(wt);
-            W.forEach((w) => { const d = mkEl("div"); d.style.cssText = "margin:7px 0 9px"; const tp = mkEl("div"); tp.style.cssText = "display:flex;justify-content:space-between;gap:10px"; tp.appendChild(mkEl("span", null, w.t)); const nums = String(w.p).split("~").map(Number), lo = nums[0], hi = nums[nums.length - 1], col = lo < w.m * 0.4 ? "#f97316" : lo < w.m * 0.75 ? "#f5c542" : "#8fd19e"; const pp = mkEl("b", null, w.p + "/" + w.m); pp.style.cssText = "white-space:nowrap;color:" + col; tp.appendChild(pp); d.appendChild(tp);
-              const bar = mkEl("div"); bar.style.cssText = "position:relative;height:7px;border-radius:4px;background:var(--line,#2a3040);margin-top:4px;overflow:hidden"; const f2 = mkEl("div"); f2.style.cssText = "position:absolute;left:0;top:0;bottom:0;width:" + Math.round(hi / w.m * 100) + "%;background:" + col + ";opacity:.35"; const f1 = mkEl("div"); f1.style.cssText = "position:absolute;left:0;top:0;bottom:0;width:" + Math.round(lo / w.m * 100) + "%;background:" + col; bar.appendChild(f2); bar.appendChild(f1); d.appendChild(bar); wk.appendChild(d); }); qb.appendChild(wk); }
+          if (W.length) { const wk = mkEl("div", "qWeak"); wk.appendChild(mkEl("b", "qWt", "⚠️ 점수 깎인 곳"));
+            W.forEach((w) => { const d = mkEl("div", "qWr"); d.appendChild(mkEl("span", null, w.t)); d.appendChild(mkEl("b", null, w.p + "/" + w.m)); wk.appendChild(d); }); qb.appendChild(wk); }
         }
         if (f.qw && f.qw.length) { const wy = mkEl("div"); wy.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--sub)"; const wt = mkEl("b", null, "❓ 적자가 난 이유"); wt.style.cssText = "display:block;color:var(--txt);font-size:13px;margin-bottom:2px"; wy.appendChild(wt); f.qw.forEach((t) => wy.appendChild(mkEl("div", null, "· " + t))); qb.appendChild(wy); }
         box.parentNode.insertBefore(qb, box.nextSibling);
@@ -4153,12 +4176,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const tt = mkEl("div", "afT", "기업 가치");
       if (hasVal) tt.appendChild(mkEl("span", "afV " + vd[1], vd[0]));
       box.appendChild(tt);
-      if (hasVal && why.length) box.appendChild(mkEl("div", "afW", why.join(" · ")));
-      const icon = (c) => (c === "good" ? "👍 " : c === "bad" ? "⚠️ " : "😐 ");
-      const grid = (arr) => { const g = mkEl("div", "afList afG");                  // 지표별 게이지: 이름 · 등급 / 막대(점) / 값
-        arr.forEach(([k, v, lab, avg]) => { const scOf = (lb) => (lb[1] === "good" ? 1 : lb[1] === "bad" ? -1 : 0) * (/매우|초/.test(lb[0]) ? 100 : lb[1] === "mid" ? 0 : 60), sc = scOf(lab);
-          const d = mkEl("div", "afR afGr"), t = mkEl("div", "afGt"); t.appendChild(mkEl("span", "k", k)); const rt = mkEl("span", "afGrt"); rt.appendChild(mkEl("b", null, v)); rt.appendChild(mkEl("span", "gr " + lab[1], icon(lab[1]) + lab[0])); t.appendChild(rt); d.appendChild(t);
-          const bar = mkEl("div", "afGb"), dot = mkEl("i"); dot.style.left = ((sc + 100) / 2) + "%"; bar.appendChild(dot); if (avg) { const tk = document.createElement("u"); tk.style.cssText = "position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dotted var(--txt,#ccc);left:" + ((scOf(avg[1]) + 100) / 2) + "%"; bar.appendChild(tk); } d.appendChild(bar); if (avg) { const ln = mkEl("div", "afW", "┆ 점선 = " + (f.sec || "업종") + " 평균 " + avg[0]); ln.style.cssText = "font-size:11.5px;margin-top:3px"; ln.dataset.nofold = "1"; d.appendChild(ln); } g.appendChild(d); });
+      if (hasVal && why.length) { const wr = mkEl("div", "vWhy"); why.forEach((t) => wr.appendChild(mkEl("span", /많이 높음|매우 높음|높음|적자|감소/.test(t) ? "bad" : /낮음|성장/.test(t) ? "good" : "", t))); box.appendChild(wr); }
+      const grid = (arr) => { const g = mkEl("div", "vList");                      // 지표별 한 줄: 이름 · 점 5개 · 값 · 등급
+        arr.forEach(([k, v, lab, avg]) => { const sc = (lab[1] === "good" ? 1 : lab[1] === "bad" ? -1 : 0) * (/매우|초/.test(lab[0]) ? 100 : lab[1] === "mid" ? 0 : 60);
+          const d = mkEl("div", "vRow"), nm = mkEl("span", "vK", k), dots = mkEl("span", "vDots");
+          if (avg) nm.appendChild(mkEl("small", null, (f.sec || "업종") + " 평균 " + avg[0]));
+          for (let i = 0; i < 5; i++) dots.appendChild(mkEl("i", i === Math.round((sc + 100) / 50) ? "on" : ""));
+          const tg = mkEl("span", "vTag"); tg.appendChild(mkEl("span", lab[1], lab[0]));
+          d.appendChild(nm); d.appendChild(dots); d.appendChild(mkEl("b", "vV", v)); d.appendChild(tg); g.appendChild(d); });
         return g; };
       const short = { "하락 베팅(어제)": "어제 비율", "하락 베팅(주간)": "주간 비율(5일)", "하락 베팅 쌓인 양": "쌓인 양", "하락 베팅 풀리는 데": "다 사들이는 데" };
       const main = cells.filter((c) => !/^하락 베팅/.test(c[0])), bet = cells.filter((c) => /^하락 베팅/.test(c[0])).map((c) => [short[c[0]] || c[0], c[1], c[2]]);
@@ -4168,7 +4193,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const nb = bet2.filter((x) => x[2][1] === "bad").length, ng = bet2.filter((x) => x[2][1] === "good").length;
         const lab = nb >= 2 ? ["높음", "bad"] : nb === 1 ? ["조금 높음", "bad"] : ng === bet2.length ? ["낮음", "good"] : ["보통", "mid"];
         const pick = bet2.find((x) => /쌓인/.test(x[0])) || bet2[0];
-        box.appendChild(grid([["📉 하락 베팅(공매도)", pick[1], lab]]));
+        box.appendChild(grid([["공매도", pick[1], lab]]));
       }
       if (false && f.sig) { const sg = mkEl("div", "afSig " + f.sig.k, f.sig.t); box.appendChild(sg); }   // 숏 커버링 반등 등 한 줄 해석
       box.style.display = "block";
