@@ -2050,7 +2050,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const bar = mkEl("div"); bar.id = "recAutoBar"; bar.style.cssText = "margin:0 0 8px";
       const b = botRecBtn(), hint = mkEl("div", "alertHint", "👉 추천 자동 편입을 켜 보세요. 켜면 추천 종목이 오를 때 보유 목록에 자동으로 들어오고, 내려가면 알아서 정리해요."); hint.style.cssText = "font-size:13px;font-weight:700;margin:6px 0 0;padding:9px 12px;border-radius:12px;background:rgba(61,220,151,.13);color:var(--accent,#3ddc97)";
       let t0 = 0; try { t0 = +localStorage.getItem("sigRecNudge") || 0; if (!t0) { t0 = Date.now(); localStorage.setItem("sigRecNudge", String(t0)); } } catch (e) { t0 = Date.now(); }
-      const nudge = () => Date.now() - t0 < 7 * 7 * 86400000;      // 처음 본 날부터 7주일(49일) 동안만 권유
+      const nudge = () => { let off = 0; try { off = +localStorage.getItem("sigRecNudgeOff") || 0; } catch (e) {} return Date.now() - t0 < 7 * 7 * 86400000 && Date.now() - off > 7 * 86400000; };   // 처음 본 날부터 49일 동안 권유 · "7일 안 보기"를 누르면 7일 쉼
+      { const x = mkEl("button", null, "7일 동안 안 보기"); x.style.cssText = "display:block;margin:6px 0 0;padding:4px 10px;border:none;border-radius:8px;background:rgba(127,127,127,.18);color:var(--sub);font-size:12px;font-weight:700"; x.onclick = () => { try { localStorage.setItem("sigRecNudgeOff", String(Date.now())); } catch (e) {} b._paint(); }; hint.appendChild(x); }
       const p0 = b._paint; b._paint = () => { p0(); hint.style.display = (!botRec && nudge()) ? "block" : "none"; }; b._paint();
       bar.appendChild(b); bar.appendChild(hint); host.parentNode.insertBefore(bar, host);
     } catch (e) {} }, 0);
