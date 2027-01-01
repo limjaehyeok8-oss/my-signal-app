@@ -1812,6 +1812,25 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     /* 내가 산 종목 테두리 */
     #list .frCard{position:relative}
     #list .frCard>i.mineFrame{display:none;position:absolute;box-sizing:border-box;border:2px solid #3ddc97;border-radius:22px;pointer-events:none;z-index:1}
+    /* 봇 화면 (시안 M 1번) */
+    #botBody .botIcons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+    #botBody .botIcons>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+    #botBody .botIcons i{font-style:normal;width:60px;height:60px;max-width:100%;border-radius:19px;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--card2)}
+    #botBody .botIcons span{font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
+    #botBody .botIcons>button.on i{background:rgba(61,220,151,.18);box-shadow:inset 0 0 0 1.5px #3ddc97}
+    #botBody .botIcons>button.on span{color:#3ddc97}
+    #botBody .botHero{background:var(--card2);margin-bottom:10px}
+    #botBody .botHero .bhLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+    #botBody .botHero .bhLine .bhBig{font-size:26px}
+    #botBody .botHero .bhLine .bhRet{font-size:20px}
+    #botBody .bhTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+    #botBody .bhTiles>div{background:rgba(127,127,127,.13);border-radius:12px;padding:9px 4px;text-align:center}
+    #botBody .bhTiles small{display:block;font-size:11px;color:var(--sub)}
+    #botBody .bhTiles b{font-size:16px}
+    #botBody .bhMore{margin-top:8px;font-size:12px;color:var(--sub);line-height:1.5}
+    #botBody .bhMore summary{cursor:pointer;text-align:right;list-style:none}
+    #botBody .bhMore summary::after{content:" ▾"}
+    #botBody .bhMore[open] summary::after{content:" ▴"}
     /* 업종 강도: 한 줄에 이름 · 막대 · 숫자 */
     .flowCard .secRow{padding:8px 0!important;gap:8px!important;border-top:none!important}
     .flowCard .secRow .secMid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:10px}
@@ -8951,17 +8970,18 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       return { text: L.join("\n"), buys };
     }
     function botCopyBtn(r) {
-      const t0 = "📋 봇 매수 목록 복사 (GPT에 붙여넣기)", b = mkEl("button", "botBtn", t0); b.style.cssText = "width:100%;margin:0 0 12px;padding:12px;border-radius:14px;font-weight:800;font-size:14px";
+      const t0 = "📋 매수 목록 복사 (GPT용)", b = mkEl("button", "botBtn", t0); b.style.cssText = "display:block;width:auto;margin:0 0 12px auto;padding:7px 12px;border-radius:99px;font-weight:700;font-size:12px";
       b.onclick = async () => { const o = botListText(r); try { await navigator.clipboard.writeText(o.text); b.textContent = o.buys ? "✅ 매수 " + o.buys + "건 복사됨" : "✅ 복사됨 · 지금은 매수할 종목이 없어요"; } catch (e) { prompt("복사하세요", o.text); } setTimeout(() => { b.textContent = t0; }, 4000); };
       return b;
     }
     function paintBot(r) {
       const body = $("botBody"); body.textContent = "";
       if (!r || !r.ok || !r.bots) { body.appendChild(mkEl("div", "alertHint", (r && r.msg) || "봇 정보를 불러오지 못했어요. 서버에 Bot 파일을 넣고 새 버전으로 배포했는지 확인하세요.")); return; }
-      const chips = mkEl("div", "pkChips"); chips.style.margin = "0 0 12px";
+      const chips = mkEl("div", "botIcons");                    // 시안 M 1번: 봇은 아이콘으로 고름
+      const ICON = { w: ["🗓️", "주봉"], d: ["📊", "일봉"], m: ["🚀", "모멘텀"], v: ["⚡", "레버리지"] };
       const slider = mkEl("div", "botSlider");
       const idxOf = (id) => Math.max(0, r.bots.findIndex((x) => x.id === id));
-      const chipEls = r.bots.map((x, i) => { const ch = mkEl("button", "pkChip" + (x.id === botSel ? " on" : ""), x.name); ch.onclick = () => { slider.scrollTo({ left: slider.clientWidth * i, behavior: "smooth" }); }; chips.appendChild(ch); return ch; });
+      const chipEls = r.bots.map((x, i) => { const ic = ICON[x.id] || ["🤖", x.name], ch = mkEl("button", x.id === botSel ? "on" : ""); ch.appendChild(mkEl("i", null, ic[0])); ch.appendChild(mkEl("span", null, ic[1])); ch.title = x.name; ch.onclick = () => { slider.scrollTo({ left: slider.clientWidth * i, behavior: "smooth" }); }; chips.appendChild(ch); return ch; });
       if (r.bots.some((x) => x.started)) body.appendChild(botCopyBtn(r));
       body.appendChild(chips); body.appendChild(slider);
       r.bots.forEach((x) => { const slide = mkEl("div", "botSlide"); paintBotOne(slide, x); slider.appendChild(slide); });
@@ -9015,17 +9035,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 
       // 1) 한눈에: 총 자산 + 누적 수익률 + S&P 대비
       const hero = mkEl("div", "botHero");
-      hero.appendChild(mkEl("div", "bhLbl", "총 자산 · " + b.last + " 기준"));
-      hero.appendChild(mkEl("div", "bhBig", won(b.total)));
-      hero.appendChild(mkEl("div", "bhRet " + cls(b.ret), (b.ret >= 0 ? "▲ " : "▼ ") + bPct(b.ret)));
-      const vs = b.ret - b.spy;
-      const vsEl = mkEl("div", "bhVs " + cls(vs), vs >= 0 ? "S&P500보다 " + vs.toFixed(1) + "%p 앞서는 중" : "S&P500보다 " + Math.abs(vs).toFixed(1) + "%p 뒤처진 중");
-      hero.appendChild(vsEl);
-      try {                                                                        // 이 봇이 지금까지 정리한 거래의 승률·평균 수익 (봇이 시작한 뒤 기록 기준)
-        const s = b.stat || {}, n = s.n || 0, wn = s.win || 0, ls = n - wn;
+      hero.appendChild(mkEl("div", "bhLbl", "총 자산 · " + String(b.last || "").slice(5).replace("-", "/")));
+      { const line = mkEl("div", "bhLine"); line.appendChild(mkEl("div", "bhBig", won(b.total))); line.appendChild(mkEl("div", "bhRet " + cls(b.ret), bPct(b.ret))); hero.appendChild(line); }
+      try {                                                                        // 숫자 3칸: S&P 대비 · 승률 · 이익·손실 (이 봇이 정리한 거래 기록)
+        const vs = b.ret - b.spy, s = b.stat || {}, n = s.n || 0, wn = s.win || 0, ls = n - wn;
         const sg = (v) => (v >= 0 ? "+" : "") + Number(v).toFixed(1) + "%";
-        const t = n ? "🎯 승률 " + Math.round(wn / n * 100) + "% (" + n + "번 중 이익 " + wn + " · 손실 " + ls + ") · 평균 이익 " + sg(s.avgWin || 0) + " · 평균 손실 " + sg(s.avgLoss || 0) + " · 한 번당 평균 " + sg(((wn * (s.avgWin || 0)) + (ls * (s.avgLoss || 0))) / n) + " · 최대 낙폭 -" + Number(s.mdd || 0).toFixed(1) + "%" + (n < 10 ? " · 거래가 적어 참고만" : "") : "🎯 아직 정리한 거래가 없어서 승률은 몰라요 (최대 낙폭 -" + Number(s.mdd || 0).toFixed(1) + "%)";
-        const se = mkEl("div", "alertHint", t); se.style.cssText = "margin-top:6px;line-height:1.5"; hero.appendChild(se);
+        const tiles = mkEl("div", "bhTiles");
+        [["S&P500 대비", (vs >= 0 ? "+" : "") + vs.toFixed(1) + "%p", cls(vs)], ["승률", n ? Math.round(wn / n * 100) + "%" : "-", ""], ["이익 · 손실", n ? wn + " · " + ls : "-", ""]].forEach((t) => { const c = mkEl("div"); c.appendChild(mkEl("small", null, t[0])); c.appendChild(mkEl("b", t[2], t[1])); tiles.appendChild(c); });
+        hero.appendChild(tiles);
+        const more = document.createElement("details"); more.className = "bhMore"; more.appendChild(mkEl("summary", null, "자세히"));
+        more.appendChild(mkEl("div", null, n ? "평균 이익 " + sg(s.avgWin || 0) + " · 평균 손실 " + sg(s.avgLoss || 0) + " · 한 번당 평균 " + sg(((wn * (s.avgWin || 0)) + (ls * (s.avgLoss || 0))) / n) + " · 최대 낙폭 -" + Number(s.mdd || 0).toFixed(1) + "%" + (n < 10 ? " · 거래가 적어 참고만" : "") : "아직 정리한 거래가 없어서 승률은 몰라요 · 최대 낙폭 -" + Number(s.mdd || 0).toFixed(1) + "%"));
+        hero.appendChild(more);
       } catch (e) {}
       body.appendChild(hero);
 
@@ -9042,8 +9062,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         loadBotFollow(); body.appendChild(mb);
       }
       if (b.id !== "m" && b.charts && b.charts.some((ch) => ch.pos)) {
-        const fb = mkEl("button", "botBtn"); fb.style.cssText = "width:100%;margin:10px 0 2px;padding:12px;border-radius:14px;border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.12);color:#3ddc97;font-weight:800;font-size:14px";
-        fb.textContent = "📥 이 봇 따라가기 · 들고 있는 종목을 내 보유에 담기";
+        const fb = mkEl("button", "botBtn"); fb.style.cssText = "width:100%;margin:0 0 10px;padding:14px;border-radius:14px;border:none;background:#3ddc97;color:#06130d;font-weight:800;font-size:14px";
+        fb.textContent = "📥 이 봇 따라가기";
         fb.onclick = async () => {
           const mine = new Set(((window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || []).map((h) => h.symbol));
           const todo = b.charts.filter((ch) => ch.pos && ch.pos.avg && !mine.has(ch.s));
