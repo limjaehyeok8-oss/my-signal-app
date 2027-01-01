@@ -2044,6 +2044,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       };
       loadBotFollow(); return b;
     }
+    // 내 종목 맨 위에도 추천 자동 편입 켜기/끄기 (꺼져 있으면 안내 문구도 같이)
+    setTimeout(() => { try {
+      const host = $("list"); if (!host || $("recAutoBar")) return;
+      const bar = mkEl("div"); bar.id = "recAutoBar"; bar.style.cssText = "margin:0 0 8px";
+      const b = botRecBtn(), hint = mkEl("div", "alertHint", "꺼져 있어요. 켜면 추천 종목이 오를 때 보유 목록에 자동으로 들어와요."); hint.style.cssText = "font-size:12px;margin:4px 2px 0";
+      const p0 = b._paint; b._paint = () => { p0(); hint.style.display = botRec ? "none" : "block"; }; b._paint();
+      bar.appendChild(b); bar.appendChild(hint); host.parentNode.insertBefore(bar, host);
+    } catch (e) {} }, 0);
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 
     // 파이어베이스(푸시)는 화면을 막지 않게 뒤에서 불러옴 → 종목 목록은 먼저 뜸
