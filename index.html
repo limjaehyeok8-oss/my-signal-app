@@ -2485,8 +2485,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         const all = blk2.join("\n\n"), out = [], nm = (x) => x.replace(/\s*\([+\-]\d+\)\s*$/, "").replace(/\s*[-–]\s.*$/, "").replace(/\(([^)]*)\)/g, "").replace(/\s+/g, " ").trim();
         const grab = (re) => { const m = re.exec(all); return m ? m[1] : ""; };
         const lines = (t) => t.split("\n").map((x) => x.replace(/^\s*•\s*/, "").trim()).filter(Boolean);
-        const tl = []; [["장기저항", "저항(장기)"], ["단기저항", "저항(단기)"], ["단기지지", "지지(단기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([$₩][\\d.,]+)\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) tl.push(k[1] + " " + m[1] + " " + m[2]); });
-        if (tl.length) out.push("📍 " + tl.join(" · "));
+        const srL = [], tl = []; [["장기저항", "저항(장기)"], ["단기저항", "저항(단기)"], ["단기지지", "지지(단기)"], ["장기지지", "지지(장기)"]].forEach((k) => { const m = new RegExp(k[0] + "[^:\\n]*:\\s*([$₩][\\d.,]+)\\s*\\(\\S*\\s*([^)]*)\\)").exec(all); if (m) { tl.push(k[1] + " " + m[1] + " " + m[2]); const pv = parseFloat(m[1].replace(/[^0-9.]/g, "")); if (pv > 0) srL.push([pv, k[1] + (m[2] ? " " + m[2].trim() : ""), /지지/.test(k[1]) ? "#3cb371" : "#ff9800"]); } });
+        window._anaSR = { sym: anaSym, list: srL };          // 저항·지지 글 줄은 없애고 AI 타점 차트에 가로선으로 그림
         const hist = []; all.split("\n").forEach((x) => { const m = /(초고점|초저점)\([^)]*\)\s*(\d+)번\s*→\s*4주 뒤 평균\s*([+\-]?\d+)%.*?13주 뒤 평균\s*([+\-]?\d+)%/.exec(x); if (m) hist.push((m[1] === "초고점" ? "🔥" : "🍀") + m[1] + " " + m[2] + "번 → 4주 " + m[3] + "% · 13주 " + m[4] + "%"); });
         if (hist.length) out.push("📊 과거 주봉: " + hist.join(" / "));
         const known = /가점 요인|감점 요인|AI 지표 스코어보드|중장기 추세 점수|트렌드 라인|하이킨 아시 추세|레버리지봇 규칙|과거 주봉 신호/;
@@ -4285,6 +4285,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
         var hr0 = document.querySelector('#list .frRow[data-xsym="' + anaSym + '"]'), av0 = hr0 && hr0.dataset.avg ? Number(hr0.dataset.avg) : 0, al0 = (typeof holdAl !== 'undefined' && holdAl && holdAl[anaSym]) || {};
         [[av0, '내 평단', '#4da3ff'], [al0.t, '🎯 목표', '#3cb371'], [al0.s, '🛑 손절', '#ff5a5f']].forEach(function (q) { if (q[0] > 0 && q[0] > lo - (hi - lo) * 0.6 && q[0] < hi + (hi - lo) * 0.6) { mine.push(q); lo = Math.min(lo, q[0] - pad); hi = Math.max(hi, q[0] + pad); } });
       } catch (e) {}
+      try { var sr0 = window._anaSR; if (sr0 && sr0.sym === anaSym && sr0.list) sr0.list.forEach(function (q) { if (q[0] > lo - (hi - lo) * 0.6 && q[0] < hi + (hi - lo) * 0.6) { mine.push(q); lo = Math.min(lo, q[0] - pad); hi = Math.max(hi, q[0] + pad); } }); } catch (e) {}
       var tk = [], rs = (hi - lo) / 5, mg = Math.pow(10, Math.floor(Math.log10(rs))), nn = rs / mg, st0 = (nn < 1.5 ? 1 : nn < 3.5 ? 2 : nn < 7.5 ? 5 : 10) * mg;
       for (var tv = Math.ceil(lo / st0) * st0; tv <= hi; tv += st0) tk.push(tv);
       var Yp = grid(0, lo, hi, tk, '#787b86', function (v) { return st0 >= 1 ? Math.round(v) : v.toFixed(st0 >= 0.1 ? 1 : 2); });
