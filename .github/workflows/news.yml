@@ -1,0 +1,38 @@
+name: 새 소식 모으기 (구글 호출 없음)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/news_snap.py", ".github/workflows/news.yml"]
+  schedule:
+    - cron: "23 */2 * * *"   # 2시간마다
+permissions:
+  contents: write
+concurrency:
+  group: news
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          git fetch -q origin snapdata && git show FETCH_HEAD:news.json > /tmp/old.json || true
+          python tools/news_snap.py /tmp/old.json
+      - name: snapdata 가지에 news.json 만 추가 (다른 파일은 그대로, 그사이 바뀌었으면 다시 시도)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp sd/news.json /tmp/news.json
+          for i in 1 2 3 4 5; do
+            git fetch -q origin snapdata; OLD=$(git rev-parse FETCH_HEAD)
+            git read-tree "$OLD"
+            git update-index --add --cacheinfo 100644,$(git hash-object -w /tmp/news.json),news.json
+            NEW=$(git commit-tree $(git write-tree) -m "저장분 갱신")
+            git push --force-with-lease=snapdata:$OLD origin $NEW:refs/heads/snapdata && exit 0
+            sleep 10
+          done
+          exit 1
