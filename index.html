@@ -1862,6 +1862,14 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .anQual .qWeak{margin-top:12px;padding:10px 11px;border-radius:12px;background:var(--card2);font-size:12px;line-height:1.5}
     .anQual .qWt{display:block;margin-bottom:4px}
     .anQual .qWr{display:flex;justify-content:space-between;gap:10px;padding:2px 0;color:var(--sub)} .anQual .qWr b{color:#8fd19e;white-space:nowrap}
+    /* 봇 보유 카드: 칸 없이 한 줄 (시안 N 1번) */
+    .botPosCard{border:1px solid rgba(127,140,160,.22)!important}
+    .botPosCard .bpHd{align-items:center} .botPosCard .bpNm{display:flex;align-items:center;gap:8px} .botPosCard .bpSym{font-size:19px}
+    .botPosCard .bpPill{font-size:12px;padding:3px 8px} .botPosCard .bpAmt{font-size:17px;font-weight:800;margin:0}
+    .botPosCard .bpChips{gap:0;margin-top:8px}
+    .botPosCard .bpChip,html[data-theme="light"] .botPosCard .bpChip{background:transparent;border-radius:0;padding:2px 4px;text-align:center;min-width:0}
+    .botPosCard .bpChip+.bpChip{border-left:1px solid rgba(127,140,160,.3)} .botPosCard .bpChip:first-child{flex:1.4}
+    .botPosCard .bpChip small{font-size:11px;margin:0} .botPosCard .bpChip b{font-size:14px;white-space:nowrap}
     /* 업종 강도: 한 줄 전체가 막대 (시안 O 2번) */
     .flowCard .secRow{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px!important;height:38px;padding:0 11px!important;margin-top:4px;border:none!important;border-radius:11px;background:var(--card2)}
     .flowCard .secRow .secBar{position:absolute;left:0;top:0;width:100%;height:100%!important;margin:0!important;border-radius:0;background:transparent!important}
@@ -8920,11 +8928,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const last = ch.c[n - 1], lv = ch.line ? ch.line[n - 1] : null;
       const sg = (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + "%", cc = (v) => (v >= 0 ? cUp : cDn);
       const head = mkEl("div", "bpHd");
-      const hl = mkEl("div", "bpHdL"); hl.appendChild(mkEl("b", "bpSym", symLabel(ch.s)));
-      const subTxt = p ? (b.noQty ? "내 평단 " + pf(ch.s, p.avg) : (p.low ? "🍀초저점 · " : "") + shr(p.q) + " 보유 · 평가 " + won(p.q * p.px * fx)) : "미보유";
+      const hl = mkEl("div", "bpHdL"), nmRow = mkEl("div", "bpNm"); nmRow.appendChild(mkEl("b", "bpSym", symLabel(ch.s))); hl.appendChild(nmRow);
+      const subTxt = p ? (b.noQty ? "내 평단 " + pf(ch.s, p.avg) : (p.low ? "🍀초저점 · " : "") + shr(p.q) + " · " + won(p.q * p.px * fx)) : "미보유";
       hl.appendChild(mkEl("div", "bpSub", subTxt + (ch.line ? " · 주황 " + ch.lineLabel.replace(/\(.*\)/, "") : ""))); head.appendChild(hl);
       if (p) { const up = p.pnl >= 0, col = up ? cUp : cDn, pl = p.q * (p.px - p.avg) * fx, hr = mkEl("div", "bpHdR");
-        const pill = mkEl("span", "bpPill", (up ? "▲ " : "▼ ") + Math.abs(p.pnl).toFixed(1) + "%"); pill.style.background = col; hr.appendChild(pill);
+        const pill = mkEl("span", "bpPill", (up ? "▲ " : "▼ ") + Math.abs(p.pnl).toFixed(1) + "%"); pill.style.color = col; pill.style.background = up ? "rgba(255,90,103,.16)" : "rgba(77,163,255,.16)"; nmRow.appendChild(pill);
         if (!b.noQty) { const am = mkEl("div", "bpAmt", (pl >= 0 ? "+" : "") + won(pl)); am.style.color = col; hr.appendChild(am); }
         head.appendChild(hr); }
       box.appendChild(head);
@@ -8957,10 +8965,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       }
       const chips = [];
       if (p) {
-        chips.push(["평단 → 현재", pf(ch.s, p.avg) + " → " + pf(ch.s, last)]);
+        const short = (v) => { const t = pf(ch.s, v); return t.charAt(0) === "$" && v >= 100 ? "$" + Math.round(v).toLocaleString("en-US") : t; };
+        chips.push(["평단 → 현재", short(p.avg) + " → " + short(last)]);
         if (lv) chips.push([ch.lineLabel.replace(/\(.*\)/, "") + " 대비", sg((last / lv - 1) * 100), cc(last - lv)]);
-        else if (ch.flat) chips.push(["손절선 대비", sg((last / ch.flat - 1) * 100), cc(last - ch.flat)]);
-        if (ch.t2) chips.push(["2R 목표까지", sg((ch.t2 / last - 1) * 100), "var(--sub)"]);
+        else if (ch.flat) chips.push(["손절 대비", sg((last / ch.flat - 1) * 100), cc(last - ch.flat)]);
+        if (ch.t2) chips.push(["목표까지", sg((ch.t2 / last - 1) * 100), "var(--txt)"]);
         else if (p.half) chips.push(["상태", "절반 익절함 · 20일선 이탈 시 매도", "var(--sub)"]);
       } else {
         chips.push(["현재가", pf(ch.s, last)]);
