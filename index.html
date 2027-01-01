@@ -2052,8 +2052,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       let t0 = 0; try { t0 = +localStorage.getItem("sigRecNudge") || 0; if (!t0) { t0 = Date.now(); localStorage.setItem("sigRecNudge", String(t0)); } } catch (e) { t0 = Date.now(); }
       const nudge = () => { let off = 0; try { off = +localStorage.getItem("sigRecNudgeOff") || 0; } catch (e) {} return Date.now() - t0 < 7 * 7 * 86400000 && Date.now() - off > 7 * 86400000; };   // 처음 본 날부터 49일 동안 권유 · "7일 안 보기"를 누르면 7일 쉼
       { const row = mkEl("div"); row.style.cssText = "display:flex;gap:8px;margin-top:8px"; const st = "flex:1;padding:8px 10px;border:none;border-radius:10px;font-size:13px;font-weight:800";
-        const on = mkEl("button", null, "✅ 켜면 좋아요"); on.style.cssText = st + ";background:var(--accent,#3ddc97);color:#06281a"; on.onclick = () => b.click();
-        const no = mkEl("button", null, "✕ 봇 편입 싫어요 (7일 안 보기)"); no.style.cssText = st + ";background:rgba(127,127,127,.18);color:var(--sub)"; no.onclick = () => { try { localStorage.setItem("sigRecNudgeOff", String(Date.now())); } catch (e) {} b._paint(); };
+        const on = mkEl("button", null, "✅ 켤래요"); on.style.cssText = st + ";background:var(--accent,#3ddc97);color:#06281a"; on.onclick = () => b.click();
+        const no = mkEl("button", null, "✕ 싫어요 · 7일 숨김"); no.style.cssText = st + ";background:rgba(127,127,127,.18);color:var(--sub)"; no.onclick = () => { try { localStorage.setItem("sigRecNudgeOff", String(Date.now())); } catch (e) {} b._paint(); };
         row.appendChild(on); row.appendChild(no); hint.appendChild(row); }
       const p0 = b._paint; b._paint = () => { p0(); hint.style.display = (!botRec && nudge()) ? "block" : "none"; }; b._paint();
       bar.appendChild(b); bar.appendChild(hint); host.parentNode.insertBefore(bar, host);
