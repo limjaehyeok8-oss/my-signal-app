@@ -3813,6 +3813,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
             if (state === "none" && m >= 3 && piv[m - 3][0] === "L") { const L0 = P[m - 3], H1 = P[m - 2], L2 = P[m - 1];
               if (L2 > L0 && x > H1) { state = "w3"; for (let q = 0; q < 3; q++) lab.push([piv[m - 3 + q][1], piv[m - 3 + q][2], q]); lab.push([n - 1, x, 3]); const w1 = H1 - L0; info.push("2파는 1파를 " + Math.round((H1 - L2) / w1 * 100) + "% 되돌렸어요 (보통 38~62%)", "3파는 지금 1파의 " + ((x - L2) / w1).toFixed(1) + "배까지 왔어요 (보통 1.6배 안팎)"); } }
           }
+          if (state === "w5" && !okStart) lab = [];                                  // 시작이 바닥이 아니면 파동 번호를 붙이지 않음 (틀린 카운트)
           const W = 330, H = 200, L = 6, R = 44, T = 16, B = 20, pw = W - L - R, ph = H - T - B, lo = Math.min.apply(null, c), hi = Math.max.apply(null, c), X = (i) => L + i / (n - 1) * pw, Y = (v) => T + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * ph;
           const NS = "http://www.w3.org/2000/svg", el = (t, a, tx) => { const e = document.createElementNS(NS, t); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); if (tx != null) e.textContent = tx; return e; };
           const fp = (v) => (v >= 100 ? v.toFixed(0) : v.toFixed(2)), svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%" }); svg.style.cssText = "background:rgba(0,0,0,.18);border-radius:10px";
@@ -3831,8 +3832,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           body.textContent = ""; body.appendChild(mkEl("div", "algT", "🌊 엘리엇 파동 · " + cf.nm + " " + n + "개 · " + Math.round(TH * 100) + "% 이상 되돌림을 한 파동으로 셈")); body.appendChild(svg);
           const BASE = [32, 13, -5.3], ST = okStart ? (kind === "d" ? [32, 10, -6.5] : [38, 13, -7.1]) : (kind === "d" ? [59, 32, -12.7] : [70, 50, -19.3]);   // 5파 진입 후 60거래일 [-10%↓ %, -20%↓ %, 최대낙폭 중앙] (시작=최근 1.5~2년 최저점이면 okStart)
           const box2 = mkEl("div", null, ""); box2.style.cssText = "margin:8px 2px;padding:10px 12px;border-radius:10px;line-height:1.6;background:" + (state === "w5" ? (okStart ? "rgba(255,200,60,.12)" : "rgba(255,90,106,.16)") : state === "w3" ? "rgba(255,200,60,.12)" : "rgba(255,255,255,.06)");
-          if (state === "w5") { box2.appendChild(mkEl("b", null, okStart ? "🟡 5파 진행 중 · 시작이 바닥이에요" : "🔴 5파 진행 중 · 시작이 바닥이 아니에요"));
-            if (!okStart) { const w = mkEl("div", null, "더 큰 파동의 중간일 수 있어요"); w.style.cssText = "font-size:12px;opacity:.85"; box2.appendChild(w); }
+          if (state === "w5") { box2.appendChild(mkEl("b", null, okStart ? "🟡 5파 진행 중 · 시작이 바닥이에요" : "⚪ 5파 아님 · 1파 시작이 바닥이 아니에요"));
+            if (!okStart) { const w = mkEl("div", null, "큰 파동의 중간이라 번호를 안 붙여요. 이런 모양은 과거에 더 많이 빠졌어요"); w.style.cssText = "font-size:12px;opacity:.85"; box2.appendChild(w); }
             [["60일 안에 -10% 넘게 빠질 확률", ST[0] + "%", BASE[0] + "%"], ["-20% 넘게 빠질 확률", ST[1] + "%", BASE[1] + "%"], ["한 번은 빠지는 폭 (중앙)", ST[2] + "%", BASE[2] + "%"]].forEach((r) => { const d = mkEl("div", null, ""); d.style.cssText = "display:flex;justify-content:space-between;font-size:13.5px"; d.appendChild(mkEl("span", null, r[0])); const v = mkEl("span", null, ""); v.appendChild(mkEl("b", null, r[1])); v.appendChild(mkEl("span", null, " (평소 " + r[2] + ")")); d.appendChild(v); box2.appendChild(d); }); }
           else box2.appendChild(mkEl("b", null, state === "w3" ? "🟡 3파 진행 중 · 조정 경고는 5파부터" : "⚪ 정식 5파 구조가 아니에요"));
           body.appendChild(box2);
@@ -4126,8 +4127,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const get = (p) => { const x = (qc || []).find((x) => x[0].replace(/\s/g, "").indexOf(p) === 0); if (!x) return null; const m = x[0].match(/-?\d+(\.\d+)?/); return m ? { t: x[0], v: parseFloat(m[0]) } : null; }, out = [];
       const add = (v, e, m, pts, t) => { const a = pts(v - e), b = pts(v + e), lo = Math.min(a, b), hi = Math.max(a, b); if (lo < m) out.push({ t, p: lo === hi ? lo : lo + "~" + hi, m, lost: m - (lo + hi) / 2 }); };
       const step = (...s) => (v) => { for (const [k, p] of s) if (v >= k) return p; return 0; }, pc = (v) => (v >= 0 ? "+" : "") + v + "%";
-      const rv = get("매출"), gm = get("총이익률"), op = get("영업이익률"), ol = get("영업적자"), cf = get("현금흐름"), db = get("부채"), dr = get("선수금");
+      const sv = get("성장속도"), og = get("영업이익"), rv = get("매출"), gm = get("총이익률"), op = get("영업이익률"), ol = get("영업적자"), cf = get("현금흐름"), db = get("부채"), dr = get("선수금");
       if (rv) add(rv.v, 0.49, 25, step([30, 25], [20, 20], [10, 10], [0, 3]), (rv.v < 0 ? "매출이 줄고 있어요 (" : rv.v < 10 ? "매출 성장이 느려요 (" : "매출 성장이 아주 빠르진 않아요 (") + pc(rv.v) + ")");
+      if (sv && /%p/.test(sv.t) && /→/.test(sv.t)) add(sv.v, 0.49, 10, step([5, 10], [0, 7], [-5, 4]), (sv.v < 0 ? "성장이 식고 있어요 (" : "성장이 더 붙진 않아요 (") + (sv.v >= 0 ? "+" : "") + sv.v + "%p)");
+      if (og && /%$/.test(og.t)) add(og.v, 0.49, 10, step([30, 10], [10, 7], [0, 4]), (og.v < 0 ? "영업이익이 줄었어요 (" : "영업이익 증가가 크진 않아요 (") + (og.v >= 0 ? "+" : "") + og.v + "%)");
       if (gm) add(gm.v, 0.49, 15, step([70, 15], [60, 12], [50, 8], [30, 4]), (gm.v < 30 ? "팔아도 남는 게 적어요 (총이익률 " : gm.v < 50 ? "남는 비율이 보통이에요 (총이익률 " : "총이익률이 최고 수준은 아니에요 (") + gm.v + "%)");
       if (op) add(op.v, 0.49, 15, (v) => (v >= 15 ? 15 : 12), "본업 이익이 얇아요 (" + op.v + "%)");
       if (ol) { const im = ol.t.indexOf("개선") > -1; add(ol.v, 0.49, 15, (v) => (!im ? 0 : v >= -20 ? 8 : 4), "본업이 적자예요 (" + ol.v + "%" + (im ? ", 줄어드는 중" : "") + ")"); }

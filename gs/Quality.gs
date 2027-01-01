@@ -1,6 +1,6 @@
 // ==========================================================
-// Quality.gs — 🌟 유망 섹터 종목의 '실적 체력' 점수 (0~100, 야후 분기 재무 5개 분기)
-//  성장(25) · 총이익률(15) · 영업이익률(15) · 현금흐름(15) · 금융부채 vs 현금(15) · 선수금 증가(10) · 주식보상 부담(5)
+// Quality.gs — 🌟 유망 섹터 종목의 '실적 체력' 점수 (0~100, 야후 분기 재무 5개 분기 이상)
+//  성장(25) · 성장 가속·둔화(10) · 영업이익 성장(10) · 총이익률(15) · 영업이익률(15) · 현금흐름(15) · 금융부채 vs 현금(15) · 선수금 증가(10) · 주식보상 부담(5)
 //  자료가 없는 항목은 빼고 나머지로 100점 환산. 부채는 '이자 붙는 금융부채'만 보고, 고객이 먼저 낸 돈(선수금)은 부채로 안 치고 오히려 가점
 //  결과는 종목별로 10일 저장(재무는 분기마다만 바뀜)해서 야후 호출을 아껴요
 // ==========================================================
@@ -14,6 +14,17 @@ function _qScore(ts) {
   var why = [], add = function (p, m) { pts += p; mx += m; }, chip = function (t, tone) { notes.push(t); chips.push([t, tone]); };
   var r1 = last(rev), r0 = rev.length >= 5 ? rev[rev.length - 5] : null, rt = sum4(rev);
   if (r1 && r0 && r0 > 0) { var g = (r1 / r0 - 1) * 100; add(g >= 30 ? 25 : g >= 20 ? 20 : g >= 10 ? 10 : g >= 0 ? 3 : 0, 25); chip("매출 " + (g >= 0 ? "+" : "") + g.toFixed(0) + "%", g >= 20 ? "g" : g >= 0 ? "m" : "b"); }
+  if (r1 && r0 && r0 > 0 && rev.length >= 6 && rev[rev.length - 6] > 0) {                 // 성장 가속·둔화: 직전 분기 YoY 대비 이번 분기 YoY (6개 분기 이상 있을 때만)
+    var gN = (r1 / r0 - 1) * 100, gP = (rev[rev.length - 2] / rev[rev.length - 6] - 1) * 100, dg2 = gN - gP;
+    if (gN >= 0) { add(dg2 >= 5 ? 10 : dg2 >= 0 ? 7 : dg2 >= -5 ? 4 : 0, 10); chip("성장속도 " + (dg2 >= 0 ? "+" : "") + dg2.toFixed(0) + "%p (" + gP.toFixed(0) + "→" + gN.toFixed(0) + "%)", dg2 >= 0 ? "g" : dg2 >= -5 ? "m" : "b"); }
+  }
+  if (oi.length >= 5) {                                              // 영업이익 성장: 1년 전 같은 분기 대비
+    var o1 = oi[oi.length - 1], o0 = oi[oi.length - 5];
+    if (o0 > 0 && o1 > 0) { var og = (o1 / o0 - 1) * 100; add(og >= 30 ? 10 : og >= 10 ? 7 : og >= 0 ? 4 : 0, 10); chip("영업이익 " + (og >= 0 ? "+" : "") + og.toFixed(0) + "%", og >= 10 ? "g" : og >= 0 ? "m" : "b"); }
+    else if (o0 <= 0 && o1 > 0) { add(10, 10); chip("영업이익 흑자전환", "g"); }
+    else if (o0 > 0 && o1 <= 0) { add(0, 10); chip("영업이익 적자전환", "b"); }
+    else if (o0 < 0 && o1 < 0) { var sh = o1 > o0; add(sh ? 4 : 0, 10); chip("영업이익 적자 " + (sh ? "축소" : "확대"), sh ? "m" : "b"); }
+  }
   if (r1 && gp.length) { var gm = last(gp) / r1 * 100; add(gm >= 70 ? 15 : gm >= 60 ? 12 : gm >= 50 ? 8 : gm >= 30 ? 4 : 0, 15); chip("총이익률 " + gm.toFixed(0) + "%", gm >= 60 ? "g" : gm >= 40 ? "m" : "b"); }
   if (r1 && oi.length) {
     var om = last(oi) / r1 * 100, om0 = (rev.length >= 5 && oi.length >= 5 && rev[rev.length - 5] > 0) ? oi[oi.length - 5] / rev[rev.length - 5] * 100 : null, imp = om0 != null && om > om0 + 2;
@@ -69,12 +80,12 @@ function _qualityFill(nexts, t0, maxN) {
   var cand = nexts.filter(function (x) { return x.up && !x.jk; }).sort(function (a, b) { return (b.m3 || 0) - (a.m3 || 0); }).slice(0, maxN);
   cand.forEach(function (x) {
     var raw = all["Q_" + x.s], hit = null;
-    if (raw) { try { var o = JSON.parse(raw); if (todayN - Number(o.d) <= 10) hit = o; } catch (e) {} }
+    if (raw) { try { var o = JSON.parse(raw); if (todayN - Number(o.d) <= 10 && o.v === 2) hit = o; } catch (e) {} }
     if (hit) { if (hit.q != null) { x.q = hit.q; x.qn = hit.qn; } } else need.push(x);
   });
   if (!need.length) return;
   var a = _yhAuth(false); if (!a) return;
-  var now = Math.floor(Date.now() / 1000), p1 = now - 800 * 86400;
+  var now = Math.floor(Date.now() / 1000), p1 = now - 1100 * 86400;
   for (var i = 0; i < need.length; i += 30) {
     if (Date.now() - t0 > 5.3 * 60 * 1000) break;
     var ch = need.slice(i, i + 30), reqs = ch.map(function (x) {
@@ -86,7 +97,7 @@ function _qualityFill(nexts, t0, maxN) {
       try {
         if (rs[j].getResponseCode() !== 200) return;
         var sc = _qScore(JSON.parse(rs[j].getContentText()).timeseries.result);
-        put["Q_" + x.s] = JSON.stringify({d: today, q: sc ? sc.q : null, qn: sc ? sc.qn : ""});
+        put["Q_" + x.s] = JSON.stringify({v: 2, d: today, q: sc ? sc.q : null, qn: sc ? sc.qn : ""});
         if (sc) { x.q = sc.q; x.qn = sc.qn; }
       } catch (e) {}
     });
@@ -97,11 +108,11 @@ function testQuality() { var xs = [{s: "NTSK", up: 1, m3: 1}, {s: "SAIL", up: 1,
 
 // 종목 하나의 실적 체력 점수 (종목분석 화면용, 10일 저장). 재무 자료가 없는 종목(ETF·일부 해외 상장)은 null
 function qualityOne(sym) {
-  var cache = CacheService.getScriptCache(), ck = "qual3_" + sym, hit = cache.get(ck);
+  var cache = CacheService.getScriptCache(), ck = "qual4_" + sym, hit = cache.get(ck);
   if (hit) { try { var o = JSON.parse(hit); return o.q == null ? null : o; } catch (e) {} }
   var a = _yhAuth(false); if (!a) return null;
   var now = Math.floor(Date.now() / 1000);
-  var r = _UF("https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/" + encodeURIComponent(sym) + "?type=" + Q_TYPES.map(function (t) { return "quarterly" + t; }).join(",") + "&period1=" + (now - 800 * 86400) + "&period2=" + now + "&crumb=" + encodeURIComponent(a.crumb),
+  var r = _UF("https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/" + encodeURIComponent(sym) + "?type=" + Q_TYPES.map(function (t) { return "quarterly" + t; }).join(",") + "&period1=" + (now - 1100 * 86400) + "&period2=" + now + "&crumb=" + encodeURIComponent(a.crumb),
     {muteHttpExceptions: true, headers: {"User-Agent": a.ua, "Cookie": a.cookie}});
   if (r.getResponseCode() !== 200) return null;
   var sc = _qScore(JSON.parse(r.getContentText()).timeseries.result);
