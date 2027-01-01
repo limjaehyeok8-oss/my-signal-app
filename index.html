@@ -7840,16 +7840,20 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     // 🤖 AI 점수 상위 5개 (추천 탭의 'AI 점수순' 데이터 재사용, 내 보유·관심 종목은 뺌)
     let boList = null;                                                               // 📦 박스 돌파 목록 (러너가 하루 두 번 snapdata/breakout.json 으로 저장 · 구글 호출 없음)
     function boLoad() { if (boList) return Promise.resolve(boList); return fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/breakout.json?t=" + Math.floor(Date.now() / 600000)).then((r) => r.ok ? r.json() : null).then((j) => { boList = (j && j.list) || []; return boList; }).catch(() => []); }
+    let boAll = false;                                                                // 📦 정배열만 / 전체
     function paintBoxRec(box, have) {
       boLoad().then((all) => {
-        const list = all.filter((x) => !have[String(x.s).toUpperCase()]).slice(0, 12); if (!list.length || !box.isConnected) return;
-        const wrap = mkEl("div", "recBox"), h3 = mkEl("h3", null, "📦 박스권 돌파 " + list.length); h3.style.margin = "0"; wrap.appendChild(h3);
-        wrap.appendChild(mkEl("div", "alertHint", "60일 동안 25% 폭 안에서 횡보하다 위로 뚫은 종목 (3일 이내) · 과거 기록에서 20일 뒤 오른 비율 72% (아무 날 56%), 다만 수익 크기는 평균 +1.1%로 작았어요"));
+        const base = all.filter((x) => !have[String(x.s).toUpperCase()]), hasAl = base.some((x) => x.al != null), nAl = base.filter((x) => x.al).length, list = base.filter((x) => boAll || !hasAl || x.al).slice(0, 12); if (!base.length || !box.isConnected) return;
+        const old = box.querySelector(".boRec"); if (old) old.remove();
+        const wrap = mkEl("div", "recBox boRec"), hd = mkEl("div"); hd.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h3 = mkEl("h3", null, "📦 박스권 돌파 · " + (boAll || !hasAl ? "전체 " + base.length : "정배열 " + nAl)); h3.style.margin = "0"; hd.appendChild(h3);
+        const tg = mkEl("button", null, boAll ? "정배열만" : "전체 보기"); tg.style.cssText = "padding:3px 10px;font-size:12px"; tg.onclick = () => { boAll = !boAll; paintBoxRec(box, have); }; hd.appendChild(tg); wrap.appendChild(hd);
+        wrap.appendChild(mkEl("div", "alertHint", "60일 25% 폭 박스를 3일 안에 위로 뚫은 종목 · 정배열 = 종가>20>60>120일선 · 과거 기록은 평소와 비슷(오른 비율 57% 대 57%)"));
+        if (!list.length) wrap.appendChild(mkEl("div", "alertHint", "정배열인 종목이 아직 없어요"));
         list.forEach((x) => {
           const row = mkEl("div", "recRow"), sy = mkEl("span", "rs", x.s);
           sy.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
           const m = mkEl("div", "rm"), b = mkEl("b", null, pf(x.s, x.p) + " "); b.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
-          m.appendChild(b); m.appendChild(mkEl("div", null, "📦 " + (x.ag ? x.ag + "일 전" : "오늘") + " 돌파 · 박스폭 " + x.rg + "% · " + (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
+          m.appendChild(b); m.appendChild(mkEl("div", null, "📦 " + (x.ag ? x.ag + "일 전" : "오늘") + " 돌파 · " + (x.al ? "📈정배열 · " : "") + "박스폭 " + x.rg + "% · " + (x.nx ? "🌟 " : "") + String(x.g || "").replace(/^\S+\s/, "") + " · 1개월 " + (x.m1 >= 0 ? "+" : "") + x.m1 + "%"));
           const bt = mkEl("button", null, "👀 관심");
           bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "실패"; bt.disabled = false; } } catch (e) { bt.textContent = "실패"; bt.disabled = false; } };
           recGridAdd(wrap, row, sy, m, bt, x.s);

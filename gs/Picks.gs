@@ -343,15 +343,15 @@ function refreshPicks() {
         var d = processYahooData(JSON.parse(a.getContentText()));
         var w = processYahooData(JSON.parse(b.getContentText()));
         scanned++;
-        try {                                                          // 📦 박스 돌파: 직전 60일 폭 25% 이내로 횡보하다 그 박스 위로 종가가 올라선 종목 (3일 이내, 종가가 200일선 위·아직 박스 위 유지). 백테스트: 20일 뒤 오른 비율 72% (아무 날 56%), 단 수익 크기는 평균 +1.1%
+        try {                                                          // 📦 박스 돌파: 직전 60일 폭 25% 이내로 횡보하다 그 박스 위로 종가가 올라선 종목 (3일 이내, 종가가 200일선 위·아직 박스 위 유지). 전체 기간 백테스트(211종목): 박스 돌파 자체는 아무 날과 수익 차이 없음(20일 뒤 오른 비율 57% 대 57%). 정배열(종가>20>60>120일선) 표시를 붙임 al
           var bn = d.closes.length;
           if (bn >= 215 && d.closes[bn - 1] >= 3) {
             var b200 = 0, bz; for (bz = bn - 200; bz < bn; bz++) b200 += d.closes[bz]; b200 /= 200;
             for (var bag = 0; bag <= 2; bag++) {
               var be = bn - 1 - bag, bhi = -Infinity, blo = Infinity; for (bz = be - 60; bz < be; bz++) { bhi = Math.max(bhi, d.closes[bz]); blo = Math.min(blo, d.closes[bz]); }
-              var brg = (bhi / blo - 1) * 100;
+              var brg = (bhi / blo - 1) * 100, bm20 = 0, bm60 = 0, bm120 = 0; for (bz = bn - 120; bz < bn; bz++) { bm120 += d.closes[bz]; if (bz >= bn - 60) bm60 += d.closes[bz]; if (bz >= bn - 20) bm20 += d.closes[bz]; } bm20 /= 20; bm60 /= 60; bm120 /= 120;
               if (brg <= 25 && d.closes[be] > bhi) {
-                if (d.closes[bn - 1] >= bhi && d.closes[bn - 1] > b200 && !_pickJunk(s, d)) bos.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[bn - 1].toFixed(2)), ch: Number(((d.closes[bn - 1] / d.closes[bn - 2] - 1) * 100).toFixed(1)), ag: bag, rg: Number(brg.toFixed(0)), m1: Number(((d.closes[bn - 1] / d.closes[bn - 22] - 1) * 100).toFixed(0)), nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0});
+                if (d.closes[bn - 1] >= bhi && d.closes[bn - 1] > b200 && !_pickJunk(s, d)) bos.push({s: s, g: PICK_GROUP_OF[s] || "기타", p: Number(d.closes[bn - 1].toFixed(2)), ch: Number(((d.closes[bn - 1] / d.closes[bn - 2] - 1) * 100).toFixed(1)), ag: bag, rg: Number(brg.toFixed(0)), m1: Number(((d.closes[bn - 1] / d.closes[bn - 22] - 1) * 100).toFixed(0)), nx: PICK_NEXT_SECS[PICK_GROUP_OF[s]] ? 1 : 0, al: (d.closes[bn - 1] > bm20 && bm20 > bm60 && bm60 > bm120) ? 1 : 0});
                 break;
               }
             }
