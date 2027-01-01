@@ -7979,7 +7979,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!myToken) return;
       const cw = lsGet("sigWatch"); if (cw && !fresh) paintWatch(cw); else skelFill($("wList"), 2, 70);
       if (fresh) Object.keys(apiMemo).forEach((k) => { if (k.indexOf("getWatch") > -1) delete apiMemo[k]; });
-      api({ action: "getWatch", token: myToken }).then((r) => { if (r && r.ok) { lsSet("sigWatch", r); paintWatch(r); } }).catch(() => {});
+      const fail = (why) => { if (cw && !fresh) return; const box = $("wList"); box.textContent = ""; const em = mkEl("div", "emptyBox"); em.appendChild(mkEl("div", "emT", "관심 목록을 못 불러왔어요")); em.appendChild(mkEl("div", "emS", why || "서버가 답하지 않았어요 (배포 직후이거나 구글 한도일 수 있어요). 목록은 지워진 게 아니에요")); const eb = mkEl("button", "emBtn", "🔄 다시 시도"); eb.onclick = () => loadWatch(true); em.appendChild(eb); box.appendChild(em); };
+      api({ action: "getWatch", token: myToken }).then((r) => { if (r && r.ok) { lsSet("sigWatch", r); paintWatch(r); } else fail(r && r.msg); }).catch((e) => fail());
     }
     $("wAdd").onclick = async () => {
       let s = $("wSym").value.trim().toUpperCase(); const t = $("wTgt").value;
