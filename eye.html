@@ -9,7 +9,7 @@ html[data-theme=light]{--bg:#f2f4f8;--card:#fff;--line:#d3dae4;--txt:#191f28;--s
 .cap{font-size:13px;color:var(--sub);margin:8px 2px 4px}canvas{width:100%;display:block;background:var(--card);border-radius:14px}#w{height:34vh}#d{height:24vh}
 .btns{display:grid;grid-template-columns:1fr .7fr 1fr;gap:10px;margin-top:14px}.btns button{min-height:58px;font-size:17px;font-weight:700}#bad{border-color:var(--dn)}#good{border-color:var(--up)}
 .row{display:flex;justify-content:space-between;margin-top:10px;gap:10px}.row button{flex:1}.card{background:var(--card);border-radius:16px;padding:16px;margin-top:12px;line-height:1.55;font-size:15px}.card h3{margin:0 0 8px;font-size:17px}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}th{color:var(--sub);font-weight:500;border:0}td:first-child,th:first-child{text-align:left}.s{color:var(--sub);font-size:13px}[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}th{color:var(--sub);font-weight:500;border:0}td:first-child,th:first-child{text-align:left}td{white-space:nowrap}th{font-size:12px;word-break:keep-all}.card{word-break:keep-all}table{font-size:13px}.s{color:var(--sub);font-size:13px}[hidden]{display:none!important}
 </style></head><body><div id="app">
 <div class="top"><button id="back">← 뒤로</button><b>👁 눈 학습</b><span id="n" class="s"></span></div><div class="bar"><i id="pb"></i></div>
 <div id="q"><div class="cap">주봉 80주 · 노란 선 = 40주선</div><canvas id="w"></canvas><div class="cap">일봉 90일 · 노란 선 = 50일선</div><canvas id="d"></canvas>
