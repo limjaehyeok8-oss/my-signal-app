@@ -5258,13 +5258,27 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     const noSold = (r) => r && r.holdings ? Object.assign({}, r, { holdings: r.holdings.filter((h) => !selling[h.symbol]) }) : r;
     async function sellNow(sym, quiet) {                         // 누르면 바로 목록에서 빼고, 서버 처리는 뒤에서. 실패하면 되돌리고 알려줌
       if (selling[sym]) return; selling[sym] = 1; bbOffQuiet(sym);
+      let jr0 = null; try { const hh = ((window._lastHold || [])[0] || {}).holdings || []; const h = hh.find((q) => q.symbol === sym); if (h) jr0 = { a: +h.avgPrice, p: +h.price }; } catch (e) {}
       const lh = window._lastHold; if (lh) paintHoldings(lh[0], lh[1], lh[2]); log(sym + " 매도 처리 중…");
       if ((holdAl || {})[sym]) api({ action: "setHoldAlert", token: myToken, symbol: sym, target: "", stop: "" }).catch(() => {});
       let x; try { x = await api(Object.assign({ action: "removeHolding", token: myToken, symbol: sym }, quiet ? { quiet: true } : {})); } catch (e) { x = null; }
       delete selling[sym];
+      if (x && x.ok) { try { if (jr0 && jr0.a > 0 && jr0.p > 0) { const J = lsGet("sigJournal") || []; J.push({ s: sym, a: jr0.a, p: jr0.p, t: Date.now(), q: quiet ? 1 : 0 }); lsSet("sigJournal", J.slice(-300)); paintJournal(); } } catch (e) {} }   // 판 기록을 폰에 저장 (매도가는 앱이 보던 마지막 현재가)
       if (x && x.ok) { [lsGet("sigHold")].forEach((c) => { if (c && c.r && c.r.holdings) { c.r.holdings = c.r.holdings.filter((h) => h.symbol !== sym); lsSet("sigHold", c); } }); log(x.msg); loadHoldings(); return; }
       log(sym + " 매도 확인 안 됨"); await loadHoldings(); alert(sym + " 매도 처리를 확인하지 못했어요. 목록에 아직 있으면 다시 눌러주세요.\n" + ((x && x.msg) || "서버 연결이 끊겼어요"));
     }
+    function paintJournal() {                                   // 📒 내 매매 성적: 판 종목의 평단→매도가 수익률을 폰에 모아서 승률·평균을 보여줌 (구글 호출 없음)
+      let d = $("jrCard"); const host = $("list"); if (!host) return;
+      const J = (lsGet("sigJournal") || []).filter((j) => j.a > 0 && j.p > 0);
+      if (!d) { d = mkEl("details"); d.id = "jrCard"; d.style.cssText = "margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.10)"; host.parentNode.insertBefore(d, host.nextSibling); }
+      d.textContent = ""; const sm = mkEl("summary", null, "📒 내 매매 성적" + (J.length ? " · " + J.length + "건" : "")); sm.style.cssText = "cursor:pointer;font-weight:800;font-size:14px"; d.appendChild(sm);
+      if (!J.length) { const e = mkEl("div", "alertHint", "아직 기록이 없어요. 내 종목에서 '팔았어요'를 누르면 여기에 쌓여요."); e.style.marginTop = "8px"; d.appendChild(e); return; }
+      const R = J.map((j) => ({ j, r: (j.p / j.a - 1) * 100 })), win = R.filter((x) => x.r > 0).length, avg = R.reduce((t, x) => t + x.r, 0) / R.length;
+      const row = mkEl("div"); row.style.cssText = "display:flex;gap:8px;margin:10px 0 6px"; [["승률", Math.round(win / R.length * 100) + "%"], ["평균 수익률", (avg >= 0 ? "+" : "") + avg.toFixed(1) + "%"], ["이긴 / 진", win + " / " + (R.length - win)]].forEach(([k, v]) => { const c = mkEl("div"); c.style.cssText = "flex:1;padding:8px;border-radius:10px;background:rgba(127,127,127,.12);text-align:center"; const vv = mkEl("div", null, v); vv.style.cssText = "font-weight:800;font-size:15px"; const kk = mkEl("div", null, k); kk.style.cssText = "font-size:11px;color:var(--sub)"; c.appendChild(vv); c.appendChild(kk); row.appendChild(c); }); d.appendChild(row);
+      R.slice(-10).reverse().forEach((x) => { const l = mkEl("div"); l.style.cssText = "display:flex;justify-content:space-between;padding:4px 2px;font-size:13px"; const dt = new Date(x.j.t); l.appendChild(mkEl("span", null, x.j.s + " · " + (dt.getMonth() + 1) + "/" + dt.getDate())); const rr = mkEl("b", x.r >= 0 ? "up" : "down", (x.r >= 0 ? "+" : "") + x.r.toFixed(1) + "%"); l.appendChild(rr); d.appendChild(l); });
+      const nt = mkEl("div", "alertHint", "매도가는 앱이 마지막으로 보던 현재가예요. 수수료·세금은 빠져 있어요."); nt.style.cssText = "font-size:11px;margin-top:6px"; d.appendChild(nt);
+    }
+    setTimeout(() => { try { paintJournal(); } catch (e) {} }, 400);
     async function loadHoldings() {
       const box = $("list");
       const cached = lsGet("sigHold");                       // 지난번 화면을 먼저 바로 보여주고, 서버 응답이 오면 갱신
