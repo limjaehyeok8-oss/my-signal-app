@@ -1949,13 +1949,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #wList#wList .recCard.rl{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:min-content;column-gap:10px;row-gap:8px!important;align-items:center;padding:14px 0!important;margin:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
     #wList#wList .recCard.rl.qPick{box-shadow:inset 3px 0 0 #3ddc97!important;padding-left:10px!important}
     #wList#wList .rl .rs{grid-area:1/1;margin:0;font-size:17px!important;white-space:normal!important;flex-wrap:wrap} #wList#wList .rl .rs .qB{margin:0 0 0 4px!important;background:none!important;padding:0!important;font-size:12px!important;color:var(--sub)} #wList#wList .rl .rs .qB.g{color:#3ddc97} #wList#wList .rl .rs .qB.b{color:#ffa94d}
-    #wList#wList .rl .rm{display:contents} #wList#wList .rl .rm>b{grid-area:1/2;text-align:right;font-size:16px;white-space:nowrap} #wList#wList .rl .rm>.pv{grid-area:2/2;text-align:right;margin:0;font-size:12px} #wList#wList .rl .rm>:not(b):not(.pv){grid-column:1/-1}
+    #wList#wList .rl .rm{display:contents} #wList#wList .rl .rm>b{grid-area:1/2;text-align:right;font-size:16px;white-space:nowrap} #wList#wList .rl .rm>b>.pv{font-size:12px;font-weight:600;margin-left:7px;color:var(--sub)} #wList#wList .rl .rm>:not(b){grid-column:1/-1}
+    #wList#wList .rl .rs,#wList#wList .rl .rs a{color:var(--txt)!important} #wList#wList .rl .rs .qB.g{color:#3ddc97!important}
+    #wList .wHd .hN{font-style:normal;color:#3ddc97} #wList#wList .perRow{display:flex;justify-content:flex-start} #wList#wList .perSeg{width:auto;border-radius:10px!important} #wList#wList .perSeg>*{flex:none;padding:6px 11px!important;font-size:12.5px!important;border-radius:8px!important} #wList#wList .perSeg>.on{background:rgba(150,170,195,.24)!important;color:var(--txt)!important}
     #wList#wList .rl .recSpark{grid-area:3/1/4/3;width:100%;height:150px!important;background:none;border-radius:0}
     #wList#wList .rl .wInf{grid-area:4/1/5/3} #wList#wList .rl .wInf:empty{display:none!important}
     #wList#wList .rl .recTags{grid-area:5/1/6/3;flex-direction:row;flex-wrap:wrap;gap:5px} #wList#wList .rl .recTags .trMark{display:contents!important} #wList#wList .rl .recTags :is(.rTr,.qTag,.trMark>i){padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;font-style:normal;line-height:1.35;background:rgba(127,140,160,.15);color:var(--sub);margin:0}
     #wList#wList .rl .recTags .trMark>i.bad{background:rgba(255,138,61,.15);color:#ffb07a} #wList .rl .rTr b{color:var(--txt)} #wList .rl .rTr b.up{color:#ff6b78} #wList .rl .rTr b.down{color:#5c9aff}
-    #wList#wList .rl .recAct{grid-area:6/1/7/3;margin:0;justify-content:flex-end} #wList#wList .rl .recAct>*{flex:0 0 auto;min-height:34px;height:34px;padding:0 14px}
-    #wList#wList .rl .recAct>.wDel{position:static;order:-1;margin-right:auto;width:34px;padding:0;border-radius:10px;background:rgba(127,140,160,.15);color:var(--sub)} #wList#wList .rl .recAct>:is(.buyForm,.hMsg){flex:1 0 100%;height:auto;padding:0}
+    #wList#wList .rl .wInf{grid-area:4/1/5/2} #wList#wList .rl .recTags{grid-area:5/1/6/2}
+    #wList#wList .rl .recAct{grid-area:4/2/6/3;align-self:end;margin:0;flex-wrap:nowrap;justify-content:flex-end;gap:6px} #wList#wList .rl .recAct>*{flex:0 0 auto;min-height:32px!important;height:32px;padding:0 13px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+    #wList#wList .rl .recAct>.wDel{position:static;order:-1;width:32px;padding:0;border-radius:10px;background:rgba(127,140,160,.15);color:#ff6b78;font-size:18px} #wList#wList .rl .recAct>.buyPill{order:0;border-radius:10px;background:rgba(127,140,160,.15);color:var(--txt);border:0} #wList#wList .rl .recAct>.tossBtn{order:1}
+    #wList#wList .rl .recAct:has(.buyForm,.hMsg){grid-area:6/1/7/3;flex-wrap:wrap} #wList#wList .rl .recAct>:is(.buyForm,.hMsg){order:2;flex:1 0 100%;height:auto;padding:0}
     /* 알림: 종목 한 줄 + 차트 / 내 자산: 흐름·막대·12칸 */
     #mmCardMe .mmHd{padding-top:8px!important;padding-bottom:8px!important;margin:0!important;min-height:0!important;border-top:0!important}
     #mmCardMe .mmHd .l b{font-size:24px!important;line-height:1.2} #mmCardMe .mmHd .l small{font-size:11px}
@@ -9168,23 +9172,23 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         box.appendChild(em); return;
       }
       const card = mkEl("div", "wCard");                                                 // 추천 카드와 같은 모양 (차트 → 이름·실적 → 가격 → 짧은 설명)
-      const wn = mkEl("div", "wHd"); wn.appendChild(mkEl("b", null, "👀 관심 " + r.items.length + "개")); wn.appendChild(mkEl("small", null, "볼린저·거래량 알림은 자동")); card.appendChild(wn);
+      const wn = mkEl("div", "wHd"); { const t = mkEl("b", null, "관심 종목 "); t.appendChild(mkEl("em", "hN", r.items.length)); wn.appendChild(t); } wn.appendChild(mkEl("small", null, "볼린저·거래량 알림은 자동")); card.appendChild(wn);
       card.appendChild(sparkRangeRow(sparkRedraw)); const grid = mkEl("div", "wGrid"); card.appendChild(grid);
       window._wErr = "";
       r.items.slice().sort(qSort).forEach((x) => { try {
         const it = mkEl("div", "recRow recCard"), sp = mkEl("div", "recSpark"), row = mkEl("div", "rs", symLabel(x.s)), m = mkEl("div", "rm"), l = mkEl("div", "wInf"), tg = mkEl("div", "recTags"), ac = mkEl("div", "recAct");
         it.dataset.qs = String(x.s).toUpperCase(); it.dataset.sp = x.s; it.dataset.qkeep = "1"; it.classList.add("rl");
-        m.appendChild(mkEl("b", null, x.px != null ? pf(x.s, x.px) : "가격 확인 중")); if (x.px != null && !isKr(x.s)) { const kt = krwTag(x.s, Number(x.px)); kt.classList.add("pv"); m.appendChild(kt); }
+        m.appendChild(mkEl("b", null, x.px != null ? pf(x.s, x.px) : "가격 확인 중")); if (x.px != null && !isKr(x.s)) { const kt = krwTag(x.s, Number(x.px)); kt.classList.add("pv"); m.firstChild.appendChild(kt); }
         { const st = secTagOf(x.s); if (st) l.appendChild(mkEl("div", null, st)); }
         if (x.target) l.appendChild(mkEl("div", null, x.fired ? "🎯 " + pf(x.s, x.target) + " 도달" : "🎯 " + pf(x.s, x.target) + (x.dir === "down" ? " 이하" : " 이상") + (x.gap != null ? " · " + (x.gap >= 0 ? "+" : "") + x.gap + "% 남음" : "")));
         { const av = myAvgTag(x.s, x.px != null ? Number(x.px) : 0); if (av) { av.style.fontWeight = "800"; l.appendChild(av); } }
         if (x.badge) l.appendChild(mkEl("div", /매수/.test(x.badge) ? "sgBuy" : /매도/.test(x.badge) ? "sgSell" : "", x.badge));
         l.dataset.xsym = x.s; l.dataset.xin = "1"; m.appendChild(l);
         const tm = mkEl("span", "trMark"); tm.dataset.tr = x.s; tg.appendChild(tm);
-        const buy = mkEl("button", "buyPill", "✅ 샀어요");
+        const buy = mkEl("button", "buyPill", "샀어요");
         buy.onclick = (e) => { e.stopPropagation(); openBuyForm(x.s, buy); };
         ac.appendChild(buy); { const tb = tossLink(x.s, "tossBtn"); if (tb) ac.appendChild(tb); }
-        const del = mkEl("button", "wDel", "✕"); del.title = "관심 종목에서 빼기";
+        const del = mkEl("button", "wDel", "♥"); del.title = "관심 종목에서 빼기"; del.setAttribute("aria-label", del.title);
         del.onclick = async (e) => { e.stopPropagation(); it.style.opacity = ".4"; bbOffQuiet(x.s); try { await api({ action: "removeWatch", token: myToken, symbol: x.s }); } catch (er) {} loadWatch(true); };
         ac.appendChild(del); [sp, row, m, tg, ac].forEach((e) => it.appendChild(e)); grid.appendChild(it); qLoad(); qPaint(it);
         const goAn = () => { symbolEl.value = x.s; analyze(x.s); const b = document.querySelector("#pgNav button:nth-child(1)"); if (b) b.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
