@@ -667,7 +667,21 @@
       #botNav { left: 50% !important; right: auto !important; width: 560px; transform: translateX(-50%); }
       #botSheet.open { padding-left: calc(50% - 280px) !important; padding-right: calc(50% - 280px) !important; }
     }
-    @media (min-width: 1280px) { #homeView > #analysis, #pickSide > #analysis { max-height: calc(100vh - 110px) !important; } }
+    #sideNav { display: none; }
+    @media (min-width: 1280px) {
+      #botNav, #botSheet { display: none !important; }
+      body { padding-bottom: 24px !important; max-width: calc(100vw - 250px) !important; margin-left: 226px !important; margin-right: 0 !important; }
+      #sideNav { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 10px; bottom: 10px; left: 10px; width: 196px; box-sizing: border-box; padding: 10px; background: var(--card); border-radius: 20px; overflow-y: auto; z-index: 35; }
+      #sideNav button { display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 8px 10px; flex: none; border: none; border-radius: 13px; background: none; box-shadow: none; color: var(--txt); font-size: 15px; font-weight: 700; text-align: left; position: relative; }
+      #sideNav button:hover, #sideNav button.on { background: var(--card2); }
+      #sideNav button.on { color: var(--accent); }
+      #sideNav button[data-t=setBtn] { margin-top: auto; }
+      #sideNav svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      #sideNav .dot::after { content: ""; position: absolute; top: 50%; right: 12px; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: #ff5a5f; }
+      body.easy #sideNav :is([data-t=tabPick], [data-t=tabComm], [data-t=tabBt], [data-t=tabHeat], [data-t=eye]) { display: none; }
+      #homeView { width: 100% !important; left: 0 !important; transform: none !important; }
+      #cmFab, .fgBack { bottom: 24px !important; }
+    }
     .pkWatch { margin-left: auto; padding: 5px 10px; font-size: 12px; font-weight: 700; border: none; border-radius: 999px; background: var(--card2); color: var(--accent); width: auto; }
     .pkWatch:disabled { color: var(--sub); }
     html[data-theme="light"] .pkWatch { background: #eef1f6; color: #191f28; }
@@ -7353,9 +7367,17 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         sheet.scrollTop = 0;
         sheet.classList.add("open"); });
       nav.appendChild(all);
+      // PC 넓은 화면: 왼쪽 메뉴 고정 (전체를 누를 필요 없이 다 보임)
+      const side = document.createElement("nav"); side.id = "sideNav"; document.body.append(side);
+      const sAdd = (id, label, fn) => { const b = btn(id, label, (e) => { e.stopPropagation(); close(); fn(); }); side.appendChild(b); return b; };
+      [...MAIN, ["tabCoin"], ["tabBt"], ["tabHeat"], ["tabNote"], ["tabReport"]].forEach(([id, label]) => { const t = document.getElementById(id); if (t) sAdd(id, label || t.textContent.replace(/[^가-힣A-Za-z ]/g, "").trim(), () => go(id)); });
+      sAdd("simBot", "시뮬봇", () => openSim()); sAdd("eye", "눈 학습", () => openEye());
+      [["setBtn", "설정"], ["bellBtn", "알림"]].forEach(([id, label]) => { if ($(id)) sAdd(id, label, () => $(id).click()); });
       const mark = () => { const on = tabs.querySelector("button.on"), id = on ? on.id : "", main = MAIN.some((m) => m[0] === id);
         nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === all ? !!id && !main : b.dataset.t === id));
-        const d = document.getElementById("noteDot"); all.classList.toggle("dot", !!d && getComputedStyle(d).display !== "none"); };
+        const rp = document.getElementById("tabReport"); if (rp && !side.querySelector('[data-t="tabReport"]')) { const b = sAdd("tabReport", "리포트", () => go("tabReport")); side.insertBefore(b, side.querySelector('[data-t="simBot"]')); }   // 리포트 탭은 나중에 생겨요
+        side.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.t === id));
+        const d = document.getElementById("noteDot"), dot = !!d && getComputedStyle(d).display !== "none"; all.classList.toggle("dot", dot); const n = side.querySelector('[data-t="tabNote"]'); if (n) n.classList.toggle("dot", dot); };
       new MutationObserver(mark).observe(tabs, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] }); mark();
       document.addEventListener("click", (e) => { if (!sheet.contains(e.target)) close(); });
       const typing = (e) => e.target.matches && e.target.matches("input:not([type=checkbox]):not([type=radio]), textarea");
