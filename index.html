@@ -8403,7 +8403,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     }
     function drawSpark(el, d, mark) {
       d = sparkClean(d);
-      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
+      if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: d.w.bs || [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
       if (el.dataset.line) {                                                                  // 목록용 작은 선 그래프
         const lo = Math.min(...d.c), hi = Math.max(...d.c), n0 = d.c.length, col = d.c[n0 - 1] >= d.c[0] ? cvar("--up") : cvar("--down");

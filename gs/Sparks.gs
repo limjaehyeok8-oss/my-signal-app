@@ -8,7 +8,7 @@ function getSparks(token, symbols) {
   if (!list.length) return {ok: true, map: {}};
   var cache = CacheService.getScriptCache(), map = {}, miss = [];
   list.forEach(function (s) {
-    var hit = cache.get("spk20_" + s);
+    var hit = cache.get("spk21_" + s);
     if (hit) { try { map[s] = JSON.parse(hit); return; } catch (e) {} }
     miss.push(s);
   });
@@ -34,9 +34,10 @@ function getSparks(token, symbols) {
           var K2 = 390, m200 = _sma(c, 200);
           v.w = {o: o.slice(-K2), h: h.slice(-K2), l: l.slice(-K2), c: c.slice(-K2), m: m200.slice(-K2)};
         } catch (e) {}
-        if (isRateEtf(s)) { v.bs = []; v.hs = []; v.tp = []; v.wr = null; v.hot = null; delete v.dv; if (v.n90) v.n90.hs = []; v.rate = 1; }      // 예금 대용 ETF는 매매 신호·다이버 표시 없음
+        try { if (v.w) { var offW = Math.max(0, c.length - 390); v.w.bs = /\.KS$/.test(s) ? _sparkSignals(all, offW, true) : _sparkSignalsHA(o, h, l, c, offW, 520); } } catch (e) {}   // 1년6개월 보기에도 같은 규칙의 ▲▼
+        if (isRateEtf(s)) { if (v.w) v.w.bs = []; v.bs = []; v.hs = []; v.tp = []; v.wr = null; v.hot = null; delete v.dv; if (v.n90) v.n90.hs = []; v.rate = 1; }      // 예금 대용 ETF는 매매 신호·다이버 표시 없음
         map[s] = v;
-        try { cache.put("spk20_" + s, JSON.stringify(v), _symTtl(s, 1800)); } catch (e) {}
+        try { cache.put("spk21_" + s, JSON.stringify(v), _symTtl(s, 1800)); } catch (e) {}
       } catch (e) {}
     });
   }
@@ -103,8 +104,8 @@ function _sparkTops(dts, c, h, off) {
 }
 
 // 카드 차트의 ▲▼ — "마지막 신호 매수 · N일 전" 글자와 같은 계산(하이킨아시 색 전환 + 20일선 + 보유 상태)이라 둘이 항상 맞아요
-function _sparkSignalsHA(o, h, l, c, off) {
-  var n = c.length, N = Math.min(n, 250), st = n - N, d = {opens: o.slice(st), highs: h.slice(st), lows: l.slice(st), closes: c.slice(st)};
+function _sparkSignalsHA(o, h, l, c, off, cap) {
+  var n = c.length, N = Math.min(n, cap || 250), st = n - N, d = {opens: o.slice(st), highs: h.slice(st), lows: l.slice(st), closes: c.slice(st)};
   var fl = haSignalFlags(d, calculateHeikinAshi_GAS(d)), out = [];
   for (var i = 0; i < N; i++) {
     var gi = st + i; if (gi < off) continue;
