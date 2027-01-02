@@ -638,6 +638,26 @@
     #tabMenu { top: 62px; }
     html[data-theme="light"] #tabMore { background: #fff !important; box-shadow: 0 1px 2px rgba(25,40,70,.12) !important; }
 
+
+    /* 폰: 아래 탭바 (PC는 위 메뉴 그대로) */
+    #botNav, #botSheet { display: none; }
+    @media (max-width: 700px) {
+      #tabMore, #tabMenu { display: none !important; }
+      body { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+      #botNav { display: flex; position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 35; background: var(--card); border-radius: 22px; padding: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+      #botNav button, #botSheet button { background: none; border: none; box-shadow: none; margin: 0; width: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 700; position: relative; }
+      #botNav button { flex: 1; padding: 6px 0; font-size: 11px; color: var(--sub); }
+      #botNav button.on { color: var(--accent); }
+      #botNav svg, #botSheet svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      #botSheet.open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: fixed; left: 10px; right: 10px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 36; background: var(--card); border-radius: 22px; padding: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+      #botSheet button { padding: 14px 4px; border-radius: 16px; background: var(--card2); color: var(--txt); font-size: 12.5px; }
+      #botSheet button.on { color: var(--accent); }
+      #botNav .dot::after { content: ""; position: absolute; top: 5px; right: calc(50% - 16px); width: 7px; height: 7px; border-radius: 50%; background: #ff5a5f; }
+      #cmFab { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+      .fgBack { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+      body.kb #botNav { display: none; }
+    }
+
     .pkWatch { margin-left: auto; padding: 5px 10px; font-size: 12px; font-weight: 700; border: none; border-radius: 999px; background: var(--card2); color: var(--accent); width: auto; }
     .pkWatch:disabled { color: var(--sub); }
     html[data-theme="light"] .pkWatch { background: #eef1f6; color: #191f28; }
@@ -6925,6 +6945,29 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     if (location.hash === "#heat") showHeat();
 
 
+
+    // 폰 아래 탭바: 홈·스캔·커뮤·시장 + 전체(나머지 바둑판). 실제 전환은 위 탭 버튼을 대신 눌러줌
+    (function () {
+      const tabs = document.querySelector(".mainTabs"); if (!tabs) return;
+      const IC = { tabHome: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", tabPick: "M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM15 15l6 6", tabComm: "M4 4h16v12H9l-5 4z", tabFg: "M4 20V10M10 20V4M16 20v-8M22 20H2", tabCoin: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v10M9 9.5h5M9 14.5h5", tabBt: "M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3", tabHeat: "M3 17l6-6 4 4 8-9M15 6h6v6", tabNote: "M4 10v4l10 5V5zM18 9a4 4 0 0 1 0 6", tabReport: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", all: "M4 6h16M4 12h16M4 18h16" };
+      const MAIN = [["tabHome", "홈"], ["tabPick", "스캔"], ["tabComm", "커뮤"], ["tabFg", "시장"]];
+      const nav = document.createElement("nav"), sheet = document.createElement("div"); nav.id = "botNav"; sheet.id = "botSheet"; document.body.append(sheet, nav);
+      const btn = (id, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = id; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (IC[id] || IC.all) + '"/></svg>'; b.appendChild(document.createTextNode(label)); b.onclick = fn; return b; };
+      const close = () => sheet.classList.remove("open"), go = (id) => { close(); const t = document.getElementById(id); if (t) { t.click(); window.scrollTo(0, 0); } };
+      MAIN.forEach((m) => nav.appendChild(btn(m[0], m[1], () => go(m[0]))));
+      const all = btn("all", "전체", (e) => { e.stopPropagation(); if (sheet.classList.contains("open")) return close(); sheet.textContent = "";
+        tabs.querySelectorAll("button").forEach((t) => { if (MAIN.some((m) => m[0] === t.id)) return; const b = btn(t.id, t.textContent.replace(/^[^가-힣A-Za-z]+/, "").trim(), () => go(t.id)); if (t.classList.contains("on")) b.className = "on"; sheet.appendChild(b); });
+        sheet.classList.add("open"); });
+      nav.appendChild(all);
+      const mark = () => { const on = tabs.querySelector("button.on"), id = on ? on.id : "", main = MAIN.some((m) => m[0] === id);
+        nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === all ? !!id && !main : b.dataset.t === id));
+        const d = document.getElementById("noteDot"); all.classList.toggle("dot", !!d && getComputedStyle(d).display !== "none"); };
+      new MutationObserver(mark).observe(tabs, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] }); mark();
+      document.addEventListener("click", (e) => { if (!sheet.contains(e.target)) close(); });
+      const typing = (e) => e.target.matches && e.target.matches("input:not([type=checkbox]):not([type=radio]), textarea");
+      document.addEventListener("focusin", (e) => { if (typing(e)) document.body.classList.add("kb"); });
+      document.addEventListener("focusout", (e) => { if (typing(e)) document.body.classList.remove("kb"); });
+    })();
 
     // 탭 전체 보기 드롭다운 (▾)
     (function () {
