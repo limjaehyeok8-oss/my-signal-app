@@ -2125,6 +2125,18 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 body.easy #tabPick, body.easy #tabComm, body.easy #tabBt, body.easy #tabHeat, body.easy #pgNav button:nth-child(n+4) { display: none !important; }
 body.easy #todayRec > :not(.keepEasy) { display: none !important; }
 body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !important; }
+    /* 친구 종목 카드: 이름·차트·수익률 자리를 모두 똑같이 */
+    #frHold .frCard .frItem { position: relative; }
+    #frHold .frCard .frItem .frNm { order: 0; max-width: 88px; line-height: 36px; font-size: 16px; font-weight: 800; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    #frHold .frCard .frItem>.alertHint[data-fsym] { white-space: nowrap; }
+    #frHold .frCard .frItem>.frLn { position: absolute; top: 10px; right: 90px; height: 36px; margin: 0; }
+    #frHold .frCard .frItem>.frLn svg { width: 54px; }
+    #frHold .frCard .frItem .frRow .pnl { position: absolute; top: 10px; right: 11px; width: 74px; line-height: 36px; margin: 0 !important; padding: 0 !important; background: none !important; text-align: right; font-size: 16px !important; white-space: nowrap; }
+    #frHold .frCard .frItem::before { height: 0; min-height: 0; }
+    #frHold .frCard .frItem::before { content: ""; width: 100%; order: 4; }
+    #frHold .frCard .frItem { min-height: 56px; align-content: flex-start; }
+    #frHold .frCard .frItem .frRow .sub { flex-basis: 100%; }
+    #frHold .frCard .frItem .frRow .sym .trMark { flex-basis: auto !important; }
     /* 전체 스캔: 토스 느낌 배치 */
     #pickView .scHead { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 12px; }
     #pickView .scHead h3 { margin: 0; font-size: 24px; font-weight: 800; }
@@ -3440,8 +3452,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
           f.holdings.slice().sort((a, b) => (b.pnl == null ? -999 : b.pnl) - (a.pnl == null ? -999 : a.pnl)).forEach((x) => {                 // 수익률 높은 순 (신호 상태가 오면 상태별로 다시 묶음)
             const item = mkEl("div", "frItem"); item.dataset.pnl = x.pnl == null ? "-999" : x.pnl;
             const row = mkEl("div", "frRow"); row.dataset.xsym = x.symbol; if (x.avgPrice != null) row.dataset.avg = x.avgPrice; row.dataset.px = x.price;
-            const sym = mkEl("span", "sym", symLabel(x.symbol));
-            sym.onclick = () => { symbolEl.value = x.symbol; analyze(x.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); };
+            const sym = mkEl("span", "sym"), nm = mkEl("span", "frNm", symLabel(x.symbol)); sym.appendChild(nm); nm.title = symLabel(x.symbol);
+            nm.onclick = () => { symbolEl.value = x.symbol; analyze(x.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); };
             row.appendChild(sym);
             { const tm = mkEl("span", "trMark"); tm.dataset.tr = x.symbol; sym.appendChild(tm); needTrend(x.symbol); }   // 내 종목처럼 추세·과매수·다이버 표시
             { const hm = mkEl("span", "hmMark"); hm.dataset.s = x.symbol; hm.style.cssText = "font-size:.78em;font-weight:700;color:#7db4ff;margin-left:2px;"; sym.appendChild(hm); needHm(x.symbol); }
@@ -3482,7 +3494,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         items.forEach((it) => {
           const bd = it.querySelector("[data-fsym]"), t = (bd && bd.title) || "", d = /오늘/.test(t) ? 0 : (parseInt((/(\d+)일째/.exec(t) || [])[1], 10) || 99);
           const buy = /매수 유지/.test(t), sell = /매도 유지/.test(t);
-          it._d = d; if ((buy || sell) && d <= 7) { G.chg.push(it); if (bd) bd.textContent = (buy ? "▲ 매수 전환 · " : "▼ 매도 전환 · ") + (d === 0 ? "오늘" : d + "일 전"); } else (buy ? G.buy : sell ? G.sell : G.etc).push(it);
+          it._d = d; if ((buy || sell) && d <= 7) { G.chg.push(it); if (bd) bd.textContent = (buy ? "▲ 매수 " : "▼ 매도 ") + (d === 0 ? "오늘" : d + "일"); } else (buy ? G.buy : sell ? G.sell : G.etc).push(it);
         });
         const byPnl = (a, b) => parseFloat(b.dataset.pnl) - parseFloat(a.dataset.pnl);
         G.chg.sort((a, b) => a._d - b._d || byPnl(a, b)); ["buy", "sell", "etc"].forEach((k) => G[k].sort(byPnl));
