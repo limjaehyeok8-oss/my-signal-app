@@ -1902,6 +1902,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .botPosCard .bpChip,html[data-theme="light"] .botPosCard .bpChip{background:transparent;border-radius:0;padding:2px 4px;text-align:center;min-width:0}
     .botPosCard .bpChip+.bpChip{border-left:1px solid rgba(127,140,160,.3)} .botPosCard .bpChip:first-child{flex:1.4}
     .botPosCard .bpChip small{font-size:11px;margin:0} .botPosCard .bpChip b{font-size:14px;white-space:nowrap}
+    /* 보유 종목: 얇은 줄 (누르면 원래 카드로 펼침) */
+    #list .frCard>div.hcOpen>.slim{display:none!important}
+    #list#list .frCard>div:has(>.slim):not(.hcOpen)>*:not(.slim){display:none!important}
+    #list#list .frCard>div:has(>.slim):not(.hcOpen){display:block!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-bottom:1px solid var(--line)!important}
+    #list .slim{display:flex;align-items:center;gap:8px;height:60px;padding:0 8px;cursor:pointer}
+    #list#list .frCard>div:has(>.slim):not(.hcOpen):has(+.botGrp){border-bottom:0!important} #list#list .frCard>div:has(>.slim)+.botGrp{margin-top:18px!important}
+    #list .slim .up{color:var(--up)} #list .slim .down{color:var(--down)}
+    .slim .sL{flex:1.25;min-width:0} .slim .sN{display:flex;align-items:baseline;gap:5px} .slim .sN b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .slim .sN i{font-style:normal;font-size:10px;font-weight:700;color:#3ddc97;flex:none}
+    .slim .sT{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden} .slim .sT em{font-style:normal;font-weight:700} .slim .sT em.fresh{background:rgba(127,140,160,.22);border-radius:5px;padding:1px 5px} .slim .sT .sW{color:#ffb545;font-weight:700}
+    html[data-theme="light"] .slim .sT .sW{color:#b86e00} html[data-theme="light"] .slim .sN i{color:#0c8f5a}
+    .slim .sG{flex:1;min-width:0;line-height:0} .slim .sR{flex:none;width:68px;text-align:right} .slim .sR b{display:block;font-size:16px;letter-spacing:-.02em} .slim .sR small{display:block;margin-top:3px;font-size:11.5px;color:var(--sub)}
     /* 알림: 종목 한 줄 + 차트 / 내 자산: 흐름·막대·12칸 */
     .alRow{display:flex;align-items:center;gap:11px;padding:9px 0;cursor:pointer}
     .alRow>i{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff;background:#6b7688}
@@ -5586,6 +5597,23 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       document.querySelectorAll("#list .frRow[data-xsym]").forEach((el) => { const x = px[el.dataset.xsym]; if (x) applyExtPnl(el, x); });
       try { updateSummary(); } catch (e) {}
     }
+    // 보유 종목 얇은 줄: 이름·신호 / 작은 차트 / 수익률·현재가. 이미 그려진 카드 내용을 읽어서 만들고, 누르면 원래 카드가 펼쳐짐
+    function slimPaint(wrap, sl, sym) {
+      const row = wrap.querySelector(":scope>.frRow"), q = (k) => { const e = wrap.querySelector(k); return e && e.style.display !== "none" ? e.textContent : ""; }; if (!row) return;
+      const a = +row.dataset.avg, c = +(row.dataset.cur || row.dataset.px), p = a > 0 && c > 0 ? (c / a - 1) * 100 : null;
+      const bt = q(".hcSig"), buy = /매수 (유지|전환)/.test(bt), sell = /매도 (유지|전환)/.test(bt), dm = bt.match(/(\d+)일/), day = /오늘/.test(bt) ? "오늘" : dm ? dm[1] + "일" : "";
+      const sig = buy || sell ? (sell ? "▼ " : "▲ ") + day : /저점매수/.test(bt) ? "☘ 저점매수" : "", fresh = (buy || sell) && (day === "오늘" || (dm && +dm[1] <= 3));
+      const tr = q(".trMark"), ha = q(".haLine"), sec = q(".hcSec").replace(/^[^가-힣A-Za-z]+/, "").split("·")[0];
+      const warn = row.querySelector(":scope>.stopTag") ? "손절선 넘음" : /🛑[^🎯]*도달/.test(ha) ? "손절가 도달" : /🎯[^🛑]*도달/.test(ha) ? "목표 도달" : q(".hotWarn") ? "과열 주의" : /과매수/.test(tr) ? "과매수" : /하락 다이버/.test(tr) ? "꺾임 주의" : "";
+      const d = sparkCache[sym] || (sparkStore()[sym] || {}).d || snapSparkC[sym], cs = d && d.c ? sparkClean(d).c.slice(-40).filter((v) => v > 0) : [];
+      const bot = q(".botMark") ? 1 : 0, key = [symLabel(sym), a, c, sig, fresh, warn, sec, bot, cs.length, cs[cs.length - 1]].join("|"); if (sl._k === key) return; sl._k = key; sl.textContent = "";
+      const L = mkEl("span", "sL"), n = mkEl("span", "sN"); n.appendChild(mkEl("b", null, symLabel(sym))); if (bot) n.appendChild(mkEl("i", null, "봇")); L.appendChild(n);
+      const t = mkEl("span", "sT"); if (sig) t.appendChild(mkEl("em", (sell ? "down" : "up") + (fresh ? " fresh" : ""), sig)); if (warn || sec) t.appendChild(mkEl("span", warn ? "sW" : "", warn || sec)); L.appendChild(t); sl.appendChild(L);
+      const g = mkEl("span", "sG"); if (cs.length >= 10) { g.classList.add(cs[cs.length - 1] >= cs[0] ? "up" : "down"); g.innerHTML = areaSvg(cs, 112, 40, "currentColor"); } sl.appendChild(g);
+      const R = mkEl("span", "sR"); R.appendChild(mkEl("b", p == null ? "" : p >= 0 ? "up" : "down", p == null ? "-" : (p >= 0 ? "+" : "") + p.toFixed(1) + "%")); R.appendChild(mkEl("small", null, c > 0 ? fmt(c) : "")); sl.appendChild(R);
+    }
+    { let t = null; const go = () => { t = null; document.querySelectorAll("#list .frCard>div").forEach((w) => { if (w._paintSlim) try { w._paintSlim(); } catch (e) {} }); };   // 가격·신호·차트가 늦게 도착하면 줄도 다시 그림
+      if (window.MutationObserver && $("list")) new MutationObserver(() => { if (!t) t = setTimeout(go, 120); }).observe($("list"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-cur", "data-stop", "style"] }); }
     function paintHoldings(r, sr, fromCache) {
       const box = $("list"); r = noSold(r);
       box.textContent = "";
@@ -5718,11 +5746,13 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const more = mkEl("button", "hcMore", "매도·설정 ▾");                          // 눌러야 버튼이 나온다는 걸 글로 보여줌
         const flip = () => { const o = wrap.classList.toggle("hcOpen"); more.textContent = o ? "접기 ▴" : "매도·설정 ▾"; det.style.display = o ? "block" : "none"; };
         row.onclick = flip; more.onclick = (e) => { e.stopPropagation(); flip(); };
+        const openDet = () => { if (!wrap.classList.contains("hcOpen")) flip(); };
+        { const sl = mkEl("div", "slim"); sl.onclick = flip; wrap.insertBefore(sl, wrap.firstChild); wrap._paintSlim = () => slimPaint(wrap, sl, h.symbol); wrap._paintSlim(); }
         { const ch = wrap.querySelector(":scope > .hcChips"); if (ch) ch.appendChild(more); }
         onLong(wrap, () => openAct(h.symbol, [
           ["📈 분석 보기", () => { symbolEl.value = h.symbol; analyze(h.symbol); window.scrollTo({ top: 0, behavior: "smooth" }); }],
-          ["🎯 목표가·손절가 알림", () => { det.style.display = "block"; haBox.classList.add("open"); wrap.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inT.focus(), 300); }],
-          ["🔔 알림 전략 바꾸기", () => { det.style.display = "block"; wrap.scrollIntoView({ behavior: "smooth", block: "center" }); }],
+          ["🎯 목표가·손절가 알림", () => { openDet(); haBox.classList.add("open"); wrap.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inT.focus(), 300); }],
+          ["🔔 알림 전략 바꾸기", () => { openDet(); wrap.scrollIntoView({ behavior: "smooth", block: "center" }); }],
           ["📤 매도(삭제)", () => del.onclick(), true]
         ]));
         card.appendChild(wrap);
