@@ -1920,6 +1920,29 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #frHold#frHold .frCard:not(.qtyEdit) .frItem:not(.hcOpen)>*:not(.slim){display:none!important}
     #frHold#frHold .frItem.hcOpen>.slim,#frHold#frHold .qtyEdit .frItem>.slim{display:none!important}
     .frClose{display:none} #frHold .frItem.hcOpen>.frClose{display:block;order:10;margin:6px 0 0 auto;padding:4px 10px;font-size:11.5px;background:transparent;border:1px solid rgba(127,127,127,.35);border-radius:7px;color:var(--sub);box-shadow:none}
+    /* 추천: 한 종목 한 줄 (시안 K1 + 매수·매도 차트) */
+    #todayTabs#todayTabs{display:flex!important;justify-content:space-between;gap:0!important;border-radius:0!important;border-bottom:1px solid var(--line);margin:2px 2px 12px!important}
+    #todayTabs#todayTabs button{flex:0 1 auto;border-radius:0!important;background:transparent!important;white-space:nowrap!important;font-size:14.5px!important;font-weight:800!important;padding:10px 2px 9px!important;color:var(--sub)!important;border-bottom:2.5px solid transparent!important;margin-bottom:-1px!important}
+    #todayTabs#todayTabs button.on{background:transparent!important;color:var(--txt)!important;border-bottom-color:var(--txt)!important}
+    .recBox h3 .hN{font-style:normal;color:#3ddc97}
+    #todayRec .recSubBtn.recSubBtn{min-width:34px;height:34px;justify-content:center;border-radius:11px;padding:0 8px!important} #todayRec .recSubBtn.recSubBtn.on{background:rgba(61,220,151,.17);color:#3ddc97}
+    #todayRec#todayRec .botSw.inHd{width:auto!important;flex:none!important;padding:0!important;margin:0 4px 0 0!important;background:none!important;gap:7px;border-radius:0!important} #todayRec#todayRec .inHd .bd{display:none} #todayRec#todayRec .inHd .bt{font-size:13px;font-weight:700;color:var(--sub)}
+    #todayRec#todayRec .inHd .trk{width:38px;height:23px;border-radius:99px} #todayRec#todayRec .inHd .trk::after{width:19px;height:19px;left:2px;top:2px} #todayRec#todayRec .inHd.on .trk::after{left:17px}
+    #todayRec .perTwo{display:flex;justify-content:space-between;gap:8px;margin:10px 0 2px} #todayRec#todayRec .perRow{margin:0!important} #todayRec#todayRec .recBox>.perRow{margin:10px 0 2px!important}
+    #todayRec#todayRec .perSeg{width:auto;border-radius:10px} #todayRec#todayRec .perSeg>*{flex:none;padding:6px 9px!important;font-size:12.5px!important;border-radius:8px} #todayRec#todayRec .perSeg>.on{background:rgba(150,170,195,.24);color:var(--txt)}
+    #todayRec#todayRec .recGrid:has(>.rl){display:grid!important;grid-template-rows:none!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))!important;gap:0 24px;margin-top:2px;overflow:visible!important}
+    #todayRec#todayRec .recCard.rl{display:grid!important;grid-template-columns:78px minmax(0,1fr) auto;column-gap:8px;row-gap:9px!important;align-items:center;padding:13px 0!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;outline:none!important}
+    #todayRec#todayRec .rl .rs{flex-wrap:wrap;margin:0;gap:4px;font-size:17px!important;color:var(--txt);font-weight:800;white-space:normal!important;overflow-wrap:anywhere} #todayRec#todayRec .rl .rs .qB{margin:0!important;padding:0!important;background:none!important;color:var(--sub);font-size:12px!important;flex:1 0 100%} #todayRec#todayRec .rl .rs .qB.g{color:#3ddc97} #todayRec#todayRec .rl .rs .qB.b{color:#ffa94d}
+    #todayRec#todayRec .rl .recSpark{height:84px!important;aspect-ratio:auto!important;background:none;border-radius:0}
+    #todayRec .rl .rPx{text-align:right} #todayRec .rl .rPx b{display:block;font-size:15.5px;color:var(--txt);white-space:nowrap} #todayRec .rl .rPx b>span{display:block;font-size:13.5px;margin-top:3px}
+    #todayRec .rl .rBot{grid-column:1/-1;display:flex;align-items:flex-end;gap:8px} #todayRec .rl .rCh{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center} #todayRec#todayRec .rl .rCh>*,#todayRec#todayRec .rl .recTags .trMark:not(:empty){display:contents!important}
+    #todayRec#todayRec .rl .rCh :is(.rT,.pv,.pkBadge,.rTr,.qTag,.trMark>i){display:inline-block;flex:none!important;max-width:100%;margin:0!important;padding:3px 7px!important;border-radius:6px!important;font-size:11.5px!important;font-weight:700!important;line-height:1.35!important;font-style:normal;background:rgba(127,140,160,.15);color:var(--sub);white-space:normal}
+    #todayRec#todayRec .rl .rCh :is(.rT.buy,.pv.up){background:rgba(255,95,109,.14)!important;color:#ff6b78} #todayRec#todayRec .rl .rCh .pv.down{background:rgba(82,144,255,.15)!important;color:#5c9aff} #todayRec#todayRec .rl .rCh .trMark>i.bad{background:rgba(255,138,61,.15);color:#ffb07a} #todayRec#todayRec .rl .rCh .trMark>i.good,#todayRec#todayRec .rl .rCh .qTag:not(.qWarn):not(.qInst){background:rgba(61,220,151,.14);color:#3ddc97}
+    #todayRec .rl .rTr b{font-size:inherit;color:var(--txt)} #todayRec .rl .rTr b.up{color:#ff6b78} #todayRec .rl .rTr b.down{color:#5c9aff}
+    #todayRec#todayRec .rl .recAct{margin:0;flex:none;gap:6px} #todayRec#todayRec .rl .recAct>*{flex:none;min-height:32px!important;height:32px;padding:0 14px!important;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+    #todayRec#todayRec .rl .recAct>.hb{width:32px;padding:0!important;font-size:0!important;color:var(--sub)} .rl .recAct>.hb::before{content:"♡";font-size:18px;line-height:1} .rl .recAct>.hb.ok::before{content:"♥";color:#ff6b78}
+    #todayRec#todayRec .recCard.rl.qPick{box-shadow:inset 3px 0 0 #3ddc97!important;padding-left:10px!important}
+    #todayRec .rl .rCh::after{content:"";order:2;flex-basis:100%} #todayRec .rl .rCh .rTr{order:3}
     /* 알림: 종목 한 줄 + 차트 / 내 자산: 흐름·막대·12칸 */
     #mmCardMe .mmHd{padding-top:8px!important;padding-bottom:8px!important;margin:0!important;min-height:0!important;border-top:0!important}
     #mmCardMe .mmHd .l b{font-size:24px!important;line-height:1.2} #mmCardMe .mmHd .l small{font-size:11px}
@@ -3460,12 +3483,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       return r;
     }
     function clampAvg(c, a) { const lo = Math.min(...c), hi = Math.max(...c), r = (hi - lo) || hi * 0.05; return Math.max(lo - r * 0.6, Math.min(hi + r * 0.6, a)); }   // 평단이 아주 멀면 끝에 붙여 그림이 납작해지지 않게
-    let baseN = 0;
-    function baseSvg(c, W, H, base, fixH) {                                // 평단 기준 차트: 점선 위는 빨강, 아래는 파랑. 색칠도 점선까지만 (fixH = 가로로 늘려 그림)
-      const all = c.concat(base), lo = Math.min(...all), hi = Math.max(...all), Y = (v) => H - 5 - (v - lo) / (hi - lo || 1) * (H - 10), b = Y(base).toFixed(1), id = "bs" + (++baseN), f = (Y(base) / H).toFixed(4);
-      const p = c.map((v, i) => (5 + i * (W - 10) / (c.length - 1)).toFixed(1) + "," + Y(v).toFixed(1)), e = p[p.length - 1].split(","), UP = "#ff5a67", DN = "#4d8bff", ve = ' vector-effect="non-scaling-stroke"';
-      return '<svg width="100%"' + (fixH ? ' height="' + H + '" preserveAspectRatio="none"' : "") + ' viewBox="0 0 ' + W + " " + H + '" style="display:block" aria-hidden="true"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="' + H + '"><stop offset="' + f + '" stop-color="' + UP + '"/><stop offset="' + f + '" stop-color="' + DN + '"/></linearGradient></defs>'
-        + '<polygon points="5,' + b + " " + p.join(" ") + " " + e[0] + "," + b + '" fill="url(#' + id + ')" opacity=".2"/><line x1="5" x2="' + e[0] + '" y1="' + b + '" y2="' + b + '" stroke="#8a97a8" stroke-width="1" stroke-dasharray="2 3"' + ve + '/><polyline points="' + p.join(" ") + '" fill="none" stroke="url(#' + id + ')" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"' + ve + '/><path d="M' + e[0] + " " + e[1] + 'h.01" stroke="' + (c[c.length - 1] >= base ? UP : DN) + '" stroke-width="7" stroke-linecap="round"' + ve + '/></svg>';
+    function baseSvg(c, W, H, base, fixH) {                                // 평단 기준 차트: 색은 지금 평단 위면 빨강, 아래면 파랑 하나. 색칠은 점선까지만 (fixH = 가로로 늘려 그림)
+      const all = c.concat(base), lo = Math.min(...all), hi = Math.max(...all), Y = (v) => H - 5 - (v - lo) / (hi - lo || 1) * (H - 10), b = Y(base).toFixed(1);
+      const p = c.map((v, i) => (5 + i * (W - 10) / (c.length - 1)).toFixed(1) + "," + Y(v).toFixed(1)), e = p[p.length - 1].split(","), col = c[c.length - 1] >= base ? "#ff5a67" : "#4d8bff", ve = ' vector-effect="non-scaling-stroke"';
+      return '<svg width="100%"' + (fixH ? ' height="' + H + '" preserveAspectRatio="none"' : "") + ' viewBox="0 0 ' + W + " " + H + '" style="display:block" aria-hidden="true">'
+        + '<polygon points="5,' + b + " " + p.join(" ") + " " + e[0] + "," + b + '" fill="' + col + '" opacity=".18"/><line x1="5" x2="' + e[0] + '" y1="' + b + '" y2="' + b + '" stroke="#8a97a8" stroke-width="1" stroke-dasharray="2 3"' + ve + '/><polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"' + ve + '/><path d="M' + e[0] + " " + e[1] + 'h.01" stroke="' + col + '" stroke-width="7" stroke-linecap="round"' + ve + '/></svg>';
     }
     function areaSvg(c, W, H, col, base, bc) {                           // 면적 선 그래프 (base = 점선 기준값)
       const all = base == null ? c : c.concat(base), lo = Math.min(...all), hi = Math.max(...all), y = (v) => (H - 5 - (v - lo) / (hi - lo || 1) * (H - 10)).toFixed(1);
@@ -4100,7 +4122,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     const perSort = (a, b) => trTop(b) - trTop(a) || perVal(b) - perVal(a) || (b.sc || b.ai || 0) - (a.sc || a.ai || 0);
     function sparkRangeRow(onChange) {                                           // 📊 차트 기간 줄 (다른 추천 칸에서도 같은 걸 씀)
       const row2 = mkEl("div", "perRow"); row2.appendChild(mkEl("span", "perLb", "📊 차트 기간")); const sg2 = mkEl("div", "perSeg");                  // 카드 미니 차트 기간 전환
-      [["3m", "3개월"], ["18m", "1년6개월"], ["hw", "주봉 하이킨"], ["hm", "월봉 하이킨"]].forEach(([k, n]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.dataset.rg = k; b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
+      [["3m", "3개월"], ["18m", "1년반", "1년 6개월"], ["hw", "주봉", "주봉 하이킨아시"], ["hm", "월봉", "월봉 하이킨아시"]].forEach(([k, n, tt]) => { const b = mkEl("button", k === sparkRange ? "on" : "", n); b.title = tt || n; b.dataset.rg = k; b.onclick = () => { sparkRange = k; try { localStorage.setItem("sigSparkRange", k); } catch (e) {} onChange(); }; sg2.appendChild(b); });
       row2.appendChild(sg2);
       return row2;
     }
@@ -4118,7 +4140,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       [["w", "주간"], ["m", "월간"]].forEach(([k, n]) => { const b = mkEl("button", k === recPer ? "on" : "", n); b.onclick = () => { recPer = k; try { localStorage.setItem("sigRecPer", k); } catch (e) {} onChange(); }; seg.appendChild(b); });
       row.appendChild(seg);
       const row2 = sparkRangeRow(onChange);
-      const wrap = mkEl("div"); wrap.appendChild(row); wrap.appendChild(row2);
+      const wrap = mkEl("div", "perTwo"); wrap.appendChild(row); wrap.appendChild(row2);
       return wrap;
     }
     // 추천 목록 카드에 AI 타점 차트 같은 캔들 미니 차트를 붙임 (눌러 펼치면 카드가 가로로 넓어짐)
@@ -8385,7 +8407,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (el.dataset.line) {                                                                  // 목록용 작은 선 그래프
         const lo = Math.min(...d.c), hi = Math.max(...d.c), n0 = d.c.length, col = d.c[n0 - 1] >= d.c[0] ? cvar("--up") : cvar("--down");
         el.innerHTML = '<svg viewBox="0 0 100 30" preserveAspectRatio="none" width="100%" height="30"><polyline fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + d.c.map((v, i) => (i * 100 / (n0 - 1)).toFixed(1) + "," + (28 - 26 * (v - lo) / (hi - lo || 1)).toFixed(1)).join(" ") + '"/></svg>'; return; }
-      const n = d.c.length, hid = !el.clientWidth, W = Math.max(120, el.clientWidth || (el.closest && el.closest(".coinCard") ? 330 : 150)), H = Math.max(104, Math.min(el.clientHeight || 104, 320)), T = 6, B = 8;   // 칸이 더 높으면(PC 4:3) 그 높이까지 채움
+      const n = d.c.length, hid = !el.clientWidth, W = Math.max(120, el.clientWidth || (el.closest && el.closest(".coinCard") ? 330 : 150)), rl = !!(el.closest && el.closest(".rl")), H = Math.max(rl ? 84 : 104, Math.min(el.clientHeight || 104, 320)), T = 6, B = 8;   // 칸이 더 높으면(PC 4:3) 그 높이까지 채움
       let lo = Math.min(...d.l), hi = Math.max(...d.h);
       if (d.m2) { const lastC = d.c[n - 1]; d.m2.forEach((v) => { if (v != null && v > lastC * 0.8 && v < lastC * 1.25) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }   // 200일선이 가까우면 그 선까지 보이게 범위를 넓힘
       const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
@@ -8406,7 +8428,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const dp = d.dv.map((i) => [X(i), Y(d.h[i])]), e = dp[dp.length - 1], sp0 = dp[dp.length - 2];
         add("polyline", { points: dp.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "), fill: "none", stroke: "#ff5252", "stroke-width": 1.8 });
         const sl = (e[1] - sp0[1]) / (e[0] - sp0[0] || 1), xe = W - 3; if (xe > e[0]) add("line", { x1: e[0], y1: e[1], x2: xe, y2: Math.max(2, Math.min(H - 2, e[1] + sl * (xe - e[0]))), stroke: "#ff5252", "stroke-width": 1.2, "stroke-dasharray": "4 3" });
-        add("text", { x: Math.min(W - 30, Math.max(30, e[0])), y: Math.max(10, e[1] - 6), fill: "#ff5252", "font-size": 9.5, "font-weight": "700", "text-anchor": "middle" }).textContent = d.dv.length >= 3 ? "삼중 하락 다이버" : "하락 다이버";
+        if (!rl) add("text", { x: Math.min(W - 30, Math.max(30, e[0])), y: Math.max(10, e[1] - 6), fill: "#ff5252", "font-size": 9.5, "font-weight": "700", "text-anchor": "middle" }).textContent = d.dv.length >= 3 ? "삼중 하락 다이버" : "하락 다이버";
       }
       if (d.m2) { const p2 = d.m2.map((v, i) => v == null || v < lo || v > hi ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1)).filter(Boolean); if (p2.length > 1) add("polyline", { points: p2.join(" "), fill: "none", stroke: "#c77dff", "stroke-width": 1.4 }); }   // 200일선 (보라)
       (d.bs || []).forEach(([i, t]) => {                                   // 과거 매수(▲)·매도(▼) 지점 (매도는 20일선 −3% 아래로 내려갈 때만 — 잔진동 무시)
@@ -8526,7 +8548,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const rsi = rsiOf(d.c), ob = rsi == null ? "" : rsi >= 70 ? " · 🔥과매수" : rsi <= 30 ? " · 🧊과매도" : "";            // RSI(14) 70↑ 과매수 · 30↓ 과매도
         const dvg = recentDiv(d), dvt = dvg === "bear" ? " · 📉하락 다이버" : dvg === "bull" ? " · 📈상승 다이버" : "";
         el.title = t.tip; if (el.parentNode && el.parentNode.classList.contains("recTags")) {                               // 추천 카드: 추세 한 줄 + 주의할 것만 작은 표시로
-          const ds = T[t.k][1] + ob + dvt; if (el.dataset.ds === ds) return; el.dataset.ds = ds; el.textContent = ""; el.className = "trMark tr_" + t.k; el.appendChild(mkEl("span", null, T[t.k][1]));
+          const ds = T[t.k][1] + ob + dvt; if (el.dataset.ds === ds) return; el.dataset.ds = ds; el.textContent = ""; el.className = "trMark tr_" + t.k;
+          if (el.closest(".rl")) { const q = String(d.tr || "").split("|"), W = { 상승: ["오름 ↗", "up"], 하락: ["내림 ↘", "down"], 횡보: ["옆으로 →", ""] }; [["큰 흐름", q[2] || q[1]], ["요즘", q[0]]].forEach(([k, v]) => { const w = W[v]; if (!w) return; const e = mkEl("span", "rTr", k + " "); e.appendChild(mkEl("b", w[1], w[0])); el.appendChild(e); }); } else el.appendChild(mkEl("span", null, T[t.k][1]));
           if (rsi >= 70) el.appendChild(mkEl("i", "bad", "과매수")); else if (rsi != null && rsi <= 30) el.appendChild(mkEl("i", null, "과매도")); if (dvg === "bear") el.appendChild(mkEl("i", "bad", "하락 다이버")); else if (dvg === "bull") el.appendChild(mkEl("i", "good", "상승 다이버"));
           { const k = d.c || [], n = k.length, up = n > 21 && k[n - 22] > 0 ? k[n - 1] / k[n - 22] - 1 : 0; if (up >= 0.3 && !/\.(KS|KQ)$|-USD$/.test(el.dataset.tr)) { const w = mkEl("i", "bad mom30", "한 달 +" + Math.round(up * 100) + "% · 출렁임 큼"); w.title = "한 달에 30% 넘게 오른 종목은 석 달 뒤 20% 넘게 빠진 경우가 보통보다 2~3배 많았어요 (과거 시험)"; el.appendChild(w); } } return; }
         el.textContent = " " + T[t.k][0] + T[t.k][1] + ob + dvt; el.className = "trMark tr_" + t.k; });
@@ -8646,9 +8669,18 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     const sparkTry = {};
     function recLegend(wrap, grid) {                                               // 카드에 나온 별 표시가 무슨 뜻인지 카드 위에 한 줄로 (나온 것만)
       const L = []; if (grid.querySelector(".recRow.ovl")) L.push("⭐ 노란 별 = 추천 신호도 떴고 AI 점수도 30위 안인 종목"); if ((grid.textContent || "").indexOf("🌟") > -1) L.push("🌟 반짝이는 별 = 내년 유망 섹터 종목"); if (grid.querySelector(".recRow.qPick")) L.push("✅ 초록 테두리 = 실적 70점 이상 + 안전 점수 4/4"); if (grid.querySelector(".mom30")) L.push("🟠 출렁임 큼 = 한 달에 30% 넘게 오른 종목. 석 달 뒤 20% 넘게 빠진 경우가 보통의 2~3배"); if (grid.querySelector(".qWarn")) L.push("⚠ 적자 회사 = 본업이 적자. 과거엔 1년 뒤 절반 이상이 손해"); if (grid.querySelector(".qInst")) L.push("🏛 기관 픽 = 운용사나 지수 회사가 고른 종목을 묶어 둔 ETF"); if (/실적 평균/.test(grid.textContent)) L.push("실적 평균 = ETF가 많이 담은 종목들의 실적 점수 평균");
+      if (grid.querySelector(":scope>.rl")) L.forEach((t, i) => { L[i] = t.replace("✅ 초록 테두리", "✅ 왼쪽 초록 줄"); });
       clearTimeout(wrap._lgT); wrap._lgT = setTimeout(() => { if (wrap.isConnected && !wrap._lgD) { wrap._lgD = 1; recLegend(wrap, grid); } }, 4000);                      // 실적 점수 파일이 늦게 와서 초록이 나중에 칠해져도 뜻을 붙임
       let e = wrap.querySelector(":scope > .recLg"); if (!L.length) { if (e) e.remove(); return; }
       if (!e) { e = mkEl("div", "recLg"); grid.before(e); } const t = L.join("\n"); if (e.textContent !== t) e.textContent = t;
+    }
+    function recLine(row, sy, sp, m, tg, bt) {                                     // 추천: 한 종목 한 줄 (이름·실적 | 매수▲매도▼ 차트 | 가격) + 아래 딱지·관심·토스
+      row.classList.add("rl"); const b = m.querySelector("b"), px = mkEl("div", "rPx"), bot = mkEl("div", "rBot"), ch = mkEl("div", "rCh");
+      if (b) { b.querySelectorAll(".pkBadge").forEach((e) => m.appendChild(e)); px.appendChild(b); }
+      m.querySelectorAll(":scope>div:not(.pv)").forEach((d) => { d.textContent.split(" · ").map((t) => t.replace(/^🟢\s*매수 신호\s*/, "▲ 매수 ").trim()).filter(Boolean).forEach((t) => { const e = mkEl("span", "rT" + (/^▲/.test(t) ? " buy" : ""), t); if (d.title) e.title = d.title; m.insertBefore(e, d); }); d.remove(); });
+      const pv = m.querySelector(".pv"), bu = m.querySelector(".buy"); if (pv) m.insertBefore(pv, m.firstChild); if (bu) m.insertBefore(bu, m.firstChild);
+      ch.appendChild(m); ch.appendChild(tg); bot.appendChild(ch); bot.appendChild(row.querySelector(".recAct")); row.textContent = ""; [sy, sp, px, bot].forEach((e) => row.appendChild(e));
+      const heart = () => { const t = bt.textContent; bt.classList.toggle("hb", /관심|추가됨/.test(t)); bt.classList.toggle("ok", /추가됨/.test(t)); bt.setAttribute("aria-label", /추가됨/.test(t) ? "관심에 추가됨" : "관심 추가"); }; heart(); new MutationObserver(heart).observe(bt, { childList: true });
     }
     function recGridAdd(wrap, row, sy, m, bt, sym) {
       row.classList.add("recCard");
@@ -8658,15 +8690,16 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       sp.dataset.mk = /저점매수[^·\n]*오늘/.test(txt) ? "clover" : /매수 신호 오늘/.test(txt) ? "buy" : /(주봉|일봉)\s*-?\d/.test(txt) ? "bb" : "";
       const tg = mkEl("div", "recTags"); { const tm = mkEl("span", "trMark"); tm.dataset.tr = sym; tg.appendChild(tm); }          // 추세·초록 표시는 가격 아래 한 칸에 모음
       row.appendChild(sp); row.appendChild(sy); row.appendChild(m); row.appendChild(tg); { const ac = mkEl("div", "recAct"), tb = tossLink(sym, "tossBtn"); ac.appendChild(bt); if (tb) ac.appendChild(tb); row.appendChild(ac); }
+      if (!/이건 어떤가요/.test((wrap.querySelector("h3") || {}).textContent || "")) recLine(row, sy, sp, m, tg, bt);
       row.addEventListener("click", (e) => { if (e.target.closest("button")) return; sy.click(); });
       row.dataset.qs = String(sym).toUpperCase(); row.dataset.sp = sym; qLoad(); qPaint(row);
       grid.appendChild(row); recLegend(wrap, grid); queueSpark(sym, sp); setTimeout(() => { try { paintTrends(); } catch (e) {} }, 0);
-      const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
+      const hint = wrap.querySelector(":scope > .recHint"); if (grid.children.length > 4 && !row.classList.contains("rl")) { if (!hint) wrap.appendChild(mkEl("div", "recHint", "옆으로 밀어서 더 보기 ›")); } 
     }
     // 🔔 추천 박스마다 알림 켜기/끄기 (새 추천이 계산되면 새로 들어온 종목 목록을 푸시로 받음)
     let recSubKeys = (lsGet("sigRecSub") || {}).keys || [], recSubLoaded = false;
     function recSubBtn(key) {
-      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.textContent = on ? "🔔 켜짐" : "🔔 알림"; b.classList.toggle("on", on); b.disabled = false; };
+      const b = mkEl("button", "recSubBtn"), paint = () => { const on = recSubKeys.indexOf(key) > -1; b.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.500V17h16v-.500L18 13V9a6 6 0 0 0-6-6z"/><path d="M9.800 20h4.400" stroke-linecap="round"/></svg>'; b.title = on ? "새 추천 알림 켜짐" : "새 추천 알림 받기"; b.setAttribute("aria-label", b.title); b.classList.toggle("on", on); b.disabled = false; };
       b.onclick = async (e) => {                                                   // 누르면 바로 바뀌고, 서버 저장은 뒤에서 (실패하면 되돌리고 알려줌)
         e.stopPropagation(); if (!myToken) { alert("먼저 '알림 받기'로 등록하세요"); return; }
         const on = recSubKeys.indexOf(key) === -1, set = (v) => { recSubKeys = v ? recSubKeys.concat([key]) : recSubKeys.filter((k) => k !== key); lsSet("sigRecSub", { keys: recSubKeys }); };
@@ -8700,7 +8733,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function todayTabsBuild() {
       const box = $("todayRec"); if (!box) return;
       let bar = $("todayTabs"); if (!bar) { bar = document.createElement("div"); bar.id = "todayTabs"; bar.className = "pkChips"; bar.style.cssText = "flex-wrap:nowrap;overflow-x:auto;margin:6px 0 8px"; box.parentNode.insertBefore(bar, box); }
-      const secs = [...box.children].map((el) => { const h = el.querySelector && el.querySelector("h3"); return h ? { el, label: todayLabel(h.textContent) } : null; }).filter(Boolean);
+      const secs = [...box.children].map((el) => { const h = el.querySelector && el.querySelector("h3"); if (h && !h.dataset.cl) { const q = /^([^가-힣A-Za-z0-9]+)(.*?)( \d+)?$/.exec(h.textContent); h.dataset.cl = 1; if (q) { h.textContent = ""; const em = mkEl("span", null, q[1]); em.style.display = "none"; h.appendChild(em); h.appendChild(document.createTextNode(q[2])); if (q[3]) h.appendChild(mkEl("em", "hN", q[3])); } } return h ? { el, label: todayLabel(h.textContent) } : null; }).filter(Boolean);
       const labels = []; secs.forEach((x) => { if (labels.indexOf(x.label) === -1) labels.push(x.label); });
       if (labels.length < 2) { bar.style.display = "none"; secs.forEach((x) => { x.el.style.display = ""; }); return; }
       bar.style.display = "flex";
@@ -8708,7 +8741,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       secs.forEach((x) => { x.el.style.display = (todaySel === "전체" || x.label === todaySel) ? "" : "none"; });
       const sig = opts.join("|") + "#" + todaySel;
       if (bar.dataset.sig === sig) return; bar.dataset.sig = sig; bar.textContent = "";
-      opts.forEach((k) => { const bt = mkEl("button", k === todaySel ? "on" : "", k); bt.style.whiteSpace = "nowrap"; bt.onclick = () => { todaySel = k; todayTabsBuild(); }; bar.appendChild(bt); });
+      opts.forEach((k) => { const SH = [["주봉 음봉", "전환"], ["박스권", "돌파"], ["볼린저", "볼밴"], ["ETF 신호", "ETF신호"]], nm = (SH.find((z) => k.indexOf(z[0]) >= 0) || [0, k.replace(/^[^가-힣A-Za-z0-9]+/, "")])[1]; const bt = mkEl("button", k === todaySel ? "on" : "", nm); bt.title = k; bt.onclick = () => { todaySel = k; todayTabsBuild(); }; bar.appendChild(bt); });
     }
     let todayObs = null, todayTm = 0;
     function todayTabsInit() {
@@ -8744,7 +8777,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         box.appendChild(nb); paintBestPick(box, have); return;
       }
       const wrap = mkEl("div", "recBox");
-      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); hd0.appendChild(recSubBtn("rec")); wrap.appendChild(hd0); { const br0 = mkEl("div"); br0.style.cssText = "margin:8px 0 2px"; br0.appendChild(botRecBtn()); wrap.appendChild(br0); } } wrap.appendChild(perChips(paintTodayRec));
+      { const hd0 = mkEl("div"); hd0.style.cssText = "display:flex;align-items:center;justify-content:space-between"; const h0 = mkEl("h3", null, "💡 추천 종목 " + list.length); h0.style.margin = "0"; hd0.appendChild(h0); { const ab = botRecBtn(); ab.classList.add("inHd"); ab.title = "추천 자동 편입: 오르면 담고, 내려가면 정리"; ab.querySelector(".bn").textContent = "자동 편입"; hd0.appendChild(ab); } hd0.appendChild(recSubBtn("rec")); wrap.appendChild(hd0); } wrap.appendChild(perChips(paintTodayRec));
       list.forEach((x) => {
         const row = mkEl("div", "recRow");
         const sy = mkEl("span", "rs", x.s);
