@@ -8456,13 +8456,13 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const nd = Object.assign({}, d); ["o", "h", "l", "c", "m", "m2"].forEach((k) => { if (Array.isArray(d[k])) nd[k] = d[k].slice(0, d[k].length - cut); });
       return nd;
     }
-    // 탭마다 맨 위 '살 만한 것' 최대 3개 (초록 테두리): 마지막 ▲▼가 매수(10거래일 안) + 큰 흐름 오름 + 과매수·하락 다이버·한 달 +30% 아님. 6개월 많이 오른 순
+    // 탭마다 맨 위 '살 만한 것' 최대 3개 (초록 테두리): 마지막 ▲▼가 매수(10거래일 안) + 큰 흐름 오름 + 한 달 +30% 아님. 6개월 많이 오른 순 (과매수·다이버 거르기는 tools/hot_filter.py 에서 차이가 없어 뺌)
     let buyT = 0;
     function buyMark() { clearTimeout(buyT); buyT = setTimeout(() => { document.querySelectorAll("#todayRec .recGrid").forEach((g) => { try {
       const cards = [...g.children].filter((e) => e.dataset.qs && e.style.display !== "none"), got = []; let seen = 0;
       cards.forEach((e) => { const sp = e.querySelector(".recSpark"), key = e.dataset.qs, d = sparkCache[key] || (sparkStore()[key] || {}).d; if (!sp || !d || !d.c || !d.c.length) return; seen++;
-        const c = sparkClean(d).c, n = c.length, last = (d.bs || [])[(d.bs || []).length - 1], tr = String(d.tr || "").split("|"), rsi = rsiOf(c);
-        if (d.rate || !last || last[1] !== 1 || d.c.length - 1 - last[0] > 10 || (tr[2] || tr[1]) !== "상승" || (rsi != null && rsi >= 70) || recentDiv(d) === "bear" || (n > 21 && c[n - 1] / c[n - 22] >= 1.3)) return;
+        const c = sparkClean(d).c, n = c.length, last = (d.bs || [])[(d.bs || []).length - 1], tr = String(d.tr || "").split("|");
+        if (d.rate || !last || last[1] !== 1 || d.c.length - 1 - last[0] > 10 || (tr[2] || tr[1]) !== "상승" || (n > 21 && c[n - 1] / c[n - 22] >= 1.3)) return;
         const w = d.w && d.w.c && d.w.c.length > 127 ? d.w.c : c; got.push({ e: e, m6: w[w.length - 1] / w[Math.max(0, w.length - 127)] - 1 }); });
       const top = got.sort((a, b) => b.m6 - a.m6).slice(0, 3).map((x) => x.e);
       cards.forEach((e) => { const on = top.indexOf(e) >= 0, old = e.querySelector(".buyTag"); e.classList.toggle("buyTop", on); if (!on && old) old.remove(); if (on && !old) { const h = e.querySelector(".rs"); if (h) h.appendChild(mkEl("em", "buyTag", "살 만함")); } });
