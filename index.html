@@ -2154,6 +2154,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     .anQual .qIt b { flex: none; font-size: 13px; } .anQual .q0 b { color: #3ddc97; } .anQual .q1 b { color: var(--sub); } .anQual .q2 b { color: #fb923c; }
     .anQual .qTop { justify-content: center; } .anQual .qSide { display: none; }
     #anFund .vRow { grid-template-columns: minmax(0,1fr) auto auto 88px !important; } #anFund .vTag span { white-space: nowrap; }
+    /* 새 소식 중요도 */
+    #newsHome .nwImp { display: inline-block; font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 7px; margin-right: 7px; border-radius: 6px; vertical-align: 2px; }
+    #newsHome .nwImp.i1 { background: rgba(255,90,103,.18); color: #ff6b73; } #newsHome .nwImp.i2 { background: rgba(255,200,87,.18); color: #ffc857; } #newsHome .nwImp.i3 { background: rgba(127,140,160,.18); color: var(--sub); }
     /* 친구 종목 카드: 이름·차트·수익률 자리를 모두 똑같이 */
     #frHold .frCard .frItem { position: relative; }
     #frHold .frCard .frItem .frNm { order: 0; max-width: 88px; line-height: 36px; font-size: 16px; font-weight: 800; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
@@ -6971,6 +6974,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     const NW_PQ = [["2027-03-31", "솔라나: 양자에 안전한 예비 키 등록 시작 목표"], ["2027-12-31", "솔라나: 네트워크 합의 방식 교체 목표(연말)"], ["2027-12-31", "미국 NIST: 작은 타원곡선(Ed25519·P-256) 새 서명 사용 금지 예정"]];   // 2026-12 솔라나 재단·NIST 공식 발표 기준
     let nwTab = "yt", nwAll = false, nwData = null;
     function nwAgo(d) { const m = Math.max(0, Math.round(Date.now() / 60000 - d / 60)); if (m < 60) return m + "분 전"; if (m < 1440) return Math.floor(m / 60) + "시간 전"; if (m < 10080) return Math.floor(m / 1440) + "일 전"; const t = new Date(d * 1000); return (t.getMonth() + 1) + "/" + t.getDate(); }
+    // 소식 중요도: 제목에 든 단어로 상·중·하 (내 보유 종목이 나오면 상)
+    const NW_HI = /FOMC|연준|금리|CPI|물가|고용|관세|전쟁|공습|공격|유가|환율|실적|어닝|급락|폭락|급등|서킷|반도체|엔비디아|상장폐지|파산|규제/i;
+    const NW_MID = /증시|지수|개미|코스|상장|주식|주가|코스피|코스닥|나스닥|S&P|다우|ETF|투자|수출|정책|경제|채권|달러|부동산|AI|비트코인|이더리움|코인|솔라나|삼성|하이닉스|테슬라|애플|양자/i;
+    function nwMine() { try { const l = (window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || ((lsGet("sigHold") || {}).r || {}).holdings || [], out = []; l.forEach((h) => { const s = String(h.symbol || ""), n = symLabel(s); if (n && n !== s && n.length >= 2) out.push(n); if (/^[A-Z]{3,}$/.test(s)) out.push(new RegExp("(^|[^A-Z])" + s + "([^A-Z]|$)")); }); return out; } catch (e) { return []; } }
+    function nwImp(t, mine) { if ((mine || []).some((m) => (typeof m === "string" ? t.indexOf(m) !== -1 : m.test(t)))) return [1, "상"]; return NW_HI.test(t) ? [1, "상"] : NW_MID.test(t) ? [2, "중"] : [3, "하"]; }
     function paintNews() {
       const box = $("newsHome"), r = nwData; if (!box || !r) return; box.textContent = ""; box.style.display = "";
       box.appendChild(mkEl("h3", null, "📰 새 소식"));
@@ -6978,7 +6986,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (nwTab === "pq") { NW_PQ.forEach(([d, t]) => { const n = Math.ceil((new Date(d + "T23:59:59") - Date.now()) / 86400000) - 1; if (n < 0) return; const w = mkEl("div", "nwD"); w.appendChild(mkEl("b", null, n ? n + "일 남음" : "오늘")); w.appendChild(mkEl("span", null, t)); box.appendChild(w); }); box.appendChild(mkEl("div", "alertHint", "비트코인은 아직 정해진 날짜가 없어요")); }
       const a = (r[nwTab] || []).filter((x) => x && /^https:\/\//.test(x.u));
       if (!a.length) box.appendChild(mkEl("div", "alertHint", "아직 새 소식이 없어요"));
-      a.slice(0, nwAll ? 20 : 4).forEach((x) => { const l = mkEl("a"); l.href = x.u; l.target = "_blank"; l.rel = "noopener noreferrer"; l.appendChild(mkEl("b", null, x.t)); l.appendChild(mkEl("span", null, x.s + " · " + nwAgo(x.d))); box.appendChild(l); });
+      const mine = nwMine();
+      a.slice(0, nwAll ? 20 : 4).forEach((x) => { const l = mkEl("a"); l.href = x.u; l.target = "_blank"; l.rel = "noopener noreferrer"; { const t = mkEl("b", null, x.t), g = nwImp(x.t, mine); t.prepend(mkEl("i", "nwImp i" + g[0], g[1])); l.appendChild(t); } l.appendChild(mkEl("span", null, x.s + " · " + nwAgo(x.d))); box.appendChild(l); });
       if (!nwAll && a.length > 4) { const b = mkEl("button", "nwMore", "더 보기 ▾"); b.onclick = () => { nwAll = true; paintNews(); }; box.appendChild(b); }
       if (Date.now() / 1000 - r.at > 86400) box.appendChild(mkEl("div", "alertHint", "마지막으로 모은 때: " + nwAgo(r.at)));
     }
