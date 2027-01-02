@@ -2279,12 +2279,25 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     .btSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
     .btSeg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px;border-radius:18px;border:2px solid transparent;background:var(--card);color:var(--txt)}
     .btSeg button.on{border-color:var(--accent2);background:rgba(90,140,255,.14)} .btSeg i{font-style:normal;font-size:26px} .btSeg b{font-size:14.5px} .btSeg small{font-size:11.5px;color:var(--sub)}
-      /* 내 자산: 총금액 · 월별 두 칸 */
-    #mmCardMe{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-    #mmCardMe>*{grid-column:1/-1;order:1;min-width:0}
-    #mmCardMe>.mmHd{grid-column:auto;order:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0!important;padding:14px;border-radius:16px}
-    #mmCardMe>.mmHd>small{display:none} #mmCardMe>.mmHd .l{flex:none;max-width:100%} #mmCardMe>.mmHd .l small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #mmCardMe>.mmHd .l b{font-size:19px;white-space:nowrap}
-    #mmCardMe>.mmHd .p{font-size:14px;white-space:nowrap;padding:3px 9px;border-radius:9px;background:rgba(127,140,160,.14)}
+      /* 내 자산: 한 장 (총금액 → 수익률 줄 → 보유 요약 → 자동 편입) */
+    #mmCardMe{margin-top:10px;background:var(--card2);border-radius:20px 20px 0 0;padding:16px 16px 0}
+    #mmCardMe>.mmHd{display:block;width:100%;margin:0;padding:0;background:transparent;border:none;border-radius:0;text-align:left;color:var(--txt)}
+    #mmCardMe .l>small{display:block;font-size:12.5px;color:var(--sub)} #mmCardMe .l>b{display:block;font-size:30px;font-weight:900;margin:2px 0 8px}
+    #mmCardMe .mmLine{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+    #mmCardMe .mmLine b{font-size:14px;color:var(--txt);white-space:nowrap} #mmCardMe .mmLine b.up{color:var(--up)} #mmCardMe .mmLine b.down{color:var(--down)}
+    #mmCardMe~#holdCard{margin-top:0;border-radius:0 0 20px 20px;border-top:1px solid var(--line);padding:13px 16px 14px}
+    #mmCardMe~#holdCard #holdSum .hsMain{display:block;font-size:34px!important;margin:0}
+    #holdCard #holdSum .hsBar{display:flex;gap:3px;height:8px;margin-top:8px} #holdSum .hsBar i{border-radius:99px;background:var(--up)} #holdSum .hsBar i+i{background:var(--down)}
+    #holdCard #holdSum .hsSub{display:flex;justify-content:space-between;margin-top:6px;font-weight:800;font-size:12px!important} #holdSum .hsSub .up{color:var(--up)} #holdSum .hsSub .down{color:var(--down)}
+    #mmCardMe~#holdCard #recAutoBar>.botSw{background:transparent!important;padding:8px 0 0!important;border-radius:0!important}
+    #mmCardMe~#holdCard #recAutoBar{border-top:1px solid var(--line)!important;padding-top:4px!important}
+      /* 줄 차트 A안: 크고 굵게 + ▲▼ */
+    #list .frCard>div:has(>.frRow) .frRow>.frLn{grid-column:1/-1!important;grid-row:4!important;width:100%;margin-top:6px}
+    #frHold .frItem>.frLn,#frHold .frCard .frItem>.frLn{position:static!important;order:9;flex:0 0 100%;width:100%;height:auto!important;margin:6px 0 0!important}
+    #frHold .frItem:has(>.frLn){flex-wrap:wrap}
+    .frLn svg,#frHold .frCard .frItem>.frLn svg{display:block;width:100%!important;height:64px}
+    .frRow .pnl.up::before{content:"▲ ";font-size:.8em} .frRow .pnl.down::before{content:"▼ ";font-size:.8em}
+    #list .frRow>.stopTag{grid-column:1/-1;grid-row:5;justify-self:start;margin-top:8px;padding:6px 11px;border-radius:10px;background:rgba(255,80,80,.18);color:#ff6b6b;font-size:12.5px;font-weight:800}
       /* 핵심 지표 */
     .bigGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .bigGrid>div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:rgba(127,140,160,.1);min-width:0}
@@ -3512,16 +3525,17 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const sp = row.querySelector(".sym"); if (sp && sp.firstChild && sp.firstChild.nodeType === 3 && sp.firstChild.nodeValue === sy) sp.firstChild.nodeValue = nm;
       });
     }
-    function frLine(item, sym) {                                  // 줄 안의 작은 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
+    function frLine(item, sym) {                                  // 줄 안의 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
       const draw = (d) => {
         const c = d && d.c ? d.c.slice(-40).filter((v) => v > 0) : []; if (c.length < 10) return;
-        const W = 64, H = 30, lo = Math.min(...c), hi = Math.max(...c), col = c[c.length - 1] >= c[0] ? "#ff5a67" : "#4d8bff";
-        const p = c.map((v, i) => (i * W / (c.length - 1)).toFixed(1) + "," + (H - 3 - (v - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)).join(" ");
-        const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><polygon points="0,' + H + " " + p + " " + W + "," + H + '" fill="' + col + '" opacity=".13"/><polyline points="' + p + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+        const W = 320, H = 64, lo = Math.min(...c), hi = Math.max(...c), col = c[c.length - 1] >= c[0] ? "#ff5a67" : "#4d8bff";
+        const p = c.map((v, i) => (4 + i * (W - 8) / (c.length - 1)).toFixed(1) + "," + (H - 6 - (v - lo) / (hi - lo || 1) * (H - 12)).toFixed(1)).join(" "), end = p.slice(p.lastIndexOf(" ") + 1);
+        const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,' + H + " " + p + " " + (W - 4) + "," + H + '" fill="' + col + '" opacity=".22"/><polyline points="' + p + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M' + end + 'h.01" stroke="' + col + '" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
         item.appendChild(e);
+        if (item.dataset.avg) { const st = stopPctOf(sym, sparkClean(d)); if (st) { item.dataset.stop = st; setTimeout(paintStops, 0); } }
       };
       const d = sparkCache[sym] || (sparkStore()[sym] || {}).d;
-      if (d) draw(d); else snapSpark(sym).then(draw).catch(() => {});
+      if (d) draw(d); else snapSpark(sym).then((v) => { if (v) draw(v); }).catch(() => {});
     }
     function paintFriendsAndMe(fh, sr0) {
       const hold = $("frHold");
@@ -5745,10 +5759,18 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function mmHead() {                                           // 홈에 늘 보이는 두 줄: 총금액(누르면 입력) · 월별 수익률(누르면 달마다)
       const all = mmCalc(mmLoad()), rows = all.rows, r = rows[rows.length - 1];
       const put = (id, box, small, big, pct) => { const h = el[id], l = mkEl("span", "l"); h.textContent = ""; l.appendChild(mkEl("small", null, small)); l.appendChild(mkEl("b", null, big)); h.appendChild(l);
+        if (card.id === "mmCardMe") { mmOne(h, id, r, all, bk); return; }
         if (pct) { const q = mkEl("span", "p " + mmSg(pct[1])); q.appendChild(mkEl("small", null, pct[0] + " ")); q.appendChild(document.createTextNode(mmP2(pct[1]))); h.appendChild(q); } h.appendChild(mkEl("small", null, el[box].style.display === "none" ? "▾" : "▴")); };
       const bk = store.book && store.book(), auto = !!(bk && bk.cash != null && bk.pos.length); mmBookPaint(bk);
       put("mmOpen", "mmBox", r ? "💰 총금액 · " + Number(r.k.slice(5)) + "월" + (auto ? " · 자동 계산" : "") : "💰 총금액", r ? mmWon(r.v) : "금액 적기", all.pct != null ? ["전체", all.pct] : null);
       put("mmMOpen", "mmMonths", r && r.pct != null ? "📅 " + Number(r.k.slice(5)) + "월 손익 " + mmPlus(Math.round(r.gain)) : "📅 눌러서 달마다 보기", "월별 수익률", r && r.pct != null ? [Number(r.k.slice(5)) + "월", r.pct] : null);
+    }
+    function mmOne(h, id, r, all, bk) {                            // 내 자산 한 장 모양
+      h.textContent = "";
+      const line = (a, v, cls) => { const w = mkEl("span", "mmLine"); w.appendChild(mkEl("span", null, a)); w.appendChild(mkEl("b", cls || "", v + " ›")); h.appendChild(w); };
+      if (id === "mmOpen") { const l = mkEl("span", "l"); l.appendChild(mkEl("small", null, "총금액" + (bk && bk.cash != null && bk.pos.length ? " · 자동 계산" : ""))); l.appendChild(mkEl("b", null, r ? mmWon(r.v) : "금액 적기")); h.appendChild(l); line("전체 수익률", all.pct != null ? mmP2(all.pct) : "-", all.pct ? mmSg(all.pct) : ""); }
+      else if (r && r.pct != null) line(Number(r.k.slice(5)) + "월 손익", mmPlus(Math.round(r.gain)) + " · " + mmP2(r.pct), r.pct ? mmSg(r.pct) : "");
+      else line("월별 수익률", "보기", "");
     }
     function mmBookPaint(bk) {                                    // 산 종목별 지금 금액 + 남은 현금 (총금액을 펼쳤을 때만)
       const box = el.mmBook; box.textContent = ""; box.style.display = bk && bk.pos.length && el.mmBox.style.display !== "none" ? "block" : "none"; if (box.style.display === "none") return;
@@ -8161,7 +8183,20 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (window.ResizeObserver) { mineRO = new ResizeObserver(draw); mineRO.observe(card); [...card.children].forEach((el) => { if (el !== f) mineRO.observe(el); }); }
       draw();
     }
+    function stopPctOf(sym, d) {                                  // 손절 참고선 (서버 classifySymbol 과 같은 기준: 60일 평균 변동폭)
+      if (!d || !d.h || !d.l || !d.c || d.c.length < 30) return null;
+      const n = d.c.length; let sum = 0, cnt = 0;
+      for (let i = Math.max(1, n - 60); i < n; i++) { if (!(d.c[i] > 0 && d.h[i] > 0 && d.l[i] > 0)) continue; sum += Math.max(d.h[i] - d.l[i], Math.abs(d.h[i] - d.c[i - 1]), Math.abs(d.l[i] - d.c[i - 1])) / d.c[i]; cnt++; }
+      if (!cnt) return null;
+      const atr = sum / cnt * 100, lev = " SOXL SOXS TQQQ SQQQ UPRO SPXL SPXS SPXU TECL TECS FNGU FNGD LABU LABD TNA TZA FAS FAZ UDOW SDOW YINN YANG NVDL NVDU TSLL TSLQ TSLS CONL MSTU MSTX AMDL GGLL AAPU MSFU AMZU BITX BITU ETHU UVXY SVXY ".indexOf(" " + String(sym).toUpperCase() + " ") > -1;
+      return lev || atr >= 4 ? 20 : atr >= 2 ? 12 : 8;
+    }
+    function paintStops() {
+      document.querySelectorAll("#list .frRow[data-stop]").forEach((r) => { const a = +r.dataset.avg, c = +(r.dataset.cur || r.dataset.px), s = +r.dataset.stop; let t = r.querySelector(":scope>.stopTag");
+        if (a > 0 && c > 0 && (c / a - 1) * 100 <= -s) { if (!t) r.appendChild(mkEl("span", "stopTag", "🛑 손절선 -" + s + "% 넘음")); } else if (t) t.remove(); });
+    }
     function updateSummary() {
+      paintStops();
       mineFrame();
       const box = $("holdSum"); if (!box) return;
       const rows = [...document.querySelectorAll("#list .frRow[data-avg]")];
@@ -8173,7 +8208,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       box.style.display = "block";
       const avg = sum / n;
       box.appendChild(mkEl("div", "hsMain " + (avg >= 0 ? "up" : "down"), (avg >= 0 ? "+" : "") + avg.toFixed(1) + "%"));
-      box.appendChild(mkEl("div", "hsSub", "수익 " + up + " · 손실 " + dn));
+      const bar = mkEl("div", "hsBar"); [up, dn].forEach((v) => { const i = mkEl("i"); i.style.flex = v; if (!v) i.style.display = "none"; bar.appendChild(i); }); box.appendChild(bar);
+      const sub = mkEl("div", "hsSub"); sub.appendChild(mkEl("span", "up", "수익 " + up)); sub.appendChild(mkEl("span", "down", "손실 " + dn)); box.appendChild(sub);
     }
     paintSortBtn();
 
