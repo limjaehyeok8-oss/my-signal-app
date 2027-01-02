@@ -649,8 +649,12 @@
       #botNav button { flex: 1; padding: 6px 0; font-size: 11px; color: var(--sub); }
       #botNav button.on { color: var(--accent); }
       #botNav svg, #botSheet svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-      #botSheet.open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: fixed; left: 10px; right: 10px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 36; background: var(--card); border-radius: 22px; padding: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
-      #botSheet button { padding: 14px 4px; border-radius: 16px; background: var(--card2); color: var(--txt); font-size: 12.5px; }
+      #botSheet.open { display: block; position: fixed; inset: 0; z-index: 34; background: var(--bg); overflow-y: auto; padding: calc(24px + env(safe-area-inset-top)) 22px calc(100px + env(safe-area-inset-bottom)); }
+      #botSheet .bsTitle { font-size: 24px; font-weight: 800; margin: 0 0 8px; }
+      #botSheet .bsGrp { font-size: 13px; font-weight: 700; color: var(--sub); margin: 22px 0 4px; }
+      #botSheet button { flex-direction: row; width: 100%; gap: 14px; padding: 12px 0; font-size: 17px; color: var(--txt); text-align: left; }
+      #botSheet button svg { width: 22px; height: 22px; box-sizing: content-box; padding: 10px; border-radius: 14px; background: var(--card2); }
+      #botSheet button::after { content: "›"; margin-left: auto; font-size: 24px; font-weight: 400; color: var(--sub); }
       #botSheet button.on { color: var(--accent); }
       #botNav .dot::after { content: ""; position: absolute; top: 5px; right: calc(50% - 16px); width: 7px; height: 7px; border-radius: 50%; background: #ff5a5f; }
       #cmFab { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
@@ -6994,7 +6998,10 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const close = () => sheet.classList.remove("open"), go = (id) => { close(); const t = document.getElementById(id); if (t) { t.click(); window.scrollTo(0, 0); } };
       MAIN.forEach((m) => nav.appendChild(btn(m[0], m[1], () => go(m[0]))));
       const all = btn("all", "전체", (e) => { e.stopPropagation(); if (sheet.classList.contains("open")) return close(); sheet.textContent = "";
-        tabs.querySelectorAll("button").forEach((t) => { if (MAIN.some((m) => m[0] === t.id)) return; const b = btn(t.id, t.textContent.replace(/^[^가-힣A-Za-z]+/, "").trim(), () => go(t.id)); if (t.classList.contains("on")) b.className = "on"; sheet.appendChild(b); });
+        const add = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; sheet.appendChild(d); };
+        add("bsTitle", "전체");
+        [["투자", ["tabCoin", "tabBt", "tabHeat"]], ["소식", ["tabNote", "tabReport"]]].forEach(([g, ids]) => { const shown = ids.map((i) => document.getElementById(i)).filter((t) => t && !(document.body.classList.contains("easy") && (t.id === "tabBt" || t.id === "tabHeat"))); if (!shown.length) return; add("bsGrp", g); shown.forEach((t) => { const b = btn(t.id, t.textContent.replace(/^[^가-힣A-Za-z]+/, "").trim(), () => go(t.id)); if (t.classList.contains("on")) b.className = "on"; sheet.appendChild(b); }); });
+        sheet.scrollTop = 0;
         sheet.classList.add("open"); });
       nav.appendChild(all);
       const mark = () => { const on = tabs.querySelector("button.on"), id = on ? on.id : "", main = MAIN.some((m) => m[0] === id);
