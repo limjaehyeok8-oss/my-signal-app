@@ -8395,7 +8395,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const labels = []; secs.forEach((x) => { if (labels.indexOf(x.label) === -1) labels.push(x.label); });
       if (labels.length < 2) { bar.style.display = "none"; secs.forEach((x) => { x.el.style.display = ""; }); return; }
       bar.style.display = "flex";
-      const opts = labels.concat(["전체"]); if (opts.indexOf(todaySel) === -1) todaySel = labels[0];
+      const opts = labels; if (opts.indexOf(todaySel) === -1) todaySel = labels[0];
       secs.forEach((x) => { x.el.style.display = (todaySel === "전체" || x.label === todaySel) ? "" : "none"; });
       const sig = opts.join("|") + "#" + todaySel;
       if (bar.dataset.sig === sig) return; bar.dataset.sig = sig; bar.textContent = "";
