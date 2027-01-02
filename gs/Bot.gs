@@ -469,7 +469,7 @@ function botRun() {
     try {                                                            // ⭐ 초저점 매수 + 200일선 −25%보다 덜 깊을 때만 별도 알림 (과거 13주 뒤 오른 비율 73% · 기본 53%, 표본 11번이라 참고용)
       var vGood = vSignals.filter(function (o) { return o.act === "buy" && o.low && o.gap != null && o.gap > -0.25; });
       if (vGood.length) sendPush("⭐ 초저점 매수 (신뢰 높은 구간): " + vGood.map(function (x) { return x.s; }).join(", "),
-        vGood.map(function (x) { return x.s + " · 200일선 대비 " + (x.gap * 100).toFixed(0) + "% (−25%보다 덜 깊음)"; }).join("\n") + "\n과거 이런 구간에서 13주 뒤 오른 비율 약 73% (전체 초저점은 53%). 표본이 11번뿐이라 보장은 아니고, 한 번에 다 사지 말고 나눠서 사세요.");
+        vGood.map(function (x) { return x.s + " · 200일선 대비 " + (x.gap * 100).toFixed(0) + "% (−25%보다 덜 깊음)"; }).join("\n") + "\n과거 이런 구간에서 13주 뒤 오른 비율 약 73% (전체 초저점은 53%). 표본이 11번뿐이라 보장은 아니에요.");
     } catch (e) { try { runLog("err", "신뢰 구간 알림 실패: " + e.message); } catch (e2) {} }
     try {                                                            // 🍀 약한 저점 신호 (알림만)
       if (vWeak.length) sendPush("🍀 약한 저점 신호: " + vWeak.map(function (x) { return x.s; }).join(", "),

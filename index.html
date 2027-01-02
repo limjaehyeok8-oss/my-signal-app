@@ -2921,17 +2921,17 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
           pre.appendChild(why);
           if (isB && isUsStock(sym) && top.nextSibling) holdCheck(sym, ago, (/\((\d+\/\d+)\)/.exec(botL[1] || "") || [])[1] || "", pre.querySelector(".anSig"), why);
         }
-        { const fb = mkEl("button", "tossBtn big fitBtn", "🤖 봇이 지금 사나요?"); const fbox = mk("anFit"); fbox.style.cssText = "margin-top:6px";
+        { const fb = mkEl("button", "tossBtn big fitBtn", "🤖 봇 매수 조건 확인"); const fbox = mk("anFit"); fbox.style.cssText = "margin-top:6px";
           fb.onclick = () => { fb.disabled = true; fb.textContent = "확인 중…"; fbox.textContent = "";
             api({ action: "botFitCheck", token: myToken, symbol: sym }).then((r) => {
               fb.disabled = false; fb.textContent = "🤖 다시 확인";
               if (!r || !r.ok) { fbox.appendChild(mk("alertHint", "확인하지 못했어요: " + ((r && r.msg) || "서버 응답 없음 (서버 업데이트 중이면 1~2분 뒤)"))); return; }
               const bad = r.rec.checks.filter((x) => x.ok === false), card = mk("anNote " + (r.rec.pass ? "good" : ""));
-              card.appendChild(mkEl("b", null, r.rec.pass ? "✅ 추천 봇: 지금 사요" : "❌ 추천 봇: 안 사요"));
+              card.appendChild(mkEl("b", null, r.rec.pass ? "✅ 추천 봇 매수 조건: 충족" : "❌ 추천 봇 매수 조건: 미충족"));
               bad.forEach((x) => { const row = mk("", "· " + x.k.replace(/\s*\(.*?\)/, "") + (x.v ? " (" + x.v.replace(/^.*?(?= \d|연 |박스폭|횡보지수|20선|200일선|고점|음봉)/, "") + ")" : "")); row.style.cssText = "font-size:12.5px;font-weight:600;margin-top:3px"; card.appendChild(row); });
               if (!r.rec.pass) { const ok = mk("", "나머지 " + (r.rec.checks.length - bad.length) + "개는 통과"); ok.style.cssText = "font-size:12px;opacity:.7;margin-top:3px"; card.appendChild(ok); }
-              const lg = mk("", r.lng ? "✅ 🐢 장기 봇: 지금 사요" : "❌ 🐢 장기 봇: 안 사요"); lg.style.cssText = "font-size:13px;font-weight:700;margin-top:6px"; card.appendChild(lg); fbox.appendChild(card);
-            }).catch((e) => { fb.disabled = false; fb.textContent = "🤖 봇이 지금 사나요?"; fbox.appendChild(mk("alertHint", "확인하지 못했어요: " + (e && e.message ? e.message : e))); }); };
+              const lg = mk("", r.lng ? "✅ 🐢 장기 봇 매수 조건: 충족" : "❌ 🐢 장기 봇 매수 조건: 미충족"); lg.style.cssText = "font-size:13px;font-weight:700;margin-top:6px"; card.appendChild(lg); fbox.appendChild(card);
+            }).catch((e) => { fb.disabled = false; fb.textContent = "🤖 봇 매수 조건 확인"; fbox.appendChild(mk("alertHint", "확인하지 못했어요: " + (e && e.message ? e.message : e))); }); };
           pre.appendChild(fb); pre.appendChild(fbox); }
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
@@ -8364,7 +8364,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       bt.onclick = async () => { bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (e) { bt.textContent = "👀 관심"; bt.disabled = false; } };
       recGridAdd(wrap, row, sy, m, bt, x.s);
       const why = (x.why || []).slice(0, 2).join(" · "); if (why) wrap.appendChild(mkEl("div", "alertHint", "이유: " + why));
-      wrap.appendChild(mkEl("div", "alertHint", "신호는 지금 시세로 다시 확인했어요 · 보장은 아니니 나눠서 사세요"));
+      wrap.appendChild(mkEl("div", "alertHint", "신호는 지금 시세로 다시 확인했어요 · 보장은 아니에요"));
       { const br = mkEl("div"); br.style.margin = "6px 0"; br.appendChild(botRecBtn()); { const lb = botLongBtn(); lb.style.marginLeft = "6px"; br.appendChild(lb); } const dg = mkEl("div", "alertHint botDiag"); dg.style.display = "none"; br.appendChild(dg); wrap.appendChild(br); }
       const hideB = mkEl("button", "bestHide", "오늘 하루 안보기"); hideB.onclick = () => { try { localStorage.setItem("bestHide", today0); } catch (e) {} hb.textContent = ""; };
       wrap.appendChild(hideB);
@@ -8708,10 +8708,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "시장 점수를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
       const c = mkEl("div", "mkCard");
       { // 한눈에: 사도 되는 시장인지 (점수 기준, 참고용)
-        const T = r.total, V = T >= 60 ? ["good", "✅ 사도 돼요", "시장이 좋아요 · 그래도 한 번에 말고 2~3번 나눠서 사요"]
-          : T >= 50 ? ["good", "🟢 분할매수 해도 돼요", "평균보다 괜찮아요 · 3번에 나눠서(1/3씩) 사요"]
-          : T >= 40 ? ["mid", "🟡 조금씩만 분할로", "평균 수준이에요 · 소액으로 나눠서, 추세 좋은 종목만"]
-          : ["bad", "⛔ 지금은 사지 마세요", "시장이 나빠요 · 새로 사기보다 현금을 늘리고 손절선을 지켜요"];
+        const T = r.total, V = T >= 60 ? ["good", "✅ 시장 점수 높음", "시장 조건이 좋은 편이에요"]
+          : T >= 50 ? ["good", "🟢 시장 점수 양호", "평균보다 괜찮은 편이에요"]
+          : T >= 40 ? ["mid", "🟡 시장 점수 보통", "평균 수준이에요"]
+          : ["bad", "⛔ 시장 점수 낮음", "시장 조건이 나빠요"];
         const vb = mkEl("div", "mkVerdict " + V[0]); vb.appendChild(mkEl("div", "mvT", V[1])); vb.appendChild(mkEl("div", "mvS", V[2]));
         const srt = r.items.slice().sort((x, y) => x.score - y.score), nm = (x) => x.name.replace(/^\S+\s/, "").replace(/\s*\(.*$/, "") + " " + x.score;
         if (srt.length >= 4) { const w = mkEl("div", "mvChips"); srt.slice(0, 2).forEach((x) => w.appendChild(mkEl("span", "bad", "▼ " + nm(x)))); srt.slice(-2).reverse().forEach((x) => w.appendChild(mkEl("span", "good", "▲ " + nm(x)))); vb.appendChild(w); }
