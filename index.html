@@ -656,6 +656,7 @@
       #cmFab { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
       .fgBack { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
       body.kb #botNav { display: none; }
+      body.easy :is(#botNav, #botSheet) :is([data-t=tabPick], [data-t=tabComm], [data-t=tabBt], [data-t=tabHeat]) { display: none; }
     }
 
     .pkWatch { margin-left: auto; padding: 5px 10px; font-size: 12px; font-weight: 700; border: none; border-radius: 999px; background: var(--card2); color: var(--accent); width: auto; }
