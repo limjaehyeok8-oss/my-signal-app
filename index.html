@@ -1316,7 +1316,7 @@
     .bpChip small { display: block; font-size: 10.5px; color: var(--sub); margin-bottom: 2px; } .bpChip b { font-size: 13px; }
     .botPosCard [style*="grid-template-columns"] { margin-top: 4px !important; gap: 4px 10px !important; font-size: 12px; }
     .krRow { padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer; }
-    .krTop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 14px; }
+    .krTop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 14px; } .krTop b { min-width: 0; } .krTop .sub { white-space: nowrap; }
     .krSt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; margin-top: 6px; font-size: 12.5px; }
     .krSt div { display: flex; flex-direction: column; } .krSt .sub { font-size: 11px; }
     .krWarn { font-size: 11.5px; color: var(--sub); margin-top: 5px; }
@@ -1926,8 +1926,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .hiMore{display:block;width:100%;border:0;background:transparent;color:var(--sub);font-size:12px;padding:2px 0 6px}
     #fgView #fgCard{text-align:center} #fgView #fgScore,#fgView #fgLabel{display:inline-block;vertical-align:baseline} #fgView #fgScore{font-size:46px;margin-right:6px} #fgView #fgLabel{font-size:16px;margin:0}
     #fgView #fgCard>h3,#fgView #fgIndBox,#fgView #fgSafe,#fgView #fgMeta{text-align:left}
-    #fgInds .ind{display:grid;grid-template-columns:104px minmax(0,1fr) 72px;gap:0 8px;align-items:center;min-height:30px;margin:0;padding:3px 0;border:0;cursor:pointer}
-    #fgInds .ind .top{display:contents} #fgInds .ind .top span{grid-column:1;grid-row:1;font-size:12px;text-align:left} #fgInds .ind .track{grid-column:2;grid-row:1;margin:0} #fgInds .ind .top b{grid-column:3;grid-row:1;font-size:11.5px;text-align:right}
+    #fgInds .ind{display:grid;grid-template-columns:92px minmax(0,1fr) 104px;gap:0 8px;align-items:center;min-height:30px;margin:0;padding:3px 0;border:0;cursor:pointer}
+    #fgInds .ind .top{display:contents} #fgInds .ind .top span{grid-column:1;grid-row:1;font-size:12px;text-align:left} #fgInds .ind .track{grid-column:2;grid-row:1;margin:0} #fgInds .ind .top b{grid-column:3;grid-row:1;font-size:11.5px;text-align:right;white-space:nowrap}
     #fgInds .ind small{display:none} #fgInds .ind.open small{display:block;grid-column:1/-1;grid-row:2;text-align:left}
     #frHold .frCard,html[data-theme="light"] #frHold .frCard{border:1.5px solid rgba(127,140,160,.5)}   /* 친구 테두리 진하게 */
     /* 시장 화면: 결론 먼저, 나머지는 접기 */
@@ -2279,6 +2279,12 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     .btSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
     .btSeg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px;border-radius:18px;border:2px solid transparent;background:var(--card);color:var(--txt)}
     .btSeg button.on{border-color:var(--accent2);background:rgba(90,140,255,.14)} .btSeg i{font-style:normal;font-size:26px} .btSeg b{font-size:14.5px} .btSeg small{font-size:11.5px;color:var(--sub)}
+      /* 내 자산: 총금액 · 월별 두 칸 */
+    #mmCardMe{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    #mmCardMe>*{grid-column:1/-1;order:1;min-width:0}
+    #mmCardMe>.mmHd{grid-column:auto;order:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0!important;padding:14px;border-radius:16px}
+    #mmCardMe>.mmHd>small{display:none} #mmCardMe>.mmHd .l{flex:none;max-width:100%} #mmCardMe>.mmHd .l small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #mmCardMe>.mmHd .l b{font-size:19px;white-space:nowrap}
+    #mmCardMe>.mmHd .p{font-size:14px;white-space:nowrap;padding:3px 9px;border-radius:9px;background:rgba(127,140,160,.14)}
   </style>
 </head>
 <body>
@@ -3751,7 +3757,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       tfBar.addEventListener("click", (e) => e.stopPropagation());
       more.appendChild(tfBar); more.appendChild(box);
       const loadTf = (k) => {
-        curTf = k; tfBtns.forEach((b) => b.classList.toggle("on", b.dataset.k === k)); box.textContent = "차트 불러오는 중…";
+        curTf = k; tfBtns.forEach((b) => b.classList.toggle("on", b.dataset.k === k)); box.textContent = "불러오는 중…";
         api({ action: "getBbChart", token: myToken, symbol: x.s, kind: k }).then((d) => { if (curTf !== k) return; if (d && d.ok) drawBbCandle(box, d); else { box.textContent = (d && d.msg) || "차트를 불러오지 못했어요"; loaded = false; } })
           .catch(() => { if (curTf === k) { box.textContent = "차트를 불러오지 못했어요"; loaded = false; } });
       };
@@ -4702,7 +4708,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         return;
       }
       const isHa = t.length === 2 && t[0] === "h", kind = isHa ? t[1] : t;
-      bb.style.display = "block"; bb.textContent = (isHa ? "하이킨아시" : "볼린저") + " 차트 불러오는 중…";
+      bb.style.display = "block"; bb.textContent = "불러오는 중…";
       bbGet(sym, kind).then((d) => {
         if (anaSym !== sym || anaTab !== t) return;
         if (d && d.ok) { if (isHa) drawHaCandle(bb, d); else drawBbCandle(bb, d); } else bb.textContent = (d && d.msg) || "차트를 불러오지 못했어요";
@@ -4764,7 +4770,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function addMonthTab(tfb, bW, hold, wbox, sym, aiO) {                           // AI 타점 차트에 월봉 탭 추가: 눌렀을 때만 월봉 자료를 불러옴(이미 쓰는 월봉 자료 재사용, 구글 호출 늘지 않음)
       const mbox = mkEl("div", "bbChartBox"); mbox.style.display = "none"; const bM = mkEl("button", "", "월봉"); bW.after(bM);
       [...tfb.children].forEach((b) => { if (b !== bM) b.addEventListener("click", () => { mbox.style.display = "none"; }); });
-      bM.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bM)); hold.style.display = "none"; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; mbox.style.display = "block"; if (mbox.dataset.ok) return; mbox.textContent = "차트 불러오는 중…";
+      bM.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bM)); hold.style.display = "none"; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; mbox.style.display = "block"; if (mbox.dataset.ok) return; mbox.textContent = "불러오는 중…";
         bbGet(sym, "m").then((md) => { if (md && md.ok && md.c.length >= 30) { mbox.innerHTML = drawAiChartSvg(monthlyCd(md, sym), Object.assign({}, aiO, { ichOn: false, zone: null, zs: null })); mbox.dataset.ok = "1"; } else mbox.textContent = "월봉 데이터가 부족해요 (상장 3년 미만)"; }).catch(() => { mbox.textContent = "차트를 불러오지 못했어요"; }); };
       return mbox;
     }
@@ -5172,22 +5178,19 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       $("chartBox").style.minHeight = ""; [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai")); anaGrp = "ai"; anaTf = "d"; $("chartSub").style.display = "none"; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x.dataset.f === "d"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
-      wait.textContent = "📈 차트 불러오는 중…"; wait.style.display = "block";
+      wait.textContent = "불러오는 중…"; wait.style.display = "block";
       { for (const [id, before] of [["anOvs", true], ["anFund", false]]) {                // 지난 분석 글 안에 들어가 있던 과매수 표·가치 카드가 글을 비울 때 같이 지워져 다음 분석이 멈추던 문제: 먼저 꺼내 두고, 없으면 새로 만듦
           let el = document.getElementById(id);
           if (el && pre.contains(el)) pre.parentNode.insertBefore(el, pre);
           if (!el) { el = document.createElement("div"); el.id = id; el.style.display = "none"; pre.parentNode.insertBefore(el, before ? pre : pre.nextSibling); }
         } }
-      pre.textContent = symbol + " 분석 중… (오늘 앱에서 " + nth + "번째로 연 종목)";
+      pre.textContent = "불러오는 중…";
       { const dt = document.getElementById("anDetail"); if (dt) dt.remove(); const st = $("anaStrat"); if (st) { st.textContent = ""; st.style.display = "none"; } const bbx = $("chartBb"); if (bbx) bbx.textContent = ""; }   // 이전 종목의 자세한 분석·알림 전략 등이 남아 보이지 않게 비움
       if (!box.closest("#pickSide")) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let shown = false;
       let imgDone = false, imgBtnStart = null;
       let pingEl = null, lastPing = 0, tkStop = false; const tkStart = Date.now(), tkId = setInterval(() => {                    // 기다리는 동안 몇 초 지났는지 표시
         if (seq !== analyzeSeq || tkStop || (wait.style.display === "none" && shown)) { clearInterval(tkId); if (pingEl) { pingEl.remove(); pingEl = null; } return; }
-        const sec = ((Date.now() - tkStart) / 1000).toFixed(0) + "초";
-        if (wait.style.display !== "none") wait.textContent = wait.textContent.replace(/ · \d+초$/, "") + " · " + sec;
-        if (!shown) pre.textContent = pre.textContent.replace(/ · \d+초$/, "") + " · " + sec;
         if (!shown && !tkStop && Date.now() - tkStart > 8000 && Date.now() - lastPing > 5000) {            // 8초 넘게 기다리면 5초마다 서버가 살아있는지 + 이 종목 분석이 어디서 멈췄는지 확인
           lastPing = Date.now(); const p0 = Date.now();
           if (!pingEl) { pingEl = mkEl("div", "alertHint", "🩺 서버 확인 중…"); wait.parentNode.insertBefore(pingEl, wait.nextSibling); }
@@ -5255,7 +5258,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
                 bV.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bV)); hold.style.display = "none"; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; if (vbox.parentNode) [...vbox.parentNode.children].forEach((x) => { if (x !== vbox && x.classList && x.classList.contains("bbChartBox")) x.style.display = "none"; }); vbox.style.display = "block"; if (!vbox.dataset.ok) { vbox.dataset.ok = "1"; waveFill(vbox, symbol); } };
                 tfb.appendChild(bV); tfb.addEventListener("click", (e) => { if (e.target !== bV) vbox.style.display = "none"; }); window.__wvX = vbox; } aiO._cd = r.cd; ichiApply(aiO, symbol, hold, wbox);
               bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
-              bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
+              bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "불러오는 중…";
                 bbGet(symbol, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { { const wc = weeklyCd(wd, symbol); aiO._wd = aiO._wd || wd; wbox.innerHTML = drawAiChartSvg(wc, aiO); wbox.dataset.ok = "1";
                   try { const nn = wc.c.length; let hot = false; for (let q = nn - 3; q < nn; q++) if (q >= 0 && wc.hp[q] != null && wc.hpn && wc.hpn[q] > 0) hot = true;
                     if (hot) { const cc = wd.c, m40 = cc.slice(-40).reduce((u, v) => u + v, 0) / 40, g = cc[cc.length - 1] / m40 - 1, r = g >= .6 ? [73, 50] : g >= .3 ? [62, 35] : [24, 4], ln = mkEl("div", null, "🔥 초고점 · 과거엔 13주 안에 -10% 넘게 빠진 비율 " + r[0] + "% · -20% 넘게 " + r[1] + "% (40주선 +" + Math.round(g * 100) + "% 위)"); ln.style.cssText = "margin:6px 2px;padding:8px 10px;border-radius:10px;background:rgba(255,90,106,.12);font-size:13px;font-weight:700"; wbox.appendChild(ln); } } catch (e) {} } } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
@@ -7150,7 +7153,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     // 폰 아래 탭바: 홈·스캔·커뮤·시장 + 전체(나머지 바둑판). 실제 전환은 위 탭 버튼을 대신 눌러줌
     (function () {
       const tabs = document.querySelector(".mainTabs"); if (!tabs) return;
-      const IC = { tabHome: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", tabPick: "M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM15 15l6 6", tabComm: "M4 4h16v12H9l-5 4z", tabFg: "M4 20V10M10 20V4M16 20v-8M22 20H2", tabCoin: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v10M9 9.5h5M9 14.5h5", tabBt: "M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3", tabHeat: "M3 17l6-6 4 4 8-9M15 6h6v6", tabNote: "M4 10v4l10 5V5zM18 9a4 4 0 0 1 0 6", tabReport: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", all: "M4 6h16M4 12h16M4 18h16" };
+      const IC = { tabHome: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", tabPick: "M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM15 15l6 6", tabComm: "M4 4h16v12H9l-5 4z", tabFg: "M4 20V10M10 20V4M16 20v-8M22 20H2", tabCoin: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v10M9 9.5h5M9 14.5h5", tabBt: "M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3", tabHeat: "M3 17l6-6 4 4 8-9M15 6h6v6", tabNote: "M4 10v4l10 5V5zM18 9a4 4 0 0 1 0 6", tabReport: "M6 3h9l4 4v14H6zM9 12h7M9 16h7", setBtn: "M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1", bellBtn: "M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4", all: "M4 6h16M4 12h16M4 18h16" };
       const MAIN = [["tabHome", "홈"], ["tabPick", "스캔"], ["tabComm", "커뮤"], ["tabFg", "시장"]];
       const nav = document.createElement("nav"), sheet = document.createElement("div"); nav.id = "botNav"; sheet.id = "botSheet"; document.body.append(sheet, nav);
       const btn = (id, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = id; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (IC[id] || IC.all) + '"/></svg>'; b.appendChild(document.createTextNode(label)); b.onclick = fn; return b; };
@@ -7160,6 +7163,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const add = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; sheet.appendChild(d); };
         add("bsTitle", "전체");
         [["투자", ["tabCoin", "tabBt", "tabHeat"]], ["소식", ["tabNote", "tabReport"]]].forEach(([g, ids]) => { const shown = ids.map((i) => document.getElementById(i)).filter((t) => t && !(document.body.classList.contains("easy") && (t.id === "tabBt" || t.id === "tabHeat"))); if (!shown.length) return; add("bsGrp", g); shown.forEach((t) => { const b = btn(t.id, t.textContent.replace(/^[^가-힣A-Za-z]+/, "").trim(), () => go(t.id)); if (t.classList.contains("on")) b.className = "on"; sheet.appendChild(b); }); });
+        add("bsGrp", "앱");
+        [["setBtn", "설정"], ["bellBtn", "알림"]].forEach(([id, label]) => { if ($(id)) sheet.appendChild(btn(id, label, (ev) => { ev.stopPropagation(); close(); $(id).click(); })); });
         sheet.scrollTop = 0;
         sheet.classList.add("open"); });
       nav.appendChild(all);
@@ -9190,7 +9195,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
             hold.innerHTML = drawAiChartSvg(cdv, aiO);
             const bAi = mkEl("button", "on", "일봉"), bW = mkEl("button", "", "주봉"); tfb.appendChild(bAi); tfb.appendChild(bW); aiO._cd = cdv; ichiApply(aiO, tk, hold, wbox);
             bAi.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bAi)); hold.style.display = ""; wbox.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; };
-            bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "차트 불러오는 중…";
+            bW.onclick = () => { [...tfb.children].forEach((x) => x.classList.toggle("on", x === bW)); hold.style.display = "none"; if (window.__algX) window.__algX.style.display = "none"; wbox.style.display = "block"; if (wbox.dataset.ok) return; wbox.textContent = "불러오는 중…";
               bbGet(tk, "w").then((wd) => { if (wd && wd.ok && wd.c.length >= 40) { aiO._wd = aiO._wd || wd; wbox.innerHTML = drawAiChartSvg(weeklyCd(wd, tk), aiO); wbox.dataset.ok = "1"; { const zl = wkZoneEl(wd, tk); if (zl) wbox.appendChild(zl); } } else wbox.textContent = "주봉 데이터가 부족해요"; }).catch(() => { wbox.textContent = "차트를 불러오지 못했어요"; }); };
             q.appendChild(tfb); q.appendChild(wbox); q.appendChild(addMonthTab(tfb, bW, hold, wbox, tk, aiO)); q.appendChild(hold); card.insertBefore(q, img);
             bbGet(tk, "d").then((bd) => { if (bd && bd.ok && bd.zn && hold.isConnected && bd.zn.length >= cdv.d.length) { aiO.zone = bd.zn; aiO._dd = bd; hold.innerHTML = drawAiChartSvg(cdv, aiO); } const bx = bd && bd.ok ? bbBoxOf(bd) : null; if (bx && hold.isConnected && bx.n >= cdv.d.length) { aiO.box = bx; hold.innerHTML = drawAiChartSvg(cdv, aiO); } }).catch(() => {});
