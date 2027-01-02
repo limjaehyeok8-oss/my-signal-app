@@ -8241,12 +8241,12 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const k = main.indexOf("매도:");
       if (k >= 0) { sell = main.slice(k + 3); main = main.slice(0, k); }
       else if (/55일 저가를 깨면/.test(main)) { sell = "55일 저가를 깨면"; main = main.split("55일 저가를 깨면")[0]; }
-      sell = sell.replace("20일선 기울기가 마이너스로 바뀌면", "20일선 꺾이면").replace("50일선을 깨거나 16위 밖으로 밀리면", "50일선 깨거나 16위 밖").replace("55일 저가를 깨면", "55일 저가 깨면").replace("정리", "").trim();
+      sell = sell.replace("20일선 기울기가 마이너스로 바뀌면", "20일선 꺾이면").replace(/(?:200|50)일선을 깨거나 16위 밖으로 밀리면/, "200일선 깨거나 16위 밖").replace("55일 저가를 깨면", "55일 저가 깨면").replace("정리", "").trim();
       const chips = /40주선/.test(main) ? ["40주선 돌파"] : main.split(" · ").map((t) => {
         if (/음봉에서 양봉/.test(t)) return "주봉 양봉 전환";
         if (/20일선 기울기가 오늘 처음/.test(t)) return "20일선 상승 전환";
         if (/유망 섹터/.test(t)) return "🌟 유망";
-        return t.replace(/\([^)]*\)/g, "").replace("모멘텀 방식:", "").replace("최근 1달", "1달").replace("200일선·50일선 위", "").trim();
+        return t.replace(/\([^)]*\)/g, "").replace("모멘텀 방식:", "").replace("최근 1달", "1달").replace(/200일선(?:·50일선)? 위/, "").trim();
       }).filter(Boolean);
       const box = mkEl("div", "whyBox"), row = mkEl("div", "whyRow"); box.dataset.nofold = "1";
       row.appendChild(mkEl("small", null, "🤖 " + wd));
@@ -9652,9 +9652,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function botPickList(b) {
       const L = b.id === "m" ? (b.rank && b.rank.length ? { rows: b.rank } : null) : b.list; if (!L || !L.rows) return null;
       const T = {
-        w: ["📋 봇이 고르는 목록 (주봉 양봉)", "주봉 하이킨아시가 양봉인 종목을 3개월 상승률이 높은 순서로 모았어요. 봇은 빈자리가 나면 위에서부터 사고, 음봉이 되면 팔아요."],
+        w: ["📋 봇이 고르는 목록 (주봉 양봉 · 40주선 위)", "주봉 하이킨아시가 양봉이고 40주선 위인 종목을 3개월 상승률이 높은 순서로 모았어요. 봇은 빈자리가 나면 위에서부터 사고, 주봉 종가가 40주선 아래로 끝나면 팔아요."],
         d: ["📋 봇이 고르는 목록 (1234 신호)", "🟢 신호는 오늘 두 번째 바닥 뒤 양봉이 뜬 종목이고, ⏳ 대기는 다음 봉이 양봉이면 신호가 되는 종목이에요. 봇은 빈자리가 있을 때 등급이 높은 순서로 사요. 장기 하락·횡보 종목은 빼요."],
-        m: ["📋 봇 방식으로 직접 고르기 (오늘 순위)", "200일선·50일선 위이면서 6개월 상승률이 높은 순서예요. 봇은 1~5위를 사고, 50일선을 깨거나 16위 밖으로 밀리면 정리해요."],
+        m: ["📋 봇 방식으로 직접 고르기 (이번 주 순위)", "200일선 위이면서 6개월 상승률이 높은 순서예요. 한 주에 한 번 금요일 종가로 정해요. 봇은 1~5위를 사고, 200일선을 깨거나 16위 밖으로 밀리면 정리해요."],
         v: ["📋 봇이 보는 종목 상태", "200일선보다 5% 넘게 위면 사고, 5% 넘게 아래로 내려가거나 월봉이 음봉으로 끝나면 팔아요."]
       }[b.id]; if (!T) return null;
       const key = "sigBotFold", rows = L.rows, sg = (v) => (v >= 0 ? "+" : "") + v + "%", nn = L.n || rows.length;
@@ -9669,7 +9669,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         row.onclick = () => goAna(x.s);
         const nb = mkEl("span", null, String(i + 1)); nb.style.cssText = "min-width:22px;font-weight:800;color:" + (hi ? "#3ddc97" : "var(--sub)"); row.appendChild(nb);
         row.appendChild(mkEl("b", null, x.s));
-        const M = b.id === "m" ? ["6개월 " + sg(x.m), x.m, "50일선 " + sg(x.d)] : b.id === "w" ? ["3개월 " + sg(x.m), x.m, "양봉 " + x.k + "주째"] : b.id === "v" ? [x.st + " · 3개월 " + sg(x.m), x.m, "200일선 " + sg(x.d)] : [(x.now ? "🟢 신호" : "⏳ 대기") + " · " + x.g, null, "손절선 -" + x.r + "%"];
+        const M = b.id === "m" ? ["6개월 " + sg(x.m), x.m, x.d2 != null ? "200일선 " + sg(x.d2) : ""] : b.id === "w" ? ["3개월 " + sg(x.m), x.m, "양봉 " + x.k + "주째"] : b.id === "v" ? [x.st + " · 3개월 " + sg(x.m), x.m, "200일선 " + sg(x.d)] : [(x.now ? "🟢 신호" : "⏳ 대기") + " · " + x.g, null, "손절선 -" + x.r + "%"];
         const mid = mkEl("span", M[1] == null ? null : M[1] >= 0 ? "up" : "down", M[0]); mid.style.cssText = "font-size:12.5px;margin-left:auto;text-align:right"; row.appendChild(mid);
         const rt = mkEl("span", null, M[2]); rt.style.cssText = "font-size:12px;color:var(--sub);min-width:82px;text-align:right"; row.appendChild(rt);
         const tg = []; if (heldBot.has(x.s)) tg.push("봇"); if (mine.has(x.s)) tg.push("내 보유"); if (tg.length) { const t = mkEl("span", null, tg.join("·")); t.style.cssText = "font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(61,220,151,.18);color:#3ddc97;white-space:nowrap"; row.appendChild(t); }
@@ -9708,7 +9708,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         mb._paint = () => mb._set(botMom); mb._paint();
         mb.onclick = async () => {
           const on = !botMom;
-          if (on && !confirm("모멘텀 방식을 추가할게요. 지금 있는 종목은 하나도 넣지 않아요.\n· 앞으로 새로 상승률 1~5위(200일선·50일선 위)에 들어오는 종목만 보유에 넣어요 (최대 5종목)\n· 이 방식으로 넣은 종목이 50일선을 깨거나 16위 밖으로 밀리면 보유에서 정리해요\n실제 주문은 안 나가요. 켤까요?")) return;
+          if (on && !confirm("모멘텀 방식을 추가할게요. 지금 있는 종목은 하나도 넣지 않아요.\n· 앞으로 새로 상승률 1~5위(200일선 위 · 한 주에 한 번 확인)에 들어오는 종목만 보유에 넣어요 (최대 5종목)\n· 이 방식으로 넣은 종목이 200일선을 깨거나 16위 밖으로 밀리면 보유에서 정리해요\n실제 주문은 안 나가요. 켤까요?")) return;
           mb.disabled = true; try { const r = await api({ action: "setBotMom", token: myToken, on, base: (b.rank || []).slice(0, 5).map((x) => x.s).join(",") }); if (r && r.ok) { botMom = on; botLoaded = false; loadBotFollow(); if (on) alert("모멘텀 방식이 추가되었습니다. 지금 있는 종목은 넣지 않고, 앞으로 새로 1~5위에 들어오는 종목부터 보유에 넣어요."); } else alert("저장하지 못했어요: " + ((r && r.msg) || "서버를 새 버전으로 배포했는지 확인하세요")); } catch (e) { alert("저장하지 못했어요"); }
           mb.disabled = false; mb._paint();
         };

@@ -1,10 +1,11 @@
 // ===== Bot.gs : 🤖 시뮬봇 2개 (가상 1,000만원씩, 신호를 실제처럼 따라가 보는 봇) =====
-//  · 주봉봇 : 주봉 하이킨아시가 양봉이면 들고, 음봉이 되면 팝니다.
+//  · 주봉봇 : 주봉 하이킨아시 양봉 + 40주선 위면 사고, 주봉 종가가 40주선 아래로 끝나면 팝니다. (2027-01-02 변경, 근거: data/botw_fix.py.txt)
 //  · 일봉봇 : 1234(W자) 매매. 두 번째 바닥이 첫 바닥보다 높게 끝나고 다시 양봉이 되면 사고,
 //             첫 바닥을 종가로 깨면 손절, 하이킨아시 음봉 2연속이면 팝니다.
 // 처음 한 번: setupBotTrigger 실행 (매일 아침 8시쯤 자동 기록). 규칙을 바꾸면 resetBot 으로 새로 시작하세요.
 var BOT_START_KRW = 30000000;  // 봇마다 시작 가상 자금 (원) · 5종목 × 600만원
 var BOT_V_RULE = "sma200b5lowm";
+var BOT_W_RULE = "ha40";       // 주봉봇 규칙 이름. 바꾸면 주봉봇만 새로 시작 (옛 기록은 bot_old 시트에 남김)
 var BOT_VER = "v4-3bots-60";    // 규칙·자금을 바꾸면 값을 바꿔요 → 다음 실행 때 기록을 한 번 비우고 새로 시작
 var BOT_FEE       = 0.0025;    // 수수료+환전+슬리피지 (살 때·팔 때 각각 0.25%)
 var BOT_SHEET     = "bot";
@@ -29,9 +30,9 @@ var BOT_D_LIST = ["SPY","QQQ","IWM","DIA","SMH","XLF","XLE","XLV","XLK","XLI","G
   "XOM","CVX","FCX","VST","CEG","NEE"];
 
 var BOT_DEFS = {
-  w: {name: "주봉봇", desc: "주봉 하이킨아시 양봉이면 보유, 음봉이 되면 매도", max: BOT_W_MAX},
+  w: {name: "주봉봇", desc: "주봉 하이킨아시 양봉이면서 40주선 위인 종목을 3개월 상승률 순으로 사고, 주봉 종가가 40주선 아래로 끝나면 매도", max: BOT_W_MAX},
   d: {name: "일봉봇 (1234·W자)", desc: "W자 두 번째 바닥이 첫 바닥보다 높고 다시 양봉이 되면 매수 (장기 하락·횡보 · 월봉 하이킨아시 음봉 · 최근 13주 내 52주 신저가 종목은 사지 않음) · 이익이 위험폭(매수가−손절선)의 2배(2R)가 되면 절반 팔고, 나머지는 종가가 20일선 아래로 내려가면 매도", max: BOT_D_MAX},
-  m: {name: "모멘텀봇", desc: "200일·50일선 위에서 최근 6개월 상승률이 가장 강한 종목 5개를 들고, 50일선을 깨거나 순위가 15위 밖으로 밀리면 매도", max: BOT_M_MAX},
+  m: {name: "모멘텀봇", desc: "200일선 위에서 최근 6개월 상승률이 가장 강한 종목 5개를 들고, 200일선을 깨거나 순위가 15위 밖으로 밀리면 매도 (한 주에 한 번, 금요일 종가로 판단)", max: BOT_M_MAX},
   v: {name: "레버리지봇 (200일선)", desc: "TQQQ·SOXL 중 200일선 +5% 위로 올라선 종목을 3개월 상승률 순으로 최대 2개 보유하고, 200일선 −5% 아래로 내려가면 매도, 월봉 하이킨아시 음봉이 마감되면 무조건 매도 (선 근처 횡보 구간에서는 사고팔지 않아요). 추가로 주봉 초저점(🍀)이 뜨면 200일선 아래라도 사서 주봉 RSI가 60을 넘을 때까지 들고 가요. 신호가 뜰 때마다 알림 (2010~2026 백테스트에서 VIDYA·선 하나 기준보다 좋았던 규칙)", max: BOT_V_MAX}
 };
 
@@ -64,6 +65,13 @@ function botWeeklyHa(dates, o, h, l, c, lastDone) {
   var g = botHaGreen(wo, wh, wl, wc);
   if (!lastDone) { end.pop(); g.pop(); }
   return {end: end, green: g};
+}
+// 마지막으로 끝난 주의 종가와 40주선. 40주가 안 되면 null
+function botWeek40(d, lastDone) {
+  var wc = [], cur = null;
+  for (var i = 0; i < d.c.length; i++) { var k = botWeekKey(d.dates[i]); if (k !== cur) { cur = k; wc.push(d.c[i]); } else wc[wc.length - 1] = d.c[i]; }
+  if (!lastDone) wc.pop();
+  var ma = botSma(wc, 40); return ma == null ? null : {c: wc[wc.length - 1], ma: ma, up: wc[wc.length - 1] > ma};
 }
 // 1234(W자): i번째 봉이 "4번(두 번째 바닥 뒤 첫 양봉)"이면 {l1: 첫 바닥, l2: 두 번째 바닥}, 아니면 null
 //   1번 = 하락(음봉 3개 이상) 끝의 첫 바닥,  2번 = 반등(양봉 2개 이상),  3번 = 다시 눌림(음봉),  4번 = 다시 양봉
@@ -145,12 +153,13 @@ function _botDecideWeekly(st, data, day, weekDone) {
     if (w.green.length < 20) return;
     var green = w.green[w.green.length - 1];
     var held = st.pos.some(function (p) { return p.s === s; });
-    if (held && !green) { orders.push({act: "sell", s: s, why: "주봉 하이킨아시 음봉 전환"}); selling++; }
-    if (!held && green && !_botNoBuy(d)) { var n = d.c.length; cands.push({s: s, mom: n > 65 ? d.c[n - 1] / d.c[n - 66] - 1 : 0}); }   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
+    var w40 = botWeek40(d, weekDone); if (!w40) return;
+    if (held && !w40.up) { orders.push({act: "sell", s: s, why: "주봉 종가가 40주선(" + w40.ma.toFixed(2) + ") 아래로 마감"}); selling++; }
+    if (!held && green && w40.up && !_botNoBuy(d)) { var n = d.c.length; cands.push({s: s, mom: n > 65 ? d.c[n - 1] / d.c[n - 66] - 1 : 0}); }   // 장기 하락·횡보 종목은 새로 사지 않음 (이미 산 종목은 원래 규칙대로 매도)
   });
   var slots = BOT_W_MAX - st.pos.length + selling;                  // 동시에 최대 BOT_W_MAX종목만 보유 → 양봉 종목이 많으면 최근 3개월 상승이 큰 순서로
   cands.sort(function (a, b) { return b.mom - a.mom; });
-  cands.slice(0, Math.max(0, slots)).forEach(function (c) { orders.push({act: "buy", s: c.s, why: "주봉 하이킨아시 양봉 (최근 3개월 강한 순)"}); });
+  cands.slice(0, Math.max(0, slots)).forEach(function (c) { orders.push({act: "buy", s: c.s, why: "주봉 하이킨아시 양봉 · 40주선 위 (최근 3개월 강한 순)"}); });
   return orders;
 }
 // 1234(W자) 타점 등급 (백테스트: 우량주 86개 · 2R 절반 익절+20일선 매도 기준)
@@ -311,14 +320,14 @@ function _botDecideVidya(st, data, day, weekDone, monthDone) {   // 200일선 ±
 }
 
 // 📋 봇마다 "지금 고르는 목록" (화면 표시용 · 이미 받은 시세로만 계산해서 구글 호출이 안 늘어남). 모멘텀봇은 st.rank 를 그대로 씀
-var BOT_LIST_V = 2;                                                  // 목록 고르는 규칙을 바꾸면 값을 올림 → 앱을 열 때 한 번 새로 만듦
+var BOT_LIST_V = 3;                                                  // 목록 고르는 규칙을 바꾸면 값을 올림 → 앱을 열 때 한 번 새로 만듦
 function _botList(id, st, data, day, weekDone) {
   var rows = [], ok = function (s, n) { var d = data[s]; return d && d.c.length >= n && d.dates[d.dates.length - 1] === day ? d : null; };
   if (id === "w") {                                                  // 주봉 하이킨아시 양봉인 종목 · 3개월 상승률 순 (봇이 사는 순서와 같음)
     BOT_W_LIST.forEach(function (s) {
       var d = ok(s, 60); if (!d) return;
       var g = botWeeklyHa(d.dates, d.o, d.h, d.l, d.c, weekDone).green, n = d.c.length, k = 0;
-      if (g.length < 20 || _botNoBuy(d)) return;                       // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
+      var w40 = botWeek40(d, weekDone); if (g.length < 20 || !w40 || !w40.up || _botNoBuy(d)) return;                       // 봇이 안 사는 장기 하락·횡보 종목은 목록에서도 뺌
       while (k < g.length && g[g.length - 1 - k]) k++;
       if (k) rows.push({s: s, m: n > 65 ? Number(((d.c[n - 1] / d.c[n - 66] - 1) * 100).toFixed(1)) : 0, k: k});
     });
@@ -342,30 +351,33 @@ function _botList(id, st, data, day, weekDone) {
   return {v: BOT_LIST_V, at: day, n: rows.length, rows: rows.slice(0, 20)};
 }
 
-// 모멘텀 로테이션: 200일선·50일선 위 + 6개월 수익률 양수인 종목 중 상승률 순위. 상위 5개를 들고, 50일선 이탈이나 15위 밖이면 매도
+// 모멘텀 로테이션: 200일선 위 + 6개월 수익률 양수인 종목 중 상승률 순위. 상위 5개를 들고, 200일선 이탈이나 15위 밖이면 매도. 한 주에 한 번(그 주 마지막 종가)만 판단 (2027-01-02 변경, 근거: data/bots_fix.py.txt)
 function botSma(c, n) { if (c.length < n) return null; var t = 0; for (var i = c.length - n; i < c.length; i++) t += c[i]; return t / n; }
-function _botDecideMomentum(st, data, day) {
+function _botDecideMomentum(st, data, day, weekDone) {
+  var wkKey = botWeekKey(day);
+  if (!weekDone && st.mwk != null && st.mwk >= wkKey - 1) return [];   // 주중에는 판단하지 않음 (지난주 판단을 놓쳤거나 처음이면 바로 판단)
+  st.mwk = weekDone ? wkKey : wkKey - 1; st.mday = day;
   var ranked = [], rankOf = {}, info = {};
   BOT_W_LIST.concat(BOT_D_LIST).forEach(function (s) {
     if (info[s] !== undefined) return;
     var d = data[s]; info[s] = null;
     if (!d || d.c.length < 210 || d.dates[d.dates.length - 1] !== day) return;
-    var n = d.c.length, p = d.c[n - 1], s50 = botSma(d.c, 50), s200 = botSma(d.c, 200), mom = p / d.c[n - 127] - 1;
-    info[s] = {p: p, s50: s50, mom: mom, ok: p > s50 && p > s200 && mom > 0};
+    var n = d.c.length, p = d.c[n - 1], s200 = botSma(d.c, 200), mom = p / d.c[n - 127] - 1;
+    info[s] = {p: p, s200: s200, mom: mom, ok: p > s200 && mom > 0};
     if (info[s].ok) ranked.push(s);
   });
   ranked.sort(function (a, b) { return info[b].mom - info[a].mom; });
   ranked.forEach(function (s, i) { rankOf[s] = i + 1; });
-  st.rank = ranked.slice(0, 20).map(function (s) { return {s: s, m: Number((info[s].mom * 100).toFixed(0)), d: Number(((info[s].p / info[s].s50 - 1) * 100).toFixed(1)), p: Number(info[s].p.toFixed(2))}; });   // 사람이 직접 따라 살 수 있게 순위표를 같이 보여줌
+  st.rank = ranked.slice(0, 20).map(function (s) { return {s: s, m: Number((info[s].mom * 100).toFixed(0)), d2: Number(((info[s].p / info[s].s200 - 1) * 100).toFixed(1)), p: Number(info[s].p.toFixed(2))}; });   // 사람이 직접 따라 살 수 있게 순위표를 같이 보여줌
   var orders = [], selling = 0;
   st.pos.forEach(function (p) {
     var f = info[p.s]; if (!f) return;
-    var why = !f.ok ? (f.p <= f.s50 ? "50일선 이탈" : "추세 약화 (200일선·6개월 수익률)") : rankOf[p.s] > 15 ? "상승률 순위 " + rankOf[p.s] + "위로 밀림" : "";
+    var why = !f.ok ? (f.p <= f.s200 ? "200일선 이탈" : "추세 약화 (6개월 수익률 마이너스)") : rankOf[p.s] > 15 ? "상승률 순위 " + rankOf[p.s] + "위로 밀림" : "";
     if (why) { orders.push({act: "sell", s: p.s, why: why}); selling++; }
   });
   var slots = BOT_M_MAX - st.pos.length + selling;
   ranked.filter(function (s) { return !st.pos.some(function (p) { return p.s === s; }); }).slice(0, Math.max(0, slots)).forEach(function (s) {
-    orders.push({act: "buy", s: s, why: "상승률 " + rankOf[s] + "위 (6개월 +" + (info[s].mom * 100).toFixed(0) + "%) · 200·50일선 위"});
+    orders.push({act: "buy", s: s, why: "상승률 " + rankOf[s] + "위 (6개월 +" + (info[s].mom * 100).toFixed(0) + "%) · 200일선 위"});
   });
   return orders;
 }
@@ -394,6 +406,11 @@ function botRun() {
     var res = [], botMsgs = [], vSignals = [], vWeak = [], vTops = [];
 
     if (m.v_state && m.v_state.rule !== BOT_V_RULE) { ["state", "eq", "log", "closed"].forEach(function (k) { delete m["v_" + k]; }); }   // 규칙이 바뀐 레버리지봇만 새로 시작
+    if (m.w_state && m.w_state.rule !== BOT_W_RULE) {                  // 규칙이 바뀐 주봉봇만 새로 시작. 옛 기록을 먼저 bot_old 시트에 남기고, 남기지 못하면 지우지 않음
+      var ss0 = getSheet().getParent(), so = ss0.getSheetByName("bot_old") || ss0.insertSheet("bot_old");
+      ["state", "eq", "log", "closed"].forEach(function (k) { if (m["w_" + k]) so.appendRow([day, "w_" + k, JSON.stringify(m["w_" + k])]); });
+      ["state", "eq", "log", "closed"].forEach(function (k) { delete m["w_" + k]; });
+    }
     ["w", "d", "m", "v"].forEach(function (id) {
       var def = BOT_DEFS[id];
       var st = m[id + "_state"] || {start: "", cash: BOT_START_KRW, pos: [], pend: [], last: "", spy0: null, fx0: null};
@@ -405,6 +422,7 @@ function botRun() {
       var bar = function (s) { var d = data[s]; if (!d) return null; var n = d.c.length - 1; return d.dates[n] === day ? {open: d.o[n], close: d.c[n]} : null; };
 
       if (id === "v") st.rule = BOT_V_RULE;
+      if (id === "w") st.rule = BOT_W_RULE;
       if (!st.start) { st.start = day; st.spy0 = spyC; st.fx0 = fx; }
       else {
         st.pend.sort(function (a, b) { return (a.act === "sell" ? 0 : 1) - (b.act === "sell" ? 0 : 1); });
@@ -441,7 +459,7 @@ function botRun() {
       var total = st.cash;
       st.pos.forEach(function (p) { var b = bar(p.s); if (b) p.px = b.close; total += p.qty * p.px * fx; });
       eq.push({d: day, v: Math.round(total), b: Math.round(BOT_START_KRW * (spyC * fx) / (st.spy0 * st.fx0))});
-      st.pend = id === "w" ? _botDecideWeekly(st, data, day, weekDone) : id === "m" ? _botDecideMomentum(st, data, day) : id === "v" ? _botDecideVidya(st, data, day, weekDone, monthDone) : _botDecideDaily(st, data, day);
+      st.pend = id === "w" ? _botDecideWeekly(st, data, day, weekDone) : id === "m" ? _botDecideMomentum(st, data, day, weekDone) : id === "v" ? _botDecideVidya(st, data, day, weekDone, monthDone) : _botDecideDaily(st, data, day);
       st.pend.forEach(function (o) { var d = data[o.s]; if (d) o.px = Number(d.c[d.c.length - 1].toFixed(2)); });   // 예정 주문에 기준 종가를 같이 저장 (이미 받은 값이라 호출 안 늘어남)
       try { st.list = _botList(id, st, data, day, weekDone); } catch (e) { Logger.log("봇 목록 실패: " + e); }
       st.last = day; st.fx = fx;
@@ -456,7 +474,7 @@ function botRun() {
       res.push(id + ":ok");
     });
     _botSaveAll(m);
-    try { botFollowMomentum((m.m_state || {}).rank); } catch (e) { Logger.log("모멘텀 자동 매수 실패: " + e); }   // 🚀 모멘텀 방식 자동 매수 켠 사람들 보유 목록 갱신
+    try { if ((m.m_state || {}).mday === day) botFollowMomentum(m.m_state.rank); } catch (e) { Logger.log("모멘텀 자동 매수 실패: " + e); }   // 🚀 모멘텀 방식 자동 매수 켠 사람들 보유 목록 갱신
     try {                                                            // 🤖 레버리지봇 매수·매도 신호 알림
       if (vSignals.length) {
         var vb = vSignals.filter(function (o) { return o.act === "buy"; }), vs = vSignals.filter(function (o) { return o.act === "sell"; });
@@ -518,7 +536,7 @@ function getBot(token) { _UF_BYPASS = true; try { return _getBotInner(token); } 
 function _getBotInner(token) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   var m = _botLoadAll();
-  if (!m.v_state || m.v_state.rule !== BOT_V_RULE || ["w", "d", "v"].some(function (k) { var x = m[k + "_state"]; return x && x.start && (!x.list || x.list.v !== BOT_LIST_V); })) {              // 봇 목록이 아직 없거나 레버리지봇이 새 규칙으로 아직 시작 안 했으면 지금 바로 한 번 돌림 (1분에 한 번만)
+  if (!m.v_state || m.v_state.rule !== BOT_V_RULE || (m.w_state && m.w_state.rule !== BOT_W_RULE) || ["w", "d", "v"].some(function (k) { var x = m[k + "_state"]; return x && x.start && (!x.list || x.list.v !== BOT_LIST_V); })) {              // 봇 목록이 아직 없거나 레버리지봇이 새 규칙으로 아직 시작 안 했으면 지금 바로 한 번 돌림 (1분에 한 번만)
     try {
       var cc = CacheService.getScriptCache();
       if (!cc.get("botKick")) { cc.put("botKick", "1", 60); botRun(); m = _botLoadAll(); }
@@ -530,7 +548,7 @@ function _getBotInner(token) {
 }
 
 // 보유 종목별 캔들 + 기준선 + 매매 표시 (10분 캐시)
-var BOT_LINE = {w: {n: 100, label: "100일선(≈20주)"}, d: {n: 0, label: "손절선"}, m: {n: 50, label: "50일선"}, v: {n: 200, label: "200일선"}};
+var BOT_LINE = {w: {n: 200, label: "200일선(≈40주선)"}, d: {n: 0, label: "손절선"}, m: {n: 200, label: "200일선"}, v: {n: 200, label: "200일선"}};
 var BOT_V_SHOW = ["TQQQ", "SOXL"];
 function _botAttachCharts(bots, m) {
   var need = {};

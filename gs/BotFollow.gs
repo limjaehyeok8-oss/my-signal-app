@@ -308,8 +308,8 @@ function botFollowRun(out) {
 }
 
 
-// 🚀 모멘텀 방식 자동 매수: 모멘텀봇이 매일 매기는 순위(200·50일선 위 + 6개월 상승률)대로 내 보유 목록을 관리해요.
-// 1~5위 중 내가 안 들고 있는 종목을 빈 칸만큼 넣고, 내가 넣어 둔 종목이 15위 밖으로 밀리거나 추세가 약해지면(50일선 이탈 등) 정리해요. 봇이 들고 있는 종목을 복사하는 게 아니라 같은 규칙으로 따로 고르는 거예요.
+// 🚀 모멘텀 방식 자동 매수: 모멘텀봇이 한 주에 한 번 매기는 순위(200일선 위 + 6개월 상승률)대로 내 보유 목록을 관리해요.
+// 1~5위 중 내가 안 들고 있는 종목을 빈 칸만큼 넣고, 내가 넣어 둔 종목이 15위 밖으로 밀리거나 추세가 약해지면(200일선 이탈 등) 정리해요. 봇이 들고 있는 종목을 복사하는 게 아니라 같은 규칙으로 따로 고르는 거예요.
 function botFollowMomentum(rank) {
   if (!rank || !rank.length) return 0;
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
@@ -331,7 +331,7 @@ function botFollowMomentum(rank) {
         if (!(hold[d] && hold[d][s])) { setBotFollow(b.t, s, false); return; }                    // 직접 정리한 종목
         if (rankOf[s] && rankOf[s] <= 15) { nMom++; return; }
         var rm = removeHolding(b.t, s, true);
-        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, null); lines.push("🔴 " + s + (rankOf[s] ? " 상승률 순위 " + rankOf[s] + "위로 밀림" : " 추세 약화(50일선 이탈 등)") + " → 보유에서 정리"); }
+        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, null); lines.push("🔴 " + s + (rankOf[s] ? " 상승률 순위 " + rankOf[s] + "위로 밀림" : " 추세 약화(200일선 이탈 등)") + " → 보유에서 정리"); }
         else nMom++;
       } catch (e) { nMom++; }
     });
@@ -345,7 +345,7 @@ function botFollowMomentum(rank) {
       if (b.base[s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        if (ad && ad.ok) { setBotFollow(b.t, s, true, "mom", "모멘텀 방식: 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) · 200일선·50일선 위 · 매도: 50일선을 깨거나 16위 밖으로 밀리면 정리"); (hold[d] = hold[d] || {})[s] = 1; nMom++; acted++; _bfLog(b.t, "buy", s, x.p); lines.push("🟢 " + s + " 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
+        if (ad && ad.ok) { setBotFollow(b.t, s, true, "mom", "모멘텀 방식: 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) · 200일선 위 · 매도: 200일선을 깨거나 16위 밖으로 밀리면 정리"); (hold[d] = hold[d] || {})[s] = 1; nMom++; acted++; _bfLog(b.t, "buy", s, x.p); lines.push("🟢 " + s + " 상승률 " + (k + 1) + "위 (6개월 +" + x.m + "%) → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
     if (lines.length) { try { var c = cur[d] || {t: b.t, paused: false}; if (!c.paused) sendToToken(c.t, "🚀 모멘텀 방식 · " + lines.length + "건", lines.join("\n") + "\n(목록만 바뀜 · 주문은 직접)"); } catch (e) {} }
