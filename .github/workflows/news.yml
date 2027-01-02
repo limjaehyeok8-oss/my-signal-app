@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/news_snap.py", ".github/workflows/news.yml"]
+    paths: ["tools/news_snap.py", "tools/news_imp.py", "tools/news_imp_examples.json", ".github/workflows/news.yml"]
   schedule:
     - cron: "23 */2 * * *"   # 2시간마다
 permissions:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,6 +22,20 @@ jobs:
       - run: |
           git fetch -q origin snapdata && git show FETCH_HEAD:news.json > /tmp/old.json || true
           python tools/news_snap.py /tmp/old.json
+      - uses: actions/cache@v4                     # 모델(약 2GB)은 한 번 받아 두고 다시 씀
+        with:
+          path: /tmp/ollama
+          key: ollama-qwen2.5-3b
+      - name: 작은 AI 모델로 중요도 매기기 (러너 안에서만, 실패해도 새 소식은 올라감)
+        continue-on-error: true
+        timeout-minutes: 16
+        run: |
+          mkdir -p /tmp/ollama
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -v /tmp/ollama:/root/.ollama ollama/ollama
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 2; done
+          docker exec ollama ollama pull qwen2.5:3b
+          sudo chmod -R a+rwX /tmp/ollama
+          python tools/news_imp.py /tmp/old.json
       - name: snapdata 가지에 news.json 만 추가 (다른 파일은 그대로, 그사이 바뀌었으면 다시 시도)
         run: |
           git config user.name "github-actions[bot]"

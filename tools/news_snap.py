@@ -14,6 +14,7 @@ F = [("yt", "3년후 연구소", "https://www.youtube.com/feeds/videos.xml?chann
      ("mk", "한국경제", "https://www.hankyung.com/feed/finance", MK), ("mk", "연합인포맥스", "https://news.einfomax.co.kr/rss/allArticle.xml", MK),
      ("co", "블록미디어", "https://www.blockmedia.co.kr/feed", None),
      ("pq", "CISA", "https://www.cisa.gov/news.xml", PQ), ("pq", "Bitcoin Optech", "https://bitcoinops.org/feed.xml", re.compile(r"^(?!.*Podcast)")), ("pq", "블록미디어", "https://www.blockmedia.co.kr/feed", re.compile("양자"))]
+DESC = {}   # 중요도 판단용 설명 글. 그때만 쓰고 news.json 에는 저장하지 않음
 F_OK = {(k, s): ok for k, s, u, ok in F}
 def ts(s):
     s = (s or "").strip()
@@ -33,7 +34,7 @@ def parse(raw, src, ok):
             if k == "link" and not v: v = c.get("href") or ""
             d.setdefault(k, v)
         t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", html.unescape(d.get("title", ""))))).strip(); u = d.get("link", ""); w = ts(d.get("pubDate") or d.get("published") or d.get("updated") or d.get("date"))
-        if t and w and re.match(r"https?://", u) and w < time.time() + 86400 and (ok is None or ok.search(t)): out.append({"t": t[:140], "u": u.replace("http://", "https://", 1), "s": src, "d": w})
+        if t and w and re.match(r"https?://", u) and w < time.time() + 86400 and (ok is None or ok.search(t)): u = u.replace("http://", "https://", 1); out.append({"t": t[:140], "u": u, "s": src, "d": w}); DESC[u] = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(next(((c.text or "") for c in e.iter() if c.tag.split("}")[-1] in ("description", "summary") and (c.text or "").strip()), ""))))).strip()[:600]
     return out
 def one(a):
     k, src, u, ok = a
@@ -55,5 +56,5 @@ def main(old):
             seen.update((x["t"], x["u"])); per[x["s"]] = per.get(x["s"], 0) + 1; z.append(x)
         R[k] = z[:16 if k == "yt" else 10]; print(k, len(R[k]), R[k][0] if R[k] else "없음")
     if all(v is None for _, _, v in got): sys.exit("하나도 못 받아서 저장 안 함")
-    os.makedirs("sd", exist_ok=True); json.dump(R, open("sd/news.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    os.makedirs("sd", exist_ok=True); json.dump(R, open("sd/news.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); json.dump(DESC, open("sd/desc.json", "w", encoding="utf-8"), ensure_ascii=False)
 if __name__ == "__main__": sys.stdout.reconfigure(encoding="utf-8"); main(sys.argv[1])
