@@ -9008,6 +9008,10 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       paintBestPick(box, have);
     }
     // 🎯 이것만 보세요: 추천이 너무 많아서, 매수 신호 종목 중 오래 센 순(6개월 상승률)으로 3개만 맨 위에. 안 산 종목만
+    // 시장(S&P500)이 200일선 위인지. 깃허브에 저장된 값이라 구글 호출 없음. 눈 학습 600장에서 산 시기(시장 하락기)가 차트 모양보다 결과를 크게 갈랐음
+    let mkUp = null, mkAt = 0;
+    async function loadMk() { if (Date.now() - mkAt < 900000) return; mkAt = Date.now(); try { const sp = await (await fetch("https://raw.githubusercontent.com/limjaehyeok8-oss/my-signal-app/snapdata/ch/SPY.json?t=" + Math.floor(Date.now() / 900000))).json(), c = sp.c; if (c.length >= 200) mkUp = c[c.length - 1] > c.slice(-200).reduce((a, v) => a + v, 0) / 200; const b = $("mkLine"); if (b) mkText(b); } catch (e) {} }
+    function mkText(b) { b.textContent = mkUp === null ? "" : mkUp ? "✅ 시장(S&P500)이 200일선 위" : "⚠️ 시장(S&P500)이 200일선 아래 · 지금은 새로 안 사는 게 나아요"; b.style.cssText = "font-size:12.5px;margin:0 0 4px;color:" + (mkUp === false ? "#ff9f43" : "var(--sub)") + (mkUp === false ? ";font-weight:700" : ""); }
     function paintTop3(have) {
       const td = $("todayRec"); if (!td) return;
       let hb = $("top3"); if (!hb) { hb = mkEl("div"); hb.id = "top3"; td.parentNode.insertBefore(hb, $("todayTabs") || td); }
@@ -9017,6 +9021,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (!list.length) return;
       const box = mkEl("div"); box.style.cssText = "background:var(--card);border-radius:22px;padding:16px 14px 8px;margin:4px 0 12px";
       const h = mkEl("div", null, "🎯 이것만 보세요"); h.style.cssText = "font-size:16px;font-weight:800;margin-bottom:4px"; box.appendChild(h);
+      const mk = mkEl("div"); mk.id = "mkLine"; mkText(mk); box.appendChild(mk); loadMk();
       list.forEach((x, i) => {
         const row = mkEl("div"); row.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer" + (i ? ";border-top:1px solid var(--line)" : "");
         const no = mkEl("b", null, String(i + 1)); no.style.cssText = "width:16px;color:var(--sub)";
