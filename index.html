@@ -2446,17 +2446,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       #pickView .perRow, #pickView .pkGrpBox, #pickView .scLink { max-width: 760px; }
       /* 시장 흐름 히트맵: 홈과 같은 업종별 큰 지도 */
       #heatN { display: none; } #heatView .hsTwo { display: none; } #heatView .heatSide { width: 340px; max-height: calc(100vh - 190px); }
-      /* 내 종목: 왼쪽 내 자산, 오른쪽 보유 종목 */
       #botBody .botNote, #simView .botNote { text-align: left; }
     }
     @media (min-width: 1680px) {
       #botBody .botSlider { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #setView { columns: 3; }
-      #homeView { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) !important; }
-      #holdingsBox .blk:has(> #mmCardMe) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-content: start; grid-template-rows: 54px; }
-      .blk:has(> #mmCardMe) > #holdCard { grid-row: 1 / span 2; margin-top: 0 !important; } .blk:has(> #mmCardMe) > #mmCardMe { align-self: start; margin-top: 0 !important; } .blk:has(> #mmCardMe) > #mmCardMe, .blk:has(> #mmCardMe) > #holdCard, .blk:has(> #mmCardMe) > #holdCard > * { border-radius: 18px !important; } .blk:has(> #mmCardMe) > .secHead:first-child { margin: 0 !important; align-self: center; }
-      .blk:has(> #mmCardMe) > * { grid-column: 2; min-width: 0; } .blk:has(> #mmCardMe) > .secHead:first-child, .blk:has(> #mmCardMe) > #mmCardMe { grid-column: 1; } .blk:has(> #mmCardMe) > .secHead:first-child { grid-row: 1; } .blk:has(> #mmCardMe) > #mmCardMe { grid-row: 2 / span 12; } .blk:has(> #mmCardMe) > #mmCardMe + .secHead { grid-row: 1; margin-top: 0 !important; align-self: center; }
-      #todayRec .recGrid, #wList .wGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 22px !important; align-items: start; }
     }
   </style>
 </head>
@@ -7481,7 +7475,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const pages = [...sl.querySelectorAll(".pg")], btns = [...nav.children];
       let cur = 0;
       const hm = $("heatMap2"), dockMap = () => {                                         // PC 홈 히트맵 탭이면 지도를 오른쪽 큰 칸으로, 아니면 제자리로
-        const on = window.innerWidth >= 1280, h = $("pcHint"), w = document.querySelector("#homeHeat .heatWrap"); if (!hm || !h || !w || (hm.parentNode === h) === on) return;
+        const on = cur === 4 && window.innerWidth >= 1280, h = $("pcHint"), w = document.querySelector("#homeHeat .heatWrap"); if (!hm || !h || !w || (hm.parentNode === h) === on) return;
         h.classList.toggle("map", on); if (on) h.appendChild(hm); else w.prepend(hm); paintHeat("heatBox2", "heatSub2"); if (on) loadHeatSec().then(() => paintHeat("heatBox2", "heatSub2")); };
       const fit = () => { sl.style.height = pages[cur].offsetHeight + "px"; };
       const ro = new ResizeObserver(fit); pages.forEach((p) => ro.observe(p));
@@ -7489,7 +7483,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       sl.addEventListener("scroll", mark, { passive: true });
       const go = (i) => { cur = i; btns.forEach((b, k) => b.classList.toggle("on", k === i)); sl.scrollTo({ left: sl.clientWidth * i, behavior: "instant" }); fit(); setTimeout(dockMap, 0); };      // 누르면 바로 바뀜 (부드럽게 넘기면 종목이 많은 화면에서 몇 초 멈춰 보였음)
       btns.forEach((b, i) => { b.onclick = () => go(i); });
-      window.addEventListener("resize", () => { dockMap(); fit(); }); fit(); setTimeout(dockMap, 0);      // PC: 오른쪽 빈칸에는 종목을 고르기 전까지 시장 지도
+      window.addEventListener("resize", () => { dockMap(); fit(); }); fit();
     })();
 
     // ================= 백테스트 탭 =================
