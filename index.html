@@ -2096,6 +2096,10 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 .cgT b{display:block;font-size:13px;margin-bottom:4px}
 .cgT span{display:block;font-size:12.5px;opacity:.75}
 #analysis #analysisText .anTop{padding-right:54px!important}   /* 오른쪽 위 ✕ 버튼이 가격을 가리지 않게 */
+/* 🔰 쉬운 화면: 처음 쓰는 사람에게 꼭 필요한 것만 (설정 > 화면 복잡도 > 자세히 로 원래대로) */
+body.easy #tabPick, body.easy #tabComm, body.easy #tabBt, body.easy #tabHeat, body.easy #pgNav button:nth-child(n+4) { display: none !important; }
+body.easy #todayRec > :not(.keepEasy) { display: none !important; }
+body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !important; }
 </style>
 </head>
 <body>
@@ -2290,6 +2294,9 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       <div class="setOpts" id="themeOpts">
         <button data-m="dark">다크</button><button data-m="light">화이트</button><button data-m="auto">기기</button>
       </div>
+    </div>
+    <div class="setLine"><h4>화면 복잡도</h4>
+      <div class="setOpts" id="easyOpts"><button data-e="1">🔰 쉽게</button><button data-e="0">자세히</button></div>
     </div>
     <div class="setLine"><h4>등락 색</h4>
       <div class="setOpts" id="udOpts"><button data-v="kr">빨강/파랑</button><button data-v="us">초록/빨강</button><button data-v="cb">색약</button></div>
@@ -2527,6 +2534,11 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       bar.appendChild(b); bar.appendChild(hint); host.parentNode.insertBefore(bar, host);
       { const sum = $("holdSum"), sort = $("sortBtn"); if (sum && sort) { const card = mkEl("div"); card.id = "holdCard"; const top = mkEl("div", "hcTop"), lb = mkEl("span", null, "보유 종목"); lb.id = "holdCnt"; const old = sort.closest(".secHead"); top.appendChild(lb); top.appendChild(sort); card.appendChild(top); sum.parentNode.insertBefore(card, sum); card.appendChild(sum); card.appendChild(bar); if (old) old.style.display = "none"; updateSummary(); } }
     } catch (e) {} }, 0);
+    // 🔰 쉬운 화면: 처음 쓰는 사람은 기본으로 켜지고, 예전부터 쓰던 사람은 그대로(자세히). 설정에서 바꿈
+    function easyOn() { try { const v = localStorage.getItem("sigEasy"); if (v === "1") return true; if (v === "0") return false; return !(localStorage.getItem("sigHold") || localStorage.getItem("sigRecNudge") || localStorage.getItem("sigPicks")); } catch (e) { return false; } }
+    function easyApply() { const on = easyOn(); document.body.classList.toggle("easy", on); document.querySelectorAll("#easyOpts button").forEach((b) => b.classList.toggle("on", (b.dataset.e === "1") === on)); }
+    document.querySelectorAll("#easyOpts button").forEach((b) => { b.onclick = () => { try { localStorage.setItem("sigEasy", b.dataset.e); } catch (e) {} easyApply(); }; });
+    easyApply();
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyjHP1DGPoYL9njJb_ok6WnpKTUaLUObZjFwqLGa8JJR8mS5roAqb6F0h_MAobuVSTz-g/exec";
 
     // 파이어베이스(푸시)는 화면을 막지 않게 뒤에서 불러옴 → 종목 목록은 먼저 뜸
@@ -8623,6 +8635,7 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
       const box = $("todayRec"); if (!box) return;
       const rank = (e) => { const h = e.querySelector("h3"), t = h ? h.textContent : ""; const i = REC_ORDER.findIndex((k) => t.indexOf(k) !== -1); return i < 0 ? 99 : i; };
       const kids = [...box.children], sorted = kids.slice().sort((a, b) => rank(a) - rank(b));
+      kids.forEach((e) => e.classList.toggle("keepEasy", rank(e) === 0));   // 쉬운 화면: 💡 추천 종목 박스만 남김
       if (sorted.every((e, i) => e === kids[i])) return;
       sorted.forEach((e) => box.appendChild(e));
     }
