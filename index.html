@@ -2412,6 +2412,53 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     .bigGrid em{font-style:normal;font-size:12px;font-weight:800;color:var(--sub)} .bigGrid em.good{color:#34d399} .bigGrid em.bad{color:#f87171}
     .bigGrid svg{display:block;width:100%;height:34px;margin-top:4px}
   </style>
+<style id="pcWide">
+    /* 💻 PC 넓은 화면: 폰처럼 한 줄로 쌓지 않고 나란히 */
+    @media (min-width: 1280px) {
+      /* 덮는 창(시뮬봇·설정·알림·눈 학습)도 왼쪽 메뉴는 그대로 보이게, 스크롤바는 하나만 */
+      body .botView, body #eyeView { left: 216px !important; padding: 0 24px 40px 10px; }
+      body #eyeView { padding: 0; }
+      body:has(.botView[style*="block"]) { overflow: hidden; }
+      body .botView > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
+      body .botView .botTop { justify-content: flex-start !important; gap: 14px; } body .botView .botTop button { display: none; } body .botView .botTop b { font-size: 22px; padding: 12px 0; } body .botView .botTop span { display: none; }
+      /* 시뮬봇: 봇 넷을 한 번에 */
+      #botBody .botIcons { display: none !important; }
+      #botBody .botSlider { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; overflow: visible !important; align-items: start; margin: 10px 0 0 !important; padding: 0 !important; height: auto !important; }
+      #botBody .botSlide { width: auto !important; min-width: 0 !important; flex: none !important; padding: 0 !important; }
+      #botBody .botSlide::before { content: attr(data-n); display: block; font-size: 17px; font-weight: 800; margin: 0 2px 10px; }
+      /* 설정 */
+      #setView { columns: 2; column-gap: 20px; } #setView[style*="block"] .botTop { column-span: all; } #setView > * { break-inside: avoid; }
+      /* 받은 알림 */
+      #alertList { columns: 3 380px; column-gap: 20px; } #alertList .alDay { column-span: all; } #alertView#alertView .alCard { break-inside: avoid; background: var(--card); border: 0; border-radius: 18px; padding: 14px 16px; margin: 0 0 14px; }
+      /* 시장 흐름 */
+      #flowEarn, #flowHi { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; } #flowKr { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
+      :is(#flowEarn, #flowHi, #flowKr)[style*="block"] { display: grid !important; } :is(#flowEarn, #flowHi, #flowKr) > :not(.flowCard):not(.krCard) { grid-column: 1 / -1; margin-top: 0; margin-bottom: 0; } :is(#flowEarn, #flowHi, #flowKr) > :is(.flowCard, .krCard) { margin: 0 !important; }
+      /* 시장 */
+      body #fgView { max-width: none; } #fgView[style*="block"] { display: grid !important; grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr); column-gap: 24px; align-items: start; }
+      #fgView > * { grid-column: 1; min-width: 0; } #fgView > .secHead { margin-top: 0 !important; } #fgView > #mktTop { grid-column: 1 / -1; } #fgView > #mkBox { grid-column: 2; grid-row: 2 / span 20; columns: 2; column-gap: 16px; } #fgView > #mkBox > * { break-inside: avoid; }
+      /* 리포트·공지 */
+      #reportView[style*="block"] { columns: 2; column-gap: 24px; margin: 0 !important; } #reportView > * { break-inside: avoid; }
+      #noteView { max-width: 980px; }
+      /* 커뮤 */
+      #commView #cmTabs { display: flex !important; max-width: 900px; } #commView #cmTabs button { flex: 1; }
+      /* 전체 스캔 */
+      #pickView #pickChips#pickChips.pkChips { display: flex !important; } #pickView #pickChips button { flex: 1 1 0; }
+      #pickView .perRow, #pickView .pkGrpBox, #pickView .scLink { max-width: 760px; }
+      /* 시장 흐름 히트맵: 홈과 같은 업종별 큰 지도 */
+      #heatN { display: none; } #heatView .hsTwo { display: none; } #heatView .heatSide { width: 340px; max-height: calc(100vh - 190px); }
+      /* 내 종목: 왼쪽 내 자산, 오른쪽 보유 종목 */
+      #botBody .botNote, #simView .botNote { text-align: left; }
+    }
+    @media (min-width: 1680px) {
+      #botBody .botSlider { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #setView { columns: 3; }
+      #homeView { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) !important; }
+      #holdingsBox .blk:has(> #mmCardMe) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-content: start; grid-template-rows: 54px; }
+      .blk:has(> #mmCardMe) > #holdCard { grid-row: 1 / span 2; margin-top: 0 !important; } .blk:has(> #mmCardMe) > #mmCardMe { align-self: start; margin-top: 0 !important; } .blk:has(> #mmCardMe) > #mmCardMe, .blk:has(> #mmCardMe) > #holdCard, .blk:has(> #mmCardMe) > #holdCard > * { border-radius: 18px !important; } .blk:has(> #mmCardMe) > .secHead:first-child { margin: 0 !important; align-self: center; }
+      .blk:has(> #mmCardMe) > * { grid-column: 2; min-width: 0; } .blk:has(> #mmCardMe) > .secHead:first-child, .blk:has(> #mmCardMe) > #mmCardMe { grid-column: 1; } .blk:has(> #mmCardMe) > .secHead:first-child { grid-row: 1; } .blk:has(> #mmCardMe) > #mmCardMe { grid-row: 2 / span 12; } .blk:has(> #mmCardMe) > #mmCardMe + .secHead { grid-row: 1; margin-top: 0 !important; align-self: center; }
+      #todayRec .recGrid, #wList .wGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 22px !important; align-items: start; }
+    }
+  </style>
 </head>
 <body>
   <h2 class="topBar"><span><span class="tIco">📈 </span><span class="gt">주식 알리미</span></span><span class="topR"><button id="refBtn" aria-label="새로고침">🔄</button><span id="mktChip" class="mktChip"></span><button id="toggle">알림 받기</button><button id="bellBtn" aria-label="받은 알림">🔔<i id="alertCnt"></i></button><button id="setBtn" aria-label="설정">⚙️</button></span></h2>
@@ -6990,12 +7037,12 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function paintHeat(bid, sid) {
       if (!bid) { paintHeat("heatBox", "heatSub"); paintHeat("heatBox2", "heatSub2"); return; }
       const box = $(bid); if (!box) return; box.textContent = "";
-      heatSecBar(box); const sc = heatSec && heatSecD, dock = bid === "heatBox2" && $("pcHint").classList.contains("map"), grp = dock && !sc && heatSecD ? heatGroups() : null;
+      heatSecBar(box); const sc = heatSec && heatSecD, dock = bid === "heatBox2" ? $("pcHint").classList.contains("map") : window.innerWidth >= 1280, grp = dock && !sc && heatSecD ? heatGroups() : null;
       let list = sc ? heatSecD.sec[heatSec.s].filter((s) => heatSecD.q[s]).map((s) => ({ s, n: s, v: heatSecD.q[s][1], c: heatSecD.q[s][0] })) : HEAT.slice(0, bid === "heatBox2" ? 15 : heatN).filter((h) => heatQ && heatQ[h[0]]).map((h) => ({ s: h[0], n: h[1], v: h[2], c: heatQ[h[0]].chg }));
       if (grp) list = [].concat(...grp.map((g) => g.l));
       if (sc) { const tot = list.reduce((a, b) => a + b.v, 0); list.forEach((x) => { x.v = Math.max(x.v, tot * 0.004); }); }      // 너무 작은 회사도 누를 수 있게 최소 크기만 줌
       if (!list.length) { box.appendChild(mkEl("div", "alertHint", "시세를 불러오는 중이거나, 서버 업데이트가 필요해요.")); return; }
-      const W = dock ? box.clientWidth || 358 : Math.min(box.clientWidth || 358, 1100), H = dock ? Math.max(480, window.innerHeight - 125) : Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
+      const W = dock ? box.clientWidth || 358 : Math.min(box.clientWidth || 358, 1100), H = dock ? Math.max(480, window.innerHeight - (bid === "heatBox" ? 235 : 125)) : Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
       box.style.height = H + "px";
       const rects = !grp ? squarify(list.slice().sort((a, b) => b.v - a.v), 0, 0, W, H) : [].concat(...squarify(grp.map((g) => ({ g, v: Math.max(Math.pow(g.v, 0.75), 1) })).sort((a, b) => b.v - a.v), 0, 0, W, H).map((r) => {
         const g = r.it.g, hd = mkEl("button", "heatGrp"); hd.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + (r.w - 8) + "px"; hd.appendChild(mkEl("b", null, g.n));
@@ -7054,7 +7101,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     }
     function loadHeat() {
       if (!myToken) return;
-      loadHeatSide();
+      loadHeatSide(); if (window.innerWidth >= 1280) loadHeatSec().then(() => paintHeat());
       const c = lsGet("sigHeat"); if (c) { heatQ = c; paintHeat(); }
       const nyClosed = (ms) => { try { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date(ms)), g = (t) => (p.find((x) => x.type === t) || {}).value, hm = (Number(g("hour")) % 24) * 60 + Number(g("minute")); return /Sat|Sun/.test(g("weekday")) || hm < 9 * 60 + 30 || hm >= 16 * 60; } catch (e) { return false; } };
       const lastT = lsGet("sigHeatT") || 0, ttl = nyClosed(lastT) && nyClosed(Date.now()) ? 4 * 3600 * 1000 : 5 * 60 * 1000;   // 장이 닫힌 동안 받은 값이면 4시간, 장중이면 5분 (앱을 켤 때마다 30건씩 쓰던 것 줄임)
@@ -7064,7 +7111,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         .then((fj) => fj || api({ action: "getHeat", token: myToken, symbols: HEAT.map((h) => h[0]) }))
         .then((r) => { if (r && r.ok && r.q) { heatQ = r.q; lsSet("sigHeat", r.q); paintHeat(); } }).catch(() => {});
     }
-    try { new ResizeObserver(() => { if (heatQ && $("heatBox2").clientWidth) paintHeat("heatBox2", "heatSub2"); }).observe($("heatBox2")); } catch (e) {}
+    try { new ResizeObserver(() => { if ((heatQ || heatSecD) && $("heatBox2").clientWidth) paintHeat("heatBox2", "heatSub2"); }).observe($("heatBox2")); } catch (e) {}
     function showHeat() {
       ["homeView", "fgView", "pickView", "btView", "commView", "coinView", "noteView", "reportView"].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
       document.querySelectorAll(".mainTabs button").forEach((b) => b.className = "");
@@ -7387,16 +7434,19 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       nav.appendChild(all);
       // PC 넓은 화면: 왼쪽 메뉴 고정 (전체를 누를 필요 없이 다 보임)
       const side = document.createElement("nav"); side.id = "sideNav"; document.body.append(side);
-      const sAdd = (id, label, fn) => { const b = btn(id, label, (e) => { e.stopPropagation(); close(); fn(); }); side.appendChild(b); return b; };
+      const OV = { simBot: "simView", setBtn: "setView", bellBtn: "alertView", eye: "eyeView" };
+      const sAdd = (id, label, fn) => { const b = btn(id, label, (e) => { e.stopPropagation(); close(); document.querySelectorAll(".botView").forEach((v) => { v.style.display = "none"; }); closeEye(); fn(); mark(); }); side.appendChild(b); return b; };
       [...MAIN, ["tabCoin"], ["tabBt"], ["tabHeat"], ["tabNote"], ["tabReport"]].forEach(([id, label]) => { const t = document.getElementById(id); if (t) sAdd(id, label || t.textContent.replace(/[^가-힣A-Za-z ]/g, "").trim(), () => go(id)); });
       sAdd("simBot", "시뮬봇", () => openSim()); sAdd("eye", "눈 학습", () => openEye());
       [["setBtn", "설정"], ["bellBtn", "알림"]].forEach(([id, label]) => { if ($(id)) sAdd(id, label, () => $(id).click()); });
       const mark = () => { const on = tabs.querySelector("button.on"), id = on ? on.id : "", main = MAIN.some((m) => m[0] === id);
         nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === all ? !!id && !main : b.dataset.t === id));
         const rp = document.getElementById("tabReport"); if (rp && !side.querySelector('[data-t="tabReport"]')) { const b = sAdd("tabReport", "리포트", () => go("tabReport")); side.insertBefore(b, side.querySelector('[data-t="simBot"]')); }   // 리포트 탭은 나중에 생겨요
-        side.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.t === id));
+        const ov = Object.keys(OV).find((k) => { const v = document.getElementById(OV[k]); return v && v.style.display !== "none" && getComputedStyle(v).display !== "none"; });
+        side.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.t === (ov || id)));
         const d = document.getElementById("noteDot"), dot = !!d && getComputedStyle(d).display !== "none"; all.classList.toggle("dot", dot); const n = side.querySelector('[data-t="tabNote"]'); if (n) n.classList.toggle("dot", dot); };
       new MutationObserver(mark).observe(tabs, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] }); mark();
+      document.querySelectorAll(".botView").forEach((v) => new MutationObserver(mark).observe(v, { attributes: true, attributeFilter: ["style"] }));
       document.addEventListener("click", (e) => { if (!sheet.contains(e.target)) close(); });
       const typing = (e) => e.target.matches && e.target.matches("input:not([type=checkbox]):not([type=radio]), textarea");
       document.addEventListener("focusin", (e) => { if (typing(e)) document.body.classList.add("kb"); });
@@ -7431,7 +7481,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const pages = [...sl.querySelectorAll(".pg")], btns = [...nav.children];
       let cur = 0;
       const hm = $("heatMap2"), dockMap = () => {                                         // PC 홈 히트맵 탭이면 지도를 오른쪽 큰 칸으로, 아니면 제자리로
-        const on = cur === 4 && window.innerWidth >= 1280, h = $("pcHint"), w = document.querySelector("#homeHeat .heatWrap"); if (!hm || !h || !w || (hm.parentNode === h) === on) return;
+        const on = window.innerWidth >= 1280, h = $("pcHint"), w = document.querySelector("#homeHeat .heatWrap"); if (!hm || !h || !w || (hm.parentNode === h) === on) return;
         h.classList.toggle("map", on); if (on) h.appendChild(hm); else w.prepend(hm); paintHeat("heatBox2", "heatSub2"); if (on) loadHeatSec().then(() => paintHeat("heatBox2", "heatSub2")); };
       const fit = () => { sl.style.height = pages[cur].offsetHeight + "px"; };
       const ro = new ResizeObserver(fit); pages.forEach((p) => ro.observe(p));
@@ -7439,7 +7489,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       sl.addEventListener("scroll", mark, { passive: true });
       const go = (i) => { cur = i; btns.forEach((b, k) => b.classList.toggle("on", k === i)); sl.scrollTo({ left: sl.clientWidth * i, behavior: "instant" }); fit(); setTimeout(dockMap, 0); };      // 누르면 바로 바뀜 (부드럽게 넘기면 종목이 많은 화면에서 몇 초 멈춰 보였음)
       btns.forEach((b, i) => { b.onclick = () => go(i); });
-      window.addEventListener("resize", () => { dockMap(); fit(); }); fit();
+      window.addEventListener("resize", () => { dockMap(); fit(); }); fit(); setTimeout(dockMap, 0);      // PC: 오른쪽 빈칸에는 종목을 고르기 전까지 시장 지도
     })();
 
     // ================= 백테스트 탭 =================
@@ -9807,7 +9857,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const chipEls = r.bots.map((x, i) => { const ic = ICON[x.id] || ["🤖", x.name], ch = mkEl("button", x.id === botSel ? "on" : ""); ch.appendChild(mkEl("i", null, ic[0])); ch.appendChild(mkEl("span", null, ic[1])); ch.title = x.name; ch.onclick = () => { slider.scrollTo({ left: slider.clientWidth * i, behavior: "smooth" }); }; chips.appendChild(ch); return ch; });
       if (r.bots.some((x) => x.started)) body.appendChild(botCopyBtn(r));
       body.appendChild(chips); body.appendChild(slider);
-      r.bots.forEach((x) => { const slide = mkEl("div", "botSlide"); paintBotOne(slide, x); slider.appendChild(slide); });
+      r.bots.forEach((x) => { const slide = mkEl("div", "botSlide"); slide.dataset.n = (ICON[x.id] || ["🤖", x.name]).join(" "); paintBotOne(slide, x); slider.appendChild(slide); });
       let tmr = null;
       slider.addEventListener("scroll", () => {                                   // 옆으로 밀면 위 칩도 같이 바뀜
         clearTimeout(tmr); tmr = setTimeout(() => {
