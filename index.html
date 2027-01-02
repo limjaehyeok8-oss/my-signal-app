@@ -1134,6 +1134,7 @@
     @media (max-width: 860px) { .heatWrap { flex-direction: column; } .heatSide { width: auto; align-self: stretch; } }
     .heatBar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; } .heatBar b { font-size: 16px; flex: 1; min-width: 0; } .heatBar button { font-size: 13px; padding: 7px 12px; border-radius: 99px; white-space: nowrap; }
     #heatBox { position: relative; width: 100%; border-radius: 16px; overflow: hidden; }
+    .heatGrp { position: absolute; height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 4px; margin: 0; border: none; background: none; box-shadow: none; color: var(--txt); font-size: 13px; white-space: nowrap; overflow: hidden; cursor: pointer; } .heatGrp b { overflow: hidden; text-overflow: ellipsis; } .heatGrp span { font-weight: 800; }
     .heatTile { position: absolute; box-sizing: border-box; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 6px; overflow: hidden; cursor: pointer; font-size: 12px; line-height: 1.35; padding: 2px; }
     .heatTile b { font-weight: 800; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .heatTile b.hb { font-size: 18px; } .heatTile span { font-weight: 600; opacity: .95; }
     #newsHome .nwSeg { display: flex; gap: 6px; margin: 10px 0 4px; } #newsHome .nwSeg button { flex: 1; padding: 8px 0; font-size: 13px; font-weight: 800; border: none; border-radius: 11px; background: var(--card2); color: var(--sub); } #newsHome .nwSeg button.on { background: var(--accent); color: #06130d; }
@@ -1491,6 +1492,7 @@
       #pcHint { display: flex; position: sticky; top: 10px; align-items: center; justify-content: center; min-height: 320px; border: 1px dashed var(--line); border-radius: 22px; color: var(--sub); font-size: 15px; font-weight: 700; }
       #homeView:has(#analysis[style*="block"]) #pcHint { display: none; }
       #pcHint.map { display: block; border: none; border-radius: 0; font-weight: 400; } #pcHint.map > span { display: none; }   /* 홈 히트맵 탭: 지도를 오른쪽 큰 칸에 */
+      #homeHeat .heatWrap:not(:has(#heatMap2)) .hsTwo { display: none; }   /* PC: 전체 목록이 등락 순이라 위아래 5개는 겹침 */
       #homeHeat .heatWrap:not(:has(#heatMap2)) .heatSide { width: auto; flex: 1; max-height: none; position: static; }
       #todayRec .recGrid { grid-auto-columns: calc(50% - 5px); }
       .frSlider:not(.pkSlider) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 4px -16px 0; padding: 0 16px 4px; }
@@ -6939,8 +6941,18 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     const HEAT = [["NVDA", "엔비디아", 5000], ["AAPL", "애플", 4000], ["MSFT", "마이크로소프트", 3800], ["GOOGL", "알파벳", 3500], ["AMZN", "아마존", 2400], ["AVGO", "브로드컴", 1700], ["META", "메타", 1700], ["TSM", "TSMC", 1500], ["TSLA", "테슬라", 1400], ["BRK-B", "버크셔", 1000], ["LLY", "일라이 릴리", 900], ["WMT", "월마트", 800], ["JPM", "제이피모건", 800], ["V", "비자", 650], ["ORCL", "오라클", 600], ["MA", "마스터카드", 500], ["XOM", "엑슨모빌", 500], ["NFLX", "넷플릭스", 450], ["JNJ", "존슨앤존슨", 450], ["COST", "코스트코", 420], ["MU", "마이크론", 400], ["AMD", "AMD", 400], ["PLTR", "팔란티어", 400], ["ABBV", "애브비", 380], ["HD", "홈디포", 380], ["ASML", "ASML", 350], ["PG", "P&G", 350], ["BAC", "BofA", 350], ["CVX", "셰브론", 300], ["KO", "코카콜라", 300]];
     let heatN = 30, heatQ = null, heatSec = null, heatSecD = null;
     // 업종 히트맵: 깃허브가 1시간마다 저장한 종목별 등락·시총(data/heatsec.json)을 읽음 (구글 호출 0)
-    async function openHeatSec(r, from) {
+    async function loadHeatSec() {
       if (!heatSecD || Date.now() - heatSecD.t0 > 600000) { try { const q = await fetch("data/heatsec.json?t=" + Math.floor(Date.now() / 600000)); if (!q.ok) throw 0; const j = await q.json(); j.t0 = Date.now(); heatSecD = j; } catch (e) {} }
+    }
+    // PC 홈 히트맵: 업종별로 묶은 큰 지도 (종목은 한 업종에만 넣음)
+    const HEAT_GRP = [["SMH", "반도체"], ["XLK", "기술"], ["XLC", "통신·미디어"], ["XLY", "임의소비재"], ["XLF", "금융"], ["XLV", "헬스케어"], ["XLP", "필수소비재"], ["XLI", "산업재"], ["XLE", "에너지"], ["XLU", "전력·유틸리티"], ["XLRE", "부동산"], ["XLB", "소재"]];
+    function heatGroups() {
+      const used = {}, nm = {}; HEAT.forEach((h) => { nm[h[0]] = h[1]; });
+      return HEAT_GRP.map(([e, n]) => { const l = (heatSecD.sec[e] || []).filter((x) => heatSecD.q[x] && !used[x]).map((x) => { used[x] = 1; return { s: x, n: nm[x] || x, v: heatSecD.q[x][1], c: heatSecD.q[x][0] }; }).sort((a, b) => b.v - a.v);
+        const v = l.reduce((a, b) => a + b.v, 0); l.forEach((x) => { x.v = Math.max(x.v, v * 0.012); }); const sr = secData && secData.rows && secData.rows.find((r) => r.s === e); return { e, n, l, v, c: sr && sr.d1 != null ? sr.d1 : v ? l.reduce((a, b) => a + b.v * b.c, 0) / v : 0 }; }).filter((g) => g.l.length);
+    }
+    async function openHeatSec(r, from) {
+      await loadHeatSec();
       const l = heatSecD && heatSecD.sec && heatSecD.sec[r.s];
       if (!l || l.filter((s) => heatSecD.q[s]).length < 3) { goAnalyze(r.s); return; }                       // 담긴 종목이 없는 업종(구리 등)은 지금처럼 ETF 분석으로
       heatSec = { s: r.s, n: r.n, d1: r.d1 };
@@ -6972,29 +6984,35 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function heatColor(c) {
       const a = Math.min(Math.abs(c) / 3, 1), up = c >= 0, kr = document.documentElement.getAttribute("data-ud") !== "us";
       const red = [240, 68, 82], blue = [49, 130, 246], base = [58, 66, 80];
-      const col = (up === kr) ? red : blue, mix = base.map((b, i) => Math.round(b + (col[i] - b) * (0.35 + 0.65 * a)));
+      const col = (up === kr) ? red : blue, mix = base.map((b, i) => Math.round(b + (col[i] - b) * (0.12 + 0.88 * a)));
       return "rgb(" + mix.join(",") + ")";
     }
     function paintHeat(bid, sid) {
       if (!bid) { paintHeat("heatBox", "heatSub"); paintHeat("heatBox2", "heatSub2"); return; }
       const box = $(bid); if (!box) return; box.textContent = "";
-      heatSecBar(box); const sc = heatSec && heatSecD;
+      heatSecBar(box); const sc = heatSec && heatSecD, dock = bid === "heatBox2" && $("pcHint").classList.contains("map"), grp = dock && !sc && heatSecD ? heatGroups() : null;
       let list = sc ? heatSecD.sec[heatSec.s].filter((s) => heatSecD.q[s]).map((s) => ({ s, n: s, v: heatSecD.q[s][1], c: heatSecD.q[s][0] })) : HEAT.slice(0, bid === "heatBox2" ? 15 : heatN).filter((h) => heatQ && heatQ[h[0]]).map((h) => ({ s: h[0], n: h[1], v: h[2], c: heatQ[h[0]].chg }));
+      if (grp) list = [].concat(...grp.map((g) => g.l));
       if (sc) { const tot = list.reduce((a, b) => a + b.v, 0); list.forEach((x) => { x.v = Math.max(x.v, tot * 0.004); }); }      // 너무 작은 회사도 누를 수 있게 최소 크기만 줌
       if (!list.length) { box.appendChild(mkEl("div", "alertHint", "시세를 불러오는 중이거나, 서버 업데이트가 필요해요.")); return; }
-      const W = Math.min(box.clientWidth || 358, 1100), H = Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
+      const W = dock ? box.clientWidth || 358 : Math.min(box.clientWidth || 358, 1100), H = dock ? Math.max(480, window.innerHeight - 125) : Math.round(W * (W > 700 ? 0.62 : 1.25));   // PC는 가로로 넓게, 폰은 세로로 길게
       box.style.height = H + "px";
-      squarify(list.slice().sort((a, b) => b.v - a.v), 0, 0, W, H).forEach((r) => {
+      const rects = !grp ? squarify(list.slice().sort((a, b) => b.v - a.v), 0, 0, W, H) : [].concat(...squarify(grp.map((g) => ({ g, v: Math.max(Math.pow(g.v, 0.75), 1) })).sort((a, b) => b.v - a.v), 0, 0, W, H).map((r) => {
+        const g = r.it.g, hd = mkEl("button", "heatGrp"); hd.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + (r.w - 8) + "px"; hd.appendChild(mkEl("b", null, g.n));
+        const p = mkEl("span", null, (g.c >= 0 ? "+" : "") + g.c.toFixed(1) + "%"); p.style.color = heatColor(g.c >= 0 ? 3 : -3); hd.appendChild(p); hd.onclick = () => openHeatSec({ s: g.e, n: g.n, d1: g.c }, "heatSideB"); box.appendChild(hd);
+        return squarify(g.l.slice().sort((a, b) => b.v - a.v), r.x, r.y + 26, r.w - 6, r.h - 34); }));
+      rects.forEach((r) => {
         const d = mkEl("div", "heatTile"); const it = r.it;
-        d.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + Math.max(r.w - 4, 0) + "px;height:" + Math.max(r.h - 4, 0) + "px;border-radius:" + (Math.min(r.w, r.h) > 60 ? 14 : 8) + "px;background:" + heatColor(it.c);
+        const gp = grp ? 2 : 4; d.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + Math.max(r.w - gp, 0) + "px;height:" + Math.max(r.h - gp, 0) + "px;border-radius:" + (grp ? 6 : Math.min(r.w, r.h) > 60 ? 14 : 8) + "px;background:" + heatColor(it.c);
         const big = r.w > 110 && r.h > 80, mid = r.w > 64 && r.h > 44;
-        d.appendChild(mkEl("b", big ? "hb" : "", it.n)); if (mid) d.appendChild(mkEl("span", null, (it.c >= 0 ? "+" : "") + it.c.toFixed(1) + "%"));
+        if (grp) d.title = it.n + " " + (it.c >= 0 ? "+" : "") + it.c.toFixed(1) + "%";
+        if (!grp || (r.w > 9 + 8 * it.s.length && r.h > 18)) d.appendChild(mkEl("b", big ? "hb" : "", grp && !mid ? it.s : it.n)); if (mid || (grp && r.w > 42 && r.h > 34)) d.appendChild(mkEl("span", null, (it.c >= 0 ? "+" : "") + it.c.toFixed(1) + "%"));
         if (!mid) d.style.fontSize = "10px";
         d.onclick = () => { showPage("home"); symbolEl.value = it.s; analyze(it.s); window.scrollTo({ top: 0, behavior: "smooth" }); };
         box.appendChild(d);
       });
       const adv = list.filter((x) => x.c >= 0).length;
-      const hd = box.closest(".heatWrap").previousElementSibling, h3 = hd && hd.querySelector("h3");
+      const hd = bid === "heatBox2" ? document.querySelector("#homeHeat .heatHead") : box.closest(".heatWrap").previousElementSibling, h3 = hd && hd.querySelector("h3");
       if (h3) {                                                    // 머리: 오른 종목 : 내린 종목 + 비율 막대
         h3.textContent = ""; h3.className = "heatSum";
         h3.appendChild(mkEl("small", null, sc ? heatSec.n + " 업종" : "오늘 미국 시장"));
@@ -7002,7 +7020,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         u.style.color = bu.style.background = heatColor(3); d.style.color = bd.style.background = heatColor(-3); bu.style.flex = adv; bd.style.flex = dn;
         n.appendChild(u); n.appendChild(mkEl("em", null, " : ")); n.appendChild(d); h3.appendChild(n); bar.appendChild(bu); bar.appendChild(bd); h3.appendChild(bar);
       }
-      $(sid).textContent = "크기 시가총액 · 색 전일 대비" + (sc ? " · " + heatSecD.at : "");
+      $(sid).textContent = "크기 시가총액 · 색 전일 대비" + (sc || grp ? " · " + heatSecD.at : "");
     }
     function paintHeatSide() {
       const rows = secData && secData.rows ? secData.rows.filter((r) => r.d1 != null).slice().sort((a, b) => b.d1 - a.d1) : [];
@@ -7032,7 +7050,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       paintHeatSide();
       if (secData && Date.now() - (lsGet("sigSecT") || 0) < 10 * 60 * 1000) return;           // 10분 안이면 서버에 안 물음
       lsSet("sigSecT", Date.now());
-      api({ action: "getSectors", token: myToken }).then((r) => { if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paintHeatSide(); } }).catch(() => {});
+      api({ action: "getSectors", token: myToken }).then((r) => { if (r && r.ok && r.rows) { secData = r; lsSet("sigSec", r); paintHeatSide(); if (heatSecD) paintHeat("heatBox2", "heatSub2"); } }).catch(() => {});
     }
     function loadHeat() {
       if (!myToken) return;
@@ -7414,7 +7432,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       let cur = 0;
       const hm = $("heatMap2"), dockMap = () => {                                         // PC 홈 히트맵 탭이면 지도를 오른쪽 큰 칸으로, 아니면 제자리로
         const on = cur === 4 && window.innerWidth >= 1280, h = $("pcHint"), w = document.querySelector("#homeHeat .heatWrap"); if (!hm || !h || !w || (hm.parentNode === h) === on) return;
-        h.classList.toggle("map", on); if (on) h.appendChild(hm); else w.prepend(hm); paintHeat("heatBox2", "heatSub2"); };
+        h.classList.toggle("map", on); if (on) h.appendChild(hm); else w.prepend(hm); paintHeat("heatBox2", "heatSub2"); if (on) loadHeatSec().then(() => paintHeat("heatBox2", "heatSub2")); };
       const fit = () => { sl.style.height = pages[cur].offsetHeight + "px"; };
       const ro = new ResizeObserver(fit); pages.forEach((p) => ro.observe(p));
       const mark = () => { const i = Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth)); if (i !== cur) { cur = i; btns.forEach((b, k) => b.classList.toggle("on", k === i)); dockMap(); fit(); } };
