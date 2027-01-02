@@ -18,9 +18,9 @@ for m in meta:
             W = x.resample("W-FRI").agg(AG).dropna(); i = W.index.searchsorted(day); A = W.iloc[i+1:i+105]
             o["a"] = [round(float(v / D[j] * 100), 1) for row in A[list(AG)].values for v in row]
             if j + 2 < len(x):
-                e = x.Open.values[j+1]; end = min(j + 505, len(x) - 1); res = 0          # 1=올라감(+20% 먼저) -1=처박음(-10% 먼저) 0=어중간. 같은 날이면 처박음
+                e = x.Open.values[j+1]; end = min(j + 505, len(x) - 1); res = 0          # 1=올라감(+20% 먼저) -1=처박음(-20% 먼저) 0=어중간. 같은 날이면 처박음
                 for q in range(j + 1, end + 1):
-                    if x.Low.values[q] <= e * .9: res = -1; break
+                    if x.Low.values[q] <= e * .8: res = -1; break
                     if x.High.values[q] >= e * 1.2: res = 1; break
                 if res or end - j >= 252: o["o"] = res
                 top = x.Open.values[j+1]
