@@ -49,7 +49,7 @@ function _mkYoY(s) {                                      // 1년 전 같은 달
 }
 
 function marketData() {
-  var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v3");
+  var cache = CacheService.getScriptCache(), hit = cache.get("mkt_v4");
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var syms = ["SPY", "^VIX", "^TNX", "^IRX", "HYG", "IEF", "DX-Y.NYB", "RSP"];
   var reqs = syms.map(function (s) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=5y&interval=1d", muteHttpExceptions: true}; });
@@ -138,9 +138,25 @@ function marketData() {
     Object.keys(fm).sort().forEach(function (y) { rows.push({y: y, med: fm[y], hi: fh[y], lo: fl[y]}); });
     if (rows.length) dots = {rows: rows, now: FR.FEDFUNDS ? L(FR.FEDFUNDS).v : null, nowMonth: FR.FEDFUNDS ? L(FR.FEDFUNDS).d.slice(0, 7) : "", lr: FR.FEDTARMDLR ? L(FR.FEDTARMDLR).v : null};
   } catch (e) {}
-  var out = {ok: true, dots: dots, total: total, diff: total - 50, label: label, items: items, ppi: ppiOut,
+  var big = [];                                                      // 핵심 지표 카드 (이미 받은 FRED 값으로만 계산: 추가 호출 없음)
+  try {
+    var bg = function (name, dates, arr, unit, low, dg) {            // low: 낮을수록 좋음
+      if (!arr || arr.length < 25) return;
+      var h = arr.slice(-24).map(function (x) { return Number(x.toFixed(dg)); }), a5 = arr.slice(-60);
+      big.push({name: name, month: dates[dates.length - 1].d.slice(0, 7), v: h[h.length - 1], prev: h[h.length - 2], unit: unit, low: low,
+                avg5: Number((a5.reduce(function (p, q) { return p + q; }, 0) / a5.length).toFixed(dg)), hist: h});
+    };
+    var diffs = function (s, pct) { var o = []; for (var i = 1; i < s.length; i++) o.push(pct ? (s[i].v / s[i - 1].v - 1) * 100 : s[i].v - s[i - 1].v); return o; };
+    if (FR.PAYEMS) bg("고용 (새 일자리)", FR.PAYEMS, diffs(FR.PAYEMS), "천 명", false, 0);
+    if (FR.CPILFESL) bg("근원 물가", FR.CPILFESL, _mkYoY(FR.CPILFESL), "%", true, 1);
+    if (cpi) bg("소비자물가 CPI", cpi, _mkYoY(cpi), "%", true, 1);
+    if (FR.UNRATE) bg("실업률", FR.UNRATE, FR.UNRATE.map(function (o) { return o.v; }), "%", true, 1);
+    if (FR.RSAFS) bg("소매판매", FR.RSAFS, diffs(FR.RSAFS, true), "%", false, 1);
+    if (FR.UMCSENT) bg("소비자 심리", FR.UMCSENT, FR.UMCSENT.map(function (o) { return o.v; }), "", false, 1);
+  } catch (e) {}
+  var out = {ok: true, big: big, dots: dots, total: total, diff: total - 50, label: label, items: items, ppi: ppiOut,
              updated: _FD(new Date(), "Asia/Seoul", "MM/dd HH:mm")};
-  try { cache.put("mkt_v3", JSON.stringify(out), 7200); } catch (e) {}
+  try { cache.put("mkt_v4", JSON.stringify(out), 7200); } catch (e) {}
   return out;
 }
 function getMarket(token) {

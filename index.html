@@ -2285,6 +2285,12 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     #mmCardMe>.mmHd{grid-column:auto;order:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0!important;padding:14px;border-radius:16px}
     #mmCardMe>.mmHd>small{display:none} #mmCardMe>.mmHd .l{flex:none;max-width:100%} #mmCardMe>.mmHd .l small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #mmCardMe>.mmHd .l b{font-size:19px;white-space:nowrap}
     #mmCardMe>.mmHd .p{font-size:14px;white-space:nowrap;padding:3px 9px;border-radius:9px;background:rgba(127,140,160,.14)}
+      /* 핵심 지표 */
+    .bigGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .bigGrid>div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:rgba(127,140,160,.1);min-width:0}
+    .bigGrid span{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .bigGrid b{font-size:20px;white-space:nowrap}
+    .bigGrid em{font-style:normal;font-size:12px;font-weight:800;color:var(--sub)} .bigGrid em.good{color:#34d399} .bigGrid em.bad{color:#f87171}
+    .bigGrid svg{display:block;width:100%;height:34px;margin-top:4px}
   </style>
 </head>
 <body>
@@ -9015,6 +9021,20 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         c.appendChild(row);
       });
       box.appendChild(c);
+      if (r.big && r.big.length) {                                          // 📌 핵심 지표: 값 · 지난달 대비 · 2년 흐름
+        const k = mkEl("div", "mkCard"); k.appendChild(mkEl("h4", null, "📌 핵심 지표"));
+        const g = mkEl("div", "bigGrid");
+        r.big.forEach((x) => {
+          const d = x.v - x.prev, cls = !d ? "" : ((d < 0) === !!x.low ? "good" : "bad"), t = mkEl("div");
+          t.appendChild(mkEl("span", null, x.name + " · " + Number(x.month.slice(5)) + "월"));
+          t.appendChild(mkEl("b", null, x.v.toLocaleString() + (x.unit === "%" ? "%" : x.unit)));
+          t.appendChild(mkEl("em", cls, (d > 0 ? "▲ " : d < 0 ? "▼ " : "― ") + Math.abs(d).toFixed(x.unit === "천 명" ? 0 : 1) + (cls === "good" ? " 좋음" : cls === "bad" ? " 나쁨" : "")));
+          const all = x.hist.concat([x.avg5]), lo = Math.min.apply(null, all), sp = (Math.max.apply(null, all) - lo) || 1, Y = (v) => (30 - (v - lo) / sp * 28).toFixed(1), w = mkEl("div");
+          w.innerHTML = '<svg viewBox="0 0 100 32" preserveAspectRatio="none"><line x1="0" x2="100" y1="' + Y(x.avg5) + '" y2="' + Y(x.avg5) + '" stroke="#f5b942" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="#4da3ff" stroke-width="2" vector-effect="non-scaling-stroke" points="' + x.hist.map((v, i) => (i / (x.hist.length - 1) * 100).toFixed(1) + "," + Y(v)).join(" ") + '"/></svg>';
+          t.appendChild(w); g.appendChild(t);
+        });
+        k.appendChild(g); k.appendChild(mkEl("div", "ppNote", "노란 점선 = 5년 평균 · 선 = 최근 2년")); box.appendChild(k);
+      }
       if (r.ppi) {
         const p = r.ppi, c2 = mkEl("div", "mkCard ppCard"), sg = (v) => (v >= 0 ? "+" : "") + v + "%";
         const dch = p.yoy - p.prevYoy, hotN = dch >= 0.3, coolN = dch <= -0.3, dv = p.avg5 != null ? Number((p.yoy - p.avg5).toFixed(1)) : null, hiN = dv >= 0;
