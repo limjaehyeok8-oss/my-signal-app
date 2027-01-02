@@ -2137,6 +2137,23 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     #analysis #analysisText .anSum .anStats b, .anText .anSum .anStats b { font-size: 15px !important; white-space: normal !important; }
     .anSum .anStats em { font-style: normal; font-size: 12px; }
     .anSum .anStats em:not(.up):not(.down) { color: var(--sub); }
+    /* 분석 화면 소제목 */
+    #analysis .anH::before { content: ""; display: block; height: 10px; margin: 0 -18px 18px; background: var(--bg, #0d1117); }
+    #analysis .anH { font-size: 17px !important; font-weight: 800; color: var(--txt); margin: 24px 2px 10px; line-height: 1.3; white-space: normal; font-family: inherit; text-align: left; width: 100%; box-sizing: border-box; }
+    #analysis .anH + * { margin-top: 0 !important; }
+    #analysis .anWhy > b { display: none; } #analysis .anWhy > b + div { margin-top: 0 !important; }
+    #analysis #anFund .afT { font-size: 0 !important; } #analysis #anFund .afT .afV { font-size: 13px !important; }
+    #analysis .anQual .qSide > b { display: none; }
+    #analysis #anFund .afList b + span, #analysis #anFund .afList span { white-space: nowrap; }
+    #analysis #chartBox { order: 2; min-width: 0; } #analysis #chartTabs { margin: 0 !important; }
+    @media (min-width: 1000px) { #analysis #chartBox { order: 1; } }
+    /* 실적 체력: 기호 + 좋음·중간·안좋음 목록 */
+    .anQual .qList { margin-top: 10px; }
+    .anQual .qIt { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 14px; }
+    .anQual .qIt i { font-style: normal; flex: none; } .anQual .qIt span { flex: 1; min-width: 0; font-weight: 600; }
+    .anQual .qIt b { flex: none; font-size: 13px; } .anQual .q0 b { color: #3ddc97; } .anQual .q1 b { color: var(--sub); } .anQual .q2 b { color: #fb923c; }
+    .anQual .qTop { justify-content: center; } .anQual .qSide { display: none; }
+    #anFund .vRow { grid-template-columns: minmax(0,1fr) auto auto 88px !important; } #anFund .vTag span { white-space: nowrap; }
     /* 친구 종목 카드: 이름·차트·수익률 자리를 모두 똑같이 */
     #frHold .frCard .frItem { position: relative; }
     #frHold .frCard .frItem .frNm { order: 0; max-width: 88px; line-height: 36px; font-size: 16px; font-weight: 800; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
@@ -2287,9 +2304,12 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
 
       <div id="analysis">
         <button id="anaClose" aria-label="분석 닫기">✕ 닫기</button>
+        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">AI 타점</button><button data-t="bb">볼린저</button><button data-t="ha">하이킨아시</button><button data-t="lev">🍀 저점봇</button></div>
+        <div id="chartBox">
+        <div id="chartSub" class="pkChips tfBar" style="display:none"><button data-f="d" class="on">일봉</button><button data-f="w">주봉</button><button data-f="m">월봉</button></div>
         <img id="chartImg" alt="차트">
         <div id="chartBb" style="display:none"></div>
-        <div id="chartTabs" class="pkChips tfBar" style="display:none"><button data-t="ai" class="on">AI 타점</button><button data-t="bb">볼린저</button><button data-t="ha">하이킨아시</button><button data-t="lev">🍀 저점봇</button></div><div id="chartSub" class="pkChips tfBar" style="display:none"><button data-f="d" class="on">일봉</button><button data-f="w">주봉</button><button data-f="m">월봉</button></div>
+        </div>
         <div id="anOvs" style="display:none"></div>
         <div id="anAlg" style="display:none"></div>
         <pre id="analysisText"></pre>
@@ -3002,6 +3022,24 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         svg.appendChild(el("text", { x: up ? mid + w + 4 : mid - w - 4, y: y + 13, fill: up ? UP : DN, "font-size": 10.5, "font-weight": 800, "text-anchor": up ? "start" : "end" }, (up ? "+" : "") + r.ch.toFixed(1) + "%")); });
       return svg;
     }
+    // 차트 버튼을 눌러도 상자 크기가 줄었다 늘었다 하지 않게: 누르기 직전 높이를 붙잡아 둠
+    document.getElementById("analysis").addEventListener("click", (e) => { if (!e.target.closest("#chartTabs button, #chartBox .tfBar button")) return; const bx = document.getElementById("chartBox"); bx.style.minHeight = bx.offsetHeight + "px"; }, true);
+    // 분석 화면 소제목: 덩어리마다 같은 모양의 이름을 붙임 (늦게 뜨는 카드도 따라감)
+    (() => { const root = document.getElementById("analysis"); if (!root) return;
+      const R = [["#chartTabs", "차트"], [".anSum", "지금 상황"], [".anAbout", "어떤 회사"], [".anWhy", (t) => (t.querySelector("b") || {}).textContent || "매매 이유"], [".anStopGrid", "손절선"], [".wkHump", "과열"], [".anRisk", "하락 위험"], ["#anFund", "기업 가치"], [".anQual", "실적 체력"]];
+      let wait = 0;
+      const run = () => { wait = 0;
+        const seen = (t) => getComputedStyle(t).display !== "none" && t.offsetHeight > 8;
+        R.forEach(([sel, name], i) => { const all = [...root.querySelectorAll(sel)], t = all.filter(seen).sort((a, b) => a.offsetTop - b.offsetTop)[0] || all[0];
+          let h = root.querySelector('.anH[data-k="' + i + '"]'); if (!t) { if (h) h.remove(); return; }
+          if (!h) { h = document.createElement("div"); h.className = "anH"; h.dataset.k = i; }
+          if (h.nextSibling !== t) t.before(h);
+          const txt = typeof name === "function" ? name(t) : name, cs = getComputedStyle(t), d = seen(t) ? "" : "none";
+          if (h.textContent !== txt) h.textContent = txt;
+          if (h.style.display !== d) h.style.display = d;
+          if (h.style.order !== cs.order) h.style.order = cs.order; }); };
+      new MutationObserver(() => { if (!wait) wait = setTimeout(run, 60); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "open"] });
+    })();
     function renderAnalysis(pre, text, lev) {
       const blocks = String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
       const pick = (kw) => blocks.find((b) => b.indexOf(kw) !== -1);
@@ -3101,7 +3139,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         if (stopTxt) { const sg = mk("anStopGrid"); stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => sg.appendChild(mk("anStop" + (i ? " long" : ""), (i ? (/^장기/.test(x.trim()) ? "" : "장기 ") : "단기 ") + x.trim()))); pre.appendChild(sg); }   // 손절선 · 장기 손절선
         { const sg = pre.querySelector(".anSig"), kw = pre.querySelector(".anKrw"), tr = pre.querySelector(".anTrend");   // 신호 후·점수·성격 + 추세는 "마지막 신호" 바로 아래로
           if (sg && kw) top.after(kw);
-          if (tr || st.childElementCount) { const wr = mk("anSum"); if (sg) sg.after(wr); else (tr || st).before(wr); if (tr) wr.appendChild(tr); if (st.childElementCount) wr.appendChild(st); } }   // 추세 + 점수·성격을 한 상자로
+          if (tr || st.childElementCount) { const wr = mk("anSum"), ab0 = pre.querySelector(".anAbout"); if (ab0) ab0.before(wr); else if (sg) sg.after(wr); else (tr || st).before(wr); if (tr) wr.appendChild(tr); if (st.childElementCount) wr.appendChild(st); } }   // 추세 + 점수·성격을 한 상자로
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
           pre.appendChild(mk("anNote" + (/과매도|저점|반등/.test(x) ? " good" : ""), firstS));
@@ -4328,23 +4366,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         ring.style.background = "conic-gradient(" + (f.q >= 70 ? "#3ddc97" : f.q >= 40 ? "#eab308" : "#f97316") + " 0 " + f.q + "%, var(--card2) 0)";
         rin.appendChild(mkEl("b", null, f.q)); rin.appendChild(mkEl("small", null, f.q >= 70 ? "좋음" : f.q >= 40 ? "보통" : "나쁨")); ring.appendChild(rin);
         side.appendChild(mkEl("b", null, "📊 실적 체력")); top.appendChild(ring); top.appendChild(side); qb.appendChild(top);
-        const row = mkEl("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:5px";
-        f.qc.forEach(([t, k]) => { const c = mkEl("span", null, t); c.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" + (k === "g" ? "rgba(34,197,94,.22);color:#4ade80" : k === "m" ? "rgba(127,127,127,.25)" : "rgba(249,115,22,.22);color:#fb923c"); row.appendChild(c); });
-        side.appendChild(row);
-        {                                                                          // 한눈 요약: 칩 숫자를 읽어서 2~4줄로
-          const T = f.qc.map((x) => x[0]), pick = (p) => { const t = T.find((x) => x.replace(/\s/g, "").indexOf(p) === 0); if (!t) return null; const m = t.match(/-?\d+(\.\d+)?/); return { t, v: m ? parseFloat(m[0]) : null }; };
-          const rv = pick("매출"), gm = pick("총이익률"), om = pick("영업이익률") || pick("영업적자"), sb = pick("주식보상"), cf = pick("현금흐름"), nc = pick("순현금"), db = pick("부채"), dr = pick("선수금");
-          const L = [];
-          if (rv && rv.v != null) L.push("📈 매출 " + (rv.v >= 20 ? "빠르게 성장 중" : rv.v >= 10 ? "꾸준히 성장" : rv.v >= 5 ? "조금씩 성장" : rv.v >= 0 ? "성장이 더딤" : "줄고 있음") + "(" + (rv.v >= 0 ? "+" : "") + rv.v + "%)" + (gm && gm.v != null ? ", " + (gm.v >= 60 ? "남는 장사(총이익률 " : gm.v >= 30 ? "마진 보통(총이익률 " : "마진이 얇음(총이익률 ") + gm.v + "%)" : ""));
-          if (om && om.v != null) L.push(om.t.indexOf("적자") > -1 ? "🔻 본업은 적자(" + om.v + "%)" + (sb && sb.v != null ? " · 주식 보상(현금 아닌 장부 비용)을 빼면 " + sb.v + "%" : "") + (om.t.indexOf("개선") > -1 ? " · 적자 줄어드는 중" : "") : "🟢 본업 이익 " + om.v + "%" + (sb && sb.v != null ? " (주식 보상 빼면 " + sb.v + "%)" : ""));
-          const cs = []; if (cf && cf.v != null) cs.push("현금흐름 " + (cf.v >= 0 ? "플러스" : "마이너스") + "(" + (cf.v >= 0 ? "+" : "") + cf.v + "%)"); if (nc) cs.push("빚보다 현금이 많음"); else if (db && db.v != null) cs.push("빚이 현금의 " + db.v + "배"); if (dr && dr.v != null) cs.push("선수금 " + (dr.v >= 0 ? "늘어남" : "줄어듦"));
-          if (cs.length) L.push("💰 " + cs.join(" · "));
-          if (L.length) { const sm = mkEl("div"); sm.style.cssText = "margin-top:9px;font-size:12.5px;line-height:1.6;color:var(--txt)"; L.forEach((t) => sm.appendChild(mkEl("div", null, t))); qb.appendChild(sm); }
-          const W = qWeak(f.qc);                                                   // ⚠️ 점수 깎인 곳 (많이 깎인 순)
-          if (W.length) { const wk = mkEl("div", "qWeak"); wk.appendChild(mkEl("b", "qWt", "⚠️ 점수 깎인 곳"));
-            W.forEach((w) => { const d = mkEl("div", "qWr"); d.appendChild(mkEl("span", null, w.t)); d.appendChild(mkEl("b", null, w.p + "/" + w.m)); wk.appendChild(d); }); qb.appendChild(wk); }
-        }
-        if (f.qw && f.qw.length) { const wy = mkEl("div"); wy.style.cssText = "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--sub)"; const wt = mkEl("b", null, "❓ 적자가 난 이유"); wt.style.cssText = "display:block;color:var(--txt);font-size:13px;margin-bottom:2px"; wy.appendChild(wt); f.qw.forEach((t) => wy.appendChild(mkEl("div", null, "· " + t))); qb.appendChild(wy); }
+        { const hasOm = f.qc.some((x) => /^영업(이익률|적자)/.test(x[0]));        // 글 대신 기호 + 좋음·중간·안좋음 (좋은 것부터)
+          const K = { g: ["✅", "좋음", 0], m: ["🟡", "중간", 1] }, list = mkEl("div", "qList");
+          f.qc.filter((x) => !(hasOm && /^영업이익 /.test(x[0]))).map(([t, k]) => ({ t, k: K[k] || ["❌", "안좋음", 2] })).sort((x, y) => x.k[2] - y.k[2]).forEach((x) => {
+            const d = mkEl("div", "qIt q" + x.k[2]); d.appendChild(mkEl("i", null, x.k[0])); d.appendChild(mkEl("span", null, x.t)); d.appendChild(mkEl("b", null, x.k[1])); list.appendChild(d); });
+          qb.appendChild(list); }
         box.parentNode.insertBefore(qb, box.nextSibling);
       }
       if (f && f.ok && f.biz) {                                                    // 어떤 회사인지: 위쪽 "이 종목은 뭐 하는 곳?" 파란 막대 박스 안에 한 줄 더 (두 줄만 보이고 누르면 펼침)
@@ -4805,7 +4831,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (rk) lvl = rk.p < 10 ? 0 : rk.p < 25 ? 1 : 2;                                  // 새 기준: 확률 10% 미만 초록 · 25% 미만 노랑 · 그 위 빨강
       if (hot) lvl = Math.max(lvl, hot.g >= .6 ? 2 : 1);                              // 주봉 초고점이면 최소 주의(많이 오른 뒤면 위험)
       const nm = [["🟢", "안전 구간", "rgba(38,166,154,.16)"], ["🟡", "주의 구간", "rgba(255,179,0,.14)"], ["🔴", "위험 구간", "rgba(239,83,80,.14)"]][lvl];
-      const b = mkEl("div"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
+      const b = mkEl("div", "anRisk"); b.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.5;background:" + nm[2];
       if (rk) {
         b.style.cssText += ";padding:14px 16px;border-radius:20px";
         const hd = mkEl("div"); hd.style.cssText = "display:flex;justify-content:space-between;align-items:baseline"; hd.appendChild(mkEl("b", null, "30일 안에 -10% 넘게 빠질 위험 " + ["낮음", "보통", "높음"][lvl])); const big = mkEl("span", null, rk.p + "%"); big.style.cssText = "font-size:24px;font-weight:800"; hd.appendChild(big); b.appendChild(hd);
@@ -5109,7 +5135,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       box.style.display = "block";
       { const q2 = $("chartQuick"); if (q2) { q2.style.display = "none"; q2.textContent = ""; } }
       img.style.display = "none"; img.removeAttribute("src"); anaSym = symbol; anaTab = "ai"; anaLev = null; bbPrefetch(symbol); try { paintEtfHold(symbol); } catch (e) {} $("chartBb").style.display = "none"; $("chartTabs").style.display = "grid";
-      [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai")); anaGrp = "ai"; anaTf = "d"; $("chartSub").style.display = "none"; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x.dataset.f === "d"));
+      $("chartBox").style.minHeight = ""; [...$("chartTabs").children].forEach((b) => b.classList.toggle("on", b.dataset.t === "ai")); anaGrp = "ai"; anaTf = "d"; $("chartSub").style.display = "none"; [...$("chartSub").children].forEach((x) => x.classList.toggle("on", x.dataset.f === "d"));
       let wait = $("chartWait");
       if (!wait) { wait = mkEl("div", "alertHint"); wait.id = "chartWait"; img.parentNode.insertBefore(wait, img); }
       wait.textContent = "📈 차트 불러오는 중…"; wait.style.display = "block";
