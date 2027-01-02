@@ -1913,6 +1913,13 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     .slim .sT{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden} .slim .sT em{font-style:normal;font-weight:700} .slim .sT em.fresh{background:rgba(127,140,160,.22);border-radius:5px;padding:1px 5px} .slim .sT .sW{color:#ffb545;font-weight:700}
     html[data-theme="light"] .slim .sT .sW{color:#b86e00} html[data-theme="light"] .slim .sN i{color:#0c8f5a}
     .slim .sG{flex:1;min-width:0;line-height:0} .slim .sR{flex:none;width:68px;text-align:right} .slim .sR b{display:block;font-size:16px;letter-spacing:-.02em} .slim .sR small{display:block;margin-top:3px;font-size:11.5px;color:var(--sub)}
+    /* 친구 종목도 얇은 줄 */
+    #frHold .frItem>.slim{display:flex;width:100%;align-items:center;gap:8px;height:58px;cursor:pointer;order:0}
+    #frHold .slim .up{color:var(--up)} #frHold .slim .down{color:var(--down)}
+    #frHold#frHold .frCard:not(.qtyEdit) .frItem:not(.hcOpen){display:block!important;background:none!important;border-radius:0!important;padding:0!important;margin:0!important;border-bottom:1px solid var(--line)!important}
+    #frHold#frHold .frCard:not(.qtyEdit) .frItem:not(.hcOpen)>*:not(.slim){display:none!important}
+    #frHold#frHold .frItem.hcOpen>.slim,#frHold#frHold .qtyEdit .frItem>.slim{display:none!important}
+    .frClose{display:none} #frHold .frItem.hcOpen>.frClose{display:block;order:10;margin:6px 0 0 auto;padding:4px 10px;font-size:11.5px;background:transparent;border:1px solid rgba(127,127,127,.35);border-radius:7px;color:var(--sub);box-shadow:none}
     /* 알림: 종목 한 줄 + 차트 / 내 자산: 흐름·막대·12칸 */
     #mmCardMe .mmHd{padding-top:8px!important;padding-bottom:8px!important;margin:0!important;min-height:0!important;border-top:0!important}
     #mmCardMe .mmHd .l b{font-size:24px!important;line-height:1.2} #mmCardMe .mmHd .l small{font-size:11px}
@@ -3630,7 +3637,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
             if (f.code) { const ql = qtyLine("f:" + f.code, x.symbol, x.avgPrice); ql.classList.add("admOnly"); item.appendChild(ql); }
             const bd = mkEl("div", "alertHint", "");
             bd.dataset.fsym = x.symbol;
-            item.appendChild(bd); card.appendChild(item); frLine(item, x.symbol);
+            item.appendChild(bd); if (x.avgPrice > 0) item.dataset.avg = x.avgPrice; card.appendChild(item); frLine(item, x.symbol);
+            { const sl = mkEl("div", "slim"); sl.onclick = () => item.classList.add("hcOpen"); item.insertBefore(sl, item.firstChild); item._paintSlim = () => slimPaint(item, sl, x.symbol); item._paintSlim();
+              const cl = mkEl("button", "frClose", "접기 ▴"); cl.type = "button"; cl.onclick = (e) => { e.stopPropagation(); item.classList.remove("hcOpen"); }; item.appendChild(cl); }
           });
           slider.appendChild(card);
         });
@@ -5606,9 +5615,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function slimPaint(wrap, sl, sym) {
       const row = wrap.querySelector(":scope>.frRow"), q = (k) => { const e = wrap.querySelector(k); return e && e.style.display !== "none" ? e.textContent : ""; }; if (!row) return;
       const a = +row.dataset.avg, c = +(row.dataset.cur || row.dataset.px), p = a > 0 && c > 0 ? (c / a - 1) * 100 : null;
-      const bt = q(".hcSig"), buy = /매수 (유지|전환)/.test(bt), sell = /매도 (유지|전환)/.test(bt), dm = bt.match(/(\d+)일/), day = /오늘/.test(bt) ? "오늘" : dm ? dm[1] + "일" : "";
+      const fb = wrap.querySelector(":scope>[data-fsym]"), bt = q(".hcSig") || (fb ? fb.title + " " + fb.textContent : ""), buy = /매수 (유지|전환)|▲/.test(bt), sell = /매도 (유지|전환)|▼/.test(bt), dm = bt.match(/(\d+)일/), day = /오늘/.test(bt) ? "오늘" : dm ? dm[1] + "일" : "";
       const sig = buy || sell ? (sell ? "▼ " : "▲ ") + day : /저점매수/.test(bt) ? "☘ 저점매수" : "", fresh = (buy || sell) && (day === "오늘" || (dm && +dm[1] <= 3));
-      const tr = q(".trMark"), ha = q(".haLine"), sec = q(".hcSec").replace(/^[^가-힣A-Za-z]+/, "").split("·")[0];
+      const tr = q(".trMark"), ha = q(".haLine"), sec = (q(".hcSec") || secTagOf(sym)).replace(/^[^가-힣A-Za-z]+/, "").split("·")[0];
       const warn = row.querySelector(":scope>.stopTag") ? "손절선 넘음" : /🛑[^🎯]*도달/.test(ha) ? "손절가 도달" : /🎯[^🛑]*도달/.test(ha) ? "목표 도달" : q(".hotWarn") ? "과열 주의" : /과매수/.test(tr) ? "과매수" : /하락 다이버/.test(tr) ? "꺾임 주의" : "";
       const d = sparkCache[sym] || (sparkStore()[sym] || {}).d || snapSparkC[sym], cs = d && d.c ? sparkClean(d).c.slice(-40).filter((v) => v > 0) : [];
       const bot = q(".botMark") ? 1 : 0, key = [symLabel(sym), a, c, sig, fresh, warn, sec, bot, cs.length, cs[cs.length - 1]].join("|"); if (sl._k === key) return; sl._k = key; sl.textContent = "";
@@ -5617,8 +5626,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const g = mkEl("span", "sG"); if (cs.length >= 10) { g.classList.add(cs[cs.length - 1] >= cs[0] ? "up" : "down"); g.innerHTML = areaSvg(cs, 112, 40, "currentColor", a > 0 ? clampAvg(cs, a) : null, "var(--txt)"); } sl.appendChild(g);
       const R = mkEl("span", "sR"); R.appendChild(mkEl("b", p == null ? "" : p >= 0 ? "up" : "down", p == null ? "-" : (p >= 0 ? "+" : "") + p.toFixed(1) + "%")); R.appendChild(mkEl("small", null, c > 0 ? fmt(c) : "")); sl.appendChild(R);
     }
-    { let t = null; const go = () => { t = null; document.querySelectorAll("#list .frCard>div").forEach((w) => { if (w._paintSlim) try { w._paintSlim(); } catch (e) {} }); };   // 가격·신호·차트가 늦게 도착하면 줄도 다시 그림
-      if (window.MutationObserver && $("list")) new MutationObserver(() => { if (!t) t = setTimeout(go, 120); }).observe($("list"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-cur", "data-stop", "style"] }); }
+    { let t = null; const go = () => { t = null; document.querySelectorAll("#list .frCard>div, #frHold .frItem").forEach((w) => { if (w._paintSlim) try { w._paintSlim(); } catch (e) {} }); };   // 가격·신호·차트가 늦게 도착하면 줄도 다시 그림
+      if (window.MutationObserver) ["list", "frHold"].forEach((id) => { if ($(id)) new MutationObserver(() => { if (!t) t = setTimeout(go, 120); }).observe($(id), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-cur", "data-stop", "style", "title"] }); }); }
     function paintHoldings(r, sr, fromCache) {
       const box = $("list"); r = noSold(r);
       box.textContent = "";
