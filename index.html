@@ -2755,11 +2755,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const box = $("bfLog"); if (!box) return; box.textContent = "";
       let seen = lsGet("sigBfSeen") || [];
       (botLog || []).filter((e) => seen.indexOf(e.id) === -1).slice().reverse().forEach((e) => {
-        const sell = e.k === "sell", col = sell ? "255,159,67" : "46,204,113";
+        const half = e.k === "half", sell = e.k === "sell" || half, col = sell ? "255,159,67" : "46,204,113";
         const c = mkEl("div"); c.style.cssText = "display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:14px;background:rgba(" + col + ",.14);border:1px solid rgba(" + col + ",.4)";
         const tx = mkEl("div"); tx.style.cssText = "flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.4";
-        tx.appendChild(document.createTextNode((sell ? "🔴 봇이 정리했어요 · " : "🟢 봇이 추가했어요 · ") + e.s));
-        const sm = mkEl("small", null, e.d + " " + (sell ? "매도 신호 → 보유에서 뺐어요" : "매수 신호 → 보유에 넣었어요") + (e.p ? " · " + pf(e.s, e.p) : "")); sm.style.cssText = "display:block;font-weight:500;font-size:11.5px;color:var(--sub);margin-top:1px"; tx.appendChild(sm);
+        tx.appendChild(document.createTextNode((half ? "🟡 절반 익절 때예요 · " : sell ? "🔴 봇이 정리했어요 · " : "🟢 봇이 추가했어요 · ") + e.s));
+        const sm = mkEl("small", null, e.d + " " + (half ? "+25% 도달 → 절반은 직접 파세요" : sell ? "매도 신호 → 보유에서 뺐어요" : "매수 신호 → 보유에 넣었어요") + (e.p ? " · " + pf(e.s, e.p) : "")); sm.style.cssText = "display:block;font-weight:500;font-size:11.5px;color:var(--sub);margin-top:1px"; tx.appendChild(sm);
         c.appendChild(tx);
         const x = mkEl("button", null, "✕"); x.style.cssText = "background:none;border:0;color:var(--sub);font-size:18px;padding:4px 8px;cursor:pointer";
         x.onclick = () => { seen = (lsGet("sigBfSeen") || []).concat([e.id]).slice(-60); lsSet("sigBfSeen", seen); paintBfLog(); };
@@ -2772,7 +2772,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botWhy = r.whys || {}; botRec = !!r.rec; botLong = !!r.long; botKnown = true; botKeep(); botMom = !!r.mom; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && (Object.values(botSet).includes("bot") || Object.values(botSet).includes("long"))) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     // 긴 설명 문장은 접어 두고 "ⓘ 설명"을 눌러야 보이게
     function foldHint(t) { const d = document.createElement("details"); d.className = "foldHint"; const sm = document.createElement("summary"); sm.textContent = "ⓘ 이 목록 설명"; d.appendChild(sm); const b = document.createElement("div"); b.className = "alertHint"; b.textContent = t; d.appendChild(b); return d; }
-    function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"), m = label.match(/^([^가-힣A-Za-z0-9]+)(.*)$/), st = mkEl("span", "bs"); if (m) t.appendChild(mkEl("span", "be", m[1])); t.appendChild(mkEl("span", "bn", m ? m[2] : label)); t.appendChild(st); const sub = /추천 자동 편입/.test(label) ? "오르면 담고, 내려가면 정리" : /장기 매수/.test(label) ? "40주선 돌파에 담고, 55일 저가에 정리" : ""; if (sub) t.appendChild(mkEl("small", "bd", sub)); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); st.textContent = on ? " · 켜짐" : " · 꺼짐"; }; return b; }
+    function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"), m = label.match(/^([^가-힣A-Za-z0-9]+)(.*)$/), st = mkEl("span", "bs"); if (m) t.appendChild(mkEl("span", "be", m[1])); t.appendChild(mkEl("span", "bn", m ? m[2] : label)); t.appendChild(st); const sub = /추천 자동 편입/.test(label) ? "오르면 담고 · +25%에 절반 · 200일선 깨면 정리" : /장기 매수/.test(label) ? "40주선 돌파에 담고, 55일 저가에 정리" : ""; if (sub) t.appendChild(mkEl("small", "bd", sub)); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); st.textContent = on ? " · 켜짐" : " · 꺼짐"; }; return b; }
     function refreshBotUi() {
       try { paintBfLog(); } catch (e) {}
       document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });

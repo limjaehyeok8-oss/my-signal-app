@@ -2,6 +2,7 @@
 // 실제 주문은 안 나가요. 내 '보유 종목' 목록을 봇 신호에 맞춰 자동으로 고치고, 푸시로 알려줘요.
 //  · 종목별 켜기: 그 종목에 매도 신호가 뜨면 보유 목록에서 자동으로 정리(친구 알림 없이) + 알림
 //  · 추천 자동 편입 켜기: 오늘 매수 신호가 뜬 추천 종목을 보유 목록에 자동으로 넣고(현재가=평단), 이후 매도 신호가 뜨면 같이 정리
+//    매수: S&P500이 200일선 위일 때만 · 월봉 음봉 제외 · 6개월 많이 오른 순. 매도: +25%에 절반 알림, 주 마감 종가가 200일선 아래면 정리 (tools/rec_fix4.py 의 D안)
 // 매일 추천 계산(아침 7시경)이 끝날 때 한 번 돌아요. 신호가 일봉 기준이라 하루 한 번이면 충분해요.
 var BOTF_SHEET = "BotFollowMe";
 var BOTF_REC = "*REC*";
@@ -104,6 +105,35 @@ function longExit(c, lo, i0) {
   for (var j = Math.max(i0 + 1, 55); j < c.length; j++) { var mn = Infinity; for (var q = j - 55; q < j; q++) if (lo[q] < mn) mn = lo[q]; if (c[j] < mn) return {hit: j}; }
   return {hit: -1};
 }
+// ---- 추천 자동 편입 매수·매도 (2027-01) ----
+var BOTF_HALF = 1.25;                                   // 평단 +25%면 절반 익절 알림 (한 번)
+var BOTF_SELL_TXT = "+25%에 절반, 200일선 깨면 나머지";
+function _smaAt(c, i, n) { if (i < n - 1) return null; var t = 0, q; for (q = i - n + 1; q <= i; q++) t += c[q]; return t / n; }
+// 마감된 마지막 주의 마지막 봉 위치 (월~목 봉으로 끝나면 이번 주는 아직 → 지난주)
+function _lastWeekEnd(ts) {
+  var n = ts.length, i = n - 1; if (n < 2) return -1;
+  var dow = new Date(ts[i] * 1000).getUTCDay(); if (dow < 1 || dow > 4) return i;
+  var key = function (t) { return Math.floor((t / 86400 + 3) / 7); }, k = key(ts[i]);
+  while (i >= 0 && key(ts[i]) === k) i--;
+  return i;
+}
+// 산 날(t0) 뒤에 마감한 주의 종가가 200일선 아래면 true
+function _weekUnder200(c, ts, t0) {
+  var i = _lastWeekEnd(ts); if (i < 199 || ts[i] < t0 - 43200) return false;
+  return c[i] < _smaAt(c, i, 200);
+}
+// 6개월(126거래일) 상승률 %
+function _ret126(c) { var n = c.length; return n > 126 ? (c[n - 1] / c[n - 127] - 1) * 100 : null; }
+// 시장: S&P500(SPY)이 200일선 위인가. 못 받으면 null (그날은 새로 안 삼)
+function _mktUp() {
+  var cache = CacheService.getScriptCache(), hit = cache.get("mkt200"); if (hit === "1" || hit === "0") return hit === "1";
+  try {
+    var r = _UFA([{url: "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1y&interval=1d", muteHttpExceptions: true}])[0];
+    if (r.getResponseCode() !== 200) return null;
+    var c = processYahooData(JSON.parse(r.getContentText())).closes, m = _smaAt(c, c.length - 1, 200); if (m == null) return null;
+    var up = c[c.length - 1] > m; cache.put("mkt200", up ? "1" : "0", 3600); return up;
+  } catch (e) { return null; }
+}
 // i0 = 산 날 인덱스. 반환 {hit: 20선 기울기가 처음 마이너스가 된 인덱스 또는 -1}
 function slopeExit(c, i0) {
   for (var j = i0 + 1; j < c.length; j++) { var sl = sma20Slope(c, j); if (sl != null && sl < 0) return {hit: j}; }
@@ -187,13 +217,27 @@ function setBotFollow(token, key, on, src, why) {
   return {ok: true, on: !!on};
 }
 
+// 그 종목 줄에 설명을 고쳐 쓰고, 절반 익절을 알렸으면 6번째 칸에 날짜를 남김
+function _bfMark(token, key, why, half) {
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var me = _dev(token), sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return;
+    var v = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i < v.length; i++) if (v[i][0] && _dev(v[i][0]) === me && String(v[i][1]) === key) {
+      sh.getRange(i + 2, 5).setValue(String(why).slice(0, 300));
+      if (half) sh.getRange(i + 2, 6).setValue(_FD(new Date(), "Asia/Seoul", "yyyy-MM-dd"));
+      return;
+    }
+  } finally { lock.releaseLock(); }
+}
 // 추천 계산이 끝난 뒤 호출. out = refreshPicks 결과
 function botFollowRun(out) {
   var sh = _bfSheet(), last = sh.getLastRow(); if (last < 2) return 0;
-  var rows = sh.getRange(2, 1, last - 1, 4).getValues(), byTok = {};
-  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, long: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_MOM) { /* 모멘텀 자동 매수는 봇 실행 때 따로 처리 */ } else if (String(r[1]) === BOTF_LONG) byTok[d].long = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); } });
+  var rows = sh.getRange(2, 1, last - 1, 6).getValues(), byTok = {}, whyOf = {}, halfOf = {};
+  rows.forEach(function (r) { if (!r[0]) return; var d = _dev(r[0]); (byTok[d] = byTok[d] || {t: String(r[0]), rec: false, long: false, cap: BOTF_MAX_BOT, syms: {}, since: {}}); if (String(r[1]) === BOTF_REC) byTok[d].rec = true; else if (String(r[1]) === BOTF_MOM) { /* 모멘텀 자동 매수는 봇 실행 때 따로 처리 */ } else if (String(r[1]) === BOTF_LONG) byTok[d].long = true; else if (String(r[1]) === BOTF_CAP) byTok[d].cap = _bfCap(r[2]); else { byTok[d].syms[String(r[1])] = String(r[2] || "own"); byTok[d].since[String(r[1])] = r[3] instanceof Date ? _FD(r[3], "Asia/Seoul", "yyyy-MM-dd") : String(r[3] || ""); whyOf[d + "|" + r[1]] = String(r[4] || ""); halfOf[d + "|" + r[1]] = !!r[5]; } });
   var hs = getHoldingsSheet(), hl = hs.getLastRow(), hold = {};
-  if (hl >= 2) hs.getRange(2, 1, hl - 1, 2).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]); (hold[d] = hold[d] || {})[String(r[1]).toUpperCase()] = 1; } });
+  var avgOf = {};
+  if (hl >= 2) hs.getRange(2, 1, hl - 1, 3).getValues().forEach(function (r) { if (r[0] && r[1]) { var d = _dev(r[0]), s = String(r[1]).toUpperCase(); (hold[d] = hold[d] || {})[s] = 1; avgOf[d + "|" + s] = Number(r[2]) || 0; } });
   var cur = _watchCurTokens(), acted = 0;
   // 1) 따라가는 종목들의 지금 신호 계산 (종목당 야후 1회)
   var need = {};
@@ -231,11 +275,23 @@ function botFollowRun(out) {
         if (b.syms[s] === "mom") return;                                                        // 모멘텀 방식으로 넣은 종목은 모멘텀 규칙으로만 정리
         if (!st[s]) return;
         var sd = b.since[s], t0 = sd ? Date.parse(sd + "T00:00:00+09:00") / 1000 : 0, i0 = st[s].ts.length - 1;
+        if (b.syms[s] === "bot") {                                                             // 🤖 추천 자동 편입 종목: 주 마감 200일선 이탈이면 정리, +25%면 절반 익절 알림 한 번
+          var w = whyOf[d + "|" + s] || "", w2 = w.replace("20일선 기울기가 마이너스로 바뀌면 정리", BOTF_SELL_TXT);
+          if (_weekUnder200(st[s].cl, st[s].ts, t0)) {
+            var rm3 = removeHolding(b.t, s, true);
+            if (rm3 && rm3.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 200일선 이탈(주 마감) → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
+            return;
+          }
+          var av = avgOf[d + "|" + s], half = !halfOf[d + "|" + s] && av > 0 && st[s].p >= av * BOTF_HALF;
+          if (half || w2 !== w) _bfMark(b.t, s, w2, half);
+          if (half) { acted++; _bfLog(b.t, "half", s, st[s].p); say(d, "🟡 " + s + " +25% 도달 → 절반 익절 (직접 파세요 · $" + st[s].p.toFixed(2) + ")"); }
+          return;
+        }
         for (var q = 0; q < st[s].ts.length; q++) if (st[s].ts[q] >= t0 - 43200) { i0 = q; break; }
         var sw = slopeExit(st[s].cl, i0);                                                      // 20선 기울기가 마이너스가 되면 정리
         if (sw.hit < 0) return;
         var rm = removeHolding(b.t, s, true);
-        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 새 저점 이탈 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
+        if (rm && rm.ok) { setBotFollow(b.t, s, false); delete b.syms[s]; if (hold[d]) delete hold[d][s]; acted++; _bfLog(b.t, "sell", s, st[s].p); say(d, "🔴 " + s + " 20일선 꺾임 → 보유에서 정리 ($" + st[s].p.toFixed(2) + ")"); }
       } catch (e) {}
     });
   });
@@ -258,13 +314,27 @@ function botFollowRun(out) {
         if (cr[j].getResponseCode() !== 200) return;
         var dd = processYahooData(JSON.parse(cr[j].getContentText())), nn = dd.closes.length;
         if (longBuyNow(dd.closes, nn - 1, dd)) longBuys.push({s: x.s, p: x.p, m1: x.m1 || 0});
-        if (slopeBuyNow(dd.closes, nn - 1, dd) && _haMonthBear({closes: dd.closes, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps}) !== 1) buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0});
+        if (slopeBuyNow(dd.closes, nn - 1, dd) && _haMonthBear({closes: dd.closes, opens: dd.opens, highs: dd.highs, lows: dd.lows, ts: dd.timestamps}) !== 1) buys.push({s: x.s, p: x.p, m6: _ret126(dd.closes)});
       } catch (e) {}
     });
   }
-  var _bseen = {}; buys.forEach(function (x) { _bseen[x.s] = 1; });                         // 🔄 주봉 음봉→양봉 전환 종목도 후보 (내년 유망 섹터가 먼저)
-  ((out && out.flip) || []).filter(function (x) { return !x.jk && !x.bk && x.p >= 3 && !_bseen[x.s]; }).slice(0, 40).forEach(function (x) { buys.push({s: x.s, p: x.p, risk: 0, m1: x.m1 || 0, fl: 1}); if (x.nx) _nxSet[x.s] = 1; _bseen[x.s] = 1; });
-  buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || ((b.m1 || 0) - (a.m1 || 0)); });   // 같은 그룹 안에서는 최근 1달 많이 오른 종목부터   // 내년 유망 섹터 종목을 먼저 매수
+  var _bseen = {}; buys.forEach(function (x) { _bseen[x.s] = 1; });                         // 🔄 주봉 음봉→양봉 전환 종목도 후보: 200일선 위 · 월봉 음봉 아님 · 50일선 아래로 꺾인 것 제외
+  var fls = ((out && out.flip) || []).filter(function (x) { return !x.jk && !x.bk && x.p >= 3 && !_bseen[x.s]; }).slice(0, 40);
+  if (fls.length) {
+    var fr = [];
+    try { fr = _UFA(fls.map(function (x) { return {url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(x.s) + "?range=2y&interval=1d", muteHttpExceptions: true}; })); } catch (e) {}
+    fls.forEach(function (x, j) {
+      try {
+        if (!fr[j] || fr[j].getResponseCode() !== 200) return;
+        var fd = processYahooData(JSON.parse(fr[j].getContentText())), c = fd.closes, i = c.length - 1, m200 = _smaAt(c, i, 200), m50 = _smaAt(c, i, 50);
+        if (m200 == null || !(c[i] > m200) || (c[i] < m50 && m50 < _smaAt(c, i - 20, 50))) return;
+        if (_haMonthBear({closes: c, opens: fd.opens, highs: fd.highs, lows: fd.lows, ts: fd.timestamps}) === 1) return;
+        buys.push({s: x.s, p: x.p, fl: 1, m6: _ret126(c)}); if (x.nx) _nxSet[x.s] = 1; _bseen[x.s] = 1;
+      } catch (e) {}
+    });
+  }
+  buys.sort(function (a, b) { return ((_nxSet[b.s] ? 1 : 0) - (_nxSet[a.s] ? 1 : 0)) || ((b.m6 == null ? -999 : b.m6) - (a.m6 == null ? -999 : a.m6)); });   // 내년 유망 섹터 먼저, 그 안에서는 6개월 많이 오른 종목부터
+  if (_mktUp() !== true) buys = [];                                                           // 시장(S&P500)이 200일선 아래면 새로 안 담음
   Object.keys(byTok).forEach(function (d) {
     var b = byTok[d]; if (!b.rec) return;
     var nBot = Object.keys(b.syms).filter(function (s) { return b.syms[s] === "bot"; }).length, added = 0;
@@ -273,7 +343,7 @@ function botFollowRun(out) {
       if (hold[d] && hold[d][s]) continue;
       try {
         var ad = addHolding(b.t, s, x.p);
-        var why = (x.fl ? "주봉 하이킨아시가 음봉에서 양봉으로 바뀜 (직전 저점은 유지, 깊은 저점 이탈은 제외)" : "20일선 기울기가 오늘 처음 +1%를 넘음 (200일선 위 · 200일선 우상향인 상승추세 종목)") + (_nxSet[s] ? " · 🌟 내년 유망 섹터" : "") + (x.m1 != null ? " · 최근 1달 " + (x.m1 >= 0 ? "+" : "") + Number(x.m1).toFixed(0) + "%" : "") + " · 매도: 20일선 기울기가 마이너스로 바뀌면 정리";
+        var why = (x.fl ? "주봉 하이킨아시가 음봉에서 양봉으로 바뀜 (직전 저점은 유지, 깊은 저점 이탈은 제외)" : "20일선 기울기가 오늘 처음 +1%를 넘음 (200일선 위 · 200일선 우상향인 상승추세 종목)") + (_nxSet[s] ? " · 🌟 내년 유망 섹터" : "") + (x.m6 != null ? " · 최근 6개월 " + (x.m6 >= 0 ? "+" : "") + Number(x.m6).toFixed(0) + "%" : "") + " · 매도: " + BOTF_SELL_TXT;
         if (ad && ad.ok) { setBotFollow(b.t, s, true, "bot", why); (hold[d] = hold[d] || {})[s] = 1; added++; nBot++; acted++; _bfLog(b.t, "buy", s, x.p); say(d, "🟢 " + s + (x.fl ? " 주봉 음봉→양봉 전환 매수" : " 20선 상승 전환 매수") + " → 보유에 추가 ($" + Number(x.p).toFixed(2) + ")"); }
       } catch (e) {}
     }
@@ -358,7 +428,7 @@ function botFitCheck(token, symbol) {
   if (!isRegistered(token)) return {ok: false, msg: "먼저 '알림 받기'로 등록하세요"};
   symbol = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(symbol)) return {ok: false, msg: "티커를 확인하세요"};
-  var cache = CacheService.getScriptCache(), key = "botfit1_" + symbol, hit = cache.get(key);
+  var cache = CacheService.getScriptCache(), key = "botfit2_" + symbol, hit = cache.get(key);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var r = _UFA([{url: "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + "?range=2y&interval=1d", muteHttpExceptions: true}])[0];
   if (r.getResponseCode() !== 200) return {ok: false, msg: "시세를 못 받았어요"};
@@ -378,6 +448,7 @@ function botFitCheck(token, symbol) {
   ck.push({k: "월봉 하이킨아시 음봉 아님", ok: mb == null ? null : mb !== 1, v: mb === 1 ? "음봉" : ""});
   var h52 = -Infinity; for (q = i - 249; q <= i; q++) if (dd.highs[q] > h52) h52 = dd.highs[q];
   var d52 = (h52 - c[i]) / h52 * 100; ck.push({k: "52주 고점에서 40% 안", ok: d52 <= 40, v: "고점 대비 -" + Math.round(d52) + "%"});
+  var mk = _mktUp(); ck.push({k: "시장(S&P500)이 200일선 위", ok: mk, v: mk === false ? "200일선 아래라 지금은 새로 안 담아요" : ""});
   var pass = ck.every(function (x) { return x.ok !== false; }), lg = false; try { lg = !!longBuyNow(c, i, dd); } catch (e) {}
   var out = {ok: true, s: symbol, rec: {pass: pass, checks: ck}, lng: lg};
   cache.put(key, JSON.stringify(out), 600); return out;
