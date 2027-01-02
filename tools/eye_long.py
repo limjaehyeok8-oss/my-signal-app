@@ -20,7 +20,7 @@ for n, m in enumerate(meta):
             p = D[j]; s = lambda a: [round(float(v), 1) for v in a / p * 100]
             ln = dict(w=s(W.Close.rolling(20).mean().values[i-79:i+1]), d=s(pd.Series(D).rolling(20).mean().values[j-89:j+1]))
             if abs(W.Close.values[i] / p * 100 - old[n]["w"][-1]) > 1: bad += 1; ln = dict(w=[], d=[])
-            out["f"] = round(float(p / D[j-99:j+1].mean() - 1), 4)
+            out["f"] = round(float(W.Close.values[i] / W.Close.rolling(20).mean().values[i] - 1), 4)   # 화면의 주봉 20주선 대비
             if j + 2 < len(x):                                   # 꺾일 때까지: 산 뒤 최고 종가에서 -20% 빠지면 다음 날 시가에 팜 (최대 2년)
                 e0 = x.Open.values[j+1]; top = e0; sell = None; end = min(j + 505, len(x) - 1)
                 for q in range(j + 1, end + 1):
