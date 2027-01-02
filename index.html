@@ -2125,6 +2125,18 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 body.easy #tabPick, body.easy #tabComm, body.easy #tabBt, body.easy #tabHeat, body.easy #pgNav button:nth-child(n+4) { display: none !important; }
 body.easy #todayRec > :not(.keepEasy) { display: none !important; }
 body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !important; }
+    /* 자동 편입·봇 스위치: 토스 느낌 한 줄 카드 */
+    .botSw .bd { display: none; }
+    #todayRec .botSw:not(.sm), #holdCard #recAutoBar>.botSw { display: flex !important; flex-direction: row-reverse; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; gap: 12px; margin: 6px 0 0 !important; padding: 14px 16px !important; border: none !important; border-radius: 18px !important; background: var(--card2) !important; text-align: left; }
+    #todayRec .botSw:not(.sm) .bt, #holdCard #recAutoBar>.botSw .bt { flex: 1; min-width: 0; color: var(--txt); font-size: 16px; font-weight: 800; }
+    #todayRec .botSw:not(.sm) .be, #holdCard #recAutoBar>.botSw .be, #todayRec .botSw:not(.sm) .bs, #holdCard #recAutoBar>.botSw .bs { display: none; }
+    #todayRec .botSw:not(.sm) .bd, #holdCard #recAutoBar>.botSw .bd { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500; color: var(--sub); }
+    #todayRec .botSw:not(.sm) .trk, #holdCard #recAutoBar>.botSw .trk { width: 50px; height: 30px; border-radius: 15px; }
+    #todayRec .botSw:not(.sm) .trk::after, #holdCard #recAutoBar>.botSw .trk::after { width: 24px; height: 24px; left: 3px; top: 3px; }
+    #todayRec .botSw:not(.sm).on .trk, #holdCard #recAutoBar>.botSw.on .trk { background: #3182f6; }
+    #todayRec .botSw:not(.sm).on .trk::after, #holdCard #recAutoBar>.botSw.on .trk::after { left: 23px; }
+    #holdCard #recAutoBar { border-top: none !important; padding-top: 0 !important; }
+    #todayRec .botSw:not(.sm) + .botSw { margin-left: 0 !important; }
     /* PPI 카드: 토스 느낌 */
     .ppCard .ppSub { font-size: 14px; font-weight: 700; color: var(--sub); }
     .ppCard .ppBig { font-size: 42px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; }
@@ -2564,7 +2576,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     async function loadBotFollow() { if (botLoaded || !myToken) return; botLoaded = true; try { const r = await api({ action: "getBotFollow", token: myToken }); if (r && r.ok) { botSet = r.syms || {}; botWhy = r.whys || {}; botRec = !!r.rec; botLong = !!r.long; botMom = !!r.mom; botCap = r.cap || 5; botLog = r.log || []; window._botErr = ""; refreshBotUi(); if (window._lastHold && (Object.values(botSet).includes("bot") || Object.values(botSet).includes("long"))) paintHoldings.apply(null, window._lastHold); } else { botLoaded = false; window._botErr = (r && r.msg) || ("서버 응답 이상: " + JSON.stringify(r || null).slice(0, 80)); refreshBotUi(); } } catch (e) { botLoaded = false; window._botErr = (e && e.message) || "연결 실패"; refreshBotUi(); } }
     // 긴 설명 문장은 접어 두고 "ⓘ 설명"을 눌러야 보이게
     function foldHint(t) { const d = document.createElement("details"); d.className = "foldHint"; const sm = document.createElement("summary"); sm.textContent = "ⓘ 이 목록 설명"; d.appendChild(sm); const b = document.createElement("div"); b.className = "alertHint"; b.textContent = t; d.appendChild(b); return d; }
-    function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); t.textContent = label + (on ? " · 켜짐" : " · 꺼짐"); }; return b; }
+    function botSwitch(label) { const b = mkEl("button", "botSw botBtn"); b.appendChild(mkEl("span", "trk")); const t = mkEl("span", "bt"), m = label.match(/^([^가-힣A-Za-z0-9]+)(.*)$/), st = mkEl("span", "bs"); if (m) t.appendChild(mkEl("span", "be", m[1])); t.appendChild(mkEl("span", "bn", m ? m[2] : label)); t.appendChild(st); const sub = /추천 자동 편입/.test(label) ? "오르면 담고, 내려가면 정리" : /장기 매수/.test(label) ? "40주선 돌파에 담고, 55일 저가에 정리" : ""; if (sub) t.appendChild(mkEl("small", "bd", sub)); b.appendChild(t); b._set = (on) => { b.classList.toggle("on", !!on); st.textContent = on ? " · 켜짐" : " · 꺼짐"; }; return b; }
     function refreshBotUi() {
       try { paintBfLog(); } catch (e) {}
       document.querySelectorAll(".botDiag").forEach((el) => { el.textContent = window._botErr ? "⚠️ 봇 상태를 서버에서 못 불러왔어요: " + window._botErr : ""; el.style.display = window._botErr ? "block" : "none"; });
