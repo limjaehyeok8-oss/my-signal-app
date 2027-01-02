@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/news_snap.py", "tools/news_imp.py", "tools/news_imp_examples.json", ".github/workflows/news.yml"]
+    paths: ["tools/news_snap.py", "tools/news_imp.py", "tools/news_hist.py", "tools/news_imp_examples.json", ".github/workflows/news.yml"]
   schedule:
     - cron: "23 */2 * * *"   # 2시간마다
 permissions:
@@ -50,3 +50,7 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: 제목·링크·날짜를 newshist 가지에 계속 쌓기 (나중 학습용, 실패해도 새 소식은 그대로)
+        if: always() && hashFiles('sd/news_all.json') != ''
+        continue-on-error: true
+        run: python tools/news_hist.py

@@ -13,6 +13,8 @@ function handleExtra(data) {
   if (data.action === "ping")          { var tr = null; try { var tt = String(data.ticker || "").toUpperCase(); var th = tt && CacheService.getScriptCache().get("trc_" + tt); if (th) { tr = JSON.parse(th); tr.ago = Math.round((Date.now() - tr.t) / 100) / 10; } } catch (e) {} return {ok: true, t: Date.now(), trace: tr}; }   // 살아있는지 + 그 종목 분석이 서버에서 어디까지 갔는지          // 서버가 살아서 바로 답하는지 확인용 (아무 일도 안 함)
   if (data.action === "backtest")      return backtestForWeb(token, data.ticker, data.years);
   if (data.action === "setStrategy")   return setStrategy(token, data.symbol, data.strategy);
+  if (data.action === "getEye")        return getEye(token);
+  if (data.action === "saveEye")       return saveEye(token, data.labels);
   if (data.action === "getStrategies") return getStrategies(token);
   if (data.action === "getFriendInfo") return getFriendInfo(token);
   if (data.action === "setNickname")   return setNickname(token, data.name);

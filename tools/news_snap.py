@@ -55,6 +55,7 @@ def main(old):
             if x["t"] in seen or x["u"] in seen or per.get(x["s"], 0) >= cap: continue
             seen.update((x["t"], x["u"])); per[x["s"]] = per.get(x["s"], 0) + 1; z.append(x)
         R[k] = z[:16 if k == "yt" else 10]; print(k, len(R[k]), R[k][0] if R[k] else "없음")
+    os.makedirs("sd", exist_ok=True); json.dump([dict(x, k=g) for g, _, v in got for x in (v or [])], open("sd/news_all.json", "w", encoding="utf-8"), ensure_ascii=False)   # 나중 학습용으로 쌓을 제목 전부 (news_hist.py)
     if all(v is None for _, _, v in got): sys.exit("하나도 못 받아서 저장 안 함")
     os.makedirs("sd", exist_ok=True); json.dump(R, open("sd/news.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); json.dump(DESC, open("sd/desc.json", "w", encoding="utf-8"), ensure_ascii=False)
 if __name__ == "__main__": sys.stdout.reconfigure(encoding="utf-8"); main(sys.argv[1])
