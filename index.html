@@ -2125,6 +2125,30 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 body.easy #tabPick, body.easy #tabComm, body.easy #tabBt, body.easy #tabHeat, body.easy #pgNav button:nth-child(n+4) { display: none !important; }
 body.easy #todayRec > :not(.keepEasy) { display: none !important; }
 body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !important; }
+    /* 전체 스캔: 토스 느낌 배치 */
+    #pickView .scHead { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 12px; }
+    #pickView .scHead h3 { margin: 0; font-size: 24px; font-weight: 800; }
+    #pickView .scHead #pickUpd { margin: 2px 0 0; }
+    #pickView #pickRefresh { width: 44px; height: 44px; flex: none; margin: 0; padding: 0; border: none; border-radius: 50%; background: var(--card); font-size: 18px; }
+    #pickView input#pickQ { width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 14px 16px; border: none; border-radius: 16px; background: var(--card); }
+    #pickView #pickChips.pkChips { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; background: none !important; padding: 0 !important; margin: 0 0 8px !important; }
+    #pickView #pickChips.pkChips button { display: flex; flex-direction: column; align-items: center; gap: 5px; width: auto; padding: 12px 2px 10px !important; border-radius: 16px !important; background: var(--card) !important; color: var(--txt) !important; font-size: 12.5px !important; }
+    #pickView #pickChips.pkChips button[style*="none"] { display: none; }
+    #pickView #pickChips button i { font-style: normal; font-size: 22px; line-height: 1; pointer-events: none; }
+    #pickView #pickChips button span { pointer-events: none; }
+    #pickView #pickChips.pkChips button.on { background: #3182f6 !important; color: #fff !important; box-shadow: none !important; }
+    #pickView .scLink { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; margin: 0 0 10px; border-radius: 16px; background: var(--card); color: var(--txt); font-size: 14px; font-weight: 700; text-decoration: none; }
+    #pickView .scLink b { font-size: 20px; color: var(--sub); }
+    #pickView #pickList > div:has(> .perRow) { background: var(--card); border-radius: 18px; padding: 12px; margin: 10px 0; }
+    #pickView #pickList > div > .perRow { flex-wrap: nowrap; margin: 0; }
+    #pickView #pickList > div > .perRow + .perRow { margin-top: 10px; }
+    #pickView #pickList > div > .perRow .perLb { display: none; }
+    #pickView #pickList > div > .perRow .perSeg { display: flex; width: 100%; border-radius: 12px; background: var(--bg); }
+    #pickView #pickList > div > .perRow .perSeg button { flex: 1 1 0; min-width: 0; text-align: center; padding: 9px 2px; font-size: 12.5px; border-radius: 10px; }
+    #pickView #pickList > div > .perRow .perSeg button.on { background: var(--card2); color: var(--txt); }
+    #pickView .scLink { background: var(--card) !important; }
+    #pickView #pickChips.pkChips button { padding: 10px 2px 8px !important; }
+    #pickView .scEmpty { text-align: center; padding: 44px 0; color: var(--sub); font-size: 15px; font-weight: 700; }
     /* 자동 편입·봇 스위치: 토스 느낌 한 줄 카드 */
     .botSw .bd { display: none; }
     #todayRec .botSw:not(.sm), #holdCard #recAutoBar>.botSw { display: flex !important; flex-direction: row-reverse; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; gap: 12px; margin: 6px 0 0 !important; padding: 14px 16px !important; border: none !important; border-radius: 18px !important; background: var(--card2) !important; text-align: left; }
@@ -2434,24 +2458,23 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
 
   <!-- ===== 탭: 추천 ===== -->
   <div id="pickView" style="display:none">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 4px"><h3 style="margin:0">🔎 전체 스캔</h3><button id="pickRefresh" style="font-size:13px;padding:7px 12px">🔄 새로고침</button></div>
+    <div class="scHead"><div><h3>전체 스캔</h3><div id="pickUpd" class="alertHint"></div></div><button id="pickRefresh" aria-label="새로고침">🔄</button></div>
     <p class="alertHint">점수는 참고용이고 매수 권유가 아니에요.</p>
-    <div id="pickUpd" class="alertHint"></div>
+    <input id="pickQ" placeholder="🔍 이름·티커 검색" autocomplete="off" autocapitalize="off">
     <div id="rrTop"></div>
     <div class="pkChips" id="pickChips">
-      <button data-f="all">전체</button>
-      <button data-f="today" class="on">오늘</button>
-      <button data-f="rec" style="display:none">✅ 매수 추천</button>
-      <button data-f="ai">🤖 AI 점수순</button>
-      <button data-f="sec">🏭 강한 업종 주도주</button>
-      <button data-f="top">🏆 강세만</button>
-      <button data-f="wha">📅 주봉 하이킨아시</button>
-      <button data-f="kr">🇰🇷 한국 ETF</button>
-      <button data-f="safe">🛡️ 안전 ETF</button>
-      <button data-f="next">🌟 내년 유망 섹터</button>
+      <button data-f="all"><i>🗂️</i><span>전체</span></button>
+      <button data-f="today" class="on"><i>⚡</i><span>오늘</span></button>
+      <button data-f="rec" style="display:none"><i>✅</i><span>매수 추천</span></button>
+      <button data-f="ai"><i>🤖</i><span>AI 점수</span></button>
+      <button data-f="sec"><i>🏭</i><span>주도주</span></button>
+      <button data-f="top"><i>🏆</i><span>강세만</span></button>
+      <button data-f="wha"><i>📅</i><span>주봉 양봉</span></button>
+      <button data-f="kr"><i>🇰🇷</i><span>한국 ETF</span></button>
+      <button data-f="safe"><i>🛡️</i><span>안전 ETF</span></button>
+      <button data-f="next"><i>🌟</i><span>내년 유망</span></button>
     </div>
-    <input id="pickQ" placeholder="🔍 추천 안에서 검색 (이름·티커)" autocomplete="off" autocapitalize="off" style="width:100%;box-sizing:border-box;margin:6px 0 4px">
-    <a href="today.html" style="display:inline-block;margin:2px 0 6px;font-size:13px;font-weight:700;color:var(--accent2);text-decoration:none">📋 오늘 살 후보 (ETF · 피클용 링크 복사)</a>
+    <a class="scLink" href="today.html"><span>📋 오늘 살 ETF 후보 · 링크 복사</span><b>›</b></a>
     <div class="pkChips" id="pickGroups"></div>
     <div id="pickList"></div>
   </div>
@@ -4193,6 +4216,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const pickedAll = items.filter((x) => { if (pickQ) return true; c5[x.g] = (c5[x.g] || 0) + 1; return c5[x.g] <= 5; });   // 검색 중이면 분야별 5개 제한 없이 전부에서 찾음
         if (pickFilter !== "rr") pickedAll.sort(perSort);        // 분야별로 고른 뒤 주간·월간 상승률 높은 순
         appendLimited(list, pickedAll, true, "all" + pickFilter);
+        if (!pickedAll.length && pickFilter !== "rec") list.appendChild(mkEl("div", "scEmpty", pickQ ? "검색 결과가 없어요" : pickFilter === "today" ? "오늘 뜬 종목이 없어요" : "조건에 맞는 종목이 없어요"));
       }
 
       // ===== 아래 칸: 장기 저점 후보 (☘️가 하락장에서 여러 번 뜬 종목) =====
@@ -4208,7 +4232,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     let pickPoll = 0, pickTimer = null;
     function paintPicks(r) {
       let updTxt = "";
-      if (r.updated) { let t = String(r.updated); if (/GMT|T\d\d:/.test(t)) { const dt = new Date(t); if (!isNaN(dt)) { const z = (n) => String(n).padStart(2, "0"); t = z(dt.getMonth() + 1) + "/" + z(dt.getDate()) + " " + z(dt.getHours()) + ":" + z(dt.getMinutes()); } } updTxt = t + " 기준 · 카드를 누르면 이유가 펼쳐져요"; }
+      if (r.updated) { let t = String(r.updated); if (/GMT|T\d\d:/.test(t)) { const dt = new Date(t); if (!isNaN(dt)) { const z = (n) => String(n).padStart(2, "0"); t = z(dt.getMonth() + 1) + "/" + z(dt.getDate()) + " " + z(dt.getHours()) + ":" + z(dt.getMinutes()); } } updTxt = t + " 기준"; }
       $("pickUpd").textContent = updTxt;
       pickData = r.items || []; pickNext = r.next || [];
       pickBbs = r.bbs || null; pickAi = (r.ai || []).filter((x) => x.w20) ;
