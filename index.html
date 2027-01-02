@@ -1926,6 +1926,12 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #assetViz .avH{margin:6px 0 3px!important} #assetViz .avH b{font-size:13px!important} #assetViz .avP{font-size:15px!important}
     #mmCardMe .mm12T{font-size:12px!important;margin-bottom:4px!important} #mmCardMe .mm12 b{height:18px!important;line-height:18px!important} #mmCardMe .mm12>span{gap:2px!important}
     .alRow{display:flex;align-items:center;gap:11px;padding:9px 0;cursor:pointer}
+    #alertView#alertView .alTags button{box-shadow:none!important}
+    #alertView .botTop{justify-content:flex-start;gap:6px;border:0!important}
+    #alertView#alertView .botTop button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--txt);padding:4px 6px 4px 0;margin:0;width:auto;min-width:0;line-height:0}
+    #alertView .botTop b{font-size:19px}
+    .alRow .nm{display:flex;align-items:center;gap:7px} .alRow .nm em{font-style:normal;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px}
+    .alRow.aUp .nm em{color:#ff5f6d;background:#ff5f6d26} .alRow.aDn .nm em{color:#5290ff;background:#5290ff26}
     .alRow>i{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff;background:#6b7688}
     .alRow.aUp>i{background:#ff5f6d} .alRow.aDn>i{background:#5290ff}
     .alRow .t{flex:1;min-width:0;display:flex;flex-direction:column} .alRow .t b{font-size:16px} .alRow .t small{font-size:12px;color:var(--sub);line-height:1.35} .alRow .sp{width:112px;flex:none;min-height:44px}
@@ -2518,7 +2524,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
   </div>
 
   <div id="alertView" class="botView">
-    <div class="botTop"><button id="alertBack">← 뒤로</button><b>🔔 받은 알림</b><span style="width:60px"></span></div>
+    <div class="botTop"><button id="alertBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>받은 알림</b></div>
         <div id="alertTags" class="alTags"></div>
     <div id="alertList"><div class="alertHint">현재는 알림이 없어요</div></div>
     <button id="alertRefresh" style="font-size:13px;padding:10px 14px;margin-top:12px">새로고침</button>
@@ -3447,8 +3453,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     const alSeen = typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { alSeen.unobserve(e.target); e.target._draw(); } }), { rootMargin: "200px" }) : null;
     function alRow(tk, up, text) {                                   // 알림 속 종목 한 줄: ▲▼ · 이름 · 작은 차트 (저장분·깃허브 일봉, 구글 호출 없음)
       const r = mkEl("div", "alRow " + (up === true ? "aUp" : up === false ? "aDn" : ""));
-      r.appendChild(mkEl("i", null, up === true ? "▲" : up === false ? "▼" : "•"));
-      const t = mkEl("span", "t"); t.appendChild(mkEl("b", null, symLabel(tk))); t.appendChild(mkEl("small", null, text)); r.appendChild(t);
+      const t = mkEl("span", "t"); const nm = mkEl("span", "nm"); nm.appendChild(mkEl("b", null, symLabel(tk))); if (up === true || up === false) nm.appendChild(mkEl("em", null, up ? "사기" : "팔기")); t.appendChild(nm); t.appendChild(mkEl("small", null, String(text || "").replace(/^(사기|팔기)( · |$)/, ""))); r.appendChild(t);
       const sp = mkEl("span", "sp"); r.appendChild(sp); r.onclick = () => goAna(tk);
       sp._draw = async () => { let d = sparkCache[tk] || (sparkStore()[tk] || {}).d; if (!d) d = await snapSpark(tk).catch(() => null); const c = d && d.c ? sparkClean(d).c.slice(-40).filter((v) => v > 0) : []; if (c.length >= 10) sp.innerHTML = areaSvg(c, 112, 44, up === true ? "#ff5f6d" : up === false ? "#5290ff" : "#8a94a6"); };
       if (alSeen) alSeen.observe(sp); else sp._draw();
