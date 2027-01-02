@@ -2121,6 +2121,28 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 body.easy #tabPick, body.easy #tabComm, body.easy #tabBt, body.easy #tabHeat, body.easy #pgNav button:nth-child(n+4) { display: none !important; }
 body.easy #todayRec > :not(.keepEasy) { display: none !important; }
 body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !important; }
+    /* 글쓰기: 토스 느낌 (상자 없이, 큰 제목, 한 줄 칩, 아래 큰 버튼) */
+    #cmSheet .cmSheetBox { box-sizing: border-box; display: flex; flex-direction: column; background: var(--bg); padding: 8px 22px calc(16px + env(safe-area-inset-bottom)); }
+    #cmSheet .cmSheetTop { justify-content: flex-start; margin: 0; }
+    #cmSheet #cmSheetX { width: auto; margin: 0; padding: 10px 12px 10px 0; font-size: 24px; color: var(--txt); background: none; box-shadow: none; }
+    #cmSheet .cmTitle { font-size: 24px; font-weight: 800; line-height: 1.35; margin: 8px 0 18px; }
+    #cmSheet #cmCats { display: flex; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px; margin: 0 !important; flex: none; scrollbar-width: none; }
+    #cmSheet #cmCats button { flex: 1 0 auto; width: auto; margin: 0; padding: 9px 13px; font-size: 14px; font-weight: 700; border: none; border-radius: 99px; background: var(--card2); color: var(--sub); box-shadow: none; white-space: nowrap; }
+    #cmSheet #cmCats button.on { background: var(--txt); color: var(--bg); }
+    #cmSheet textarea#cmText { flex: 1 1 auto; min-height: 90px !important; width: 100%; box-sizing: border-box; margin: 0; padding: 24px 0 8px; font-size: 18px; line-height: 1.6; background: none; border: none; border-radius: 0; box-shadow: none; outline: none; resize: none; }
+    #cmSheet #cmPrev { flex: none; max-height: 130px; overflow: auto; }
+    #cmSheet .cmTkRow { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; flex: none; }
+    #cmSheet #cmTkChips { display: flex; gap: 8px; overflow-x: auto; max-width: 62%; scrollbar-width: none; }
+    #cmSheet #cmTkChips button { flex: none; width: auto; margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 700; border: none; border-radius: 10px; background: var(--card2); color: var(--txt); box-shadow: none; }
+    #cmSheet #cmTkChips button.on { background: rgba(49,130,246,.18); color: #3182f6; }
+    #cmSheet #cmTicker { flex: 1; min-width: 0; width: auto; margin: 0; padding: 8px 4px; font-size: 13px; background: none; border: none; box-shadow: none; color: var(--txt); }
+    #cmSheet .cmTools { justify-content: space-between; margin: 0 0 12px; padding-top: 10px; border-top: 1px solid var(--line); flex: none; }
+    #cmSheet .cmTools #cmPic { width: auto; margin: 0; padding: 4px 0; background: none; box-shadow: none; color: var(--txt); font-weight: 700; }
+    #cmSheet #cmCount { font-size: 12px; color: var(--sub); }
+    #cmSheet #cmMsg:empty { display: none; }
+    #cmSheet #cmPost { flex: none; width: 100%; margin: 0; padding: 17px; font-size: 17px; font-weight: 800; border: none; border-radius: 16px; background: #3182f6; color: #fff; }
+    @media (max-width: 700px) { #cmSheet .cmSheetBox { height: 100dvh; max-height: 100dvh; border-radius: 0; } }
+    @media (min-width: 701px) { #cmSheet textarea#cmText { min-height: 180px !important; } }
 </style>
 </head>
 <body>
@@ -2263,18 +2285,19 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       <div class="cmSheetBox">
         <div class="cmSheetTop">
           <button id="cmSheetX" aria-label="닫기">✕</button>
-          <b>글쓰기</b>
-          <button id="cmPost">올리기</button>
         </div>
+        <div class="cmTitle">어떤 이야기를<br>나눌까요?</div>
         <div class="pkChips" id="cmCats" style="margin:0 0 10px"></div>
         <textarea id="cmText" maxlength="500" placeholder="무슨 생각을 하고 있어요?"></textarea>
         <div id="cmPrev" style="display:none;position:relative;margin-top:10px"><img id="cmPrevImg" style="max-width:100%;max-height:220px;border-radius:14px;display:block"><button id="cmPrevX" style="position:absolute;top:6px;right:6px;border-radius:50%;width:28px;height:28px;padding:0;background:rgba(0,0,0,.6);color:#fff;border:none">✕</button></div>
         <input id="cmFile" type="file" accept="image/*" multiple style="display:none">
+        <div class="cmTkRow"><div id="cmTkChips"></div><input id="cmTicker" placeholder="종목 직접 입력" style="text-transform:uppercase"></div>
         <div class="cmTools">
           <button id="cmPic" title="사진">📷 사진</button>
-          <input id="cmTicker" placeholder="$ 종목 태그 (예: NVDA)" style="text-transform:uppercase">
+          <span id="cmCount">0 / 500</span>
         </div>
         <div id="cmMsg" class="cmMsg"></div>
+        <button id="cmPost">올리기</button>
       </div>
     </div>
   </div>
@@ -6229,7 +6252,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         tabs.appendChild(b);
       });
       const cats = $("cmCats"); cats.textContent = "";
-      CM_CATS.forEach(([k, l]) => { const b = mkEl("button", k === cmPickCat ? "on" : "", l); b.onclick = () => { cmPickCat = k; renderCmChips(); }; cats.appendChild(b); });
+      CM_CATS.forEach(([k]) => { const b = mkEl("button", k === cmPickCat ? "on" : "", SHORT[k]); b.onclick = () => { cmPickCat = k; renderCmChips(); }; cats.appendChild(b); });
     }
     function showComm() {
       $("homeView").style.display = "none";
@@ -6397,7 +6420,21 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         img.src = url;
       });
     }
-    const openSheet = () => { $("cmSheet").style.display = "flex"; setTimeout(() => $("cmText").focus(), 50); };
+    // 글쓰기: 글자 수, 보유 종목 칩, 키보드 올라오면 창 높이 맞추기
+    function cmTkMark() { const v = $("cmTicker").value.trim().toUpperCase(); document.querySelectorAll("#cmTkChips button").forEach((b) => b.classList.toggle("on", b.dataset.s === v)); }
+    function cmTkRender() {
+      let l = (window._lastHold && window._lastHold[0] && window._lastHold[0].holdings) || [];
+      if (!l.length) { const c = lsGet("sigHold"); l = (c && c.r && c.r.holdings) || []; }
+      const box = $("cmTkChips"); box.textContent = "";
+      l.map((h) => h.symbol).filter(Boolean).slice(0, 12).forEach((sym) => { const b = mkEl("button", "", sym.replace(/\.(KS|KQ)$/, "")); b.type = "button"; b.dataset.s = sym; b.onclick = () => { $("cmTicker").value = $("cmTicker").value.trim().toUpperCase() === sym ? "" : sym; cmTkMark(); }; box.appendChild(b); });
+      cmTkMark();
+    }
+    function cmCount() { $("cmCount").textContent = $("cmText").value.length + " / 500"; }
+    function cmFit() { const box = document.querySelector("#cmSheet .cmSheetBox"), v = window.visualViewport; const on = v && window.innerWidth <= 700 && getComputedStyle($("cmSheet")).display !== "none"; box.style.height = box.style.maxHeight = on ? v.height + "px" : ""; $("cmSheet").style.alignItems = on ? "flex-start" : ""; }
+    $("cmText").addEventListener("input", cmCount);
+    $("cmTicker").addEventListener("input", cmTkMark);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", cmFit);
+    const openSheet = () => { $("cmSheet").style.display = "flex"; cmTkRender(); cmCount(); cmFit(); setTimeout(() => $("cmText").focus(), 50); };
     const closeSheet = () => { $("cmSheet").style.display = "none"; };
     $("cmFab").onclick = () => { if (!myToken) { alert("먼저 '홈' 탭에서 알림 받기로 등록하세요"); return; } openSheet(); };
     $("cmSheetX").onclick = closeSheet;
