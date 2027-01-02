@@ -2125,6 +2125,18 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
 body.easy #tabPick, body.easy #tabComm, body.easy #tabBt, body.easy #tabHeat, body.easy #pgNav button:nth-child(n+4) { display: none !important; }
 body.easy #todayRec > :not(.keepEasy) { display: none !important; }
 body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !important; }
+    /* 분석 요약: 추세 + 점수·성격을 한 상자로 (따로 떠 보이지 않게) */
+    #analysisText .anSum, .anText .anSum { margin: 12px 0; padding: 14px; border-radius: 18px; background: var(--card); }
+    #analysis #analysisText .anSum .anTrend, .anText .anSum .anTrend { margin: 0 !important; padding: 0 !important; background: none !important; }
+    .anSum .anTrR { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    #analysisText .anSum .anTrR .anTrC, .anText .anSum .anTrR .anTrC { display: block; margin: 0 !important; padding: 9px 4px !important; text-align: center; border-radius: 12px !important; }
+    .anSum .anTrC span { display: block; font-size: 11px; font-weight: 600; color: var(--sub); }
+    .anSum .anTrC b { font-size: 15px; font-weight: 800; }
+    #analysis #analysisText .anSum .anStats, .anText .anSum .anStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 0; margin: 12px 0 0 !important; padding: 12px 0 0 !important; border: none !important; border-top: 1px solid var(--line) !important; }
+    #analysis #analysisText .anSum .anStats > div, .anText .anSum .anStats > div { background: none !important; border: none !important; padding: 0 2px !important; text-align: center; border-radius: 0; }
+    #analysis #analysisText .anSum .anStats b, .anText .anSum .anStats b { font-size: 15px !important; white-space: normal !important; }
+    .anSum .anStats em { font-style: normal; font-size: 12px; }
+    .anSum .anStats em:not(.up):not(.down) { color: var(--sub); }
     /* 친구 종목 카드: 이름·차트·수익률 자리를 모두 똑같이 */
     #frHold .frCard .frItem { position: relative; }
     #frHold .frCard .frItem .frNm { order: 0; max-width: 88px; line-height: 36px; font-size: 16px; font-weight: 800; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
@@ -3068,8 +3080,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         const st = mk("anStats");
         const cell = (l, v, c) => { const d = document.createElement("div"); d.appendChild(Object.assign(document.createElement("small"), { textContent: l })); d.appendChild(Object.assign(document.createElement("b"), { textContent: v, className: c || "" })); st.appendChild(d); };
         if (ret) cell("신호 후", ret, ret[0] === "-" ? "down" : "up");
-        if (score != null) { const n = +score, em = n >= 6 ? "🤩" : n >= 3 ? "😄" : n >= 1 ? "🙂" : n === 0 ? "😐" : n >= -2 ? "😕" : n >= -5 ? "😟" : "🤮"; cell("지표 점수", (n > 0 ? "+" : "") + n); }
-        if (kind || mood) cell("성격·장세", [kind.trim(), mood.trim()].filter(Boolean).join("\n"));
+        if (score != null) { const n = +score, em = n >= 6 ? "🤩" : n >= 3 ? "😄" : n >= 1 ? "🙂" : n === 0 ? "😐" : n >= -2 ? "😕" : n >= -5 ? "😟" : "🤮"; cell("지표 점수", (n > 0 ? "+" : "") + n + " "); const w = n >= 3 ? ["좋음", "up"] : n > -2 ? ["중간", ""] : ["나쁨", "down"]; st.lastChild.lastChild.appendChild(Object.assign(document.createElement("em"), { textContent: w[0], className: w[1] })); }
+        if (kind.trim()) cell("성격", kind.trim());
+        if (mood.trim()) cell("장세", mood.trim().replace(/^⚠️\s*/, ""));
         if (st.childElementCount) pre.appendChild(st);
         if (isUsStock(sym)) boLoad().then((bl) => { const x = (bl || []).find((y) => y.s === sym); if (!x || !st.isConnected || pre.querySelector(".anBox")) return; const w = mk("anBox", "📦 박스권 돌파 " + (x.ag ? x.ag + "일 전" : "오늘") + " (60일 폭 " + x.rg + "% 횡보 후 위로 뚫음) · 과거엔 20일 뒤 오른 비율이 높았지만 수익은 작았어요"); w.style.cssText = "margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(80,160,255,.12);font-size:12.5px;line-height:1.5"; st.parentNode.insertBefore(w, st.nextSibling); }).catch(() => {});
         if (score != null && isUsStock(sym)) bbGet(sym, "w").then((wd) => {                      // 장기 하락·횡보 종목: 봇·추천은 안 사는데 점수만 +7 🤩로 보이면 사라는 말로 읽힘 → 이름만 바꾸고 표정을 빼고 안내
@@ -3081,13 +3094,14 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
           if (tv) { const L = tv.split("\n").map((x) => x.trim()).filter(Boolean), hd = L[0].replace("📍 [현재 종목 상황]", "").trim();
             const box = mk("anTrend"); box.appendChild(mk("anTrH " + (/상승 중 눌림|하락 중 반등|횡보/.test(hd) ? "" : /추세 상승/.test(hd) ? "up" : "down"), hd));
             const row = mk("anTrR");
-            (/단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || "") || []).slice(1).forEach((v, i) => row.appendChild(mk("anTrC " + (v === "상승" ? "up" : v === "하락" ? "down" : ""), ["단기", "중기", "장기"][i] + " " + v)));
+            (/단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || "") || []).slice(1).forEach((v, i) => { const c = mk("anTrC " + (v === "상승" ? "up" : v === "하락" ? "down" : "")); c.appendChild(mkEl("span", null, ["단기", "중기", "장기"][i])); c.appendChild(mkEl("b", null, v)); row.appendChild(c); });
             box.appendChild(row); pre.appendChild(box); stopTxt = (L.find((x) => x.indexOf("🛑") === 0) || "");
             try { const m3 = /단기 (\S+) · 중기 (\S+) · 장기 (\S+)/.exec(L[1] || ""); const key = String(sym || "").toUpperCase();   // 분석 화면이 방금 계산한 추세로 카드의 추세 표시도 맞춤 (카드는 최대 1시간 전 값일 수 있어서)
               if (m3 && key) { const tr = [m3[1], m3[2], m3[3] === "-" ? "" : m3[3]].join("|"); const sc0 = sparkCache[key] || ((sparkStore()[key] || {}).d); if (sc0) { sc0.tr = tr; sparkSave(); paintTrends(); } } } catch (e) {} } }
         if (stopTxt) { const sg = mk("anStopGrid"); stopTxt.replace(/^🛑\s*/, "").split("|").forEach((x, i) => sg.appendChild(mk("anStop" + (i ? " long" : ""), (i ? (/^장기/.test(x.trim()) ? "" : "장기 ") : "단기 ") + x.trim()))); pre.appendChild(sg); }   // 손절선 · 장기 손절선
         { const sg = pre.querySelector(".anSig"), kw = pre.querySelector(".anKrw"), tr = pre.querySelector(".anTrend");   // 신호 후·점수·성격 + 추세는 "마지막 신호" 바로 아래로
-          if (sg) { if (kw) top.after(kw); let at = sg; if (st.childElementCount) { at.after(st); at = st; } if (tr) at.after(tr); } }
+          if (sg && kw) top.after(kw);
+          if (tr || st.childElementCount) { const wr = mk("anSum"); if (sg) sg.after(wr); else (tr || st).before(wr); if (tr) wr.appendChild(tr); if (st.childElementCount) wr.appendChild(st); } }   // 추세 + 점수·성격을 한 상자로
         ai.split("\n").slice(2).map((x) => x.trim()).filter(Boolean).forEach((x) => {          // 과매도 같은 추가 상황은 바로 보이게
           const firstS = x.split(/(?<=[.!?])\s/)[0] || x;
           pre.appendChild(mk("anNote" + (/과매도|저점|반등/.test(x) ? " good" : ""), firstS));
