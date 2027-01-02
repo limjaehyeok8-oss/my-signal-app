@@ -1909,11 +1909,15 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #list .slim{display:flex;align-items:center;gap:8px;height:60px;padding:0 8px;cursor:pointer}
     #list#list .frCard>div:has(>.slim):not(.hcOpen):has(+.botGrp){border-bottom:0!important} #list#list .frCard>div:has(>.slim)+.botGrp{margin-top:18px!important}
     #list .slim .up{color:var(--up)} #list .slim .down{color:var(--down)}
-    .slim .sL{flex:1.25;min-width:0} .slim .sN{display:flex;align-items:baseline;gap:5px} .slim .sN b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .slim .sN i{font-style:normal;font-size:10px;font-weight:700;color:#3ddc97;flex:none}
+    .slim .sL{flex:1.25;min-width:0} .slim .sN{display:flex;align-items:baseline;gap:5px} .slim .sN b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .slim .sN u{text-decoration:none;color:var(--sub);font-size:15px;flex:none} .slim .sN i{font-style:normal;font-size:10px;font-weight:700;color:#3ddc97;flex:none}
     .slim .sT{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden} .slim .sT em{font-style:normal;font-weight:700} .slim .sT em.fresh{background:rgba(127,140,160,.22);border-radius:5px;padding:1px 5px} .slim .sT .sW{color:#ffb545;font-weight:700}
     html[data-theme="light"] .slim .sT .sW{color:#b86e00} html[data-theme="light"] .slim .sN i{color:#0c8f5a}
     .slim .sG{flex:1;min-width:0;line-height:0} .slim .sR{flex:none;width:68px;text-align:right} .slim .sR b{display:block;font-size:16px;letter-spacing:-.02em} .slim .sR small{display:block;margin-top:3px;font-size:11.5px;color:var(--sub)}
     /* 알림: 종목 한 줄 + 차트 / 내 자산: 흐름·막대·12칸 */
+    #mmCardMe .mmHd{padding-top:8px!important;padding-bottom:8px!important;margin:0!important;min-height:0!important;border-top:0!important}
+    #mmCardMe .mmHd .l b{font-size:24px!important;line-height:1.2} #mmCardMe .mmHd .l small{font-size:11px}
+    #assetViz .avH{margin:6px 0 3px!important} #assetViz .avH b{font-size:13px!important} #assetViz .avP{font-size:15px!important}
+    #mmCardMe .mm12T{font-size:12px!important;margin-bottom:4px!important} #mmCardMe .mm12 b{height:18px!important;line-height:18px!important} #mmCardMe .mm12>span{gap:2px!important}
     .alRow{display:flex;align-items:center;gap:11px;padding:9px 0;cursor:pointer}
     .alRow>i{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff;background:#6b7688}
     .alRow.aUp>i{background:#ff5f6d} .alRow.aDn>i{background:#5290ff}
@@ -3432,7 +3436,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       "🏠부동산": "PLD AMT EQIX WELL SPG O PSA DLR CCI VNQ XLRE",
       "🤖로봇": "SYM SERV PDYN ISRG TER" }; Object.keys(D).forEach((k) => D[k].split(" ").forEach((x) => { if (!m[x]) m[x] = k; })); return m; })();
     const secTagOf = (sym) => SEC_TAG[String(sym || "").toUpperCase()] || "";
-    function goAna(t) { try { showPage("home"); symbolEl.value = t; analyze(t); window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }
+    function goAna(t) { try { alViewOpen = false; $("alertView").style.display = "none"; showPage("home"); symbolEl.value = t; analyze(t); window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }
     const alSeen = typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { alSeen.unobserve(e.target); e.target._draw(); } }), { rootMargin: "200px" }) : null;
     function alRow(tk, up, text) {                                   // 알림 속 종목 한 줄: ▲▼ · 이름 · 작은 차트 (저장분·깃허브 일봉, 구글 호출 없음)
       const r = mkEl("div", "alRow " + (up === true ? "aUp" : up === false ? "aDn" : ""));
@@ -3443,10 +3447,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (alSeen) alSeen.observe(sp); else sp._draw();
       return r;
     }
-    function areaSvg(c, W, H, col, base) {                           // 면적 선 그래프 (base = 점선 기준값)
+    function clampAvg(c, a) { const lo = Math.min(...c), hi = Math.max(...c), r = (hi - lo) || hi * 0.05; return Math.max(lo - r * 0.6, Math.min(hi + r * 0.6, a)); }   // 평단이 아주 멀면 끝에 붙여 그림이 납작해지지 않게
+    function areaSvg(c, W, H, col, base, bc) {                           // 면적 선 그래프 (base = 점선 기준값)
       const all = base == null ? c : c.concat(base), lo = Math.min(...all), hi = Math.max(...all), y = (v) => (H - 5 - (v - lo) / (hi - lo || 1) * (H - 10)).toFixed(1);
       const p = c.map((v, i) => (5 + i * (W - 10) / (c.length - 1)).toFixed(1) + "," + y(v)), e = p[p.length - 1].split(",");
-      return '<svg width="100%" viewBox="0 0 ' + W + " " + H + '" style="display:block" aria-hidden="true"><polygon points="5,' + H + " " + p.join(" ") + " " + e[0] + "," + H + '" fill="' + col + '" opacity=".18"/>' + (base == null ? "" : '<line x1="0" x2="' + W + '" y1="' + y(base) + '" y2="' + y(base) + '" stroke="#667385" stroke-dasharray="3 5"/>') + '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + e[0] + '" cy="' + e[1] + '" r="4" fill="' + col + '"/></svg>';
+      return '<svg width="100%" viewBox="0 0 ' + W + " " + H + '" style="display:block" aria-hidden="true"><polygon points="5,' + H + " " + p.join(" ") + " " + e[0] + "," + H + '" fill="' + col + '" opacity=".18"/>' + (base == null ? "" : '<line x1="0" x2="' + W + '" y1="' + y(base) + '" y2="' + y(base) + '" stroke="' + (bc || "#667385") + '" stroke-dasharray="' + (bc ? "4 3" : "3 5") + '" opacity="' + (bc ? ".65" : "1") + '"/>') + '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + e[0] + '" cy="' + e[1] + '" r="4" fill="' + col + '"/></svg>';
     }
     function paintAlerts() {
       const list = $("alertList"), tg = $("alertTags"); tg.textContent = list.textContent = "";
@@ -3577,9 +3582,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function frLine(item, sym) {                                  // 줄 안의 선 그래프 (저장분·깃허브 일봉, 구글 호출 없음)
       const draw = (d) => {
         const c = d && d.c ? d.c.slice(-40).filter((v) => v > 0) : []; if (c.length < 10) return;
-        const W = 320, H = 64, lo = Math.min(...c), hi = Math.max(...c), col = c[c.length - 1] >= c[0] ? "#ff5a67" : "#4d8bff";
+        const W = 320, H = 64, av = +item.dataset.avg > 0 ? clampAvg(c, +item.dataset.avg) : null, lo = Math.min(...c, av == null ? c[0] : av), hi = Math.max(...c, av == null ? c[0] : av), col = c[c.length - 1] >= c[0] ? "#ff5a67" : "#4d8bff";
         const p = c.map((v, i) => (4 + i * (W - 8) / (c.length - 1)).toFixed(1) + "," + (H - 6 - (v - lo) / (hi - lo || 1) * (H - 12)).toFixed(1)).join(" "), end = p.slice(p.lastIndexOf(" ") + 1);
-        const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,' + H + " " + p + " " + (W - 4) + "," + H + '" fill="' + col + '" opacity=".22"/><polyline points="' + p + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M' + end + 'h.01" stroke="' + col + '" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+        const e = mkEl("span", "frLn"); e.innerHTML = '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,' + H + " " + p + " " + (W - 4) + "," + H + '" fill="' + col + '" opacity=".22"/><polyline points="' + p + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M' + end + 'h.01" stroke="' + col + '" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + (av == null ? "" : '<line x1="0" x2="' + W + '" y1="' + (H - 6 - (av - lo) / (hi - lo || 1) * (H - 12)).toFixed(1) + '" y2="' + (H - 6 - (av - lo) / (hi - lo || 1) * (H - 12)).toFixed(1) + '" stroke="var(--txt)" stroke-dasharray="5 4" opacity=".65" vector-effect="non-scaling-stroke"/>') + '</svg>';
         item.appendChild(e);
         if (item.dataset.avg) { const st = stopPctOf(sym, sparkClean(d)); if (st) { item.dataset.stop = st; setTimeout(paintStops, 0); } paintAssetSoon(); }
       };
@@ -5255,7 +5260,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         } }
       pre.textContent = "불러오는 중…";
       { const dt = document.getElementById("anDetail"); if (dt) dt.remove(); const st = $("anaStrat"); if (st) { st.textContent = ""; st.style.display = "none"; } const bbx = $("chartBb"); if (bbx) bbx.textContent = ""; }   // 이전 종목의 자세한 분석·알림 전략 등이 남아 보이지 않게 비움
-      if (!box.closest("#pickSide")) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (!box.closest("#pickSide")) { const pg = box.closest("#pgSlider > .pg"), nv = $("pgNav"); if (pg && nv && nv.children[0] && !nv.children[0].classList.contains("on")) { nv.children[0].click(); setTimeout(() => box.scrollIntoView({ block: "start" }), 80); } else box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
       let shown = false;
       let imgDone = false, imgBtnStart = null;
       let pingEl = null, lastPing = 0, tkStop = false; const tkStart = Date.now(), tkId = setInterval(() => {                    // 기다리는 동안 몇 초 지났는지 표시
@@ -5607,9 +5612,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const warn = row.querySelector(":scope>.stopTag") ? "손절선 넘음" : /🛑[^🎯]*도달/.test(ha) ? "손절가 도달" : /🎯[^🛑]*도달/.test(ha) ? "목표 도달" : q(".hotWarn") ? "과열 주의" : /과매수/.test(tr) ? "과매수" : /하락 다이버/.test(tr) ? "꺾임 주의" : "";
       const d = sparkCache[sym] || (sparkStore()[sym] || {}).d || snapSparkC[sym], cs = d && d.c ? sparkClean(d).c.slice(-40).filter((v) => v > 0) : [];
       const bot = q(".botMark") ? 1 : 0, key = [symLabel(sym), a, c, sig, fresh, warn, sec, bot, cs.length, cs[cs.length - 1]].join("|"); if (sl._k === key) return; sl._k = key; sl.textContent = "";
-      const L = mkEl("span", "sL"), n = mkEl("span", "sN"); n.appendChild(mkEl("b", null, symLabel(sym))); if (bot) n.appendChild(mkEl("i", null, "봇")); L.appendChild(n);
+      const L = mkEl("span", "sL"), n = mkEl("span", "sN"); L.onclick = (e) => { e.stopPropagation(); goAna(sym); }; n.appendChild(mkEl("b", null, symLabel(sym))); if (bot) n.appendChild(mkEl("i", null, "봇")); n.appendChild(mkEl("u", null, "›")); L.appendChild(n);
       const t = mkEl("span", "sT"); if (sig) t.appendChild(mkEl("em", (sell ? "down" : "up") + (fresh ? " fresh" : ""), sig)); if (warn || sec) t.appendChild(mkEl("span", warn ? "sW" : "", warn || sec)); L.appendChild(t); sl.appendChild(L);
-      const g = mkEl("span", "sG"); if (cs.length >= 10) { g.classList.add(cs[cs.length - 1] >= cs[0] ? "up" : "down"); g.innerHTML = areaSvg(cs, 112, 40, "currentColor"); } sl.appendChild(g);
+      const g = mkEl("span", "sG"); if (cs.length >= 10) { g.classList.add(cs[cs.length - 1] >= cs[0] ? "up" : "down"); g.innerHTML = areaSvg(cs, 112, 40, "currentColor", a > 0 ? clampAvg(cs, a) : null, "var(--txt)"); } sl.appendChild(g);
       const R = mkEl("span", "sR"); R.appendChild(mkEl("b", p == null ? "" : p >= 0 ? "up" : "down", p == null ? "-" : (p >= 0 ? "+" : "") + p.toFixed(1) + "%")); R.appendChild(mkEl("small", null, c > 0 ? fmt(c) : "")); sl.appendChild(R);
     }
     { let t = null; const go = () => { t = null; document.querySelectorAll("#list .frCard>div").forEach((w) => { if (w._paintSlim) try { w._paintSlim(); } catch (e) {} }); };   // 가격·신호·차트가 늦게 도착하면 줄도 다시 그림
@@ -8282,16 +8287,17 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (got.length) { const L = Math.min(...got.map((g) => g.c.length)), flow = [];
         for (let i = 0; i < L; i++) flow.push(got.reduce((t, g) => t + (g.c[g.c.length - L + i] / g.a - 1) * 100, 0) / got.length);
         if (got.length === hs.length) flow[L - 1] = avg;
-        const f = mkEl("div"); f.innerHTML = areaSvg(flow, 340, 150, col, 0); box.appendChild(f);
+        const f = mkEl("div"); f.innerHTML = areaSvg(flow, 340, 68, col, 0); box.appendChild(f);
         const ax = mkEl("div", "avX"); [L + "일 전", "┄ 산 가격", "오늘"].forEach((t) => ax.appendChild(mkEl("span", null, t))); box.appendChild(ax); }
       const up = hs.filter((x) => x.p >= 0).length, cnt = mkEl("span", "avC"); cnt.appendChild(mkEl("span", "up", "수익 " + up)); cnt.appendChild(mkEl("span", "down", "손실 " + (hs.length - up)));
       head("종목별 수익률 (%)", cnt);
       hs.sort((x, y) => y.p - x.p);
-      const W = Math.max(330, hs.length * 27), H = 170, g = W / hs.length, mx = Math.max(0, ...hs.map((x) => x.p)), mn = Math.max(0, ...hs.map((x) => -x.p)), k = (H - 40) / (mx + mn || 1), z = 16 + mx * k;
+      const W = Math.max(330, hs.length * 27), H = 100, g = W / hs.length, mx = Math.max(0, ...hs.map((x) => x.p)), mn = Math.max(0, ...hs.map((x) => -x.p)), k = (H - 40) / (mx + mn || 1), z = 16 + mx * k;
       let svg = '<svg width="100%" viewBox="0 0 ' + W + " " + H + '" style="display:block">';
       hs.forEach((x, i) => { const pos = x.p >= 0, c = pos ? "#ff5f6d" : "#5290ff", bh = Math.max(3, Math.abs(x.p) * k), y = pos ? z - bh : z + 1, mid = (i * g + g / 2).toFixed(1), nm = String(symLabel(x.s)).replace(/[<>&]/g, "").slice(0, 5);
         svg += '<rect data-i="' + i + '" x="' + (i * g + 2.5).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (g - 5).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + c + '"/><text x="' + mid + '" y="' + (pos ? y - 5 : y + bh + 12).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + c + '">' + Math.abs(x.p).toFixed(0) + '</text><text x="' + mid + '" y="' + (pos ? z + 13 : z - 5).toFixed(1) + '" text-anchor="middle" font-size="7.5" font-weight="600" fill="#8a94a6">' + nm + "</text>"; });
-      const b = mkEl("div"); b.innerHTML = svg + "</svg>"; box.appendChild(b);
+      const b = mkEl("div"); b.innerHTML = svg + "</svg>";
+       box.appendChild(b);
       b.querySelectorAll("rect").forEach((r) => { r.style.cursor = "pointer"; r.onclick = () => goAna(hs[+r.dataset.i].s); });
     }
     function updateSummary() {
