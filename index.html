@@ -2526,7 +2526,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
   <div id="alertView" class="botView">
     <div class="botTop"><button id="alertBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>받은 알림</b></div>
         <div id="alertTags" class="alTags"></div>
-    <div id="alertList"><div class="alertHint">현재는 알림이 없어요</div></div>
+    <div id="alertList"><div class="alertHint">불러오는 중…</div></div>
     <button id="alertRefresh" style="font-size:13px;padding:10px 14px;margin-top:12px">새로고침</button>
     <button id="alertRecent" style="font-size:13px;padding:10px 14px;margin-top:12px;margin-left:6px">📋 최근 3일 신호 다시 받기</button>
     <div id="alertRecentMsg" class="alertHint" style="margin-top:8px"></div>
@@ -3409,7 +3409,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     function setBadge(n) { const b = $("alertCnt"); b.textContent = n > 9 ? "9+" : String(n); b.style.display = n > 0 ? "flex" : "none"; }
     async function loadAlerts() {
       const list = $("alertList");
-      if (!myToken) return;
+      if (!myToken) { list.textContent = "불러오는 중…"; if (alViewOpen) setTimeout(loadAlerts, 1000); return; }
       const none = () => { list.textContent = ""; setBadge(0); list.appendChild(mkEl("div", "alertHint", "현재는 알림이 없어요")); };
       try {
         const r = await api({ action: "getAlerts", token: myToken, limit: 100 });
@@ -9843,7 +9843,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     paintMktChip(); setInterval(paintMktChip, 60000);
     window.addEventListener("hashchange", () => {            // 알림을 눌러 이미 열린 앱에서 화면 이동
       if (location.hash === "#comm") showComm();
-      else if (location.hash === "#home") $("tabHome").click();
+      else if (location.hash === "#home") { alViewOpen = false; closeBot(); $("tabHome").click(); }
       else if (location.hash === "#pick") showPick();
     });
 
