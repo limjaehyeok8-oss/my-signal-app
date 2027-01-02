@@ -2252,7 +2252,34 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     #cmSheet #cmPost { flex: none; width: 100%; margin: 0; padding: 17px; font-size: 17px; font-weight: 800; border: none; border-radius: 16px; background: #3182f6; color: #fff; }
     @media (max-width: 700px) { #cmSheet .cmSheetBox { height: 100dvh; max-height: 100dvh; border-radius: 0; } }
     @media (min-width: 701px) { #cmSheet textarea#cmText { min-height: 180px !important; } }
-</style>
+    /* 설정 */
+    .setGrp{padding:6px 14px} .setLine{padding:10px 0;gap:10px}
+    .setLine h4{width:112px;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+    .setLine h4::before{width:28px;height:28px;flex:none;border-radius:9px;background:rgba(127,140,160,.14);display:flex;align-items:center;justify-content:center;font-size:14px}
+    .setLine:nth-child(1) h4::before{content:"🌓"} .setLine:nth-child(2) h4::before{content:"🔰"} .setLine:nth-child(3) h4::before{content:"🎨"} .setLine:nth-child(4) h4::before{content:"📈"} .setLine:nth-child(5) h4::before{content:"👆"} .setLine:nth-child(6) h4::before{content:"🔤"} .setLine:nth-child(7) h4::before{content:"🔄"}
+    .setLine .setOpts button{padding:7px 1px} .setLine .setOpts button.on{background:rgba(127,140,160,.38);color:var(--txt);font-weight:800}
+    html[data-theme="light"] .setLine .setOpts button.on{background:#fff;color:#191f28;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+    .setQ{position:relative} .setQ #quotaBtn{position:absolute;top:8px;right:10px;width:34px;height:34px;padding:0;border:0;border-radius:11px;background:rgba(127,140,160,.14)}
+    .qBig{display:flex;align-items:baseline;gap:6px} .qBig b{font-size:28px;color:var(--txt);letter-spacing:-.5px} .qBig span{font-size:12.5px}
+    .qBar{height:8px;border-radius:6px;background:rgba(127,140,160,.18);margin:4px 0 12px;overflow:hidden} .qBar i{display:block;height:100%}
+    .qRow{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:8px;padding:3px 0;font-size:12px} .qRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .qRow div{height:6px} .qRow i{display:block;height:100%;border-radius:4px;background:var(--accent2);opacity:.75} .qRow b{text-align:right;color:var(--txt)}
+    .qFoot{margin-top:8px;font-size:11.5px}
+    /* 경제지표 */
+    .econCard{padding:12px;border-radius:18px;border:0;margin-bottom:10px} .econTop{gap:10px}
+    .econIco{width:36px;height:36px;flex:none;border-radius:12px;background:rgba(127,140,160,.14);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}
+    .econTt{flex:1;min-width:0} .econTop .econTt b{display:block;font-size:14.5px} .econTt small{display:block;color:var(--sub);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .econDays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+    .econDays>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:12px;background:rgba(127,140,160,.1)}
+    .econDays>div.near{background:rgba(96,165,250,.16)} .econDays em{font-style:normal;font-weight:800;font-size:15px;color:#60a5fa} .econDays b{font-size:12px;white-space:nowrap} .econDays small{font-size:10.5px;color:var(--sub)}
+    .econCard .econGo{display:block;width:100%;margin-top:8px;padding:6px}
+    /* 대가 · ARK */
+    .ctaRow.duo .pfCta, #homeView .ctaRow.duo .pfCta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px}
+    #homeView .ctaRow.duo .pfI{width:40px;height:40px;font-size:22px} #homeView .ctaRow.duo .pfT{font-size:14.5px} #homeView .ctaRow.duo .pfS{font-size:11.5px}
+    /* 백테스트 */
+    .btSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+    .btSeg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px;border-radius:18px;border:2px solid transparent;background:var(--card);color:var(--txt)}
+    .btSeg button.on{border-color:var(--accent2);background:rgba(90,140,255,.14)} .btSeg i{font-style:normal;font-size:26px} .btSeg b{font-size:14.5px} .btSeg small{font-size:11.5px;color:var(--sub)}
+  </style>
 </head>
 <body>
   <h2 class="topBar"><span><span class="tIco">📈 </span><span class="gt">주식 알리미</span></span><span class="topR"><button id="refBtn" aria-label="새로고침">🔄</button><span id="mktChip" class="mktChip"></span><button id="toggle">알림 받기</button><button id="bellBtn" aria-label="받은 알림">🔔<i id="alertCnt"></i></button><button id="setBtn" aria-label="설정">⚙️</button></span></h2>
@@ -2345,11 +2372,10 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         <div id="pfCharts"></div>
       </div>
       <div id="list"></div>
-      <div class="ctaRow">
-        <button id="allocBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">🧭</span><span class="pfT">투자 대가 포트폴리오</span><span class="pfS">버핏 · 애크먼 · 달리오 등 분기 공시 · 누가 몇 %</span></button>
+      <div class="ctaRow duo">
+        <button id="allocBtn" class="pfCta"><span class="pfI">🧭</span><span class="pfT">투자 대가</span><span class="pfS">버핏 · 달리오</span></button>
+        <button id="arkBtn" class="pfCta"><span class="pfI">📈</span><span class="pfT">ARK 매매</span><span class="pfS">캐시 우드 어제</span></button>
       </div>
-
-      <div class="ctaRow"><button id="arkBtn" class="pfCta" style="grid-column: 1 / -1"><span class="pfI">📈</span><span class="pfT">ARK 매일 매매</span><span class="pfS">캐시 우드 ARK가 어제 뭘 사고 팔았나 · 매일 공개</span></button></div>
       <div id="arkBox" style="display:none"><div class="secHead"><h3>📈 ARK 어제 매매</h3><button id="arkClose" style="font-size:13px;padding:6px 12px">✕ 닫기</button></div><div id="arkBody"></div></div>
 
       <div id="allocBox">
@@ -2474,9 +2500,9 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       <div style="display:flex;gap:6px;margin-top:8px"><input id="admPw" type="password" placeholder="비밀번호" autocomplete="off" style="flex:1;min-width:0"><button id="admGo" class="admOnly" type="button" style="flex:1">👥 사용자 관리</button></div>
       <button id="admMode" type="button" style="width:100%;margin-top:8px;padding:11px"></button><div class="alertHint" id="admMsg"></div>
       <div id="admList" style="margin-top:8px"></div></details>
-    <div class="setRow"><h4>📊 구글 요청 사용량</h4>
+    <div class="setRow setQ"><h4>📊 구글 요청</h4>
       <div id="quotaBox" style="font-size:13.5px;line-height:1.7;color:var(--sub)">불러오는 중…</div>
-      <div class="setOpts" style="margin-top:10px"><button id="quotaBtn">🔄 새로 확인</button></div>
+      <button id="quotaBtn" aria-label="새로 확인">🔄</button>
     </div>
       <details id="frBox" class="alertBox" open>
         <summary>👤 내 프로필 <span id="frCnt"></span></summary>
@@ -2542,10 +2568,12 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
   <div id="noteView" style="display:none"><div id="noteList"></div></div>
 
   <div id="btView" style="display:none">
-    <div class="secHead"><h3>🧪 눌림 매수 규칙 백테스트</h3></div>
-    <button id="pbBtn" class="btMenu">🧪 눌림 매수 규칙 백테스트 (과거 사례 4개씩)</button>
+    <div class="secHead"><h3>🧪 백테스트</h3></div>
+    <div class="btSeg">
+      <button id="pbBtn"><i>🧪</i><b>눌림 매수</b><small>과거 사례 4개</small></button>
+      <button id="gcBtn"><i>🐢</i><b>장기 매수</b><small>과거 사례 4개</small></button>
+    </div>
     <div id="pbBox" style="display:none"></div>
-    <button id="gcBtn" class="btMenu">🐢 장기 매수 규칙 백테스트 (과거 사례 4개씩)</button>
     <div id="gcBox" style="display:none"></div>
     <div style="display:none">
     <div class="row">
@@ -7016,25 +7044,31 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (!e && !evs.length) return;
       const card = mkEl("div", "econCard"), top = mkEl("div", "econTop");
       const mo = e && e.month ? Number(e.month.slice(5)) + "월" : "이번 달";
-      top.appendChild(mkEl("b", null, "📊 " + mo + " 경제지표"));
-      if (e) { const o = ECON_R[e.overall] || ECON_R.mid; top.appendChild(mkEl("span", "econChip " + e.overall, "종합 " + o[1])); }
+      top.appendChild(mkEl("i", "econIco", "📊"));
+      const tt = mkEl("div", "econTt"); tt.appendChild(mkEl("b", null, mo + " 경제지표"));
+      if (evs.length && evs[0].t) tt.appendChild(mkEl("small", null, evs[0].t.replace(/\(.*?\)/g, "")));
+      top.appendChild(tt);
+      if (e) { const o = ECON_R[e.overall] || ECON_R.mid; top.appendChild(mkEl("span", "econChip " + e.overall, o[0] + " " + o[1])); }
       const x = mkEl("button", "econX", "✕"); x.title = "오늘 안 보기"; x.onclick = () => { try { lsSet("sigEconHide", econTodayKey()); } catch (er) {} box.textContent = ""; };
-      const go = mkEl("button", "econGo"), lbl = () => (econOpen ? "접기 ▴" : (e ? "보러가기 ▾" : "일정 ▾")); go.textContent = lbl();
-      top.appendChild(go); top.appendChild(x); card.appendChild(top);
-      const body = mkEl("div"); body.style.display = econOpen ? "" : "none";
-      if (e) e.items.forEach((it) => {
-        const row = mkEl("div", "econRow"), n = mkEl("div", "eN"); n.appendChild(mkEl("b", null, it.name)); n.appendChild(mkEl("small", null, it.note));
-        const v = mkEl("div", "eV"); v.appendChild(document.createTextNode(it.val)); v.appendChild(mkEl("small", null, it.prev));
-        row.appendChild(mkEl("span", null, (ECON_R[it.r] || ECON_R.mid)[0])); row.appendChild(n); row.appendChild(v); body.appendChild(row);
-      });
+      top.appendChild(x); card.appendChild(top);
       if (evs.length) {
-        body.appendChild(mkEl("div", "econEvH", "📅 다가오는 발표 (미국 날짜 기준)"));
-        evs.forEach((v) => { const r = mkEl("div", "econEv"); const dt = new Date(v.d + "T00:00:00"); r.appendChild(mkEl("span", null, (dt.getMonth() + 1) + "/" + dt.getDate() + " " + v.n)); r.appendChild(mkEl("span", "dd", v.diff === 0 ? "오늘" : "D-" + v.diff)); r.title = v.t; body.appendChild(r); });
-        if (evs[0].t) body.appendChild(mkEl("div", "heatSub", "가장 가까운 발표: " + evs[0].t));
+        const g = mkEl("div", "econDays");
+        evs.slice(0, 3).forEach((v, k) => { const d = mkEl("div", k === 0 ? "near" : ""), dt = new Date(v.d + "T00:00:00"); d.appendChild(mkEl("em", null, v.diff === 0 ? "오늘" : "D-" + v.diff)); d.appendChild(mkEl("b", null, v.n.replace(" 보고서", "").replace(" 결정", ""))); d.appendChild(mkEl("small", null, (dt.getMonth() + 1) + "/" + dt.getDate())); d.title = v.t; g.appendChild(d); });
+        card.appendChild(g);
       }
-      body.appendChild(mkEl("div", "heatSub", "점수는 단순 기준(고용·물가·소비 등)으로 매긴 참고용이에요. 투자 조언이 아니에요 · 출처 FRED"));
-      go.onclick = () => { econOpen = !econOpen; body.style.display = econOpen ? "" : "none"; go.textContent = lbl(); };
-      card.appendChild(body); box.appendChild(card);
+      if (e) {
+        const body = mkEl("div"); body.style.display = econOpen ? "" : "none";
+        e.items.forEach((it) => {
+          const row = mkEl("div", "econRow"), n = mkEl("div", "eN"); n.appendChild(mkEl("b", null, it.name)); n.appendChild(mkEl("small", null, it.note));
+          const v = mkEl("div", "eV"); v.appendChild(document.createTextNode(it.val)); v.appendChild(mkEl("small", null, it.prev));
+          row.appendChild(mkEl("span", null, (ECON_R[it.r] || ECON_R.mid)[0])); row.appendChild(n); row.appendChild(v); body.appendChild(row);
+        });
+        body.appendChild(mkEl("div", "heatSub", "출처 FRED · 단순 기준 점수"));
+        const go = mkEl("button", "econGo"), lbl = () => (econOpen ? "접기 ▴" : "지난 수치 보기 ▾"); go.textContent = lbl();
+        go.onclick = () => { econOpen = !econOpen; body.style.display = econOpen ? "" : "none"; go.textContent = lbl(); };
+        card.appendChild(body); card.appendChild(go);
+      }
+      box.appendChild(card);
     }
     function loadEcon() {
       paintEcon(null);
@@ -7376,8 +7410,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없습니다. 생존 종목 위주라 실제보다 좋게 보일 수 있어요."));
       }
       $("pbBtn").onclick = async () => {
-        if (box.style.display !== "none") { box.style.display = "none"; $("pbBtn").textContent = "🧪 눌림 매수 규칙 백테스트 (과거 사례 4개씩)"; return; }
-        box.style.display = "block"; $("pbBtn").textContent = "접기";
+        if (box.style.display !== "none") return; $("gcBox").style.display = "none"; $("gcBtn").classList.remove("on");
+        box.style.display = "block"; $("pbBtn").classList.add("on");
         if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/pb_cases.py.txt?t=" + Math.floor(Date.now() / 600000), { cache: "no-cache" }); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
         paint();
       };
@@ -7427,8 +7461,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         box.appendChild(mkEl("div", "btNote", "과거 기록 정리일 뿐 매매 조언은 아니고, 앞으로도 같다는 보장은 없습니다. 생존 종목 위주라 실제보다 좋게 보일 수 있어요."));
       }
       $("gcBtn").onclick = async () => {
-        if (box.style.display !== "none") { box.style.display = "none"; $("gcBtn").textContent = "🐢 장기 매수 규칙 백테스트 (과거 사례 4개씩)"; return; }
-        box.style.display = "block"; $("gcBtn").textContent = "접기";
+        if (box.style.display !== "none") return; $("pbBox").style.display = "none"; $("pbBtn").classList.remove("on");
+        box.style.display = "block"; $("gcBtn").classList.add("on");
         if (!dat) { box.textContent = "불러오는 중..."; try { const q = await fetch("data/gc_cases.py.txt?t=" + Math.floor(Date.now() / 600000), { cache: "no-cache" }); dat = await q.json(); } catch (e) { box.textContent = "사례를 불러오지 못했어요"; return; } }
         paint();
       };
@@ -9582,7 +9616,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     $("setBtn").onclick = () => { applyTheme(curTheme()); $("setView").style.display = "block"; history.pushState({ set: 1 }, ""); (async () => { const el = $("userStats"); if (!el || !myToken) return; try { const r = await api({ action: "getUserStats", token: myToken }); el.textContent = r && r.ok ? "등록 " + r.users + "명 · 알림 켠 사람 " + r.alertsOn + "명" : "불러오지 못했어요 (서버 업데이트 필요)"; } catch (e) { el.textContent = "불러오지 못했어요"; } })(); };
     $("setBack").onclick = () => { $("setView").style.display = "none"; try { if (history.state && history.state.set) history.back(); } catch (e) {} };
     window.addEventListener("popstate", closeBot);
-    const QN = { _extPx: "장외·프리마켓 가격", getSectorLeaders: "업종 주도주", getHeat: "열지도", fetchPrices: "가격 조회", getSparks: "미니 차트", _finraShortVol: "공매도 거래량", _strategyRun: "전략 계산", getKrEtf: "한국 ETF", getSectors: "업종 강도", getSectorStocks: "업종별 종목", _defaultBadges: "배지", _ydFetch: "분석용 시세", analyzeStock: "종목 분석", _botFetch: "레버리지 봇", getOversold: "과매수·과매도", _yhQuote: "기업 가치", _yhSector: "업종 정보", _yhShort: "공매도 잔고", qcReq: "차트 이미지", searchSymbols: "종목 검색", getBbChart: "볼린저 차트", _yhAuth: "야후 인증" };
+    const QN = { getSparksHM: "히트맵 차트", _extPx: "장외·프리마켓 가격", getSectorLeaders: "업종 주도주", getHeat: "열지도", fetchPrices: "가격 조회", getSparks: "미니 차트", _finraShortVol: "공매도 거래량", _strategyRun: "전략 계산", getKrEtf: "한국 ETF", getSectors: "업종 강도", getSectorStocks: "업종별 종목", _defaultBadges: "배지", _ydFetch: "분석용 시세", analyzeStock: "종목 분석", _botFetch: "레버리지 봇", getOversold: "과매수·과매도", _yhQuote: "기업 가치", _yhSector: "업종 정보", _yhShort: "공매도 잔고", qcReq: "차트 이미지", searchSymbols: "종목 검색", getBbChart: "볼린저 차트", _yhAuth: "야후 인증" };
     async function loadQuota() {
       const box = $("quotaBox"); box.textContent = "불러오는 중…";
       try {
@@ -9591,12 +9625,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
         if (!days.length) { box.textContent = "아직 기록이 없어요"; return; }
         const LIM = 20000, td = days[days.length - 1], d = r.days[td], gv = typeof r.g === "number" ? r.g : d.total, pct = Math.min(100, gv / LIM * 100);
         box.textContent = "";
-        const t = mkEl("div"); t.innerHTML = "<b style='color:var(--text,inherit);font-size:15px'>구글 기준 오늘 " + gv.toLocaleString() + "건</b> / 약 " + LIM.toLocaleString() + "건 (" + pct.toFixed(0) + "%)"; box.appendChild(t);
-        const bar = mkEl("div"); bar.style.cssText = "height:8px;border-radius:6px;background:var(--line,#2a3040);margin:6px 0 8px;overflow:hidden"; const fill = mkEl("div"); fill.style.cssText = "height:100%;width:" + pct + "%;background:" + (pct > 80 ? "#ef5350" : pct > 50 ? "#f5a623" : "#26a69a"); bar.appendChild(fill); box.appendChild(bar);
-        (d.byFunction || []).slice(0, 8).forEach((x) => box.appendChild(mkEl("div", null, "· " + (QN[x[0]] || x[0]) + "  " + x[1].toLocaleString() + "건")));
-        if (d.byDetail && d.byDetail.length) { const dt = mkEl("div", null, "▼ 더 잘게 (앱 요청 · 함수 · 어디로)"); dt.style.cssText = "margin-top:8px;font-weight:700"; box.appendChild(dt); d.byDetail.slice(0, 15).forEach((x) => { const p = String(x[0]).split(" · "); box.appendChild(mkEl("div", null, "· " + (QN[p[0]] || p[0]) + " → " + (QN[p[1]] || p[1]) + " → " + p[2] + "  " + x[1].toLocaleString() + "건")); }); }
-        if (days.length > 1) { const p = r.days[days[days.length - 2]]; box.appendChild(mkEl("div", null, "어제 " + p.total.toLocaleString() + "건")); }
-        box.appendChild(mkEl("div", null, "※ 위 막대는 구글 기준 하루(한국 오후 5시 초기화) · 아래 목록은 한국시간 하루(0시 초기화) 기준이에요 · 한도는 계정 종류에 따라 달라요 (일반 계정 약 20,000)"));
+        const t = mkEl("div", "qBig"); t.appendChild(mkEl("b", null, gv.toLocaleString())); t.appendChild(mkEl("span", null, "/ 20,000 · " + pct.toFixed(0) + "%")); box.appendChild(t);
+        const bar = mkEl("div", "qBar"), fill = mkEl("i"); fill.style.cssText = "width:" + Math.max(2, pct) + "%;background:" + (pct > 80 ? "#ef5350" : pct > 50 ? "#f5a623" : "#26a69a"); bar.appendChild(fill); box.appendChild(bar);
+        const top6 = (d.byFunction || []).slice(0, 6), mx = top6.length ? top6[0][1] : 1;
+        top6.forEach((x) => { const r = mkEl("div", "qRow"); r.appendChild(mkEl("span", null, QN[x[0]] || x[0])); const m = mkEl("div"), f = mkEl("i"); f.style.width = Math.max(4, x[1] / mx * 100) + "%"; m.appendChild(f); r.appendChild(m); r.appendChild(mkEl("b", null, x[1].toLocaleString())); box.appendChild(r); });
+        box.appendChild(mkEl("div", "qFoot", (days.length > 1 ? "어제 " + r.days[days[days.length - 2]].total.toLocaleString() + "건 · " : "") + "오후 5시 초기화"));
       } catch (e) { box.textContent = "불러오지 못했어요 (" + String((e && e.message) || e).slice(0, 40) + ")"; }
     }
     $("quotaBtn").onclick = loadQuota;
