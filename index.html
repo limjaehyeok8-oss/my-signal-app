@@ -1960,6 +1960,8 @@ html[data-theme="light"] .tossBtn:not(.big){background:#e8f3ff;color:#1b64da}htm
     #wList#wList .rl .recAct{grid-area:4/2/6/3;align-self:end;margin:0;flex-wrap:nowrap;justify-content:flex-end;gap:6px} #wList#wList .rl .recAct>*{flex:0 0 auto;min-height:32px!important;height:32px;padding:0 13px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
     #wList#wList .rl .recAct>.wDel{position:static;order:-1;width:32px;padding:0;border-radius:10px;background:rgba(127,140,160,.15);color:#ff6b78;font-size:18px} #wList#wList .rl .recAct>.buyPill{order:0;border-radius:10px;background:rgba(127,140,160,.15);color:var(--txt);border:0} #wList#wList .rl .recAct>.tossBtn{order:1}
     #wList#wList .rl .recAct:has(.buyForm,.hMsg){grid-area:6/1/7/3;flex-wrap:wrap} #wList#wList .rl .recAct>:is(.buyForm,.hMsg){order:2;flex:1 0 100%;height:auto;padding:0}
+    #todayRec#todayRec .recCard.buyTop{border:2px solid #3ddc97!important;border-radius:16px!important;padding:12px 10px!important;margin-bottom:8px!important;box-shadow:none!important}
+    .buyTag{font-style:normal;font-size:11.5px;font-weight:800;color:#06281a;background:#3ddc97;border-radius:6px;padding:2px 7px;margin-left:4px;white-space:nowrap} .buyNone{font-size:12.5px;color:var(--sub);margin:8px 2px 0}
     /* 알림: 종목 한 줄 + 차트 / 내 자산: 흐름·막대·12칸 */
     #mmCardMe .mmHd{padding-top:8px!important;padding-bottom:8px!important;margin:0!important;min-height:0!important;border-top:0!important}
     #mmCardMe .mmHd .l b{font-size:24px!important;line-height:1.2} #mmCardMe .mmHd .l small{font-size:11px}
@@ -8408,7 +8410,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       return out;
     }
     let sparkRange = (function () { try { return localStorage.getItem("sigSparkRange") || "3m"; } catch (e) { return "3m"; } })();   // 카드 미니 차트 기간: 3m 최근 3개월(일봉) / 18m 1년 6개월(주봉)
-    const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!d.w);
+    const sparkOk = (d) => !!d && (sparkRange !== "18m" || !!(d.w && d.w.bs));
     function sparkClean(d) {                                         // 장 시작 전·휴장일에 야후가 주는 0·이상값 마지막 봉(바닥까지 뚝 떨어지는 파란 봉)을 버림
       if (!d || !d.c || !d.o || d.c.length < 12) return d;   // 선 그래프용 {c} 데이터는 그대로
       const bad = (i) => !(d.o[i] > 0 && d.h[i] > 0 && d.l[i] > 0 && d.c[i] > 0) || d.l[i] < d.c[i] * 0.6 || d.h[i] > d.c[i] * 1.6;
@@ -8417,7 +8419,21 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const nd = Object.assign({}, d); ["o", "h", "l", "c", "m", "m2"].forEach((k) => { if (Array.isArray(d[k])) nd[k] = d[k].slice(0, d[k].length - cut); });
       return nd;
     }
+    // 탭마다 맨 위 '살 만한 것' 최대 3개 (초록 테두리): 마지막 ▲▼가 매수(10거래일 안) + 큰 흐름 오름 + 과매수·하락 다이버·한 달 +30% 아님. 6개월 많이 오른 순
+    let buyT = 0;
+    function buyMark() { clearTimeout(buyT); buyT = setTimeout(() => { document.querySelectorAll("#todayRec .recGrid").forEach((g) => { try {
+      const cards = [...g.children].filter((e) => e.dataset.qs && e.style.display !== "none"), got = []; let seen = 0;
+      cards.forEach((e) => { const sp = e.querySelector(".recSpark"), key = e.dataset.qs, d = sparkCache[key] || (sparkStore()[key] || {}).d; if (!sp || !d || !d.c || !d.c.length) return; seen++;
+        const c = sparkClean(d).c, n = c.length, last = (d.bs || [])[(d.bs || []).length - 1], tr = String(d.tr || "").split("|"), rsi = rsiOf(c);
+        if (d.rate || !last || last[1] !== 1 || d.c.length - 1 - last[0] > 10 || (tr[2] || tr[1]) !== "상승" || (rsi != null && rsi >= 70) || recentDiv(d) === "bear" || (n > 21 && c[n - 1] / c[n - 22] >= 1.3)) return;
+        const w = d.w && d.w.c && d.w.c.length > 127 ? d.w.c : c; got.push({ e: e, m6: w[w.length - 1] / w[Math.max(0, w.length - 127)] - 1 }); });
+      const top = got.sort((a, b) => b.m6 - a.m6).slice(0, 3).map((x) => x.e);
+      cards.forEach((e) => { const on = top.indexOf(e) >= 0, old = e.querySelector(".buyTag"); e.classList.toggle("buyTop", on); if (!on && old) old.remove(); if (on && !old) { const h = e.querySelector(".rs"); if (h) h.appendChild(mkEl("em", "buyTag", "살 만함")); } });
+      if (top.some((e, i) => g.children[i] !== e)) top.slice().reverse().forEach((e) => g.prepend(e));
+      let no = g.parentNode.querySelector(":scope>.buyNone"); if (seen === cards.length && seen && !top.length) { if (!no) g.before(mkEl("div", "buyNone", "지금 조건에 맞는 종목은 없어요")); } else if (no) no.remove();
+    } catch (x) {} }); }, 250); }
     function drawSpark(el, d, mark) {
+      buyMark();
       d = sparkClean(d);
       if (sparkRange === "18m" && d && d.w) d = Object.assign({}, d, d.w, { bs: d.w.bs || [], tp: [], wr: null, m2: null, dv: null });                                            // AI 타점 차트처럼 캔들 + 20일선 + 신호 표시
       if (!d || !d.c || d.c.length < 10) return;
