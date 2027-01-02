@@ -8765,10 +8765,11 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     }
     function paintTodayRec() {
       const box = $("todayRec"); if (!box) return; box.textContent = "";
-      if (!recData) return;
+      if (!recData) { paintTop3(null); return; }
       const have = {};
       try { ((lsGet("sigHold") || {}).holdings || []).forEach((h) => { have[String(h.symbol).toUpperCase()] = 1; }); } catch (e) {}
       try { ((lsGet("sigWatch") || {}).items || []).forEach((h) => { have[String(h.s).toUpperCase()] = 1; }); } catch (e) {}
+      paintTop3(have);
       const cand = recData.filter((x) => !x.lt && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()] && trOk(x)).sort(perSort);   // 횡보장 경고가 붙은 종목은 신호가 자주 틀려서 제외   // 주간·월간 상승률 높은 종목(힘 센 종목)부터
       const isToday = (x) => (x.tag || []).some((t) => t.indexOf("오늘") !== -1);
       const list = cand.filter(isToday).sort(qSort).slice(0, 6).concat(cand.filter((x) => !isToday(x)).sort(qSort).slice(0, 6)).sort(qSort).slice(0, 10);   // 오늘 신호 6개 + 며칠 전 신호 6개를 섞어서 (며칠 전 것도 밀리지 않게)   // 오늘 신호 먼저, 모자라면 최근 신호로 채움 (2×2 카드)
@@ -8809,6 +8810,30 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       });
       box.insertBefore(wrap, box.firstChild);
       paintBestPick(box, have);
+    }
+    // 🎯 이것만 보세요: 추천이 너무 많아서, 매수 신호 종목 중 오래 센 순(6개월 상승률)으로 3개만 맨 위에. 안 산 종목만
+    function paintTop3(have) {
+      const td = $("todayRec"); if (!td) return;
+      let hb = $("top3"); if (!hb) { hb = mkEl("div"); hb.id = "top3"; td.parentNode.insertBefore(hb, $("todayTabs") || td); }
+      hb.textContent = "";
+      const pw = (x) => x.m6 != null ? x.m6 : x.hx != null ? x.hx : -999;
+      const list = !have ? [] : recData.filter((x) => x && !x.lt && !x.jk && trOk(x) && !(x.d52 >= 25) && (x.tag || []).some((t) => t.indexOf("☘️") !== 0) && !have[String(x.s).toUpperCase()]).sort((a, b) => pw(b) - pw(a)).slice(0, 3);
+      if (!list.length) return;
+      const box = mkEl("div"); box.style.cssText = "background:var(--card);border-radius:22px;padding:16px 14px 8px;margin:4px 0 12px";
+      const h = mkEl("div", null, "🎯 이것만 보세요"); h.style.cssText = "font-size:16px;font-weight:800;margin-bottom:4px"; box.appendChild(h);
+      list.forEach((x, i) => {
+        const row = mkEl("div"); row.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer" + (i ? ";border-top:1px solid var(--line)" : "");
+        const no = mkEl("b", null, String(i + 1)); no.style.cssText = "width:16px;color:var(--sub)";
+        const m = mkEl("div"); m.style.cssText = "flex:1;min-width:0";
+        const a = mkEl("b", null, x.s + " "); a.style.fontSize = "16px"; a.appendChild(mkEl("span", x.ch >= 0 ? "up" : "down", (x.ch >= 0 ? "+" : "") + x.ch.toFixed(1) + "%"));
+        const sm = mkEl("div", null, pf(x.s, x.p) + " · " + (x.m6 != null ? "6개월 " + (x.m6 >= 0 ? "+" : "") + x.m6 + "%" : x.hx != null ? "40주선보다 " + (x.hx >= 0 ? "+" : "") + x.hx + "%" : "")); sm.style.cssText = "font-size:12.5px;color:var(--sub)";
+        m.appendChild(a); m.appendChild(sm);
+        const bt = mkEl("button", null, "👀 관심"); bt.style.cssText = "flex:0 0 auto;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:700";
+        bt.onclick = async (e) => { e.stopPropagation(); bt.disabled = true; bt.textContent = "추가 중…"; try { const r = await api({ action: "addWatch", token: myToken, symbol: x.s }); if (r && r.ok) { bt.textContent = "추가됨"; loadWatch(true); } else { bt.textContent = "👀 관심"; bt.disabled = false; } } catch (err) { bt.textContent = "👀 관심"; bt.disabled = false; } };
+        row.onclick = () => { symbolEl.value = x.s; analyze(x.s); const pb = document.querySelector("#pgNav button:nth-child(1)"); if (pb) pb.click(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        row.appendChild(no); row.appendChild(m); row.appendChild(bt); box.appendChild(row);
+      });
+      hb.appendChild(box);
     }
     // 🌟 이건 어떤가요? — 후보 중 가장 괜찮은 1종목 (조건을 모두 만족한 '매수 추천'이 있으면 그중, 없으면 오늘 신호 중 건강한 눌림·상승 흐름 순)
     { const _ptr0 = paintTodayRec; paintTodayRec = function () { _ptr0.apply(this, arguments); try { todayTabsInit(); } catch (e) {} }; }
