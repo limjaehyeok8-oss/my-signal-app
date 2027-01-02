@@ -8825,7 +8825,8 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const card = mkEl("div", "wCard");                                                 // 추천 카드와 같은 모양 (차트 → 이름·실적 → 가격 → 짧은 설명)
       const wn = mkEl("div", "wHd"); wn.appendChild(mkEl("b", null, "👀 관심 " + r.items.length + "개")); wn.appendChild(mkEl("small", null, "볼린저·거래량 알림은 자동")); card.appendChild(wn);
       card.appendChild(sparkRangeRow(sparkRedraw)); const grid = mkEl("div", "wGrid"); card.appendChild(grid);
-      r.items.slice().sort(qSort).forEach((x) => {
+      window._wErr = "";
+      r.items.slice().sort(qSort).forEach((x) => { try {
         const it = mkEl("div", "recRow recCard"), sp = mkEl("div", "recSpark"), row = mkEl("div", "rs", symLabel(x.s)), m = mkEl("div", "rm"), l = mkEl("div", "wInf"), tg = mkEl("div", "recTags"), ac = mkEl("div", "recAct");
         it.dataset.qs = String(x.s).toUpperCase(); it.dataset.sp = x.s; it.dataset.qkeep = "1";
         m.appendChild(mkEl("b", null, x.px != null ? pf(x.s, x.px) : "가격 확인 중")); if (x.px != null && !isKr(x.s)) { const kt = krwTag(x.s, Number(x.px)); kt.classList.add("pv"); m.appendChild(kt); }
@@ -8848,16 +8849,18 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
           ["✅ 샀어요 (보유 종목으로)", () => openBuyForm(x.s, buy)],
           ["🗑 관심에서 빼기", () => del.onclick({ stopPropagation() {} }), true]
         ]));
-      });
+      } catch (e) { window._wErr = String((e && e.message) || e).slice(0, 80) + " (" + x.s + ")"; } });      // 종목 하나가 그리다 실패해도 나머지는 보이게
+      if (window._wErr) { const ew = mkEl("div", "alertHint", "일부 종목을 그리지 못했어요: " + window._wErr); card.insertBefore(ew, grid); }
       box.appendChild(card); card.querySelectorAll(".recCard").forEach((e) => { queueSpark(e.dataset.sp, e.querySelector(".recSpark")); needTrend(e.dataset.sp); });
       applyBb(); loadBb(); loadExt(); try { loadBot(); } catch (e) {}
     }
     function loadWatch(fresh) {
       if (!myToken) return;
-      const cw = lsGet("sigWatch"); if (cw && !fresh) paintWatch(cw); else skelFill($("wList"), 2, 70);
+      const cw = lsGet("sigWatch"); if (cw && !fresh) { try { paintWatch(cw); } catch (e) { skelFill($("wList"), 2, 70); } } else skelFill($("wList"), 2, 70);
       if (fresh) Object.keys(apiMemo).forEach((k) => { if (k.indexOf("getWatch") > -1) delete apiMemo[k]; });
-      const fail = (why) => { if (cw && !fresh) return; const box = $("wList"); box.textContent = ""; const em = mkEl("div", "emptyBox"); em.appendChild(mkEl("div", "emT", "관심 목록을 못 불러왔어요")); em.appendChild(mkEl("div", "emS", why || "서버가 답하지 않았어요 (배포 직후이거나 구글 한도일 수 있어요). 목록은 지워진 게 아니에요")); const eb = mkEl("button", "emBtn", "🔄 다시 시도"); eb.onclick = () => loadWatch(true); em.appendChild(eb); box.appendChild(em); };
-      api({ action: "getWatch", token: myToken }).then((r) => { if (r && r.ok) { lsSet("sigWatch", r); paintWatch(r); } else fail(r && r.msg); }).catch((e) => fail());
+      const fail = (why) => { if (cw && !fresh && $("wList").querySelector(".wCard")) return; const box = $("wList"); box.textContent = ""; const em = mkEl("div", "emptyBox"); em.appendChild(mkEl("div", "emT", "관심 목록을 못 불러왔어요")); em.appendChild(mkEl("div", "emS", why || "서버가 답하지 않았어요 (배포 직후이거나 구글 한도일 수 있어요). 목록은 지워진 게 아니에요")); const eb = mkEl("button", "emBtn", "🔄 다시 시도"); eb.onclick = () => loadWatch(true); em.appendChild(eb); box.appendChild(em); };
+      const pw = (r) => { try { paintWatch(r); } catch (e) { const box = $("wList"); box.textContent = ""; const em = mkEl("div", "emptyBox"); em.appendChild(mkEl("div", "emT", "관심 목록을 그리지 못했어요")); em.appendChild(mkEl("div", "emS", String((e && e.message) || e).slice(0, 120))); box.appendChild(em); } };
+      api({ action: "getWatch", token: myToken }).then((r) => { if (r && r.ok) { lsSet("sigWatch", r); pw(r); } else fail(r && r.msg); }).catch((e) => fail());
     }
     $("wAdd").onclick = async () => {
       let s = $("wSym").value.trim().toUpperCase(); const t = $("wTgt").value;
