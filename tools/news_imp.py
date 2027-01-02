@@ -10,12 +10,13 @@ def main(old_path):
     if not R: return
     D = load("sd/desc.json", {}); O = load(old_path, {})
     EX = load("tools/news_imp_examples.json", [])
-    VER = MODEL + ":" + str(len(EX))                       # 예시가 늘면 다시 매김
+    VER = MODEL + ":2:" + str(len(EX))                       # 예시가 늘면 다시 매김
     done = {q["u"]: q["i"] for k in ("yt", "mk", "co", "pq") for q in O.get(k, []) if q.get("i") and O.get("iv") == VER}
     system = ("너는 주식·코인 투자자를 위해 소식의 중요도를 고른다. 내용을 읽고 판단한다.\n"
               "상: 시장 전체나 큰 업종의 가격을 바로 움직일 수 있는 일 (금리·물가·전쟁·관세·큰 회사 실적·급등락·규제)\n"
               "중: 투자에 참고할 만하지만 당장 가격을 크게 움직이지는 않는 일\n"
               "하: 투자와 거의 상관없는 일 (역사·종교·생활·홍보·행사)\n"
+              "상은 드물다. 오늘 꼭 알아야 하는 큰 사건만 상이다. 전망·의견·전략·분석·칼럼·개인 지갑 거래·홍보는 사건이 아니므로 상이 아니다. 애매하면 중이다.\n"
               "상, 중, 하 중 한 글자로만 답한다.")
     shots = []
     for e in EX[-40:]: shots += [{"role": "user", "content": "제목: " + e["t"]}, {"role": "assistant", "content": e["i"]}]
