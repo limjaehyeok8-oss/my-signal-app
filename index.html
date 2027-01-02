@@ -735,7 +735,7 @@
     html[data-theme="light"] .pkBadge.side { background: #fff1de; color: #c46a00; }
 
     /* ===== 커뮤: 토스 피드 스타일 (박스 없이 한 줄씩, 글 사이 굵은 띠) ===== */
-    #commView > h3 { display: none; }
+    #commView > h3, #commView #cmFab { display: none !important; }
     #cmList { margin: 4px -16px 0; }
     #commView .cmCard { background: none !important; border-radius: 0; margin: 0; padding: 18px 16px 6px; border-bottom: 8px solid var(--band); box-shadow: none !important; }
     #commView .cmHead { gap: 10px; align-items: center; }
@@ -2440,7 +2440,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       #reportView[style*="block"] { columns: 2; column-gap: 24px; margin: 0 !important; } #reportView > * { break-inside: avoid; }
       #noteView { max-width: 980px; }
       /* 커뮤 */
-      #commView #cmTabs { display: flex !important; max-width: 900px; } #commView #cmTabs button { flex: 1; }
+      #cmFab { display: none; }
       /* 전체 스캔 */
       #pickView #pickChips#pickChips.pkChips { display: flex !important; } #pickView #pickChips button { flex: 1 1 0; }
       #pickView .perRow, #pickView .pkGrpBox, #pickView .scLink { max-width: 760px; }
@@ -2452,6 +2452,49 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       #botBody .botSlider { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #setView { columns: 3; }
     }
+  </style>
+<style id="dcCss">
+    /* 커뮤: 디시식 게시판 */
+    #commView { --dc: #7b8cff; } html[data-theme="light"] #commView { --dc: #3b4890; }
+    #commView > h3, #commView #cmFab { display: none !important; }
+    #commView #cmTabs.dcTabs { display: block !important; background: none !important; padding: 0 !important; margin: 6px 0 0 !important; border-radius: 0 !important; overflow: visible; }
+    .dcT1 { display: flex; gap: 4px; align-items: flex-end; border-bottom: 2px solid var(--dc); }
+    #commView .dcT1 button { flex: none; margin: 0; padding: 9px 18px; font-size: 14px; font-weight: 800; border: 1px solid var(--line); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--card); color: var(--sub); box-shadow: none; }
+    #commView .dcT1 button.on { background: var(--dc); border-color: var(--dc); color: #fff; } #commView .dcT1 .dcWr { margin-left: auto; background: none; border: 0; color: var(--dc); padding-right: 4px; }
+    .dcT2 { display: flex; gap: 2px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 13px; } .dcT2 > span { flex: none; font-weight: 800; margin-right: 6px; }
+    #commView .dcT2 button { flex: none; margin: 0; padding: 4px 9px; font-size: 13px; font-weight: 600; border: 0; border-radius: 3px; background: none; color: var(--sub); box-shadow: none; } #commView .dcT2 button.on { color: var(--dc); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+    #commView #cmList { display: block; margin: 0 !important; padding: 0 !important; } .dcSide { display: none; }
+    .dcHd { display: none; }
+    #cmTbl .dcItem { display: grid; grid-template-columns: auto auto 1fr 40px; column-gap: 7px; row-gap: 3px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 12px; color: var(--sub); }
+    #cmTbl .dcItem.on { background: rgba(123,140,255,.12); }
+    #cmTbl .dcTt { grid-column: 1 / 4; grid-row: 1; display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 15px; color: var(--txt); } .dcTt b { font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dcTt .dcI { font-size: 12px; flex: none; } .dcTt u { flex: none; text-decoration: none; font-size: 11px; font-weight: 800; color: var(--dc); } .dcTt em { display: none; }
+    #cmTbl .dcNo { display: none; } .dcCt, .dcNm, .dcTm { grid-row: 2; white-space: nowrap; } .dcCt.hot { color: #ff5a6a; font-weight: 800; }
+    #cmTbl .dcCc { grid-column: 4; grid-row: 1 / 3; justify-self: stretch; text-align: center; background: var(--card2); border-radius: 4px; padding: 9px 0; font-weight: 800; font-size: 13px; color: var(--txt); }
+    .dcPg { display: flex; justify-content: center; gap: 4px; padding: 14px 0 4px; } #commView .dcPg button { margin: 0; min-width: 32px; padding: 7px 0; font-size: 13px; border: 1px solid var(--line); border-radius: 3px; background: none; color: var(--sub); } #commView .dcPg button.on { color: var(--dc); border-color: var(--dc); font-weight: 800; }
+    .dcSr { display: flex; justify-content: center; padding: 12px 0 20px; } .dcSr input { width: 100%; max-width: 380px; box-sizing: border-box; border: 2px solid var(--dc) !important; border-radius: 3px !important; background: var(--card); padding: 10px 12px; font-size: 14px; }
+    .dcView { border-bottom: 2px solid var(--dc); margin: 0 0 14px; padding: 0 2px 12px; } .dcVh { font-size: 17px; line-height: 1.4; padding: 14px 4px 7px; } .dcVh span { color: var(--dc); font-weight: 700; } .dcVm { display: flex; gap: 10px; font-size: 12.5px; color: var(--sub); padding: 0 4px 11px; border-bottom: 1px solid var(--line); } .dcVm b { color: var(--txt); } .dcVc { margin-left: auto; }
+    #commView .dcView .cmCard { display: block; margin: 0 !important; padding: 0 !important; } #commView .dcView .cmCard > :first-child { display: none; } #commView .dcView .cmHead { min-height: 0; margin: 0 !important; } #commView .dcView .cmHead > :not(.cmDel) { display: none !important; } #commView .dcView .cmDel { margin: 6px 0 0 auto !important; }
+    #commView .dcView .cmBub { display: block; background: none !important; border-radius: 0; padding: 16px 4px 22px; } #commView .dcView .cmText { font-size: 15.5px; line-height: 1.65; }
+    #commView .dcView .cmFoot { border-top: 2px solid var(--dc) !important; } #commView .dcView .cmFoot > button { font-weight: 800; color: var(--txt); } #commView .dcView .cmCmt { padding: 9px 4px; margin: 0; } #commView .dcView .cmCmt .cmAv { display: none; } #commView .dcView .cmIn input, #commView .dcView .cmIn button { border-radius: 3px; } #commView .dcView .cmIn button { background: var(--dc); }
+    #commView .dcBk { margin: 10px 0 0; padding: 8px 16px; font-size: 13px; border: 1px solid var(--line); border-radius: 3px; background: none; color: var(--txt); }
+    @media (min-width: 701px) {
+      .dcHd, #cmTbl .dcItem { display: grid; grid-template-columns: 64px 64px minmax(0, 1fr) 150px 110px 60px; column-gap: 8px; align-items: center; } .dcHd { padding: 10px 0; border-bottom: 1px solid var(--dc); font-size: 13px; font-weight: 800; text-align: center; }
+      #cmTbl .dcItem { padding: 8px 0; font-size: 13px; text-align: center; } #cmTbl .dcItem:hover { background: rgba(127,140,160,.1); }
+      #cmTbl .dcItem > span { grid-row: 1; grid-column: auto; } #cmTbl .dcNo { display: block; } #cmTbl .dcTt { font-size: 14px; text-align: left; } .dcTt em { display: inline; flex: none; font-style: normal; font-size: 12px; font-weight: 800; color: #ff5a6a; } #cmTbl .dcNm { color: var(--txt); overflow: hidden; text-overflow: ellipsis; } #cmTbl .dcCc { background: none; padding: 0; font-weight: 400; color: var(--sub); }
+      #commView .dcT1 .dcWr { background: var(--dc); color: #fff; border-radius: 4px 4px 0 0; padding: 9px 18px; }
+    }
+    @media (min-width: 1280px) {
+      #commView #cmList { display: grid !important; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 22px; align-items: start; } .dcSide { display: block; padding-top: 12px; }
+      .dcBx { border: 1px solid var(--line); border-top: 2px solid var(--dc); padding: 12px 14px; margin: 0 0 14px; } .dcBx h4 { margin: 0 0 8px; font-size: 14px; } .dcHot { display: flex; gap: 7px; align-items: center; padding: 6px 0; font-size: 13px; cursor: pointer; } .dcHot i { flex: none; width: 16px; font-style: normal; font-weight: 800; color: var(--dc); } .dcHot b { font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dcHot em { flex: none; font-style: normal; font-size: 12px; color: #ff5a6a; }
+      .dcTk { display: flex; flex-wrap: wrap; gap: 6px; } #commView .dcTk button { margin: 0; padding: 5px 9px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line); border-radius: 3px; background: none; color: var(--txt); }
+      /* 코인: 큰 코인 4개는 크게, 나머지는 작은 줄 3칸 */
+      #coinList .cnGrid.cnPc { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .cnPc .cnCard { padding: 18px; } .cnPc .cnHd b { font-size: 18px; } .cnPc .cnHd i { font-size: 20px; } .cnPc .cnPx { font-size: 26px; margin: 6px 0 10px; } .cnPc .cnCh { height: 170px; }
+      .cnT { display: flex; align-items: center; gap: 12px; margin: 26px 2px 12px; font-size: 17px; font-weight: 800; } .cnT span { font-size: 14px; } .cnT:first-child { margin-top: 6px; }
+      .cnRs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 28px; } .cnR3 { display: grid; grid-template-columns: 130px minmax(0, 1fr) 110px 76px; gap: 14px; align-items: center; height: 64px; border-bottom: 1px solid var(--line); cursor: pointer; } .cnR3:hover { background: rgba(127,140,160,.08); }
+      .cnR3 b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cnR3 small { font-size: 12px; color: var(--sub); } .cnR3 .ln { height: 40px; } .cnR3 .ln svg { height: 40px; } .cnR3 .p { text-align: right; font-size: 15px; font-weight: 700; } .cnR3 .d { text-align: right; font-size: 18px; font-weight: 800; }
+      #coinView #coinSearch { margin: -46px 0 14px auto; } #coinView #coinFav { display: none; }
+    }
+    @media (min-width: 1280px) and (max-width: 1679px) { .cnRs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>
@@ -6634,17 +6677,17 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
     // ================= 커뮤 탭 =================
     const CM_CATS = [["free", "💬 자유"], ["chart", "📈 차트분석"], ["pick", "🎯 종목추천"], ["ask", "❓ 질문"], ["info", "📰 정보·뉴스"], ["log", "📓 매매일지"]];
     const CM_LABEL = {}; CM_CATS.forEach(([k, l]) => { CM_LABEL[k] = l; });
-    let cmTab = "all", cmPickCat = "free";
+    let cmTab = "all", cmPickCat = "free", cmPage = 0, cmAll = [], cmQ = "", cmOpenId = "";
     function renderCmChips() {
       const tabs = $("cmTabs"); tabs.textContent = "";
-      const all = [["all", "전체"], ["pop", "🔥 인기"]].concat(CM_CATS);
       const SHORT = { all: "전체", pop: "🔥 인기", free: "자유", chart: "차트", pick: "추천", ask: "질문", info: "뉴스", log: "일지" };
-      tabs.classList.remove("pkGrpBox"); tabs.classList.add("cmGrid");        // 게시판: 눌러서 바로 고르는 8칸 (목록 ▾ 대신)
-      all.forEach(([k, l]) => {
-        const b = mkEl("button", k === cmTab ? "on" : "", SHORT[k] || l);
-        b.onclick = () => { cmTab = k; renderCmChips(); loadPosts(); };
-        tabs.appendChild(b);
-      });
+      tabs.className = "dcTabs";                                              // 디시식: 전체글·개념글 + 말머리
+      const t1 = mkEl("div", "dcT1"), t2 = mkEl("div", "dcT2"), go = (k) => { cmTab = k; cmPage = 0; cmClose(); renderCmChips(); loadPosts(); };
+      [["all", "전체글"], ["pop", "개념글"]].forEach(([k, l]) => { const b = mkEl("button", (k === "pop") === (cmTab === "pop") ? "on" : "", l); b.onclick = () => go(k); t1.appendChild(b); });
+      const wr = mkEl("button", "dcWr", "✏️ 글쓰기"); wr.onclick = () => $("cmFab").click(); t1.appendChild(wr);
+      t2.appendChild(mkEl("span", null, "말머리"));
+      [["all", "전체"]].concat(CM_CATS).forEach(([k]) => { const b = mkEl("button", k === cmTab ? "on" : "", SHORT[k]); b.onclick = () => go(k); t2.appendChild(b); });
+      tabs.appendChild(t1); tabs.appendChild(t2);
       const cats = $("cmCats"); cats.textContent = "";
       CM_CATS.forEach(([k]) => { const b = mkEl("button", k === cmPickCat ? "on" : "", SHORT[k]); b.onclick = () => { cmPickCat = k; renderCmChips(); }; cats.appendChild(b); });
     }
@@ -6667,20 +6710,17 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       if (!myToken) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "먼저 '홈' 탭에서 '알림 받기'를 눌러 등록하세요")); return; }
       const cat = (cmTab === "all" || cmTab === "pop") ? "" : cmTab, ck = "sigPosts_" + (cat || "all");
       const paint = (r) => {
-        box.textContent = "";
-        if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
-        let ps = r.posts.slice();
-        if (cmTab === "pop") ps = ps.filter((p) => p.cc > 0).sort((a, b) => b.cc - a.cc);
-        if (!ps.length) box.appendChild(mkEl("div", "alertHint", "아직 글이 없어요. 첫 글을 남겨보세요 ✏️"));
-        ps.forEach((p) => box.appendChild(cmItem(p)));
+        const ok = r && r.ok, tb = cmShell();
+        if (!ok) { tb.textContent = ""; tb.appendChild(mkEl("div", "alertHint", (r && r.msg) || "아직 불러올 수 없어요")); return; }
+        cmAll = r.posts.slice(); cmPaint();
       };
       const cached = lsGet(ck); let shown = "";
-      if (cached && cached.ok) { paint(cached); shown = JSON.stringify(cached.posts); } else skelFill(box, 4, 90);
+      if (cached && cached.ok) { paint(cached); shown = JSON.stringify(cached.posts); } else skelFill(cmShell(), 6, 34);
       try {
         const r = await api({ action: "getPosts", token: myToken, cat });
         if (r && r.ok) { const js = JSON.stringify(r.posts); lsSet(ck, r); if (js !== shown) paint(r); }
         else if (!cached) paint(r);
-      } catch (e) { if (!cached) { box.textContent = ""; box.appendChild(mkEl("div", "alertHint", "아직 불러올 수 없어요")); } }
+      } catch (e) { if (!cached) paint(null); }
     }
     function bigImg(src) {                                                                     // 사진 크게 보기 (앱 안에서 전체 화면으로, 확대·이동 가능. 탭하면 닫힘)
       const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pinch-zoom pan-x pan-y";
@@ -6695,22 +6735,49 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       idx = idx || 0; const key = idx ? id + "#" + idx : id;
       return cmImgMemo[key] || (cmImgMemo[key] = cmIdb("r", key).then((c) => c || api({ action: "getPostImage", token: myToken, id, idx }).then((x) => { const src = (x && x.ok && x.image) || ""; if (src) cmIdb("w", key, src); return src; })));
     }
-    function cmItem(p) {                                                        // 디시식: 제목 줄 목록, 누르면 그 자리에서 펼침
-      const w = mkEl("div", "dcItem"), row = mkEl("div", "dcRow"), tt = mkEl("div", "dcTt"), sub = mkEl("div", "dcSub");
-      const lines = String(p.text || "").trim().split("\n"), title = lines[0] || "(사진)", hasPic = p.hasImg || p.image || (p.images || []).length;
-      tt.appendChild(mkEl("i", p.cc >= 5 ? "hot" : "", p.cc >= 5 ? "개념" : (CM_LABEL[p.cat] || "자유").replace(/^[^가-힣A-Za-z]+/, "")));
-      tt.appendChild(mkEl("b", null, title));
-      if (p.cc) tt.appendChild(mkEl("em", null, "[" + p.cc + "]"));
-      if (hasPic) tt.appendChild(mkEl("span", null, "🖼"));
-      sub.textContent = [p.name, p.time, p.ticker ? "$" + p.ticker : ""].filter(Boolean).join(" · ");
-      row.appendChild(tt); row.appendChild(sub); w.appendChild(row);
-      let card = null;
-      row.onclick = () => {
-        if (card) { card.style.display = card.style.display === "none" ? "" : "none"; return; }
-        card = postCard(p); w.appendChild(card);
-        const b = card.querySelector(".cmFoot button"); if (b && p.id) b.click();          // 댓글까지 바로
-      };
-      return w;
+    // 디시식 게시판: [읽는 글] + [표] + [쪽 번호] + [검색] · PC는 오른쪽에 개념글·많이 나온 종목
+    function cmShell() {
+      const box = $("cmList"); if ($("cmTbl")) return $("cmTbl"); box.textContent = "";
+      const L = mkEl("div", "dcL"), rd = mkEl("div"), tb = mkEl("div"), sr = mkEl("div", "dcSr"), q = document.createElement("input"), sd = mkEl("div", "dcSide"); rd.id = "cmRead"; tb.id = "cmTbl"; sd.id = "cmSide";
+      q.placeholder = "제목·내용·글쓴이 검색"; q.value = cmQ; q.oninput = () => { cmQ = q.value; cmPage = 0; cmPaint(); }; sr.appendChild(q);
+      [rd, tb, sr].forEach((e) => L.appendChild(e)); box.appendChild(L); box.appendChild(sd); return tb;
+    }
+    function cmTitle(p) { return String(p.text || "").trim().split("\n")[0] || "(사진)"; }
+    function cmClose() { cmOpenId = ""; const r = $("cmRead"); if (r) r.textContent = ""; document.querySelectorAll("#cmTbl .dcItem.on").forEach((e) => e.classList.remove("on")); }
+    function cmPaint() {
+      const tb = cmShell(), PER = 20, k = cmQ.trim().toLowerCase(); tb.textContent = "";
+      let ps = cmAll.map((p, i) => Object.assign({ no: cmAll.length - i }, p));
+      if (cmTab === "pop") ps = ps.filter((p) => p.cc > 0).sort((a, b) => b.cc - a.cc);
+      if (k) ps = ps.filter((p) => (p.text + " " + p.name + " " + (p.ticker || "")).toLowerCase().includes(k));
+      const hd = mkEl("div", "dcHd"); ["번호", "말머리", "제목", "글쓴이", "작성일", "댓글"].forEach((t) => hd.appendChild(mkEl("span", null, t))); tb.appendChild(hd);
+      if (!ps.length) tb.appendChild(mkEl("div", "alertHint", k ? "찾는 글이 없어요" : "아직 글이 없어요. 첫 글을 남겨보세요 ✏️"));
+      const np = Math.ceil(ps.length / PER); cmPage = Math.min(cmPage, Math.max(0, np - 1));
+      ps.slice(cmPage * PER, cmPage * PER + PER).forEach((p) => tb.appendChild(cmItem(p)));
+      if (np > 1) { const pg = mkEl("div", "dcPg"); for (let i = 0; i < np; i++) { const b = mkEl("button", i === cmPage ? "on" : "", String(i + 1)); b.onclick = () => { cmPage = i; cmPaint(); window.scrollTo(0, 0); }; pg.appendChild(b); } tb.appendChild(pg); }
+      const sd = $("cmSide"); sd.textContent = "";
+      const hot = cmAll.filter((p) => p.cc > 0).sort((a, b) => b.cc - a.cc).slice(0, 10), tk = {}; cmAll.forEach((p) => { if (p.ticker) tk[p.ticker] = (tk[p.ticker] || 0) + 1; });
+      const bx = (t) => { const d = mkEl("div", "dcBx"); d.appendChild(mkEl("h4", null, t)); sd.appendChild(d); return d; };
+      if (hot.length) { const d = bx("🔥 개념글"); hot.forEach((p, i) => { const r = mkEl("div", "dcHot"); r.appendChild(mkEl("i", null, String(i + 1))); r.appendChild(mkEl("b", null, cmTitle(p))); r.appendChild(mkEl("em", null, "[" + p.cc + "]")); r.onclick = () => cmReadPost(p); d.appendChild(r); }); }
+      const ts = Object.entries(tk).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (ts.length) { const d = bx("📈 많이 나온 종목"), w = mkEl("div", "dcTk"); ts.forEach(([t, n]) => { const b = mkEl("button", null, t + " " + n); b.onclick = () => { cmQ = t; cmPage = 0; const q = document.querySelector(".dcSr input"); if (q) q.value = t; cmPaint(); }; w.appendChild(b); }); d.appendChild(w); }
+    }
+    function cmItem(p) {                                                        // 표 한 줄
+      const w = mkEl("div", "dcItem" + (p.id && p.id === cmOpenId ? " on" : "")), tt = mkEl("span", "dcTt"), hasPic = p.hasImg || p.image || (p.images || []).length, hot = p.cc >= 5;
+      w.appendChild(mkEl("span", "dcNo", p.no ? String(p.no) : "새 글"));
+      w.appendChild(mkEl("span", "dcCt" + (hot ? " hot" : ""), hot ? "개념" : ({ free: "자유", chart: "차트", pick: "추천", ask: "질문", info: "뉴스", log: "일지" })[p.cat] || "자유"));
+      tt.appendChild(mkEl("span", "dcI", hasPic ? "🖼" : "💬")); if (p.ticker) tt.appendChild(mkEl("u", null, p.ticker)); tt.appendChild(mkEl("b", null, cmTitle(p))); if (p.cc) tt.appendChild(mkEl("em", null, "[" + p.cc + "]")); w.appendChild(tt);
+      w.appendChild(mkEl("span", "dcNm", p.name)); w.appendChild(mkEl("span", "dcTm", p.time)); w.appendChild(mkEl("span", "dcCc", String(p.cc || 0)));
+      w.onclick = () => cmReadPost(p); return w;
+    }
+    function cmReadPost(p) {                                                    // 글 읽기: 목록 위에 제목 · 글쓴이 · 본문 · 댓글
+      cmShell(); const r = $("cmRead"); r.textContent = ""; cmOpenId = p.id || "";
+      document.querySelectorAll("#cmTbl .dcItem").forEach((e) => e.classList.remove("on"));
+      const v = mkEl("div", "dcView"), h = mkEl("div", "dcVh"), m = mkEl("div", "dcVm");
+      h.appendChild(mkEl("span", null, "[" + (CM_LABEL[p.cat] || "자유").replace(/^[^가-힣A-Za-z]+/, "") + "] ")); h.appendChild(mkEl("b", null, cmTitle(p))); v.appendChild(h);
+      m.appendChild(mkEl("b", null, p.name)); m.appendChild(mkEl("span", null, p.time)); m.appendChild(mkEl("span", "dcVc", "댓글 " + (p.cc || 0))); v.appendChild(m);
+      const c = postCard(p); v.appendChild(c); const bk = mkEl("button", "dcBk", "목록으로"); bk.onclick = () => cmClose(); v.appendChild(bk); r.appendChild(v);
+      const b = c.querySelector(".cmFoot button"); if (b && p.id) b.click();
+      const y = r.getBoundingClientRect().top; if (y < 0 || y > 300) window.scrollBy(0, y - 70);
     }
     function postCard(p) {
       const c = mkEl("div", "cmCard");
@@ -6721,7 +6788,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       who.appendChild(mkEl("div", "cmTime", p.time));
       head.appendChild(who);
       if (p.cat && p.cat !== "free" && CM_LABEL[p.cat]) head.appendChild(mkEl("span", "cmCat", CM_LABEL[p.cat]));
-      if (p.mine) { const d = mkEl("button", "cmDel", "삭제"); d.onclick = async () => { if (!confirm("이 글을 지울까요?")) return; (c.closest(".dcItem") || c).remove(); await api({ action: "deletePost", token: myToken, id: p.id }); }; head.appendChild(d); }
+      if (p.mine) { const d = mkEl("button", "cmDel", "삭제"); d.onclick = async () => { if (!confirm("이 글을 지울까요?")) return; (c.closest(".dcView") || c).remove(); cmOpenId = ""; await api({ action: "deletePost", token: myToken, id: p.id }); loadPosts(); }; head.appendChild(d); }
       const col = mkEl("div", "cmCol"), bub = mkEl("div", "cmBub" + (p.hasImg || p.image || (p.images || []).length ? " wide" : ""));
       c.appendChild(head.firstChild); col.appendChild(head); col.appendChild(bub); c.appendChild(col);
       if (p.text) bub.appendChild(mkEl("div", "cmText", p.text));
@@ -6857,7 +6924,7 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       $("cmText").value = ""; $("cmTicker").value = ""; $("cmMsg").textContent = ""; cmImgs = []; renderCmPrev(); closeSheet();
       const card = cmItem({ id: "", time: "방금", name: "나", ticker, text, image, images: more, cat: cmPickCat, mine: false, cc: 0 });
       card.style.opacity = "0.6";
-      $("cmList").insertBefore(card, $("cmList").firstChild);
+      cmClose(); { const tb = cmShell(), hd = tb.querySelector(".dcHd"); if (hd) hd.after(card); else tb.prepend(card); }
       const restore = (msg) => { openSheet(); card.remove(); $("cmText").value = text; $("cmTicker").value = ticker; if (image) { cmImgs = [image].concat(more); renderCmPrev(); } $("cmMsg").textContent = msg; };
       try {
         const x = await api({ action: "addPost", token: myToken, text, ticker, image, images: more, cat: cmPickCat });
@@ -9485,8 +9552,18 @@ body.easy .anStats, body.easy .fitBtn, body.easy .anFit { display: none !importa
       const box = $("coinList"); box.textContent = "";
       if (!r || !r.ok) { box.appendChild(mkEl("div", "alertHint", (r && r.msg) || "코인 시세를 불러오지 못했어요. 서버에 Market 파일을 추가하고 새 버전으로 배포했는지 확인하세요.")); return; }
       $("coinUpd").textContent = (r.ex ? r.ex + " 원화 " : "") + r.updated + " 기준 · 자동 새로고침";
-      const list = mkEl("div", "cnGrid"); box.appendChild(list);
-      r.coins.forEach((x) => {                                                                    // 바둑판 봉차트 카드
+      const list = mkEl("div", "cnGrid"), pc = window.innerWidth >= 1280, BIG = ["BTC", "ETH", "SOL", "XRP"]; box.appendChild(list);
+      if (pc) {                                                                                   // PC: 큰 코인 4개 + 나머지는 많이 오른 순서로 작은 줄
+        list.classList.add("cnPc"); const rest = r.coins.filter((x) => BIG.indexOf(x.sym) < 0).sort((a, b) => (b.d1 == null ? -99 : b.d1) - (a.d1 == null ? -99 : a.d1)), up = rest.filter((x) => x.d1 >= 0).length;
+        const t = mkEl("div", "cnT", "그 외 코인 " + rest.length), rs = mkEl("div", "cnRs"); t.appendChild(mkEl("span", "up", "▲ 오름 " + up)); t.appendChild(mkEl("span", "down", "▼ 내림 " + (rest.length - up))); box.appendChild(t); box.appendChild(rs);
+        rest.forEach((x) => {
+          const c = mkEl("div", "cnR3"), n = mkEl("div"), cl = x.k && x.k.length > 9 ? x.k.map((q) => q[3]) : x.spark || [], u = x.d1 == null ? "" : x.d1 >= 0 ? "up" : "down", ln = mkEl("div", "ln"); c.onclick = () => goAna(x.sym + "-USD");
+          n.appendChild(mkEl("b", null, x.name)); n.appendChild(mkEl("small", null, x.sym)); c.appendChild(n);
+          if (cl.length > 9) { ln.innerHTML = areaSvg(cl, 220, 40, cl[cl.length - 1] >= cl[0] ? "#ff5a6a" : "#5ba8ff"); ln.firstChild.setAttribute("preserveAspectRatio", "none"); } c.appendChild(ln);
+          c.appendChild(mkEl("div", "p", x.krw ? x.krw.toLocaleString("ko-KR") + "원" : "$" + x.usd)); c.appendChild(mkEl("div", "d " + u, x.d1 == null ? "-" : (x.d1 >= 0 ? "+" : "") + x.d1.toFixed(1) + "%")); rs.appendChild(c);
+        });
+      }
+      (pc ? r.coins.filter((x) => BIG.indexOf(x.sym) > -1) : r.coins).forEach((x) => {                                                                    // 바둑판 봉차트 카드
         const ud = (v) => v == null ? "" : v >= 0 ? "up" : "down", sgn = (v) => v == null ? "-" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
         const c = mkEl("div", "cnCard"); c.onclick = () => goAna(x.sym + "-USD");
         const hd = mkEl("div", "cnHd"); hd.appendChild(mkEl("b", null, x.name)); hd.appendChild(mkEl("small", null, x.sym)); hd.appendChild(mkEl("i", ud(x.d1), sgn(x.d1))); c.appendChild(hd);
